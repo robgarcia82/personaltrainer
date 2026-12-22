@@ -55,7 +55,10 @@ sem nuvem configurada, para dar para trabalhar nela.
 ## Como o app decide
 
 - **Treino do dia:** segue o ciclo do programa a partir do último treino. Um descanso vale um
-  dia; depois disso o próximo treino é liberado.
+  dia; depois disso o próximo treino é liberado. O card do topo é sempre do programa escolhido
+  no menu; um treino em andamento de outro programa aparece numa faixa abaixo dele.
+- **Grupos:** pula o músculo que já recebeu na semana ao menos metade das séries da ficha dele,
+  em qualquer programa. Com os cinco feitos, o ciclo recomeça.
 - **Em andamento:** até completar a ficha, tocar em encerrar ou passar 3 horas sem série.
 - **Carga sugerida:** na primeira série do dia, usa a média do treino anterior; depois, a série
   que acabou de sair. Sobe, mantém ou reduz conforme repetições e PSE do bloco, e alivia

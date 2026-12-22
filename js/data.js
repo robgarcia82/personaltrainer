@@ -564,6 +564,12 @@ const GRUPOS_CYCLE=[
   {type:"workout",session:"Foco Braços"},
   {type:"rest"}
 ];
+// O músculo de cada treino do GRUPOS, pelo começo do campo `m` do exercício. Serve para saber
+// se ele já foi treinado na semana, mesmo por outro programa.
+const GRUPO_ALVO={
+  "Foco Peito":{nome:"peito",m:/^Peit/},"Foco Costas":{nome:"costas",m:/^Dorsa/},"Foco Pernas":{nome:"pernas",m:/^(Quadr|Isqui|Glút)/},
+  "Foco Ombros":{nome:"ombros",m:/^(Delt|Ombro)/},"Foco Braços":{nome:"braços",m:/^(Trí|Bí|Braqu)/}
+};
 // Programas selecionáveis (Split ⇄ Full Body ⇄ Grupos). Cada um tem seu próprio
 // ciclo e sessões — mas todos compartilham o histórico por movimento.
 const PROGRAMS={

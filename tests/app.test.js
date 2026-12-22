@@ -147,6 +147,21 @@ test("descanso do ciclo vale um dia e depois libera o treino",()=>{
   const r=recomendacao("split",log,T(13),null);assert.equal(r.status,"treino");assert.equal(r.sessao,"Inferiores");
   assert.equal(recomendacao("fullbody",[],T(10),null).sessao,"Full Body A");
 });
+test("grupos: o card pula o músculo já treinado na semana, em qualquer programa",()=>{
+  const{recomendacao}=abre(),r=(log,ag,at)=>recomendacao("grupos",log,ag,at||null);
+  const n=(ts,s,id,q)=>Array.from({length:q},(_,i)=>serie(ts+i*60000,s,id));
+  assert.equal(r([],T(22)).sessao,"Foco Peito");
+  assert.equal(r(n(T(22,8),"Superiores 1",1,3),T(22,18)).sessao,"Foco Peito","3 séries ainda não são um treino de peito");
+  const peito=n(T(21),"Superiores 1",1,6);
+  let x=r(peito,T(22));assert.equal(x.sessao,"Foco Costas");assert.deepEqual([...x.pulou],["Foco Peito"]);
+  assert.equal(r(peito.concat(n(T(22,8),"Superiores 2",7,6)),T(23)).sessao,"Foco Pernas");
+  assert.equal(r(n(T(20),"Superiores 1",1,6),T(21)).sessao,"Foco Costas","domingo ainda conta na segunda");
+  assert.equal(r(n(T(19),"Superiores 1",1,6),T(22)).sessao,"Foco Peito","semana passada não conta");
+  x=r(n(T(21),"Foco Costas",76,3).concat(n(T(21,14),"Superiores 1",1,6)),T(24));assert.equal(x.sessao,"Foco Pernas");
+  const todos=["Foco Peito","Foco Costas","Foco Pernas","Foco Ombros","Foco Braços"].flatMap((s,i)=>n(T(21+i),s,[2,25,19,13,52][i],1));
+  assert.equal(r(todos,T(27)).sessao,"Foco Peito","com tudo feito, recomeça");
+  assert.equal(recomendacao("split",peito,T(22),null).sessao,"Superiores 2","split segue o próprio ciclo");
+});
 test("histórico é do movimento e atravessa os programas",()=>{
   const{EX,setWorkoutLog,getWorkoutLog,historicoMovimento,seriesAnteriores}=abre();
   // 29 era a cópia do supino no Full Body antigo
