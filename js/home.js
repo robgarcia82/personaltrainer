@@ -25,7 +25,7 @@ function CartaoHoje({rec,ativo,bloco,descanso,agora}){
     :rec.ultimo?"Seu próximo treino. O último foi "+haQuanto(rec.ultimo,agora):"Treino de hoje";
   const principal=ativo||rec.status==="treino";
   return h("section",{className:"hoje-card"},
-    h("div",{className:"hoje-card__foto"},h("img",{src:sessaoInfo(s).img,alt:"",onError:_some})),
+    h("div",{className:"hoje-card__foto"},h(Boneco,{key:s,ex:capaDa(s)})),
     h("div",{className:"hoje-card__corpo"},
       h("p",{className:"peq sec"},rotulo),
       h("h1",null,n.titulo),
@@ -58,7 +58,7 @@ function Home({log,agora,programa,setPrograma,bloco,setBloco,descanso,encerrados
     h("section",{className:"bloco"},h("h2",null,"Outros treinos"),
       h("div",{className:"trilho"},outros.map(s=>{const n=nomeSessao(s);
         return h("button",{key:s,onClick:()=>ir(["treino",s])},
-          h("img",{src:sessaoInfo(s).img,alt:"",loading:"lazy",onError:_some}),
+          h("div",{className:"trilho__capa"},h(Boneco,{ex:capaDa(s)})),
           h("div",null,h("h3",{style:{fontSize:15}},n.titulo),h("p",{className:"peq ter",style:{marginTop:2}},n.detalhe||exerciciosDa(s).length+" exercícios")));}))),
     h("section",{className:"bloco"},h("h2",null,"Seu ritmo"),
       h("div",{className:"pilha"},

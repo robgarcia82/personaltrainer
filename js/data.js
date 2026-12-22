@@ -428,23 +428,23 @@ const COACH={
 };
 
 const SESSIONS=[
-  {s:"Superiores 1",dia:"Segunda",sub:"Peito + Tríceps",img:BASE+"Dumbbell_Bench_Press/0.jpg",cor:"#C6FF00"},
-  {s:"Superiores 2",dia:"Terça",sub:"Dorsais + Bíceps",img:BASE+"Wide-Grip_Lat_Pulldown/0.jpg",cor:"#00E5FF"},
-  {s:"Superiores 3",dia:"Quinta",sub:"Ombros + Dorsais",img:BASE+"Dumbbell_Shoulder_Press/0.jpg",cor:"#A855F7"},
-  {s:"Inferiores",dia:"Sábado",sub:"Pernas + Core",img:BASE+"Split_Squat_with_Dumbbells/0.jpg",cor:"#F59E0B"},
-  {s:"Bônus",dia:"Progressão",sub:"Pull-ups",img:BASE+"Pullups/0.jpg",cor:"#F43F5E"},
+  {s:"Superiores 1",dia:"Segunda",sub:"Peito + Tríceps",capa:1,cor:"#C6FF00"},
+  {s:"Superiores 2",dia:"Terça",sub:"Dorsais + Bíceps",capa:7,cor:"#00E5FF"},
+  {s:"Superiores 3",dia:"Quinta",sub:"Ombros + Dorsais",capa:13,cor:"#A855F7"},
+  {s:"Inferiores",dia:"Sábado",sub:"Pernas + Core",capa:19,cor:"#F59E0B"},
+  {s:"Bônus",dia:"Progressão",sub:"Pull-ups",capa:25,cor:"#F43F5E"},
   // ── Programa FULL BODY (alternativo) ──────────────────────────
-  {s:"Full Body A",dia:"Full Body",sub:"Corpo inteiro · Ênfase empurrar",img:BASE+"Goblet_Squat/0.jpg",cor:"#2DD4BF"},
-  {s:"Full Body B",dia:"Full Body",sub:"Corpo inteiro · Ênfase puxar",img:BASE+"Barbell_Hip_Thrust/0.jpg",cor:"#FB7185"},
-  {s:"Full Body C",dia:"Full Body",sub:"Corpo inteiro · Mix / força",img:BASE+"Dips_-_Chest_Version/0.jpg",cor:"#818CF8"},
+  {s:"Full Body A",dia:"Full Body",sub:"Corpo inteiro · Ênfase empurrar",capa:27,cor:"#2DD4BF"},
+  {s:"Full Body B",dia:"Full Body",sub:"Corpo inteiro · Ênfase puxar",capa:8,cor:"#FB7185"},
+  {s:"Full Body C",dia:"Full Body",sub:"Corpo inteiro · Mix / força",capa:4,cor:"#818CF8"},
   // ── Programa GRUPOS MUSCULARES (foco em um grupo por sessão) ──
   // sub curto de propósito: o título do hero usa fonte display e palavras longas
   // passam por baixo do CTA (mesmo padrão de "Superiores 3" → "Ombros").
-  {s:"Foco Peito",dia:"Grupo",sub:"Peito",dur:"~35 min",img:BASE+"Incline_Dumbbell_Press/0.jpg",cor:"#FB923C"},
-  {s:"Foco Costas",dia:"Grupo",sub:"Costas",dur:"~35 min",img:BASE+"Pullups/0.jpg",cor:"#4ADE80"},
-  {s:"Foco Ombros",dia:"Grupo",sub:"Ombros + Dorsais",dur:"~35 min",img:BASE+"Side_Lateral_Raise/0.jpg",cor:"#E879F9"},
-  {s:"Foco Braços",dia:"Grupo",sub:"Braços",dur:"~35 min",img:BASE+"Hammer_Curls/0.jpg",cor:"#FDE047"},
-  {s:"Foco Pernas",dia:"Grupo",sub:"Pernas",dur:"~40 min",img:BASE+"Split_Squat_with_Dumbbells/0.jpg",cor:"#38BDF8"},
+  {s:"Foco Peito",dia:"Grupo",sub:"Peito",dur:"~35 min",capa:2,cor:"#FB923C"},
+  {s:"Foco Costas",dia:"Grupo",sub:"Costas",dur:"~35 min",capa:76,cor:"#4ADE80"},
+  {s:"Foco Ombros",dia:"Grupo",sub:"Ombros + Dorsais",dur:"~35 min",capa:15,cor:"#E879F9"},
+  {s:"Foco Braços",dia:"Grupo",sub:"Braços",dur:"~35 min",capa:11,cor:"#FDE047"},
+  {s:"Foco Pernas",dia:"Grupo",sub:"Pernas",dur:"~40 min",capa:21,cor:"#38BDF8"},
 ];
 
 // Sequência principal do programa SPLIT (Bônus fica fora — opcional)

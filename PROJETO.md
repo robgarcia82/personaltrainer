@@ -23,7 +23,7 @@ sem nuvem configurada, para dar para trabalhar nela.
 
 | Arquivo | O que tem |
 |---|---|
-| `js/data.js` | Exercícios, imagens, programas, ciclos, dieta e plano de 12 semanas |
+| `js/data.js` | Exercícios, fotos de reserva, programas, ciclos, dieta e plano de 12 semanas |
 | `js/log.js` | Histórico no aparelho: salvar, corrigir, apagar, exportar, importar |
 | `js/config.js` | Endereço e chave pública da nuvem |
 | `js/conta.js` | Login com Google (Supabase Auth, PKCE), token, sair |
@@ -31,6 +31,8 @@ sem nuvem configurada, para dar para trabalhar nela.
 | `js/entrada.js` | Tela de entrada |
 | `supabase/esquema.sql` | Tabela e regras de acesso (RLS) |
 | `js/regras.js` | Regras sem tela: sugestão de carga, progresso, ciclo, recordes, métricas |
+| `js/boneco.js` | Boneco 3D: corpo, articulações e desenho |
+| `js/movimentos.js` | O movimento de cada exercício para o boneco |
 | `js/ui.js` | Ícones, rotas, diálogos, campos, gráfico, alarme |
 | `js/home.js`, `treino.js`, `coach.js`, `dia.js`, `dieta.js`, `ajustes.js` | Uma área do app em cada |
 | `js/app.js` | Liga rota, tela e preferências |
@@ -76,6 +78,18 @@ regulável, sandbag de 10 e 20 kg. Não há extensora nem flexora.
 **Limites:** a largura da pegada na puxada muda pouco a ativação dos dorsais
 ([Buonsenso](https://www.mdpi.com/2411-5142/10/3/345)). Não há estudo de crescimento que mostre a
 puxada unilateral como superior: ela entrou por variar o estímulo e trabalhar um lado por vez.
+
+## Boneco 3D
+
+Todo exercício é demonstrado por um boneco 3D desenhado na hora (WebGL, sem biblioteca, sem arquivo de modelo, funciona offline). Na tela do exercício ele se move e gira com o dedo; nas listas é uma imagem parada. O vermelho marca o músculo principal. As fotos antigas (`EX_IMGS`) só aparecem se o aparelho não conseguir desenhar em 3D.
+
+**Exercício novo só entra com boneco.** Os testes falham se faltar um em `js/movimentos.js`. Para criar:
+
+1. Em `MOVIMENTOS`, acrescente a entrada com o mesmo id do exercício: `musculos` (nomes em `MUSCULOS`, `boneco.js`), `camera: [giro, altura]` e `pose(k)`. Parta do movimento mais parecido.
+2. `k=0` é o ponto de maior alongamento e `k=1` o de maior contração. O ritmo é igual para todos: 1 s de força, meio segundo parado, 2,2 s de volta.
+3. Mãos e pés vão até o ponto que você der (`g`, `p`) e cotovelos e joelhos se ajeitam sozinhos, dobrando para o lado de `polo`. Em roscas e elevações é mais fácil dar os ângulos (`cima` e `ante`).
+4. Há peças prontas: `banco`, `encosto`, `halteres`, `polia` com `puxador`, `corda` ou `barraReta`, `barraFixa`, `sandbag`.
+5. Rode os testes (alcance, chão, saltos) e olhe o resultado em `tests/bonecos.html#ID`, com quatro ângulos. O teste não sabe se a execução está certa: compare com o passo a passo do exercício.
 
 ## Conta e sincronização
 

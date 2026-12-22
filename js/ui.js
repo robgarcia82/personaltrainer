@@ -3,7 +3,7 @@ const h=React.createElement,{useState,useEffect,useRef,useMemo,useCallback,Fragm
 
 // ── Ícones (traço 2px, 24x24) ─────────────────────────────────────
 const TRACOS={
-  voltar:["M15 5l-7 7 7 7"],avancar:["M9 5l7 7-7 7"],baixo:["M6 9l6 6 6-6"],fechar:["M6 6l12 12M18 6L6 18"],
+  pausa:["M9 6v12M15 6v12"],tocar:["M8 5l11 7-11 7z"],voltar:["M15 5l-7 7 7 7"],avancar:["M9 5l7 7-7 7"],baixo:["M6 9l6 6 6-6"],fechar:["M6 6l12 12M18 6L6 18"],
   certo:["M5 12.5l4.5 4.5L19 7.5"],mais:["M12 5v14M5 12h14"],menos:["M5 12h14"],
   ajustes:["M4 7h9M19 7h1M4 17h1M11 17h9","M16 4.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z","M8 14.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z"],
   pessoa:["M12 4.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z","M5 19.5c.8-3.200 3.500-5 7-5s6.200 1.800 7 5"],
@@ -122,6 +122,63 @@ function Dobra({titulo,aberta,children}){
     h("button",{"aria-expanded":ab,onClick:()=>setAb(!ab)},h("span",null,titulo),h(Icone,{nome:"baixo",t:18})),
     ab&&h("div",null,children));
 }
+// ── Boneco 3D ─────────────────────────────────────────────────────
+// Um desenho por quadro, para abrir uma lista inteira sem travar a tela
+const _aPintar=[];let _pintando=false;
+function _pintaProximo(){const f=_aPintar.shift();if(!f){_pintando=false;return;}f();requestAnimationFrame(_pintaProximo);}
+function _naVez(f){_aPintar.push(f);if(!_pintando){_pintando=true;requestAnimationFrame(_pintaProximo);}return()=>{const i=_aPintar.indexOf(f);if(i>=0)_aPintar.splice(i,1);};}
+function _pinta(c,mov,k,giro,escala,forca){
+  const L=c.clientWidth,A=c.clientHeight;if(!L||!A)return true;
+  const w=Math.round(L*escala),alt=Math.round(A*escala);if(c.width!==w||c.height!==alt){c.width=w;c.height=alt;}
+  let r=null;try{r=Motor3D.desenha(mov,k,giro,mov.camera[1],w,alt,forca);}catch(e){console.warn(e);}
+  if(r)c.getContext("2d").drawImage(r.tela,r.x,r.y,w,alt,0,0,w,alt);
+  return!!r;
+}
+const _calmo=()=>!!window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+// `vivo` anima (com `controles`, dá para girar e pausar); sem ele é a imagem parada das listas.
+function Boneco({ex,vivo,controles,parado}){
+  const ref=useRef(null),giro=useRef(0),tempo=useRef(0),refaz=useRef(null);
+  const[semGl,setSemGl]=useState(false),[pausa,setPausa]=useState(_calmo),[dica,setDica]=useState(()=>!leJSON("boneco_girado",false));
+  const mov=MOVIMENTOS[ex.id];
+  useEffect(()=>{giro.current=0;tempo.current=0;},[ex.id]);
+  useEffect(()=>{
+    const c=ref.current;if(!c||!mov||semGl)return;
+    const anima=vivo&&!pausa&&!parado,capa=mov.capa==null?1:mov.capa;
+    let quadro=0,visivel=true,antes=0,lentos=0,escala=Math.min(2,window.devicePixelRatio||1);
+    // Tela cheia não precisa de nitidez de foto: limita os pontos desenhados
+    escala=Math.min(escala,Math.sqrt((vivo?360000:260000)/Math.max(1,c.clientWidth*c.clientHeight)));
+    const desenha=()=>{const k=vivo?Motor3D.fase(tempo.current):capa;if(!_pinta(c,mov,k,mov.camera[0]+giro.current,escala,vivo?null:1))setSemGl(true);};
+    const passo=t=>{
+      quadro=requestAnimationFrame(passo);
+      if(!visivel||document.hidden){antes=0;return;}
+      const d=antes?t-antes:33;if(d<30)return;antes=t;
+      // Aparelho lento: menos pontos em vez de movimento aos saltos
+      lentos=d>55&&d<400?lentos+1:0;if(lentos>4&&escala>.7){escala*=.8;lentos=0;}
+      tempo.current+=Math.min(d,100)/1000;desenha();
+    };
+    refaz.current=()=>{if(!anima)desenha();};
+    const tira=_naVez(()=>{desenha();if(anima)quadro=requestAnimationFrame(passo);});
+    const olho=window.IntersectionObserver&&new IntersectionObserver(l=>{visivel=l[l.length-1].isIntersecting;});if(olho)olho.observe(c);
+    const medida=window.ResizeObserver&&new ResizeObserver(()=>{if(c.width&&!anima&&Math.abs(c.clientWidth*escala-c.width)>1)desenha();});if(medida)medida.observe(c);
+    return()=>{tira();cancelAnimationFrame(quadro);if(olho)olho.disconnect();if(medida)medida.disconnect();};
+  },[ex.id,vivo,pausa,parado,semGl]);
+  if(!mov||semGl)return h(Foto,{ex,movimento:vivo});
+  const gira=d=>{giro.current+=d;if(refaz.current)refaz.current();if(dica){setDica(false);gravaJSON("boneco_girado",true);}};
+  const arrasta=e=>{
+    if(!controles)return;const c=e.currentTarget;let x=e.clientX;
+    const move=v=>{if(Math.abs(v.clientX-x)<1)return;gira((x-v.clientX)*.011);x=v.clientX;},solta=()=>{c.removeEventListener("pointermove",move);["pointerup","pointercancel"].forEach(n=>c.removeEventListener(n,solta));};
+    try{c.setPointerCapture(e.pointerId);}catch(_){}
+    c.addEventListener("pointermove",move);["pointerup","pointercancel"].forEach(n=>c.addEventListener(n,solta));
+  };
+  const tela=h("canvas",Object.assign({ref,className:"boneco"+(controles?" boneco--gira":"")},vivo&&controles
+    ?{role:"img","aria-label":"Demonstração em 3D de "+ex.n+". Use as setas para girar.",tabIndex:0,onPointerDown:arrasta,
+      onKeyDown:e=>{const d=({ArrowLeft:-.25,ArrowRight:.25})[e.key];if(d){e.preventDefault();gira(d);}}}
+    :{"aria-hidden":true}));
+  if(!controles)return tela;
+  return h(Fragment,null,tela,dica&&h("span",{className:"boneco__dica peq","aria-hidden":true},"Arraste para girar"),
+    h("button",{className:"btn-ic boneco__pausa","aria-label":pausa?"Tocar a demonstração":"Pausar a demonstração",onClick:()=>setPausa(!pausa)},h(Icone,{nome:pausa?"tocar":"pausa",t:20})));
+}
+// Fotos: só aparecem no aparelho que não consegue desenhar o boneco
 const _some=e=>{e.target.style.display="none";};
 function Foto({ex,movimento}){
   const url=EX_IMGS[ex.id];

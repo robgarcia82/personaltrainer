@@ -73,7 +73,7 @@ img{display:block}
 
 /* ── Seletor segmentado ── */
 .seg{display:flex;gap:4px;padding:4px;background:var(--card);border-radius:16px}
-.seg button{flex:1;min-width:0;min-height:44px;padding:6px 4px;border-radius:12px;text-align:center;font-size:14px;font-weight:600;color:var(--texto-2);white-space:nowrap;transition:background-color .15s ease,color .15s ease}
+.seg button{flex:1 1 auto;min-width:0;min-height:44px;padding:6px 4px;border-radius:12px;text-align:center;font-size:14px;font-weight:600;color:var(--texto-2);white-space:nowrap;transition:background-color .15s ease,color .15s ease}
 .seg button[aria-pressed=true]{background:var(--texto);color:#050505}
 
 /* ── Semana ── */
@@ -111,7 +111,7 @@ img{display:block}
 
 /* ── Treino do dia ── */
 .hoje-card{background:var(--card);border-radius:24px;overflow:hidden}
-.hoje-card__foto{position:relative;height:168px;background:var(--card-2)}
+.hoje-card__foto{position:relative;height:200px;background:var(--card-2)}
 .hoje-card__foto img{width:100%;height:100%;object-fit:cover;object-position:center 8%}
 .hoje-card__corpo{padding:18px}
 .hoje-card h1{margin:2px 0 4px}
@@ -121,8 +121,9 @@ img{display:block}
 .trilho{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 calc(var(--margem)*-1);padding:0 var(--margem);scroll-padding-left:var(--margem);scrollbar-width:none}
 .trilho::-webkit-scrollbar{display:none}
 .trilho>button{flex:0 0 148px;scroll-snap-align:start;background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
-.trilho img{width:100%;height:84px;object-fit:cover;object-position:center 8%;background:var(--card-2)}
-.trilho div{padding:12px}
+.trilho__capa{height:104px;background:var(--card-2)}
+.trilho img{width:100%;height:100%;object-fit:cover;object-position:center 8%}
+.trilho__capa+div{padding:12px}
 
 /* ── Painel ── */
 .dias28{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;width:132px;flex-shrink:0}
@@ -148,7 +149,7 @@ img{display:block}
 .ficha{display:flex;flex-direction:column;gap:10px}
 .ficha__item{background:var(--card);border-radius:20px;padding:14px}
 .ficha__abre{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:12px;border-radius:12px}
-.ficha__foto{width:56px;height:56px;border-radius:12px;overflow:hidden;background:var(--card-2);flex-shrink:0}
+.ficha__foto{width:72px;height:72px;border-radius:12px;overflow:hidden;background:var(--card-2);flex-shrink:0}
 .ficha__foto img{width:100%;height:100%;object-fit:cover}
 .progresso{height:6px;border-radius:3px;background:var(--card-2);overflow:hidden}
 .progresso i{display:block;height:100%;border-radius:3px;background:var(--lima);transition:width .3s ease}
@@ -160,6 +161,12 @@ img{display:block}
 /* ── Exercício ── */
 .foto-ex{position:relative;height:220px;border-radius:24px;overflow:hidden;background:var(--card);margin-bottom:18px}
 .foto-ex img,.foto-ex video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.boneco{display:block;width:100%;height:100%}
+.boneco--gira{touch-action:pan-y;cursor:grab}
+.boneco--gira:active{cursor:grabbing}
+.boneco--gira:focus-visible{outline-offset:-3px;border-radius:24px}
+.boneco__pausa{position:absolute;right:6px;bottom:6px;color:var(--texto-2)}
+.boneco__dica{position:absolute;left:16px;bottom:18px;color:var(--texto-2);pointer-events:none}
 .foto-ex .fim{opacity:0;animation:movimento 3.2s ease-in-out infinite}
 @keyframes movimento{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
 .alvo{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -182,7 +189,7 @@ img{display:block}
 .fluxo__in{position:relative;min-height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:calc(var(--topo) + 8px) var(--margem) calc(var(--base) + 20px)}
 .fluxo__centro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:24px 0}
 .gigante{font-size:clamp(104px,34vw,152px);letter-spacing:-.05em}
-.fundo-foto{position:fixed;inset:0;opacity:.28}
+.fundo-foto{position:fixed;inset:0;opacity:.45}
 .fundo-foto img,.fundo-foto video{width:100%;height:100%;object-fit:cover}
 .fundo-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,5,5,.5),rgba(5,5,5,.25) 45%,var(--fundo))}
 .btn--fim{min-height:88px;font-size:24px;border-radius:26px}
@@ -292,10 +299,10 @@ img{display:block}
   h1{font-size:40px}
   .hoje-card{display:grid;grid-template-columns:1fr 1fr}
   .hoje-card__foto{height:auto;min-height:260px}
-  .hoje-card__foto img{position:absolute;inset:0}
+  .hoje-card__foto img,.hoje-card__foto .boneco{position:absolute;inset:0}
   .hoje-card__corpo{padding:28px;align-self:center}
   .trilho>button{flex-basis:200px}
-  .trilho img{height:120px}
+  .trilho__capa{height:140px}
   .ficha{display:grid;grid-template-columns:1fr 1fr}
   .ex{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start}
   .ex__lado{position:sticky;top:var(--topo)}
