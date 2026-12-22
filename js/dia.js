@@ -1,5 +1,4 @@
 // O dia: aberto pelo calendário. O que foi feito, como foi e o que mudar.
-const MESES_LONGOS=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 function dataDe(chave){const[a,m,d]=chave.split("-").map(Number);return new Date(a,m-1,d);}
 
 function Dia({chave,log,agora,bloco,programa,encerrados}){
@@ -18,7 +17,6 @@ function Dia({chave,log,agora,bloco,programa,encerrados}){
       h("button",{className:"btn-ic","aria-label":"Semana anterior",onClick:()=>pula(-1)},h(Icone,{nome:"voltar",t:18})),
       h("button",{className:"btn-ic","aria-label":"Próxima semana",disabled:dias.some(d=>d.hoje||d.futuro),onClick:()=>pula(1)},h(Icone,{nome:"avancar",t:18}))),
     h(Semana,{dias,sel:chave,abre}),
-    h("p",{className:"sec",style:{marginBottom:4}},DIAS_LONGOS[(data.getDay()+6)%7]+", "+data.getDate()+" de "+MESES_LONGOS[data.getMonth()]),
     doDia.length
       ?doDia.map(t=>h(TreinoDoDia,{key:t.key,t,treinos,bloco,agora,ativo:ativo&&ativo.sessao===t.sessao?ativo:null}))
       :h(DiaVazio,{chave,hoje,treinos,agora,abre,rec:chave===hoje?recomendacao(programa,log,agora,null):null}));
