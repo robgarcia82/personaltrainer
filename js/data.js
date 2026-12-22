@@ -106,7 +106,7 @@ e:"Não usar peso pesado — o objetivo é ativação muscular, não força. A c
 b1:"3x15-20 | PSE 7-8",b2:"3x12-15 | PSE 8-9",b3:"3x12-15 | PSE 8-9",dl:"2x15-20 | PSE 5-6"},
 
 {id:17,n:"Elevação Frontal na Polia",m:"Deltóide anterior — tensão constante",f:"Ombro",eq:"mc1000",
-st:["Polia no ponto mais baixo. Fique de frente para a MC-1000.","Segure o cabo com uma mão — palma voltada para baixo. Pé contrário ligeiramente à frente para equilíbrio.","Levante o braço à frente em arco até a altura dos ombros — cotovelo levemente flexionado e fixo.","Pause 1s no topo com tensão no cabo.","Desça controlando em 2-3 segundos. Complete a série e troque o lado."],
+st:["Polia no ponto mais baixo. Fique de costas para a MC-1000, com o cabo passando ao lado da perna.","Segure o cabo com uma mão — palma voltada para baixo. Pé contrário ligeiramente à frente para equilíbrio.","Levante o braço à frente em arco até a altura dos ombros — cotovelo levemente flexionado e fixo.","Pause 1s no topo com tensão no cabo.","Desça controlando em 2-3 segundos. Complete a série e troque o lado."],
 t:"A polia mantém tensão desde o início do arco, onde o halter quase não pesa. Use menos peso que no halter.",
 e:"Não usar impulso do tronco. Não subir o braço acima dos ombros. Manter o cotovelo fixo durante todo o movimento.",
 b1:"3x12-15 | PSE 7-8",b2:"3x10-12 | PSE 8-9",b3:"3x10-12 | PSE 8-9",dl:"2x12-15 | PSE 5-6"},

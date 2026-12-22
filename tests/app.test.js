@@ -79,6 +79,39 @@ test("boneco 3D: todo exercício tem o seu, dentro do que o corpo alcança",()=>
   Object.keys(MOVIMENTOS).forEach(id=>assert.ok(EX.some(x=>x.id===+id),"boneco sem exercício: "+id));
   SESSIONS.forEach(s=>assert.ok(exerciciosDa(s.s).some(x=>x.id===s.capa),"capa fora da ficha: "+s.s));
 });
+test("boneco 3D: a execução respeita a técnica",()=>{
+  const ctx={console};vm.createContext(ctx);
+  vm.runInContext(["data","regras","boneco","movimentos"].map(f=>ler("js/"+f+".js")).join("\n")+"\nthis.A={EX,Motor3D,MOVIMENTOS}",ctx);
+  const{EX,Motor3D:{V,monta},MOVIMENTOS}=ctx.A;
+  const entre=(a,b)=>Math.acos(Math.max(-1,Math.min(1,V.p(V.n(a),V.n(b)))))*180/Math.PI;
+  // Ângulos por dentro da junta (180 = reta), do lado que trabalha
+  const mede=(id,k)=>{const M=monta(MOVIMENTOS[id],k),a=M.m[1],br=V.d(a.cotovelo,a.ombro),an=V.d(a.punho,a.cotovelo),co=V.d(a.joelho,a.quadril),ca=V.d(a.pe,a.joelho);
+    return{M,mao:a.mao,cotovelo:180-entre(br,an),braco:entre(br,V.m(M.B.u,-1)),vertical:entre(an,[0,1,0]),quadril:180-entre(co,V.m(M.A.u,-1)),joelho:180-entre(co,ca),tornozelo:180-entre(ca,V.d(a.ponta,a.pe))};};
+  const passos=[0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1],nome=id=>EX.find(x=>x.id===id).n;
+  const faixa=(ids,ks,junta,min,max)=>ids.forEach(id=>ks.forEach(k=>{const v=mede(id,k)[junta];assert.ok(v>=min&&v<=max,nome(id)+" em "+k+": "+junta+" a "+Math.round(v)+"°, esperado de "+min+" a "+max);}));
+  const fixo=(ids,junta)=>ids.forEach(id=>{const v=passos.map(k=>mede(id,k)[junta]);assert.ok(Math.max(...v)-Math.min(...v)<4,nome(id)+": "+junta+" deveria ficar parado");});
+  faixa([7,8,9,16,24,25,26,76,77,84,85],[0],"cotovelo",150,178);           // puxar começa de braço esticado
+  faixa([19,20,21,23,44],passos,"cotovelo",145,178);                       // braço só segura o peso
+  faixa([1,2,4,13,14,82,83,88],[1],"cotovelo",145,170);                    // empurrar termina quase esticado, sem travar
+  faixa([1,2,13,82],passos,"vertical",0,25);                               // peso em cima do cotovelo
+  faixa([1,2,82],[0],"braco",40,70);                                       // cotovelo nem colado nem a 90° do tronco
+  faixa([4],[0],"cotovelo",85,100);                                        // paralelas: não descer além de 90°
+  fixo([3,10,15,17,18,51,54,86,87],"cotovelo");                            // crucifixos, elevações e pullover: só o ombro gira
+  faixa([3,10,15,17,18,51,54,86,87],[0],"cotovelo",140,175);
+  fixo([5,6,11,12,52,53],"braco");                                         // roscas e tríceps: só o cotovelo gira
+  faixa([10],[1],"braco",0,35);                                            // mãos chegam às coxas
+  faixa([22,36],[1],"quadril",165,180);faixa([78],passos,"quadril",165,180); // corpo reto, sem hiperestender a lombar
+  faixa([23,90],passos,"joelho",165,178);                                  // panturrilha: joelho quase esticado
+  faixa([79],[0],"quadril",45,75);                                         // leg press: quadril não desencosta
+  faixa([19,27,44,89],[0],"joelho",55,95);faixa([27,44,89],[1],"joelho",155,178);
+  EX.forEach(x=>{
+    passos.forEach(k=>{const v=mede(x.id,k);assert.ok(v.tornozelo>60&&v.tornozelo<168,x.n+" em "+k+": tornozelo a "+Math.round(v.tornozelo)+"°");});
+    // A carga puxa sempre contra a subida: halter e barra para baixo, cabo na direção da polia
+    passos.slice(1).forEach((k,i)=>{const a=mede(x.id,passos[i]),d=V.d(mede(x.id,k).mao,a.mao);if(Math.hypot(...d)<.004)return;
+      const cabo=a.M.barras.filter(b=>b.fora&&b[2]<.0065).pop(),f=cabo?V.d(cabo[1],a.mao):["halter","barra"].includes(x.eq)?[0,-1,0]:null;
+      if(f)assert.ok(V.p(V.n(d),V.n(f))<0,x.n+" em "+k+": a carga ajuda em vez de resistir");});
+  });
+});
 test("os scripts convivem no mesmo escopo, sem nome repetido",()=>{
   const l=[...ler("index.html").matchAll(/js\/(\w+)\.js/g)].map(m=>ler("js/"+m[1]+".js"));
   assert.doesNotThrow(()=>new vm.Script(l.join("\n")));
