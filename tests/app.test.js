@@ -112,6 +112,12 @@ test("boneco 3D: a execução respeita a técnica",()=>{
       if(f)assert.ok(V.p(V.n(d),V.n(f))<0,x.n+" em "+k+": a carga ajuda em vez de resistir");});
   });
 });
+test("card inteiro tocável: o alvo não encolhe durante o toque",()=>{
+  const css=ler("css/app.css"),usa=["home","dia","coach","treino","conversa"].map(f=>ler("js/"+f+".js")).join("");
+  assert.match(css,/\.toca \.toca__alvo:active\{[^}]*transform:none/);// sem isto o clique se perde: o .btn encolhe e a área vai junto
+  assert.ok((usa.match(/[" ]toca["\s]/g)||[]).length>=6);
+  assert.doesNotMatch(usa,/h\("(div|section)",\{className:"hoje-card"\}/);
+});
 test("os scripts convivem no mesmo escopo, sem nome repetido",()=>{
   const l=[...ler("index.html").matchAll(/js\/(\w+)\.js/g)].map(m=>ler("js/"+m[1]+".js"));
   assert.doesNotThrow(()=>new vm.Script(l.join("\n")));

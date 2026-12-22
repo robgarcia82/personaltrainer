@@ -60,6 +60,15 @@ img{display:block}
 .entre{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .cresce{flex:1;min-width:0}
 .card{background:var(--card);border-radius:20px;padding:18px}
+/* Card inteiro tocável: o botão principal (.toca__alvo) cobre o card todo e os outros botões ficam por
+   cima. O alvo não pode ter transform nem position, senão a área do toque encolhe no meio do toque. */
+.toca{position:relative;cursor:pointer;transition:transform .12s ease}
+.toca .toca__alvo,.toca .toca__alvo:active{position:static;transform:none}
+.toca__alvo::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.toca button:not(.toca__alvo){position:relative;z-index:1}
+.toca:has(.toca__alvo:active),button.card:active,.trilho>button:active{transform:scale(.985)}
+button.card{width:100%;transition:transform .12s ease}
+.lista>.toca:has(.toca__alvo:active),.lista>button:active{transform:none;background:var(--card-2)}
 
 /* ── Botões ── */
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:12px 20px;border-radius:16px;font-weight:600;font-size:16px;text-align:center;background:var(--card-2);transition:transform .12s ease,background-color .12s ease}

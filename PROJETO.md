@@ -104,6 +104,10 @@ Todo exercício é demonstrado por um boneco 3D desenhado na hora (WebGL, sem bi
 5. Rode os testes (alcance, chão, saltos) e olhe o resultado em `tests/bonecos.html#ID`, com quatro ângulos. Compare cada ângulo com o passo a passo do exercício.
 6. Inclua o id nas faixas do teste "a execução respeita a técnica" (cotovelo, quadril, joelho, o que fica parado). Nos de halter, barra e polia ele também confere se a carga puxa contra a subida. O teste só conhece as regras escritas nele: não substitui olhar o movimento.
 
+## Cards
+
+Card que leva a algum lugar é tocável por inteiro, não só no botão. Sem outro botão dentro, use `h("button",{className:"card"})`. Com outros botões dentro, ponha `toca` no card e `toca__alvo` no botão principal. Ficam só no botão os cards que mudam a ficha ou o plano (trocar exercício, mudar de bloco) e os avisos com mais de uma opção.
+
 ## Conta e sincronização
 
 - O aparelho é onde se grava; a nuvem concilia (`conciliar`, em `js/sync.js`). Mudança ainda não

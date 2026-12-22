@@ -127,9 +127,9 @@ function Conversa(p){
   useEffect(()=>{if(alvo&&campo.current){campo.current.focus();campo.current.setSelectionRange(texto.length,texto.length);}},[]);
   useEffect(()=>{if((msgs.length||pensando)&&fim.current)fim.current.scrollIntoView({block:"end",behavior:_calmo()||!chegou.current?"auto":"smooth"});chegou.current=true;},[msgs.length,pensando,erro]);
   const conta=getConta();
-  if(!conta||conta.expirada)return h("div",{className:"card"},h("h3",null,"Entre para conversar com o Coach"),
+  if(!conta||conta.expirada)return h("div",{className:"card toca"},h("h3",null,"Entre para conversar com o Coach"),
     h("p",{className:"sec",style:{margin:"6px 0 16px"}},"Ele responde dúvidas de treino e troca exercícios quando falta um aparelho."),
-    h("button",{className:"btn",onClick:()=>{ir(["treino"],true);abreEntrada();entrarComGoogle().catch(e=>toast(e.message,"erro"));}},"Entrar com Google"));
+    h("button",{className:"btn toca__alvo",onClick:()=>{ir(["treino"],true);abreEntrada();entrarComGoogle().catch(e=>toast(e.message,"erro"));}},"Entrar com Google"));
   const manda=t=>{t=t.trim();if(!t||pensando)return;setTexto("");mandaAoCoach(t,dados);};
   const apaga=async()=>{if(await confirmar({titulo:"Apagar a conversa?",texto:"As trocas que você já fez continuam valendo.",acao:"Apagar conversa",perigo:true}))limpaConversa();};
   return h("section",{className:"papo","aria-label":"Conversa com o Coach"},
