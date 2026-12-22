@@ -124,6 +124,7 @@ function exerciciosDa(sessao){
 }
 const EM_USO=new Set(Object.keys(FICHAS).reduce((a,s)=>a.concat(FICHAS[s].map(i=>[].concat(i)[0])),[]));
 function sessaoInfo(s){return SESSIONS.find(x=>x.s===s)||{s:s,sub:s};}
+function capaDa(s){return EX.find(x=>x.id===sessaoInfo(s).capa)||exerciciosDa(s)[0];}
 function tituloSessao(s){const i=sessaoInfo(s);return String(i.sub||i.s).split(" · ").pop().replace(/^./,c=>c.toUpperCase());}
 function seriesHoje(ex,sessao,log,agora){
   const k=diaKey(agora),id=trackId(ex);

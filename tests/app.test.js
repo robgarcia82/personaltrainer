@@ -57,6 +57,32 @@ test("dados: ids únicos, imagens, prescrições e movimentos ligados à base",(
   Object.values(PROGRAMS).forEach(p=>p.sessions.forEach(s=>{assert.ok(SESSIONS.find(x=>x.s===s));
     const l=exerciciosDa(s);assert.ok(l.length);l.forEach(x=>assert.ok(x&&x.n,s));assert.equal(new Set(l.map(trackId)).size,l.length,"movimento repetido em "+s);}));
 });
+test("boneco 3D: todo exercício tem o seu, dentro do que o corpo alcança",()=>{
+  const ctx={console};vm.createContext(ctx);
+  vm.runInContext(["data","regras","boneco","movimentos"].map(f=>ler("js/"+f+".js")).join("\n")+"\nthis.A={EX,SESSIONS,Motor3D,MOVIMENTOS,exerciciosDa}",ctx);
+  const{EX,SESSIONS,Motor3D,MOVIMENTOS,exerciciosDa}=ctx.A,N=Motor3D.N;
+  EX.forEach(x=>{
+    const m=MOVIMENTOS[x.id];assert.ok(m,"Falta o boneco 3D de "+x.id+" "+x.n+": crie em js/movimentos.js (PROJETO.md explica como)");
+    assert.ok(m.camera.length===2&&m.musculos.length&&m.musculos.every(n=>Motor3D.MUSCULOS[n]),x.n);
+    let antes=null,andou=0;
+    for(let i=0;i<=20;i++){
+      const r=Motor3D.monta(m,i/20),onde=x.n+" em "+i/20;
+      assert.ok(r.falta<.002,"mão ou pé fora do alcance: "+onde);
+      assert.ok(r.barras.length<=N.barra&&r.caixas.length<=N.caixa&&r.musc.length<=N.musc,"peças demais: "+onde);
+      const p=[...r.cap,...r.dedos].flatMap(c=>[[...c[0],c[2]],[...c[1],c[3]]]).concat([[...r.cab,.1]]);
+      p.forEach(q=>{assert.ok(q.every(Number.isFinite),onde);assert.ok(q[1]-q[3]>-.02,"atravessa o chão: "+onde);});
+      if(antes)p.forEach((q,j)=>{const d=Math.hypot(q[0]-antes[j][0],q[1]-antes[j][1],q[2]-antes[j][2]);assert.ok(d<.13,"salto: "+onde);andou=Math.max(andou,d);});
+      antes=p;
+    }
+    assert.ok(andou>.005,"parado: "+x.n);
+  });
+  Object.keys(MOVIMENTOS).forEach(id=>assert.ok(EX.some(x=>x.id===+id),"boneco sem exercício: "+id));
+  SESSIONS.forEach(s=>assert.ok(exerciciosDa(s.s).some(x=>x.id===s.capa),"capa fora da ficha: "+s.s));
+});
+test("os scripts convivem no mesmo escopo, sem nome repetido",()=>{
+  const l=[...ler("index.html").matchAll(/js\/(\w+)\.js/g)].map(m=>ler("js/"+m[1]+".js"));
+  assert.doesNotThrow(()=>new vm.Script(l.join("\n")));
+});
 test("cópias antigas apontam para movimentos que existem e nenhum id foi reaproveitado",()=>{
   const{EX,CLONE_TO_BASE}=abre(),ids=new Set(EX.map(x=>x.id));
   assert.equal(Object.keys(CLONE_TO_BASE).length,41);
