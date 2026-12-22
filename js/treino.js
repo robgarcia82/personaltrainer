@@ -48,6 +48,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
   const hist=useMemo(()=>historicoMovimento(trackId(ex),log),[ex.id,log]);
   const n=linha.feitas.length+1;
   useTelaAcesa(true);
+  useLayoutEffect(()=>{if(etapa)montaTela(document.querySelector(".fluxo__in"),"entra");},[etapa]);
   useEffect(()=>{_travaRota=etapa;return()=>{_travaRota=null;};},[etapa]);
   const vai=id=>ir(["treino",sessao,String(id)],true);
   // Depois deste: o próximo aberto da ficha, dando a volta (cobre exercício pulado)
@@ -119,7 +120,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
 function Contagem({ex,sug,alvoReps,pronto,cancela}){
   const[c,setC]=useState(3);
   useEffect(()=>{const id=setTimeout(()=>{vibra(60);if(c===1)pronto();else setC(c-1);},1000);return()=>clearTimeout(id);},[c]);
-  return h("div",{className:"fluxo__in entra"},
+  return h("div",{className:"fluxo__in"},
     h("div",{className:"fluxo__centro"},
       h("p",{className:"sec"},"Prepare-se"),
       h("div",{className:"num gigante",role:"timer"},c),
@@ -131,19 +132,19 @@ function EmSerie({ex,n,planejadas,sug,alvoReps,terminou}){
   const ini=useRef(Date.now()),[s,setS]=useState(0);
   // Conta pelo relógio, não por ticks: bloquear a tela não atrasa o tempo
   useEffect(()=>{const id=setInterval(()=>setS((Date.now()-ini.current)/1000),250);return()=>clearInterval(id);},[]);
-  return h("div",{className:"fluxo__in entra"},
-    h("div",{className:"fundo-foto"},h(Boneco,{ex,vivo:true})),
-    h("div",{style:{position:"relative"}},h("h1",null,ex.n),h("p",{className:"sec",style:{marginTop:6}},n<=planejadas?"Série "+n+" de "+planejadas:"Série extra")),
-    h("div",{className:"fluxo__centro",style:{position:"relative"}},
+  return h("div",{className:"fluxo__in"},
+    h("div",null,h("h1",null,ex.n),h("p",{className:"sec",style:{marginTop:6}},n<=planejadas?"Série "+n+" de "+planejadas:"Série extra")),
+    h("div",{className:"serie__boneco"},h(Boneco,{ex,vivo:true})),
+    h("div",{className:"serie__tempo"},
       h("div",{className:"num gigante",role:"timer"},fmtRelogio(s)),
       h("p",{style:{fontSize:20,fontWeight:600}},(sug.carga>0?fmtKg(sug.carga)+" × ":"")+alvoReps),
       sug.pMin>0&&h("p",{className:"sec"},"PSE "+faixa(sug.pMin,sug.pMax))),
-    h("button",{className:"btn btn--acao btn--fim",style:{position:"relative"},onClick:()=>terminou(Math.round((Date.now()-ini.current)/1000))},"Terminei a série"));
+    h("button",{className:"btn btn--acao btn--fim",onClick:()=>terminou(Math.round((Date.now()-ini.current)/1000))},"Terminei a série"));
 }
 function Registro({ex,n,dur,sug,ultima,salva,descarta}){
   const[v,setV]=useState({carga:sug.carga||0,reps:(ultima&&Number(ultima.reps))||sug.rMin||8,pse:null});
   const sai=async()=>{if(await confirmar({titulo:"Descartar a série?",texto:"Ela não será salva no histórico.",acao:"Descartar série",perigo:true}))descarta();};
-  return h("div",{className:"fluxo__in entra"},
+  return h("div",{className:"fluxo__in"},
     h("h1",null,"Como foi a série "+n+"?"),
     h("p",{className:"sec",style:{margin:"6px 0 16px"}},ex.n+(dur?", "+fmtRelogio(dur):"")),
     h(CamposSerie,{v,mudar:p=>setV(a=>Object.assign({},a,p)),alvo:[sug.pMin,sug.pMax]}),
@@ -165,7 +166,7 @@ function Descanso({segundos,linha,depois,sug,alvoReps,seguir,fechar}){
   },[acabou]);
   const mais=s=>{const agr=Date.now(),b=Math.max(fim,agr);tocou.current=false;setFim(b+s*1000);setTotal(t=>acabou?s:t+s);setAgora(agr);};
   const mesma=!linha.completo,ex=mesma?linha.ex:depois&&depois.ex,C=2*Math.PI*46;
-  return h("div",{className:"fluxo__in entra"},
+  return h("div",{className:"fluxo__in"},
     h("div",{className:"topo",style:{marginBottom:0}},h("span",{className:"cresce"}),h("button",{className:"btn-ic","aria-label":"Fechar descanso",onClick:fechar},h(Icone,{nome:"fechar"}))),
     h("div",{className:"fluxo__centro"},
       h("div",{className:"anel"+(acabou?" acabou":"")},

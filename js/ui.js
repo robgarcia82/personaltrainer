@@ -1,5 +1,5 @@
 // Peças de interface compartilhadas: rota, log reativo, folha, avisos, campos.
-const h=React.createElement,{useState,useEffect,useRef,useMemo,useCallback,Fragment}=React;
+const h=React.createElement,{useState,useEffect,useLayoutEffect,useRef,useMemo,useCallback,Fragment}=React;
 
 // ── Ícones (traço 2px, 24x24) ─────────────────────────────────────
 const TRACOS={
@@ -38,6 +38,26 @@ function useRota(){
   const[r,setR]=useState(rotaAtual);
   useEffect(()=>{const f=()=>setR(rotaAtual());window.addEventListener("guia:rota",f);return()=>window.removeEventListener("guia:rota",f);},[]);
   return r;
+}
+
+// ── Montagem da tela ──────────────────────────────────────────────
+// Os blocos visíveis chegam um depois do outro, em menos de meio segundo. A animação roda por
+// cima da tela pronta: tudo já pode ser tocado, e nada fica escondido se ela não rodar.
+const _ABRE=".ficha,.ex,.ex>*,.papo,.papo__inicio,.pilha,.bloco,.fluxo__centro";
+function _blocos(el){return[...el.children].flatMap(f=>f.matches(_ABRE)&&!f.matches(".card")?_blocos(f):[f]);}
+function montaTela(tela,sentido){
+  if(!tela||!tela.animate||_calmo())return;
+  const volta=sentido==="volta",x=sentido==="dir"?28:sentido==="esq"?-28:0,y=x||volta?0:18;
+  const base=getComputedStyle(tela).getPropertyValue("--curva").trim()||"ease-out",alto=innerHeight;
+  const chega=(e,de,atraso,dura)=>{try{e.animate([Object.assign({offset:0},de)],{duration:dura,delay:atraso,easing:base,fill:"backwards"});}catch(_){}};
+  let n=0;
+  _blocos(tela).slice(sentido==="aba"?2:0).forEach(e=>{
+    if(e.matches(".rodape,.papo__campo"))return chega(e,{opacity:0,transform:"translateY(28px)"},volta?0:90,240);
+    if(e.matches(".veu,.papo__fim"))return;
+    const r=e.getBoundingClientRect();if(r.top>alto||!r.height)return;
+    if(volta)return chega(e,{opacity:0},0,160);
+    chega(e,{opacity:0,transform:"translate("+x+"px,"+y+"px)"},Math.min(n++,8)*26,260);
+  });
 }
 
 // ── Estado compartilhado ──────────────────────────────────────────

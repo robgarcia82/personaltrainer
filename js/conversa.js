@@ -120,12 +120,12 @@ function Conversa(p){
   const{log,agora,bloco,programa,encerrados,sobre}=p,[,muda]=useState(0);
   useEffect(()=>{const f=()=>muda(x=>x+1);window.addEventListener("guia:papo",f);return()=>window.removeEventListener("guia:papo",f);},[]);
   const alvo=sobre&&EX.find(x=>String(x.id)===sobre);
-  const[texto,setTexto]=useState(alvo?"Quero trocar "+alvo.n+". Aqui tem ":""),campo=useRef(null),fim=useRef(null);
+  const[texto,setTexto]=useState(alvo?"Quero trocar "+alvo.n+". Aqui tem ":""),campo=useRef(null),fim=useRef(null),chegou=useRef(false);
   const msgs=_papoMsgs(),{pensando,erro}=_papo,dados={programa,bloco,encerrados};
   const ajusta=()=>{const c=campo.current;if(c){c.style.height="auto";c.style.height=Math.min(140,c.scrollHeight)+"px";}};
   useEffect(ajusta,[texto]);
   useEffect(()=>{if(alvo&&campo.current){campo.current.focus();campo.current.setSelectionRange(texto.length,texto.length);}},[]);
-  useEffect(()=>{if((msgs.length||pensando)&&fim.current)fim.current.scrollIntoView({block:"end",behavior:_calmo()?"auto":"smooth"});},[msgs.length,pensando,erro]);
+  useEffect(()=>{if((msgs.length||pensando)&&fim.current)fim.current.scrollIntoView({block:"end",behavior:_calmo()||!chegou.current?"auto":"smooth"});chegou.current=true;},[msgs.length,pensando,erro]);
   const conta=getConta();
   if(!conta||conta.expirada)return h("div",{className:"card"},h("h3",null,"Entre para conversar com o Coach"),
     h("p",{className:"sec",style:{margin:"6px 0 16px"}},"Ele responde dúvidas de treino e troca exercícios quando falta um aparelho."),
