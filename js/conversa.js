@@ -4,6 +4,7 @@ const CONVERSA_KEY="coach_conversa";
 const CASA="Polia MC-1000 regulável com barra fixa, paralelas, apoio de joelhos e de pés; halteres de 2,5 a 24 kg; banco regulável; sandbags de 10 e 20 kg. Sem extensora, flexora nem barra com anilhas.";
 const EQUIPAMENTO={mc1000:"Polia MC-1000",halter:"Halteres",sandbag:"Sandbag",corporal:"Peso do corpo",maquina:"Máquina de academia",barra:"Barra"};
 // Fora da MC-1000, polia, barra fixa e paralelas são iguais às de qualquer academia
+const soNaAcademia=ex=>ex.eq==="maquina"||ex.eq==="barra";
 const equipamentoGeral=ex=>ex.eq==="mc1000"?"polia, barra fixa ou paralelas":(EQUIPAMENTO[ex.eq]||"").toLowerCase();
 
 function contextoDoCoach({programa,bloco,log,encerrados,agora}){
@@ -11,16 +12,17 @@ function contextoDoCoach({programa,bloco,log,encerrados,agora}){
   const nome=id=>(EX.find(x=>x.id===id)||{}).n;
   diz("Hoje: "+new Date(agora).toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+".");
   diz("Objetivo: hipertrofia, com prioridade para os dorsais.");
+  diz("Onde treina: em casa, salvo quando disser que está em outro lugar.");
   diz("Equipamento de casa: "+CASA);
   diz("Programa: "+PROGRAMS[programa].label+". Bloco: "+BLOCO_NOME[bloco]+" ("+BLOCO_CURTO[bloco]+"), semana "+Math.max(1,semanasNoBloco(log,bloco,agora))+" de "+BLOCO_SEMANAS[bloco]+".");
   diz(ativo?"Treino em andamento: "+ativo.sessao+", "+ativo.feitas+" de "+ativo.total+" séries feitas.":"Próximo treino: "+r.sessao+(r.status==="descanso"?" (hoje é descanso no ciclo)":r.status==="feito"?" (o de hoje, "+r.feito+", já foi feito)":"")+".");
   diz("\nFichas do programa (id, exercício, séries × repetições e PSE no bloco atual):");
   PROGRAMS[programa].sessions.forEach(s=>{
-    diz(s+", "+sessaoInfo(s).sub+":");
+    diz("Ficha \""+s+"\" ("+sessaoInfo(s).sub+"):");
     fichaDoDia(s,log,agora).forEach(x=>{const p=fmtPrescricao(x,bloco);diz("  "+x.id+" "+x.n+", "+p.series+(p.pse?", "+p.pse:"")+(x.trocaDe?" (no lugar de "+nome(x.trocaDe)+")":""));});
   });
-  diz("\nCatálogo para trocas (id, exercício, músculo, equipamento):");
-  EX.forEach(x=>diz("  "+x.id+" "+x.n+", "+x.m.replace(/ — /g,", ")+", "+equipamentoGeral(x)));
+  diz("\nCatálogo para trocas (id, exercício, músculo, equipamento, onde dá para fazer):");
+  EX.forEach(x=>diz("  "+x.id+" "+x.n+", "+x.m.replace(/ — /g,", ")+", "+equipamentoGeral(x)+(soNaAcademia(x)?", só em academia":", em casa ou academia")));
   const mov=listaMovimentos(log);
   diz(mov.length?"\nÚltima vez de cada exercício:":"\nAinda não há nenhum treino registrado.");
   mov.slice(0,40).forEach(m=>{const d=m.h.dias[0],pse=media(d.series.map(e=>Number(e.pse)||0).filter(Boolean));
@@ -29,11 +31,16 @@ function contextoDoCoach({programa,bloco,log,encerrados,agora}){
   if(tr.length){diz("\nÚltimos treinos:");tr.forEach(t=>diz("  "+fmtDia(t.fim)+", "+t.sessao+", "+plural(t.series.length,"série","séries")+(t.minutos?", "+t.minutos+" min":"")+(t.pse?", PSE "+fmtNum(t.pse):"")));}
   return l.join("\n");
 }
+// O Coach às vezes escreve o nome da ficha com o subtítulo junto
+function fichaCitada(nome){
+  const n=String(nome||"").replace(/"/g,"").trim();
+  return FICHAS[n]?n:Object.keys(FICHAS).filter(s=>n.startsWith(s)&&!/[\wÀ-ÿ]/.test(n.charAt(s.length))).sort((a,b)=>b.length-a.length)[0];
+}
 // Só vira botão a proposta que o app consegue cumprir
 function trocasValidas(l,log,agora,bloco,encerrados){
   const vistos={};
-  return(Array.isArray(l)?l:[]).filter(t=>{
-    if(!t||!FICHAS[t.sessao])return false;
+  return(Array.isArray(l)?l:[]).map(t=>t&&Object.assign({},t,{sessao:fichaCitada(t.sessao)})).filter(t=>{
+    if(!t||!t.sessao)return false;
     const de=vistos[t.sessao+"|"+t.de],para=vistos[t.sessao+"|"+t.para];
     if(de||para||recusaTroca(t.sessao,t.de,t.para,log,agora,bloco,encerrados))return false;
     return vistos[t.sessao+"|"+t.de]=vistos[t.sessao+"|"+t.para]=true;
@@ -89,7 +96,8 @@ async function mandaAoCoach(texto,dados){
   try{
     const agora=Date.now(),r=await perguntaAoCoach(falasParaEnviar(msgs),contextoDoCoach(Object.assign({},dados,{log:getWorkoutLog(),agora})));
     if(vez!==_papo.vez)return;// apagou a conversa enquanto esperava
-    _papoMuda({pensando:false,msgs:msgs.concat({p:"coach",t:r.resposta,ts:Date.now(),trocas:trocasValidas(r.trocas,getWorkoutLog(),agora,dados.bloco,dados.encerrados)})});
+    const trocas=trocasValidas(r.trocas,getWorkoutLog(),agora,dados.bloco,dados.encerrados);
+    _papoMuda({pensando:false,msgs:msgs.concat({p:"coach",t:r.resposta,ts:Date.now(),trocas,barradas:(r.trocas||[]).length-trocas.length})});
   }catch(e){if(vez===_papo.vez)_papoMuda({pensando:false,erro:e.message});}
 }
 
@@ -128,7 +136,8 @@ function Conversa(p){
     msgs.length?h("div",{className:"papo__falas",role:"log","aria-live":"polite"},
         h("button",{className:"btn btn--texto papo__apaga",onClick:apaga},"Apagar conversa"),
         msgs.map((m,i)=>h("div",{key:m.ts+m.p,className:"fala fala--"+m.p},h("p",null,m.t),
-          (m.trocas||[]).map(t=>h(CartaoTroca,{key:t.sessao+t.de,t,log,agora:Math.max(agora,m.ts),bloco,encerrados,atual:i===msgs.length-1})))),
+          (m.trocas||[]).map(t=>h(CartaoTroca,{key:t.sessao+t.de,t,log,agora:Math.max(agora,m.ts),bloco,encerrados,atual:i===msgs.length-1})),
+          m.barradas>0&&h("p",{className:"peq ter",style:{marginTop:10}},m.barradas===1?"Uma troca sugerida não cabe na sua ficha agora. Peça outra opção.":m.barradas+" trocas sugeridas não cabem na sua ficha agora. Peça outras opções."))),
         pensando&&h("div",{className:"fala fala--coach"},h("p",{className:"sec pensa"},"Pensando")),
         erro&&h("div",{className:"fala fala--erro"},h("p",null,ERROS_COACH[erro]||ERROS_COACH.falhou),h("button",{className:"btn",style:{marginTop:10,minHeight:44},onClick:()=>mandaAoCoach("",dados)},"Tentar de novo")))
       :h("div",{className:"papo__inicio"},h("h2",null,"Pergunte sobre o seu treino"),
