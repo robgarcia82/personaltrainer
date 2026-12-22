@@ -1,5 +1,5 @@
 /* Guia Treino
-   Regra da cor: lima é ação e série feita. Nada mais usa lima.
+   Regra da cor: lima é ação, série feita e a aba aberta no menu. Nada mais usa lima.
    Exceção: a escada da Entrada, que é uma ficha de séries feitas. */
 :root{
   --fundo:#050505;
@@ -256,7 +256,7 @@ img{display:block}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;padding-bottom:var(--base);background:rgba(18,18,18,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .nav button{flex:1;max-width:160px;height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600;color:var(--texto-3)}
 .nav button{transition:color .15s ease}
-.nav button[aria-current=page]{color:var(--texto)}
+.nav button[aria-current=page]{color:var(--lima)}
 .nav button[aria-current=page] svg{animation:pula .3s var(--curva)}
 @keyframes pula{35%{transform:translateY(-4px) scale(1.12)}}
 
