@@ -39,8 +39,8 @@ sem nuvem configurada, para dar para trabalhar nela.
 
 ## Regras que não podem quebrar
 
-- **O histórico é do movimento, não do programa.** Um exercício repetido em outro programa
-  tem `baseId`; `trackId(ex)` devolve o id que vai para o histórico. Nunca reutilize um id.
+- **O histórico é do movimento, não do programa.** `EX` é o catálogo de movimentos e `FICHAS` diz
+  quais entram em cada treino. Nunca reutilize um id, nem os antigos listados em `CLONE_TO_BASE`.
 - **Formato da série salva** (`workout_log`): `id, ts, date, session, exerciseId, exerciseName,
   duration, reps, pse, carga, block, setNumber, restSeconds`.
 - **Nada de chave secreta no frontend.** Só a chave anon do Supabase, com RLS.
@@ -54,6 +54,28 @@ sem nuvem configurada, para dar para trabalhar nela.
 - **Carga sugerida:** na primeira série do dia, usa a média do treino anterior; depois, a série
   que acabou de sair. Sobe, mantém ou reduz conforme repetições e PSE do bloco, e alivia
   depois de uma pausa longa.
+
+## Como as fichas foram montadas
+
+Revisão de dezembro de 2026. Objetivo: hipertrofia, com prioridade para os dorsais.
+
+**Equipamento:** MC-1000 (polia ajustável, barra fixa, paralelas), halteres até 24 kg, banco
+regulável, sandbag de 10 e 20 kg. Não há extensora nem flexora.
+
+| Critério | Aplicação | Fonte |
+|---|---|---|
+| Mais séries semanais, mais crescimento, com retorno decrescente | 18 séries de dorsais por ciclo (eram 12) | [Pelland](https://sportrxiv.org/index.php/server/preprint/view/460), [ACSM 2026](https://acsm.org/resistance-training-guidelines-update-2026/) |
+| Acima de umas 11 séries por músculo no mesmo treino, o ganho extra fica difícil de detectar | Dorsais divididos em 2 ou 3 treinos | [Remmert, preprint](https://sportrxiv.org/index.php/server/preprint/view/537) |
+| Perto da falha cresce mais; 1 ou 2 repetições na reserva já bastam | PSE 7-8 no Bloco 1 e 8-9 nos Blocos 2 e 3 | [Robinson](https://link.springer.com/article/10.1007/s40279-024-02006-3), [Refalo](https://pubmed.ncbi.nlm.nih.gov/38393985/) |
+| Cargas leves e pesadas crescem parecido, se o esforço for alto | Repetições mais altas onde 24 kg é pouco | [Lopez](https://pubmed.ncbi.nlm.nih.gov/33433148/), [Currier](https://pmc.ncbi.nlm.nih.gov/articles/PMC10579494/) |
+| O alongamento importa | Volta completa e lenta | [Wolf](https://peerj.com/articles/18904) |
+| Tríceps cresce mais com o braço acima da cabeça | Tríceps Overhead no lugar do Francês | [Maeo](https://pubmed.ncbi.nlm.nih.gov/35819335/) |
+| Panturrilha cresce mais em pé | Mantida em pé | [Kinoshita](https://www.frontiersin.org/articles/10.3389/fphys.2023.1272106/full) |
+| Descansar mais de 60 s ajuda um pouco | 90 s como padrão | [Singer](https://pubmed.ncbi.nlm.nih.gov/39205815/) |
+
+**Limites:** a largura da pegada na puxada muda pouco a ativação dos dorsais
+([Buonsenso](https://www.mdpi.com/2411-5142/10/3/345)). Não há estudo de crescimento que mostre a
+puxada unilateral como superior: ela entrou por variar o estímulo e trabalhar um lado por vez.
 
 ## Conta e sincronização
 

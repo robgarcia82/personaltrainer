@@ -81,7 +81,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
       h("div",null,h(Slots,{feitas:linha.feitas,anteriores:antes,planejadas:linha.planejadas,grande:true,editar:setEditando,novaId}),
       h("section",{className:"card",style:{marginTop:12}},
         h("p",{className:"peq sec",style:{marginBottom:8}},linha.completo?"Séries do plano feitas. Se quiser uma a mais":"Tente na série "+n),
-        h("div",{className:"alvo"},sug.carga>0&&h("div",{className:"num"},fmtKg(sug.carga)),h("span",null,(sug.carga>0?"× ":"")+alvoReps+(parseBloco(ex[bloco])&&parseBloco(ex[bloco]).porPerna?" por perna":"")),pr.pse&&h("span",{className:"sec"},pr.pse)),
+        h("div",{className:"alvo"},sug.carga>0&&h("div",{className:"num"},fmtKg(sug.carga)),h("span",null,(sug.carga>0?"× ":"")+alvoReps+((parseBloco(ex[bloco])||{}).cada||"")),pr.pse&&h("span",{className:"sec"},pr.pse)),
         h("p",{className:"sec",style:{marginTop:10}},sug.motivo)),
       antes.length>0&&h("button",{className:"card entre",style:{marginTop:12,width:"100%"},onClick:()=>ir(["coach","movimento",String(trackId(ex))])},
         h("div",{className:"cresce"},h("p",{className:"peq sec"},"Última vez, "+haQuanto(antes[0].ts,relogio)),

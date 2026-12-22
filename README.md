@@ -10,8 +10,8 @@ App de treino personalizado para home gym.
 
 ## Programa
 - 12 semanas, periodização em blocos
-- 4x/semana: Seg (Upper A), Ter (Lower A), Qui (Upper B), Sáb (Lower B)
-- 32 exercícios com instruções detalhadas
+- Três programas: Split, Full Body e Grupos, com prioridade para os dorsais
+- 37 exercícios com instruções detalhadas
 
 ## Funcionalidades
 - Busca e filtros por sessão e grupo muscular

@@ -44,13 +44,13 @@ function parseBloco(str){
   const se=s.match(/(\d+)(?:-(\d+))?\s*[x×]/i),re=s.match(/[x×]\s*(\d+)(?:-(\d+))?/i),ps=s.match(/PSE\s*(\d+)(?:-(\d+))?/i);
   if(!se||!re)return null;
   return{seriesMin:+se[1],seriesMax:+(se[2]||se[1]),rMin:+re[1],rMax:+(re[2]||re[1]),
-    pMin:ps?+ps[1]:6,pMax:ps?+(ps[2]||ps[1]):8,porPerna:/\/perna/i.test(s)};
+    pMin:ps?+ps[1]:6,pMax:ps?+(ps[2]||ps[1]):8,cada:/\/perna/i.test(s)?" por perna":/\/braço/i.test(s)?" por braço":""};
 }
 function seriesPlanejadas(ex,bloco){const m=String((ex&&ex[bloco])||"").match(/(\d+)/);return m?+m[1]:0;}
 function fmtPrescricao(ex,bloco){
   const p=parseBloco(ex[bloco]);
   if(!p){const n=seriesPlanejadas(ex,bloco);return n?{series:n+" × máximo",pse:""}:{series:"",pse:""};}
-  return{series:faixa(p.seriesMin,p.seriesMax)+" × "+faixa(p.rMin,p.rMax)+(p.porPerna?" por perna":""),pse:"PSE "+faixa(p.pMin,p.pMax)};
+  return{series:faixa(p.seriesMin,p.seriesMax)+" × "+faixa(p.rMin,p.rMax)+p.cada,pse:"PSE "+faixa(p.pMin,p.pMax)};
 }
 
 // ── Sugestão de carga ─────────────────────────────────────────────
@@ -60,6 +60,7 @@ function getLoadStep(ex){
   return ex.eq==="halter"?2:2.5;
 }
 const SUG_TOM={ideal:"bom",progressing:"bom",easy:"subir",low_effort:"subir",first_time:"neutro",missing_reps:"neutro",below_range:"neutro",retorno:"neutro",too_heavy:"descer"};
+const CARGA_LIMITE={halter:24,sandbag:30};// o que existe em casa
 function getSugestao(ex,ultima,bloco,agora){
   const nome=BLOCO_NOME[bloco]||"bloco",deload=bloco==="dl",b1=bloco==="b1",b3=bloco==="b3";
   const p=parseBloco(ex&&ex[bloco]);
@@ -76,6 +77,9 @@ function getSugestao(ex,ultima,bloco,agora){
   }
   const pse=Number(ultima.pse||0),carga=Number(ultima.carga||0),r=Number(ultima.reps||0),step=getLoadStep(ex);
   const com=(c,motivo,status)=>Object.assign(base,{carga:num1(Math.max(0,c)),motivo,status});
+  // Acima do limite, a pessoa anota a soma dos dois halteres ou trocou de halter
+  const lim=ex&&CARGA_LIMITE[ex.eq],noLimite=!!lim&&carga===lim;
+  const semMais=lim+" kg é o máximo do seu equipamento. Passe de "+p.rMax+" repetições e desça em 3 segundos.";
   const parado=(agora||Date.now())-Number(ultima.ts||0);
   if(ultima.ts&&parado>PAUSA_LONGA){
     const alvo=carga>0?Math.max(step,Math.floor(carga*.9/step)*step):0;
@@ -93,7 +97,8 @@ function getSugestao(ex,ultima,bloco,agora){
   }
   if(pse<p.pMin&&r>=p.rMax){
     if(deload)return com(carga,"Está fácil, e é para estar. Mantenha leve.","low_effort");
-    return com(carga+step,semPeso?"Topo das repetições com folga. Hora de adicionar peso.":"Topo das repetições com folga. Suba a carga.","easy");
+    if(noLimite)return com(carga,semMais,"progressing");
+    return com(lim&&carga<lim?Math.min(lim,carga+step):carga+step,semPeso?"Topo das repetições com folga. Hora de adicionar peso.":"Topo das repetições com folga. Suba a carga.","easy");
   }
   if(pse<p.pMin){
     if(deload)return com(carga,"Esforço leve, como pede o deload. Mantenha.","ideal");
@@ -103,11 +108,21 @@ function getSugestao(ex,ultima,bloco,agora){
   if(r<=p.rMax)return com(carga,deload?"Carga leve no alvo. Mantenha."
     :r===p.rMax?"Você bateu o topo da faixa. Mantenha a carga e, se repetir com folga, suba."
     :"No alvo do "+nome+". Mantenha a carga e tente mais 1 repetição.","ideal");
+  if(noLimite&&!deload)return com(carga,semMais,"progressing");
   return com(carga,"Você passou da faixa de repetições. Se a técnica está boa, suba a carga na próxima.","progressing");
 }
 
 // ── Sessão de hoje ────────────────────────────────────────────────
-function exerciciosDa(sessao){return EX.filter(x=>x.s===sessao);}
+const _fichas={};
+function exerciciosDa(sessao){
+  if(!_fichas[sessao])_fichas[sessao]=(FICHAS[sessao]||[]).map(i=>{
+    const[id,n]=[].concat(i),ex=EX.find(x=>x.id===id);if(!n)return ex;
+    const com=b=>ex[b].replace(/^\d+(-\d+)?/,n);
+    return Object.assign({},ex,{b1:com("b1"),b2:com("b2"),b3:com("b3")});
+  });
+  return _fichas[sessao];
+}
+const EM_USO=new Set(Object.keys(FICHAS).reduce((a,s)=>a.concat(FICHAS[s].map(i=>[].concat(i)[0])),[]));
 function sessaoInfo(s){return SESSIONS.find(x=>x.s===s)||{s:s,sub:s};}
 function tituloSessao(s){const i=sessaoInfo(s);return String(i.sub||i.s).split(" · ").pop().replace(/^./,c=>c.toUpperCase());}
 function seriesHoje(ex,sessao,log,agora){
@@ -196,10 +211,10 @@ function recomendacao(programa,log,agora,ativo){
   return{status:"treino",sessao:prox.sessao,ultimo:ultimo.ts,diasParado};
 }
 function duracaoEstimada(sessao,bloco,descanso){
-  // 40s por série, o descanso escolhido e 1 min de troca de aparelho
+  // 40s por série (80s quando é um lado de cada vez), o descanso escolhido e 1 min de troca de aparelho
   const linhas=exerciciosDa(sessao);
-  const series=linhas.reduce((a,x)=>a+seriesPlanejadas(x,bloco),0);
-  return Math.max(5,Math.round((series*(40+descanso)+linhas.length*60)/60/5)*5);
+  const seg=linhas.reduce((a,x)=>a+seriesPlanejadas(x,bloco)*((/\/(perna|braço)/.test(x[bloco])?80:40)+descanso)+60,0);
+  return Math.max(5,Math.round(seg/60/5)*5);
 }
 // Há quantas semanas as séries vêm sendo salvas no bloco atual
 function semanasNoBloco(log,bloco,agora){
@@ -319,14 +334,14 @@ function recordesDo(treino,log){
 }
 function comentariosDo(treino,treinos){
   const out=[],bloco=treino.bloco||"b1";
-  const amostra=exerciciosDa(treino.sessao).map(x=>parseBloco(x[bloco])).find(Boolean)||{pMin:6,pMax:8};
+  const amostra=(treino.ini<FICHAS_DESDE?[]:exerciciosDa(treino.sessao)).map(x=>parseBloco(x[bloco])).find(Boolean)||{pMin:6,pMax:8};
   const alvo="PSE "+faixa(amostra.pMin,amostra.pMax);
   if(treino.pse>0){
     if(treino.pse>amostra.pMax+.3)out.push("Ficou mais pesado que o alvo do bloco ("+alvo+"). Na próxima, reduza um pouco a carga.");
     else if(treino.pse<amostra.pMin-.3)out.push("Ficou leve para o alvo do bloco ("+alvo+"). Se a técnica estiver boa, suba um pouco a carga.");
     else out.push("Esforço dentro do alvo do bloco ("+alvo+"). Mantenha a carga e busque mais 1 repetição.");
   }
-  if(treino.pesadas>=3)out.push(treino.pesadas+" séries chegaram perto da falha. Cuide do descanso antes do próximo treino.");
+  if(treino.pesadas>=3&&treino.pse>amostra.pMax)out.push(treino.pesadas+" séries chegaram perto da falha. Cuide do descanso antes do próximo treino.");
   const antes=treinos.filter(t=>t.fim<treino.ini);
   let sobe=null,desce=null;
   treino.movimentos.forEach(m=>{
@@ -363,7 +378,7 @@ function comparaMovimento(m,p){
   return{status:"igual",texto:"Igual"};
 }
 function analisaTreino(t,treinos,bloco,emAndamento){
-  const blocoT=t.bloco||bloco,leve=blocoT==="dl",ficha=exerciciosDa(t.sessao);
+  const blocoT=t.bloco||bloco,leve=blocoT==="dl",ficha=t.ini<FICHAS_DESDE?[]:exerciciosDa(t.sessao);
   const antes=treinos.filter(x=>x.fim<t.ini),depois=treinos.filter(x=>x.ini>t.fim);
   const tem=(x,id)=>x.movimentos.find(m=>m.id===id);
   const movimentos=t.movimentos.map(m=>{
@@ -372,7 +387,7 @@ function analisaTreino(t,treinos,bloco,emAndamento){
     const c=!p?{status:"novo",texto:"Primeira vez"}:leve?{status:"leve",texto:"Semana leve"}:comparaMovimento(m,p);
     const ex=ficha.find(x=>trackId(x)===m.id)||EX.find(x=>x.id===m.id);
     let proxima=null;
-    if(ex&&!emAndamento&&!depois.some(x=>tem(x,m.id))){// sugestão velha só confunde
+    if(ex&&EM_USO.has(m.id)&&!emAndamento&&!depois.some(x=>tem(x,m.id))){// sugestão velha só confunde
       const u=m.series[m.series.length-1],med=k=>Math.round(media(m.series.map(e=>Number(e[k])||0).filter(Boolean)));
       const s=getSugestao(ex,Object.assign({},u,{reps:med("reps"),pse:med("pse")}),bloco,u.ts);
       proxima={carga:s.carga,reps:s.rMin?faixa(s.rMin,s.rMax)+" reps":"máximo de reps",motivo:s.motivo,muda:num1(s.carga-(Number(u.carga)||0))};

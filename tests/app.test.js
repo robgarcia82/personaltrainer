@@ -12,7 +12,7 @@ function abre(nuvem,conta){
     setTimeout,clearTimeout,AbortController,URLSearchParams,TextEncoder,crypto:globalThis.crypto,btoa,APP_VERSION:"t",toast(){},
     fetch:async(u,o)=>nuvem(u,Object.assign({method:"GET"},o))};
   vm.createContext(ctx);
-  const nomes="EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtVariacao";
+  const nomes="EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtVariacao,FICHAS,CLONE_TO_BASE";
   const js=["data","config","log","conta","sync","regras"].map(f=>ler("js/"+f+".js")).join("\n")
     .replace(/NUVEM_URL="[^"]*"/,'NUVEM_URL="'+(nuvem?"https://n":"")+'"').replace(/NUVEM_CHAVE="[^"]*"/,'NUVEM_CHAVE="'+(nuvem?"pub":"")+'"');
   vm.runInContext(js+"\nthis.A={"+nomes+"}",ctx);
@@ -51,17 +51,42 @@ const J=x=>JSON.parse(JSON.stringify(x));
 
 test("dados: ids únicos, imagens, prescrições e movimentos ligados à base",()=>{
   const{EX,EX_IMGS,SESSIONS,PROGRAMS,parseBloco,BLOCOS,seriesPlanejadas,trackId,exerciciosDa}=abre();
-  assert.equal(EX.length,75);assert.equal(new Set(EX.map(x=>x.id)).size,75);
+  assert.equal(new Set(EX.map(x=>x.id)).size,EX.length);
   EX.forEach(x=>{assert.ok(EX_IMGS[x.id],x.n);assert.ok(x.st.length&&x.t);
-    BLOCOS.forEach(b=>{assert.ok(seriesPlanejadas(x,b)>0,x.n+b);if(![25,26].includes(trackId(x)))assert.ok(parseBloco(x[b]),x.n+b);});
-    if(x.baseId!=null)assert.equal(EX.find(y=>y.id===x.baseId).baseId,undefined);});
+    BLOCOS.forEach(b=>{assert.ok(seriesPlanejadas(x,b)>0,x.n+b);if(![25,26].includes(trackId(x)))assert.ok(parseBloco(x[b]),x.n+b);});});
   Object.values(PROGRAMS).forEach(p=>p.sessions.forEach(s=>{assert.ok(SESSIONS.find(x=>x.s===s));
-    const l=exerciciosDa(s);assert.ok(l.length);assert.equal(new Set(l.map(trackId)).size,l.length,"movimento repetido em "+s);}));
+    const l=exerciciosDa(s);assert.ok(l.length);l.forEach(x=>assert.ok(x&&x.n,s));assert.equal(new Set(l.map(trackId)).size,l.length,"movimento repetido em "+s);}));
+});
+test("cópias antigas apontam para movimentos que existem e nenhum id foi reaproveitado",()=>{
+  const{EX,CLONE_TO_BASE}=abre(),ids=new Set(EX.map(x=>x.id));
+  assert.equal(Object.keys(CLONE_TO_BASE).length,41);
+  Object.entries(CLONE_TO_BASE).forEach(([de,para])=>{assert.ok(ids.has(para));assert.ok(!ids.has(Number(de)),de);});
+});
+test("dorsais: volume alto, dividido em pelo menos dois treinos por ciclo",()=>{
+  const{PROGRAMS,exerciciosDa,seriesPlanejadas}=abre(),DORSAIS=[7,8,9,10,25,26,76,77];
+  Object.values(PROGRAMS).forEach(p=>{
+    const n=p.cycle.filter(c=>c.session).map(c=>exerciciosDa(c.session).filter(x=>DORSAIS.includes(x.id)).reduce((a,x)=>a+seriesPlanejadas(x,"b1"),0));
+    assert.ok(n.filter(Boolean).length>=2,p.id);assert.ok(n.reduce((a,b)=>a+b)>=16,p.id+" "+n);assert.ok(Math.max(...n)<=12,p.id+" "+n);
+  });
+});
+test("a ficha muda as séries sem mudar o movimento",()=>{
+  const{EX,exerciciosDa,seriesPlanejadas}=abre(),f=exerciciosDa("Inferiores")[0];
+  assert.equal(f.id,19);assert.equal(f.b1,"4x10-12/perna | PSE 7-8");assert.equal(EX.find(x=>x.id===19).b1,"3x10-12/perna | PSE 7-8");
+});
+test("sugestão respeita o halter mais pesado de casa",()=>{
+  const{EX,getSugestao}=abre(),ex=EX.find(x=>x.id===1),s=c=>getSugestao(ex,{ts:T(20),carga:c,reps:12,pse:5},"b1",T(22));
+  assert.equal(s(23).carga,24);assert.equal(s(24).carga,24);assert.match(s(24).motivo,/24 kg é o máximo/);
+  assert.equal(s(40).carga,42,"quem anota a soma dos dois halteres continua subindo");
+  assert.equal(getSugestao(EX.find(x=>x.id===7),{ts:T(20),carga:40,reps:12,pse:5},"b1",T(22)).carga,42.5);
+});
+test("treino feito com a ficha antiga não é cobrado pela nova",()=>{
+  const{agrupaTreinos,analisaTreino}=abre(),ts=agrupaTreinos([serie(T(8),"Superiores 3",14),serie(T(8,10,5),"Superiores 3",17)]);
+  const a=analisaTreino(ts[0],ts,"b1",false);assert.equal(a.faltou.length,0);assert.equal(a.planejadas,0);assert.equal(a.movimentos[0].proxima,null);
 });
 test("prescrição em texto",()=>{
   const{EX,fmtPrescricao}=abre(),e=id=>EX.find(x=>x.id===id);
-  assert.deepEqual(J(fmtPrescricao(e(1),"b1")),{series:"3 × 10–12",pse:"PSE 6–7"});
-  assert.equal(fmtPrescricao(e(19),"b2").series,"3–4 × 8 por perna");
+  assert.deepEqual(J(fmtPrescricao(e(1),"b1")),{series:"3 × 10–12",pse:"PSE 7–8"});
+  assert.equal(fmtPrescricao(e(19),"b2").series,"3–4 × 8–10 por perna");assert.equal(fmtPrescricao(e(76),"b1").series,"3 × 10–12 por braço");
   assert.equal(fmtPrescricao(e(25),"b1").series,"3 × máximo");
 });
 test("sugestão: sobe, desce, mantém e alivia depois de pausa longa",()=>{
@@ -75,7 +100,7 @@ test("sugestão: sobe, desce, mantém e alivia depois de pausa longa",()=>{
   assert.equal(s({ts:agora-40*864e5,carga:1}).carga,1,"pausa nunca sugere mais que a última carga");
 });
 test("primeira série do dia usa o treino anterior inteiro, não só a série mais cansada",()=>{
-  const{EX,referencia,getSugestao,textoSeries}=abre(),ex=EX.find(x=>x.id===1),log=[[12,6],[11,7],[10,8]].map(([reps,pse],i)=>serie(T(10,10,i*3),"Superiores 1",1,{reps,pse}));
+  const{EX,referencia,getSugestao,textoSeries}=abre(),ex=EX.find(x=>x.id===1),log=[[12,7],[11,8],[10,9]].map(([reps,pse],i)=>serie(T(10,10,i*3),"Superiores 1",1,{reps,pse}));
   assert.equal(getSugestao(ex,referencia(ex,log,T(12)),"b1",T(12)).carga,20);
   assert.equal(getSugestao(ex,referencia(ex,log,T(10,11)),"b1",T(10,11)).carga,18);
   assert.equal(textoSeries(log),"20 kg × 12, 11, 10");
@@ -98,8 +123,8 @@ test("descanso do ciclo vale um dia e depois libera o treino",()=>{
 });
 test("histórico é do movimento e atravessa os programas",()=>{
   const{EX,setWorkoutLog,getWorkoutLog,historicoMovimento,seriesAnteriores}=abre();
-  const fb=EX.find(x=>x.s==="Full Body A"&&x.baseId===1)||EX.find(x=>x.baseId===1);
-  setWorkoutLog([serie(T(1),"Superiores 1",1,{carga:30}),serie(T(3),fb.s,fb.id,{carga:32})]);
+  // 29 era a cópia do supino no Full Body antigo
+  setWorkoutLog([serie(T(1),"Superiores 1",1,{carga:30}),serie(T(3),"Full Body A",29,{carga:32})]);
   const log=getWorkoutLog(),hi=historicoMovimento(1,log);
   assert.deepEqual(J(hi.pontos.map(p=>p.valor)),[30,32]);assert.equal(hi.recorde.valor,32);
   assert.equal(hi.dias[0].fim,T(3),"mais recente primeiro");
@@ -136,7 +161,7 @@ test("o dia compara cada exercício com a última vez dele",()=>{
 });
 test("o dia mede descanso, cansaço e o que faltou",()=>{
   const{agrupaTreinos,analisaTreino,exerciciosDa}=abre(),S="Superiores 1";
-  const log=[0,1,2,3].map(i=>serie(T(8)+i*200e3,S,1,{carga:20,reps:[12,11,9,7][i],duration:40,restSeconds:90,block:"b1"}));
+  const log=[0,1,2,3].map(i=>serie(T(28)+i*200e3,S,1,{carga:20,reps:[12,11,9,7][i],duration:40,restSeconds:90,block:"b1"}));
   const ts=agrupaTreinos(log),a=analisaTreino(ts[0],ts,"b1",false),tit=J(a.leituras.map(l=>l.titulo));
   assert.equal(a.descanso,160);assert.equal(a.emSerie,3);
   assert.ok(tit.includes("As repetições caíram"));assert.ok(!tit.includes("Descanso maior que o plano"),"não manda descansar menos a quem cansou");
