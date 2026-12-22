@@ -95,7 +95,8 @@ async function sairDaConta(){
   const c=getConta();
   if(c)cloudFetch(NUVEM_URL+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:NUVEM_CHAVE,Authorization:"Bearer "+c.acesso}}).catch(()=>{});
   await clearIDBBackups();
-  [STORAGE_KEY,"workout_sessions","workout_finished",SYNCED_IDS_KEY,DELETED_IDS_KEY,WORKOUT_LOG_DELETED_AT_KEY,LAST_CLOUD_OK_KEY,DONO_KEY,SEM_CONTA_KEY].forEach(_guarda.tira);
+  [STORAGE_KEY,"workout_sessions","workout_finished",SYNCED_IDS_KEY,DELETED_IDS_KEY,WORKOUT_LOG_DELETED_AT_KEY,LAST_CLOUD_OK_KEY,DONO_KEY,SEM_CONTA_KEY,"trocas"].forEach(_guarda.tira);
+  limpaConversa();
   _gravaConta(null);
   return{ok:true};
 }

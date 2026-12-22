@@ -11,7 +11,7 @@ function App(){
     Object.keys(encerrados).filter(k=>k.indexOf(hoje)===0).forEach(k=>{novo[k]=encerrados[k];});// só o dia de hoje importa
     novo[hoje+"|"+s]=Date.now();setEncerrados(novo);gravaJSON("workout_finished",novo);
   };
-  const[aba,b,c]=rota,sessao=aba==="treino"&&SESSIONS.some(s=>s.s===b)?b:null,ex=sessao&&exerciciosDa(sessao).find(x=>String(x.id)===c);
+  const[aba,b,c]=rota,sessao=aba==="treino"&&SESSIONS.some(s=>s.s===b)?b:null,ex=sessao&&fichaDoDia(sessao,log,agora).find(x=>String(x.id)===c);
   const chave=rota.join("/");
   useEffect(()=>{window.scrollTo(0,0);},[chave]);
   const comum={log,agora,bloco,setBloco,programa,setPrograma,descanso:Number(desc),setDescanso:s=>setDesc(String(s)),encerrados,encerrar};
@@ -20,7 +20,7 @@ function App(){
   else if(sessao&&c==="resumo"){tela=h(Resumo,Object.assign({sessao},comum));nav=false;}
   else if(sessao){tela=h(Ficha,Object.assign({key:sessao,sessao},comum));nav=false;}
   else if(aba==="coach"&&b==="movimento"&&c)tela=h(Movimento,Object.assign({key:c,id:isNaN(Number(c))?c:Number(c)},comum));
-  else if(aba==="coach")tela=h(Coach,Object.assign({aba:b},comum));
+  else if(aba==="coach")tela=h(Coach,Object.assign({key:c||"coach",aba:b,sobre:c},comum));
   else if(aba==="dia"&&/^\d{4}-\d\d-\d\d$/.test(b))tela=h(Dia,Object.assign({chave:b},comum));
   else if(aba==="dieta")tela=h(Dieta,comum);
   else if(aba==="ajustes")tela=h(Ajustes,comum);

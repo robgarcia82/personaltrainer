@@ -27,7 +27,7 @@ html,body{min-height:100%;background:var(--fundo)}
    menu fixo para acima do fim da tela. A página precisa ter ao menos a altura da tela inteira. */
 @media (display-mode:standalone){html{min-height:max(100vh,calc(100% + env(safe-area-inset-top,0px)))}}
 body{color:var(--texto);font:400 15px/1.45 var(--corpo);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-button,input{font:inherit;color:inherit}
+button,input,textarea{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-align:inherit}
 button:disabled{cursor:not-allowed}
 :focus-visible{outline:2px solid var(--lima);outline-offset:2px}
@@ -318,3 +318,30 @@ img{display:block}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+/* ── Conversa com o Coach ── */
+.tela--papo{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:calc(var(--nav) + var(--base))}
+.papo{flex:1;display:flex;flex-direction:column}
+.papo__falas{display:flex;flex-direction:column;gap:12px;flex:1}
+.papo__inicio{flex:1;padding-top:12px}
+.papo__apaga{width:auto;align-self:center;font-size:13px}
+.papo__fim{height:16px;scroll-margin-bottom:180px}
+.ideia{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 16px;border-radius:16px;background:var(--card);font-weight:500}
+.ideia:active{background:var(--card-2)}
+.ideia svg{color:var(--texto-3)}
+.fala{max-width:88%;overflow-wrap:anywhere}
+.fala>p{white-space:pre-line;font-size:16px}
+.fala--eu{align-self:flex-end;background:var(--card-2);border-radius:20px 20px 6px 20px;padding:12px 16px}
+.fala--coach{max-width:100%}
+.fala--erro{max-width:100%;background:var(--card);border-radius:16px;padding:14px 16px}
+.troca{margin-top:12px;background:var(--card);border-radius:20px;padding:14px}
+.papo__campo{position:sticky;bottom:calc(var(--nav) + var(--base));display:flex;align-items:flex-end;gap:8px;margin:0 calc(var(--margem)*-1);padding:10px var(--margem) 12px;background:var(--fundo)}
+/* 16px: abaixo disso o iPhone amplia a tela ao tocar no campo */
+.papo__campo textarea{flex:1;min-width:0;min-height:48px;max-height:140px;padding:12px 16px;border:1px solid var(--linha);border-radius:24px;background:var(--card);font-size:16px;line-height:22px;resize:none}
+.papo__campo textarea::placeholder{color:var(--texto-3)}
+.papo__campo textarea:focus{outline:none;border-color:var(--texto-2)}
+.papo__manda{width:48px;height:48px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--lima);color:#050505}
+.papo__manda:disabled{background:var(--card-2);color:var(--texto-3)}
+.pensa::after{content:"…";animation:pensa 1.4s ease-in-out infinite}
+@keyframes pensa{50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){.pensa::after{animation:none}}

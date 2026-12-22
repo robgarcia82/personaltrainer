@@ -7,13 +7,13 @@ function abre(nuvem,conta){
   const m=new Map();
   const ls={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{if(ls.cheio)throw new Error("quota");m.set(k,String(v));},removeItem:k=>m.delete(k)};
   if(conta){m.set("conta",JSON.stringify(conta));m.set("conta_dono",JSON.stringify({uid:conta.uid,email:conta.email}));}
-  const ctx={console:{log(){},warn(){},error(){}},localStorage:ls,window:{addEventListener(){}},document:{addEventListener(){}},navigator:{},
+  const ctx={console:{log(){},warn(){},error(){}},localStorage:ls,window:{addEventListener(){},dispatchEvent(){}},Event:class{},document:{addEventListener(){}},navigator:{},
     location:{hostname:"app",origin:"https://app",pathname:"/g/",search:"",assign(u){ctx.foi=u;}},history:{replaceState(){ctx.location.search="";}},
     setTimeout,clearTimeout,AbortController,URLSearchParams,TextEncoder,crypto:globalThis.crypto,btoa,APP_VERSION:"t",toast(){},
     fetch:async(u,o)=>nuvem(u,Object.assign({method:"GET"},o))};
   vm.createContext(ctx);
-  const nomes="EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtVariacao,FICHAS,CLONE_TO_BASE";
-  const js=["data","config","log","conta","sync","regras"].map(f=>ler("js/"+f+".js")).join("\n")
+  const nomes="fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtVariacao,FICHAS,CLONE_TO_BASE";
+  const js=["data","config","log","conta","sync","regras","conversa"].map(f=>ler("js/"+f+".js")).join("\n")
     .replace(/NUVEM_URL="[^"]*"/,'NUVEM_URL="'+(nuvem?"https://n":"")+'"').replace(/NUVEM_CHAVE="[^"]*"/,'NUVEM_CHAVE="'+(nuvem?"pub":"")+'"');
   vm.runInContext(js+"\nthis.A={"+nomes+"}",ctx);
   return Object.assign(ctx.A,{ls,ctx});
@@ -298,8 +298,65 @@ test("sair só limpa o aparelho depois de tudo subir",async()=>{
 test("app sem nuvem configurada abre direto, sem oferecer login",()=>{
   const a=abre();assert.equal(a.mostraEntrada(),false);a.addSet(serie(T(1),"Superiores 1",1));assert.equal(a.situacaoNuvem().emRisco,true);
 });
+test("troca vale só no próximo treino da ficha e não mexe no histórico de ninguém",()=>{
+  const a=abre(),S="Superiores 1",ids=l=>J(l.map(x=>x.id)),base=ids(a.exerciciosDa(S)),de=base[0],feito=t=>serie(t,S,83,{trocaDe:de});
+  assert.equal(a.recusaTroca(S,de,83,[],T(10),"b1",{}),"");assert.equal(a.trocaExercicio(S,de,83,[],T(10)),true);
+  const f=a.fichaDoDia(S,[],T(10));assert.deepEqual(ids(f),[83,...base.slice(1)]);assert.equal(f[0].trocaDe,de);
+  assert.equal(a.seriesPlanejadas(f[0],"b1"),a.seriesPlanejadas(a.exerciciosDa(S)[0],"b1"),"mantém o número de séries");
+  assert.deepEqual(ids(a.fichaDoDia("Inferiores 1",[],T(10))),ids(a.exerciciosDa("Inferiores 1")),"as outras fichas não mudam");
+  assert.deepEqual(ids(a.fichaDoDia(S,[],T(18))),base,"vence em 7 dias");
+  const log=[feito(T(11))];
+  assert.equal(a.fichaDoDia(S,log,T(11,12))[0].id,83);assert.deepEqual(ids(a.fichaDoDia(S,log,T(12))),base,"depois do treino a ficha volta");
+  const b=abre();assert.equal(b.fichaDoDia(S,log,T(11,12))[0].id,83,"outro aparelho entende pela série");
+  const t=b.agrupaTreinos(log)[0];assert.ok(!b.analisaTreino(t,[t],"b1",false).faltou.some(x=>x.id===de),"o trocado não conta como faltou");
+});
+test("troca: recusa o que não dá, desfaz, e aceita trocar de novo",()=>{
+  const a=abre(),S="Superiores 1",base=J(a.exerciciosDa(S).map(x=>x.id)),de=base[0],n=T(10);
+  assert.match(a.recusaTroca(S,999,83,[],n,"b1",{}),/não está mais/);assert.match(a.recusaTroca(S,de,999,[],n,"b1",{}),/não tem/);assert.match(a.recusaTroca(S,de,base[1],[],n,"b1",{}),/já está/);
+  assert.match(a.recusaTroca(S,de,83,[serie(n-60e3,S,de)],n,"b1",{}),/já começou/);
+  a.trocaExercicio(S,de,83,[],n);a.trocaExercicio(S,83,82,[],n);
+  const f=a.fichaDoDia(S,[],n);assert.equal(f[0].id,82);assert.equal(f[0].trocaDe,de,"lembra do original, não do meio");
+  a.trocaExercicio(S,82,de,[],n);assert.deepEqual(J(a.fichaDoDia(S,[],n).map(x=>x.id)),base);assert.equal(a.fichaDoDia(S,[],n)[0].trocaDe,undefined);
+  const v=a.trocasValidas([{sessao:S,de,para:83},{sessao:S,de:base[1],para:83},{sessao:"X",de,para:84},{sessao:S,de,para:"83"},null],[],n,"b1",{});
+  assert.deepEqual(J(v),[{sessao:S,de,para:83,motivo:""}]);
+});
+test("o Coach recebe ficha, catálogo e cargas, sem nome nem e-mail",()=>{
+  const a=abre(null,CONTA),log=[serie(T(9),"Superiores 1",1,{carga:42.5})],c=a.contextoDoCoach({programa:"split",bloco:"b1",log,encerrados:{},agora:T(10)});
+  a.EX.forEach(x=>assert.ok(c.includes("  "+x.id+" "+x.n)));assert.match(c,/42,5 kg/);assert.doesNotMatch(c,/undefined|NaN|\[object|Ana|a@x\.com/);
+  const cheio=[];for(let d=0;d<120;d++)a.exerciciosDa("Superiores 1").forEach((x,i)=>[0,1,2].forEach(k=>cheio.push(serie(T(10)-d*864e5+i*6e5+k*6e4,"Superiores 1",x.id))));
+  assert.ok(a.contextoDoCoach({programa:"split",bloco:"b1",log:cheio,encerrados:{},agora:T(10,20)}).length<30000,"cabe no limite do servidor");
+  const l=J(a.falasParaEnviar(Array.from({length:40},(_,i)=>({p:i%2?"coach":"eu",t:"m"+i,ts:i}))));assert.equal(l[0].p,"eu");assert.ok(l.length<=16);
+});
+// A função do servidor, com o Supabase e o Claude de mentira
+function funcao(env,claude){
+  class APIError extends Error{}
+  const E={};["AuthenticationError","PermissionDeniedError","RateLimitError","InternalServerError","APIConnectionError"].forEach(n=>E[n]=class extends APIError{});
+  const F={pedidos:[]};class Anthropic{constructor(){this.beta={messages:{create:async p=>{F.pedidos.push(p);return claude(E);}}};}}
+  Object.assign(Anthropic,E,{APIError});let atende;
+  const Deno={env:{get:k=>env[k]},serve:f=>{atende=f;}},src=ler("supabase/functions/coach/index.ts").replace(/^import .*$/m,"");
+  new Function("Anthropic","Deno","fetch","console",src)(Anthropic,Deno,async(u,o)=>({ok:/Bearer t/.test(o.headers.Authorization),json:async()=>({email:o.headers.Authorization.slice(7)==="t1"?"Dono@x.com":"outro@x.com",email_confirmed_at:"2026"})}),{log(){},error(){}});
+  F.pede=async(token,corpo,metodo)=>{const r=await atende(new Request("https://n/coach",{method:metodo||"POST",headers:{Authorization:"Bearer "+token,Origin:"https://robgarcia82.github.io"},body:metodo?undefined:JSON.stringify(corpo)}));return[r.status,r.status===204?null:await r.json(),r];};
+  return F;
+}
+const AMB={ANTHROPIC_API_KEY:"k",COACH_EMAILS:"dono@x.com",SUPABASE_URL:"https://n"},PERG={contexto:"c",falas:[{p:"eu",t:"oi"}]};
+const fala=(o,stop)=>()=>({stop_reason:stop||"end_turn",model:"m",usage:{},content:[{type:"thinking",thinking:""},{type:"text",text:JSON.stringify(o)}]});
+test("função do Coach: só o dono usa, e cada falha tem nome",async()=>{
+  const ok=funcao(AMB,fala({resposta:"Oi",trocas:[]})),erro=async f=>{const[s,j]=await f;return[s,j.erro];};
+  const[s,j,r]=await ok.pede("t1",PERG);assert.equal(s,200);assert.deepEqual(j,{resposta:"Oi",trocas:[]});assert.equal(r.headers.get("Access-Control-Allow-Origin"),"https://robgarcia82.github.io");
+  assert.equal((await ok.pede("t1",null,"OPTIONS"))[0],204);
+  assert.deepEqual(await erro(ok.pede("x",PERG)),[401,"login"]);assert.deepEqual(await erro(ok.pede("t2",PERG)),[403,"acesso"]);
+  for(const p of[null,{},{contexto:"c",falas:[]},{contexto:"c",falas:[{p:"coach",t:"a"}]},{contexto:"x".repeat(60001),falas:PERG.falas},{contexto:"c",falas:[{p:"eu",t:"x".repeat(2001)}]}])assert.equal((await ok.pede("t1",p))[0],400);
+  assert.equal(ok.pedidos.length,1,"recusa antes de gastar");
+  assert.deepEqual(await erro(funcao({...AMB,COACH_EMAILS:""},fala({})).pede("t1",PERG)),[503,"desligado"]);
+  assert.equal((await funcao(AMB,fala({},"refusal")).pede("t1",PERG))[0],200);
+  assert.deepEqual(await erro(funcao(AMB,fala({},"schema_enforcement_failed")).pede("t1",PERG)),[502,"falhou"]);
+  assert.deepEqual(await erro(funcao(AMB,E=>{throw new E.AuthenticationError("x");}).pede("t1",PERG)),[503,"chave"]);
+  assert.deepEqual(await erro(funcao(AMB,E=>{throw new E.RateLimitError("x");}).pede("t1",PERG)),[429,"ocupado"]);
+  assert.deepEqual(await erro(funcao(AMB,E=>{throw new (Object.getPrototypeOf(E.RateLimitError))("Your credit balance is too low");}).pede("t1",PERG)),[402,"creditos"]);
+});
 test("nenhuma chave secreta no frontend",()=>{
-  fs.readdirSync(path.join(raiz,"js")).forEach(f=>assert.doesNotMatch(ler("js/"+f),/sb_secret_|"eyJ[\w-]+\./));
+  fs.readdirSync(path.join(raiz,"js")).forEach(f=>assert.doesNotMatch(ler("js/"+f),/sb_secret_|sk-ant-|"eyJ[\w-]+\./));
+  assert.doesNotMatch(ler("supabase/functions/coach/index.ts"),/sk-ant-|@gmail/);
 });
 test("todo ícone citado existe",()=>{
   const l=["index.html","manifest.json","sw.js"].flatMap(f=>ler(f).match(/icons\/[\w.-]+/g));

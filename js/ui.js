@@ -9,6 +9,7 @@ const TRACOS={
   pessoa:["M12 4.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z","M5 19.5c.8-3.200 3.500-5 7-5s6.200 1.800 7 5"],
   treino:["M4 9.5v5M7.5 6.5v11M16.5 6.5v11M20 9.5v5M7.5 12h9"],
   coach:["M4 19V5M4 19h16","M7.5 14.5l4-4.5 3 3L20 7"],
+  enviar:["M12 19V5M5.5 11.5L12 5l6.500 6.500"],
   dieta:["M7 4v7a2.5 2.5 0 005 0V4M9.5 13.5V20M9.5 4v5","M17 20v-6c-1.5 0-2.5-1-2.5-4.500S15.500 4 17 4z"]
 };
 function Icone({nome,t}){
@@ -55,8 +56,6 @@ function useAgora(){
   },[]);
   return t;
 }
-function leJSON(k,padrao){try{const v=JSON.parse(localStorage.getItem(k));return v==null?padrao:v;}catch(e){return padrao;}}
-function gravaJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
 function useTexto(k,padrao,validos){
   const[v,setV]=useState(()=>{let x=null;try{x=localStorage.getItem(k);}catch(e){}return validos.includes(x)?x:padrao;});
   return[v,useCallback(n=>{try{localStorage.setItem(k,n);}catch(e){}setV(n);},[k])];

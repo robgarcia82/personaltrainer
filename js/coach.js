@@ -1,4 +1,4 @@
-// Coach: histórico de treinos, evolução por movimento e o guia do plano.
+// Coach: conversa (conversa.js), histórico de treinos, evolução por movimento e o guia do plano.
 function DetalheTreino({t}){
   const[ed,setEd]=useState(null);
   return h(Fragment,null,
@@ -78,10 +78,10 @@ function AbaGuia({programa,bloco}){
     h("section",{className:"bloco"},h("h2",null,"Rumo à barra fixa"),h("div",{className:"pilha",style:{gap:8}},COACH.bonus.map((b,i)=>
       h(Dobra,{key:i,titulo:b.nome},h("ol",{className:"passos"},b.passos.map((p,j)=>h("li",{key:j},h("span",null,p)))),h("p",{style:{marginTop:12}},b.obs+"."))))));
 }
-function Coach({aba,log,agora,programa,bloco}){
-  const a=["movimentos","guia"].includes(aba)?aba:"treinos";
-  return h("main",{className:"tela"},
+function Coach(p){
+  const{aba,log,agora,programa,bloco}=p,a=["treinos","movimentos","guia"].includes(aba)?aba:"conversa";
+  return h("main",{className:"tela"+(a==="conversa"?" tela--papo":"")},
     h("div",{className:"entre",style:{marginBottom:16}},h("h1",null,"Coach"),h(AcoesTopo,{agora})),
-    h("div",{style:{marginBottom:16}},h(Segmentado,{rotulo:"Seção",opcoes:[["treinos","Treinos"],["movimentos","Evolução"],["guia","Plano"]],valor:a,mudar:x=>ir(["coach",x],true)})),
-    a==="treinos"?h(AbaTreinos,{log,agora}):a==="movimentos"?h(AbaMovimentos,{log,agora}):h(AbaGuia,{programa,bloco}));
+    h("div",{style:{marginBottom:16}},h(Segmentado,{rotulo:"Seção",opcoes:[["conversa","Conversa"],["treinos","Treinos"],["movimentos","Evolução"],["guia","Plano"]],valor:a,mudar:x=>ir(["coach",x],true)})),
+    a==="conversa"?h(Conversa,p):a==="treinos"?h(AbaTreinos,{log,agora}):a==="movimentos"?h(AbaMovimentos,{log,agora}):h(AbaGuia,{programa,bloco}));
 }

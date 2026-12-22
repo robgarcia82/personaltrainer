@@ -2,6 +2,8 @@
 const DESCANSOS=[45,60,90,120,180];
 let _entrySeq=0;// desempata ids de séries salvas no mesmo milissegundo
 
+const nomeDe=id=>(EX.find(x=>x.id===id)||{n:"outro exercício"}).n;
+
 // ── Ficha ─────────────────────────────────────────────────────────
 function Ficha({sessao,log,agora,bloco,setBloco,encerrar}){
   const p=progressoSessao(sessao,bloco,log,agora),n=nomeSessao(sessao);
@@ -24,7 +26,7 @@ function Ficha({sessao,log,agora,bloco,setBloco,encerrar}){
       return h("li",{key:l.ex.id,className:"ficha__item"},
         h("button",{className:"ficha__abre",onClick:()=>ir(["treino",sessao,String(l.ex.id)])},
           h("div",{className:"ficha__foto"},h(Boneco,{ex:l.ex})),
-          h("div",{className:"cresce"},h("h3",null,l.ex.n),h("p",{className:"peq sec",style:{marginTop:3}},pr.series+(pr.pse?", "+pr.pse:""))),
+          h("div",{className:"cresce"},h("h3",null,l.ex.n),h("p",{className:"peq sec",style:{marginTop:3}},pr.series+(pr.pse?", "+pr.pse:"")),l.ex.trocaDe&&h("p",{className:"peq ter",style:{marginTop:2}},"No lugar de "+nomeDe(l.ex.trocaDe))),
           h("span",{className:"ter"},h(Icone,{nome:l.completo?"certo":"avancar",t:20}))),
         h(Slots,{feitas:l.feitas,anteriores:seriesAnteriores(l.ex,log,agora),planejadas:l.planejadas,editar:setEditando}));
     })),
@@ -55,7 +57,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
   const salva=v=>{
     const id=Date.now()+"-"+(++_entrySeq);
     const ok=addSet({id,ts:Date.now(),date:new Date().toLocaleDateString("pt-BR"),session:sessao,exerciseId:trackId(ex),exerciseName:ex.n,
-      duration:dur,reps:v.reps,pse:v.pse,carga:v.carga,block:bloco,setNumber:n,restSeconds:descanso});
+      duration:dur,reps:v.reps,pse:v.pse,carga:v.carga,block:bloco,setNumber:n,restSeconds:descanso,...(ex.trocaDe?{trocaDe:ex.trocaDe}:{})});
     if(!ok){toast("A série não foi salva: o aparelho está sem espaço. Libere espaço e toque em Salvar de novo.","erro");return;}
     setNovaId(id);
     const fechouFicha=p.feitas+1>=p.total&&(!depois)&&n>=linha.planejadas;
@@ -77,7 +79,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
       h("div",{className:"ex"},h("div",{className:"ex__lado"},
       h("div",{className:"foto-ex"},h(Boneco,{ex,vivo:true,controles:true,parado:!!etapa})),
       h("h1",null,ex.n),
-      h("p",{className:"sec",style:{margin:"6px 0 18px"}},ex.m.replace(/ — /g,", ")+". "+(({mc1000:"Polia MC-1000",halter:"Halteres",sandbag:"Sandbag",corporal:"Peso do corpo"})[ex.eq]||""))),
+      h("p",{className:"sec",style:{margin:"6px 0 18px"}},ex.m.replace(/ — /g,", ")+". "+(EQUIPAMENTO[ex.eq]||""))),
       h("div",null,h(Slots,{feitas:linha.feitas,anteriores:antes,planejadas:linha.planejadas,grande:true,editar:setEditando,novaId}),
       h("section",{className:"card",style:{marginTop:12}},
         h("p",{className:"peq sec",style:{marginBottom:8}},linha.completo?"Séries do plano feitas. Se quiser uma a mais":"Tente na série "+n),
@@ -93,7 +95,10 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
       h("section",{className:"pilha",style:{marginTop:24,gap:8}},
         h("div",{className:"nota"},h("h3",{style:{marginBottom:6}},"Dica"),h("p",{className:"sec"},ex.t)),
         h(Dobra,{titulo:"Como executar",aberta:!ultima},h("ol",{className:"passos"},ex.st.map((s,k)=>h("li",{key:k},h("span",null,s))))),
-        ex.e&&h(Dobra,{titulo:"Erros comuns"},h("p",{className:"sec"},ex.e))))),
+        ex.e&&h(Dobra,{titulo:"Erros comuns"},h("p",{className:"sec"},ex.e)),
+        !linha.feitas.length&&(ex.trocaDe
+          ?h("button",{className:"btn",onClick:()=>{if(trocaExercicio(sessao,ex.id,ex.trocaDe,log,relogio))vai(ex.trocaDe);}},"Voltar para "+nomeDe(ex.trocaDe))
+          :h("button",{className:"btn",onClick:()=>ir(["coach","conversa",String(ex.id)])},"Trocar este exercício"))))),
       !etapa&&h("div",{className:"rodape"},h("div",null,
         linha.completo
           ?h(Fragment,null,
