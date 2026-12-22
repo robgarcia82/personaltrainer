@@ -275,6 +275,16 @@ test("zerar o app não apaga nada se a nuvem não confirmar",async()=>{
   const[S,cel]=par();cel.addSet(serie(T(1),"Superiores 1",1));await cel.sincroniza();S.caiu=true;
   assert.equal((await cel.resetAppData()).ok,false);assert.equal(cel.getWorkoutLog().length,1);
 });
+test("zerar apaga os dados aqui e na conta, mas mantém o login",async()=>{
+  const[S,cel,ipad]=par();cel.addSet(serie(T(1),"Superiores 1",1));await cel.sincroniza();await ipad.sincroniza();
+  ["trocas","coach_conversa","diet_checks","activeProgram"].forEach(k=>cel.ls.setItem(k,"{}"));
+  assert.equal((await cel.resetAppData()).ok,true);
+  assert.equal(cel.getWorkoutLog().length,0);assert.equal(S.vivas().length,0);
+  ["trocas","coach_conversa","diet_checks","activeProgram"].forEach(k=>assert.equal(cel.ls.getItem(k),null,k));
+  assert.equal(cel.getConta().uid,"u1");assert.equal(cel.getDono().uid,"u1");assert.equal(cel.mostraEntrada(),false);
+  await ipad.sincroniza();assert.equal(ipad.getWorkoutLog().length,0,"some do outro aparelho");
+  cel.addSet(serie(Date.now()+1000,"Superiores 1",1));await cel.sincroniza();assert.equal(S.vivas().length,1,"treino novo volta a subir");
+});
 test("login: vai ao Google com PKCE, volta e leva o histórico do aparelho",async()=>{
   const S=servidor(),a=abre(S.fetch);assert.equal(a.mostraEntrada(),true);
   a.addSet(serie(T(1),"Superiores 1",1));await a.entrarComGoogle();
