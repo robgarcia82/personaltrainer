@@ -301,6 +301,10 @@ test("app sem nuvem configurada abre direto, sem oferecer login",()=>{
 test("nenhuma chave secreta no frontend",()=>{
   fs.readdirSync(path.join(raiz,"js")).forEach(f=>assert.doesNotMatch(ler("js/"+f),/sb_secret_|"eyJ[\w-]+\./));
 });
+test("todo ícone citado existe",()=>{
+  const l=["index.html","manifest.json","sw.js"].flatMap(f=>ler(f).match(/icons\/[\w.-]+/g));
+  assert.ok(l.length>=5);l.forEach(f=>assert.ok(fs.existsSync(path.join(raiz,f)),f));
+});
 test("versão igual em index.html e sw.js, e todo script está no cache offline",()=>{
   const i=ler("index.html"),sw=ler("sw.js"),v=i.match(/APP_VERSION="v(\d+)"/)[1];
   assert.equal(sw.match(/const V = '(\d+)'/)[1],v);
