@@ -11,8 +11,8 @@ const DB_STORE="backups";
 const MAX_BACKUPS=20;
 // Flag setada quando o usuário apaga histórico OU reseta app. Bloqueia
 // TODA tentativa de restore (IDB, Cloud, leituras diretas via getWorkoutLog).
-// Só é limpa quando: (1) usuário salva uma série nova, ou (2) usuário muda
-// user_id via Diagnóstico nuvem (intenção explícita de restaurar).
+// Só é limpa ao importar um backup antigo, ao entrar numa conta pela primeira
+// vez ou quando a nuvem já recebeu as exclusões.
 function isWorkoutLogDeleted(){
   try{
     const at=Number(localStorage.getItem(WORKOUT_LOG_DELETED_AT_KEY)||0);
@@ -80,11 +80,11 @@ function updateSet(id,patch){
 }
 function deleteSet(id){
   const mortos=getDeletedIds();mortos[id]=false;setDeletedIds(mortos);
+  removeSyncedIds([id]);
   return setWorkoutLog(getWorkoutLog().filter(e=>e.id!==id));
 }
 // Deriva os resumos de sessão (workout_sessions) a partir do log de séries.
-// O log já é persistido em localStorage + IndexedDB e sincronizado com a nuvem
-// (Supabase). Como os resumos são 100% deriváveis do log, reconstruí-los aqui
+// O log já é persistido em localStorage + IndexedDB e sincronizado com a conta. Como os resumos são 100% deriváveis do log, reconstruí-los aqui
 // mantém a métrica mensal e o histórico consistentes E faz os treinos concluídos
 // — inclusive os novos Full Body — sobreviverem e reaparecerem em qualquer
 // dispositivo, sem exigir tabela extra no Supabase (respeita anon key + RLS).
@@ -138,7 +138,6 @@ function saveBackupIDB(log){
 }
 function getLastBackupIDB(){return new Promise(resolve=>{openIDB().then(db=>{const tx=db.transaction(DB_STORE,"readonly");const store=tx.objectStore(DB_STORE);store.getAll().onsuccess=function(){const all=this.result||[];if(!all.length){resolve(null);return;}all.sort((a,b)=>b.timestamp-a.timestamp);resolve(all[0]);};}).catch(()=>resolve(null));});}
 function clearIDBBackups(){return new Promise(resolve=>{openIDB().then(db=>{const tx=db.transaction(DB_STORE,"readwrite");const store=tx.objectStore(DB_STORE);const req=store.clear();req.onsuccess=()=>resolve(true);req.onerror=()=>resolve(false);}).catch(()=>resolve(false));});}
-// (auto-restore movido para autoRestoreAndSync, no final do bloco Supabase)
 async function clearWorkoutHistory(){
   console.log("[GuiaTreino] clearWorkoutHistory: iniciando apagamento definitivo");
   // 1. Marca flag de deleção com timestamp ANTES de qualquer remoção. Mesmo
@@ -158,28 +157,27 @@ async function clearWorkoutHistory(){
   try{localStorage.removeItem("workout_finished");}catch(e){}
   // 4. Limpa backups do IndexedDB (defesa contra restore via getLastBackupIDB)
   try{await clearIDBBackups();console.log("[GuiaTreino] IndexedDB backups limpos");}catch(e){console.warn("clearIDBBackups",e);}
-  // 5. Apaga dados do usuário no Supabase (best-effort). Se a policy "anon
-  //    delete" não existir, falha — mas a flag local ainda bloqueia restore.
+  // 5. Apaga na conta. Sem internet, a marca d'água vira exclusão no próximo contato.
   let cloudResult=null;
-  if(isSupabaseConfigured()){
-    try{cloudResult=await deleteCloudUserLog();console.log("[GuiaTreino] cloud delete:",cloudResult);}catch(e){cloudResult={ok:false,reason:"exception",error:e.message};}
-  }
+  if(getConta()){
+    cloudResult=await apagaNuvem();
+    if(cloudResult.ok)setDeletedIds({});
+  }else try{localStorage.removeItem("conta_dono");}catch(e){}// aparelho vazio e sem conta não é mais de ninguém
   avisaLogMudou();
   return{ok:localRemoveOk,cloudResult};
 }
 async function resetAppData(){
   console.log("[GuiaTreino] resetAppData: iniciando wipe completo");
-  // 1. Cloud primeiro (usa config ainda em memória antes de derrubar IDB)
-  if(isSupabaseConfigured()){
-    try{const cr=await deleteCloudUserLog();console.log("[GuiaTreino] reset cloud delete:",cr);}catch(e){}
-  }
+  // 1. Conta primeiro: sem a confirmação da nuvem, zerar aqui não apagaria lá
+  if(getConta()){const r=await apagaNuvem();if(!r.ok)return r;}
   // 2. Remove TODAS as chaves do app de localStorage
   const APP_KEYS=[
     "workout_log","workout_log_deleted_at","workout_log_deleted",
     "workout_sessions","workout_backup","guia_treino_backup","workout_log_backup",
     "currentBlock","training_cycle","activeProgram","guia_treino_settings",
     "guia_user_id","guia_user_id_override","workout_synced_ids","workout_deleted_ids",
-    "workout_finished","restSeconds","diet_checks","backup_exported_at","backup_notice_until"
+    "workout_finished","restSeconds","diet_checks","backup_exported_at","backup_notice_until",
+    "workout_last_cloud_ok","conta","conta_dono","conta_pkce","sem_conta"
   ];
   APP_KEYS.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
   try{sessionStorage.removeItem("__guia_restored_session");}catch(e){}
@@ -215,6 +213,7 @@ async function resetAppData(){
       console.log("[GuiaTreino] reset: SW unregistered");
     }
   }catch(e){}
+  return{ok:true};
 }
 // Backup manual. No celular abre a folha de compartilhar (Arquivos, iCloud,
 // WhatsApp); onde isso não existe, baixa o arquivo.
@@ -259,6 +258,7 @@ function importWorkoutData(file){
         const wm=getDeletionWatermark();
         if(wm&&r.novas.some(e=>Number(e.ts)<=wm))clearDeletionFlag();
         const mortos=getDeletedIds();r.novas.forEach(e=>delete mortos[e.id]);setDeletedIds(mortos);
+        removeSyncedIds(r.novas.map(e=>e.id));
         if(!setWorkoutLog(r.log))return reject(new Error("sem espaço no aparelho"));
         resolve({added:r.novas.length,total:r.log.length});
       }catch(err){reject(err);}

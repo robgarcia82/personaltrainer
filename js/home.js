@@ -40,7 +40,7 @@ function Home({log,agora,programa,setPrograma,bloco,setBloco,descanso,encerrados
   return h("main",{className:"tela"},
     h("div",{className:"linha",style:{marginBottom:20}},
       h("div",{className:"cresce"},h(Segmentado,{rotulo:"Programa",opcoes:Object.keys(PROGRAMS).map(k=>[k,PROGRAMS[k].label]),valor:programa,mudar:setPrograma})),
-      h("button",{className:"btn-ic","aria-label":"Ajustes",style:{marginRight:-10},onClick:()=>ir(["ajustes"])},h(Icone,{nome:"ajustes"}))),
+      h(AcoesTopo,{agora})),
     h("ul",{className:"semana","aria-label":"Esta semana",style:{marginBottom:20}},m.semana.map((d,i)=>
       h("li",{key:d.ts,className:(d.feito?"feito ":"")+(d.hoje?"hoje ":"")+(!d.feito&&!d.hoje&&!d.futuro?"passou":"")},
         h("div",{"aria-hidden":true},DIAS_CURTOS[i]),
@@ -81,7 +81,8 @@ function AvisoBackup({agora}){
   const s=situacaoNuvem(agora);
   if(!s.emRisco||leJSON("backup_notice_until",0)>agora)return null;
   return h("div",{className:"nota",style:{marginTop:12}},
-    h("p",null,h("strong",null,"Seus treinos estão só neste aparelho. "),"O backup na nuvem parou de responder. Guarde uma cópia para não perder o histórico."),
+    h("p",null,h("strong",null,"Seus treinos estão só neste aparelho. "),s.ligada?"A sincronização parou de responder. Guarde uma cópia para não perder o histórico.":s.podeEntrar?"Entre na sua conta para ver em qualquer aparelho, ou guarde uma cópia.":"Guarde uma cópia para não perder o histórico."),
+    !s.ligada&&s.podeEntrar&&h("button",{className:"btn",onClick:abreConta},"Entrar com o Google"),
     h("button",{className:"btn",onClick:()=>salvaCopia()},"Guardar cópia"),
     h("button",{className:"btn btn--texto",style:{marginTop:0},onClick:()=>{gravaJSON("backup_notice_until",agora+7*DIA);muda(x=>x+1);}},"Lembrar em 7 dias"));
 }

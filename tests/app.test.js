@@ -2,16 +2,47 @@
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("fs"),path=require("path"),vm=require("vm");
 const raiz=path.join(__dirname,".."),ler=f=>fs.readFileSync(path.join(raiz,f),"utf8");
 
-function abre(host,resposta){
-  const m=new Map(),pedidos=[];
+const CONTA={uid:"u1",email:"a@x.com",nome:"Ana",acesso:"t1",renova:"r1",expira:9e15};
+function abre(nuvem,conta){
+  const m=new Map();
   const ls={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{if(ls.cheio)throw new Error("quota");m.set(k,String(v));},removeItem:k=>m.delete(k)};
-  const ctx={console:{log(){},warn(){},error(){}},localStorage:ls,location:{hostname:host||"localhost"},window:{},navigator:{},setTimeout,clearTimeout,AbortController,APP_VERSION:"t",avisos:[],
-    fetch:async(u,o)=>{pedidos.push({u,m:(o&&o.method)||"GET",b:o&&o.body&&JSON.parse(o.body)});return resposta(u,o);}};
-  ctx.toast=x=>ctx.avisos.push(x);
+  if(conta){m.set("conta",JSON.stringify(conta));m.set("conta_dono",JSON.stringify({uid:conta.uid,email:conta.email}));}
+  const ctx={console:{log(){},warn(){},error(){}},localStorage:ls,window:{addEventListener(){}},document:{addEventListener(){}},navigator:{},
+    location:{hostname:"app",origin:"https://app",pathname:"/g/",search:"",assign(u){ctx.foi=u;}},history:{replaceState(){ctx.location.search="";}},
+    setTimeout,clearTimeout,AbortController,URLSearchParams,TextEncoder,crypto:globalThis.crypto,btoa,APP_VERSION:"t",toast(){},
+    fetch:async(u,o)=>nuvem(u,Object.assign({method:"GET"},o))};
   vm.createContext(ctx);
-  const nomes="EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,markWorkoutLogDeleted,rebuildSessionsFromLog,getSyncedIds,syncWorkoutLogToCloud,autoRestoreAndSync,entryToRow,isSupabaseConfigured,situacaoNuvem,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa";
-  vm.runInContext(["data","log","sync","regras"].map(f=>ler("js/"+f+".js")).join("\n")+"\nthis.A={"+nomes+"}",ctx);
-  return Object.assign(ctx.A,{ls,pedidos,ctx});
+  const nomes="EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa";
+  const js=["data","config","log","conta","sync","regras"].map(f=>ler("js/"+f+".js")).join("\n")
+    .replace(/NUVEM_URL="[^"]*"/,'NUVEM_URL="'+(nuvem?"https://n":"")+'"').replace(/NUVEM_CHAVE="[^"]*"/,'NUVEM_CHAVE="'+(nuvem?"pub":"")+'"');
+  vm.runInContext(js+"\nthis.A={"+nomes+"}",ctx);
+  return Object.assign(ctx.A,{ls,ctx});
+}
+// Supabase de mentira: guarda por usuário, como o RLS, e corta em 1000 linhas.
+function servidor(){
+  const S={linhas:new Map(),tokens:{t1:"u1",t2:"u2"},pedidos:[],caiu:false,antes:null};
+  const resp=(status,c)=>({ok:status<300,status,json:async()=>JSON.parse(JSON.stringify(c)),text:async()=>""});
+  S.fetch=async(u,o)=>{
+    S.pedidos.push({u,m:o.method});
+    if(S.caiu)throw new Error("rede");
+    const url=new URL(u),corpo=o.body&&JSON.parse(o.body);
+    if(url.pathname==="/auth/v1/token"){
+      S.token=corpo;if(S.recusa)return resp(S.recusa,{});
+      const uid=S.entraComo||"u1";S.tokens.novo=uid;
+      return resp(200,{access_token:"novo",refresh_token:"r2",expires_in:3600,user:{id:uid,email:uid+"@x.com",user_metadata:{full_name:"Ana Lima"}}});
+    }
+    if(url.pathname==="/auth/v1/logout")return resp(204);
+    const uid=S.tokens[(o.headers.Authorization||"").slice(7)];
+    if(!uid)return resp(401);
+    const minhas=()=>[...S.linhas.values()].filter(r=>r.user_id===uid);
+    if(o.method==="POST"){corpo.forEach(r=>S.linhas.set(uid+r.id,Object.assign({user_id:uid},r)));if(S.antes)S.antes();return resp(201);}
+    if(o.method==="PATCH"){minhas().forEach(r=>Object.assign(r,corpo));return resp(204);}
+    const q=url.searchParams,l=minhas().sort((a,b)=>a.ts-b.ts||(a.id<b.id?-1:1)).slice(+q.get("offset")).slice(0,Math.min(1000,+q.get("limit")));
+    if(S.antes)S.antes();
+    return resp(200,l);
+  };
+  S.vivas=()=>[...S.linhas.values()].filter(r=>!r.apagada);
+  return S;
 }
 const T=(d,h=10,mi=0)=>new Date(2026,11,d,h,mi).getTime();
 let seq=0;
@@ -100,30 +131,88 @@ test("importar devolve séries apagadas",()=>{
   const{juntaImportadas}=abre(),a=serie(1,"S",1),b=serie(2,"S",1);
   const r=juntaImportadas([b],[a,b,null,{id:"semts"}]);assert.deepEqual(J(r.novas.map(x=>x.id)),[a.id]);assert.equal(r.log[0].id,a.id);
 });
-const ok=c=>({ok:true,status:200,json:async()=>c||[],text:async()=>""});
-test("nuvem: desligada em localhost; duração vai inteira",()=>{
-  assert.equal(abre().isSupabaseConfigured(),false);
-  assert.equal(abre("robgarcia82.github.io").entryToRow({id:1,duration:34.567}).duration,35);
+const par=()=>{const S=servidor();return[S,abre(S.fetch,CONTA),abre(S.fetch,CONTA)];};
+test("dois aparelhos: treino, correção e exclusão chegam no outro",async()=>{
+  const[S,cel,ipad]=par(),a=serie(T(1),"Superiores 1",1),b=serie(T(2),"Superiores 1",2);
+  cel.addSet(a);cel.addSet(b);assert.equal((await cel.sincroniza()).ok,true);
+  assert.equal((await ipad.sincroniza()).recebidas,2);
+  ipad.updateSet(a.id,{carga:99});await ipad.sincroniza();await cel.sincroniza();
+  assert.equal(cel.getWorkoutLog()[0].carga,99);
+  cel.deleteSet(b.id);await cel.sincroniza();await ipad.sincroniza();await ipad.sincroniza();
+  assert.equal(ipad.getWorkoutLog().length,1);assert.equal(S.vivas().length,1);
+  assert.equal(S.linhas.get("u1"+b.id).dados,null,"conteúdo apagado não fica na nuvem");
+  assert.equal(cel.temPendencias(),false);
 });
-test("nuvem: correção sobe de novo e apagada não volta",async()=>{
-  const na=[],a=abre("app",async(u,o)=>{const m=(o&&o.method)||"GET";if(m==="POST")JSON.parse(o.body).forEach(r=>{const i=na.findIndex(x=>x.id===r.id);if(i<0)na.push(r);else na[i]=r;});return ok(m==="GET"?na:[]);});
-  const s=serie(T(1),"Superiores 1",1);
-  a.addSet(s);await a.syncWorkoutLogToCloud();assert.equal(a.getSyncedIds().size,1);
-  a.updateSet(s.id,{carga:99});await a.syncWorkoutLogToCloud();assert.equal(na[0].carga,99);
-  a.deleteSet(s.id);await a.autoRestoreAndSync();
-  assert.equal(a.getWorkoutLog().length,0,"continua apagada mesmo com a linha ainda na nuvem");
-  assert.ok(a.pedidos.some(p=>p.m==="DELETE"&&p.u.includes(s.id)));assert.equal(a.getDeletedIds()[s.id],true);
+test("sem internet: guarda, e sobe depois",async()=>{
+  const[S,cel,ipad]=par();S.caiu=true;cel.addSet(serie(T(1),"Superiores 1",1));
+  const r=await cel.sincroniza();assert.equal(r.ok,false);assert.equal(r.reason,"network");assert.equal(cel.getWorkoutLog().length,1);assert.equal(cel.temPendencias(),true);
+  S.caiu=false;await cel.sincroniza();await ipad.sincroniza();assert.equal(ipad.getWorkoutLog().length,1);
 });
-test("nuvem: série salva durante a busca não é sobrescrita",async()=>{
-  let a;const nova=serie(T(3),"Superiores 1",1),remota=serie(T(1),"Superiores 1",2);
-  a=abre("app",async(u,o)=>{if(!o||!o.method){a.addSet(nova);return ok([a.entryToRow(remota,"x")]);}return ok();});
-  a.addSet(serie(T(2),"Superiores 1",1));await a.autoRestoreAndSync();
-  assert.equal(a.getWorkoutLog().length,3);assert.ok(a.getWorkoutLog().some(e=>e.id===nova.id));
+test("nuvem vazia nunca apaga o que está no aparelho",async()=>{
+  const[S,cel]=par();cel.addSet(serie(T(1),"Superiores 1",1));await cel.sincroniza();
+  S.linhas.clear();await cel.sincroniza();assert.equal(cel.getWorkoutLog().length,1);
 });
-test("nuvem fora do ar: avisa que o histórico está só no aparelho",async()=>{
-  const a=abre("app",async()=>{throw new Error("dns");});a.addSet(serie(T(1),"Superiores 1",1));
-  assert.equal(a.situacaoNuvem().emRisco,false);await a.autoRestoreAndSync();assert.equal(a.situacaoNuvem().emRisco,true);
-  a.ls.setItem("backup_exported_at",String(Date.now()));assert.equal(a.situacaoNuvem().emRisco,false);
+test("série salva durante a leitura e correção durante o envio não se perdem",async()=>{
+  const[S,cel]=par(),a=serie(T(1),"Superiores 1",1),nova=serie(T(3),"Superiores 1",1);
+  cel.addSet(a);let vez=0;
+  S.antes=()=>{vez++;if(vez===1)cel.addSet(nova);if(vez===2)cel.updateSet(a.id,{carga:77});};
+  await cel.sincroniza();S.antes=null;assert.equal(cel.getWorkoutLog().length,2);
+  await cel.sincroniza();assert.equal(cel.getWorkoutLog()[0].carga,77);assert.equal(S.linhas.get("u1"+a.id).dados.carga,77);assert.equal(S.vivas().length,2);
+});
+test("mais de 1000 séries chegam inteiras",async()=>{
+  const[S,cel,ipad]=par();cel.setWorkoutLog(Array.from({length:2300},(_,i)=>serie(T(1)+i,"Superiores 1",1)));
+  await cel.sincroniza();await ipad.sincroniza();assert.equal(ipad.getWorkoutLog().length,2300);
+});
+test("apagar o histórico sem internet vale para todos quando ela volta",async()=>{
+  const[S,cel,ipad]=par(),a=serie(T(1),"Superiores 1",1);cel.addSet(a);await cel.sincroniza();await ipad.sincroniza();
+  S.caiu=true;await cel.clearWorkoutHistory();S.caiu=false;
+  cel.addSet(serie(Date.now()+1000,"Superiores 1",1));await cel.sincroniza();await ipad.sincroniza();
+  assert.equal(cel.getWorkoutLog().length,1);assert.deepEqual(J(ipad.getWorkoutLog()),J(cel.getWorkoutLog()));
+});
+test("zerar o app não apaga nada se a nuvem não confirmar",async()=>{
+  const[S,cel]=par();cel.addSet(serie(T(1),"Superiores 1",1));await cel.sincroniza();S.caiu=true;
+  assert.equal((await cel.resetAppData()).ok,false);assert.equal(cel.getWorkoutLog().length,1);
+});
+test("login: vai ao Google com PKCE, volta e leva o histórico do aparelho",async()=>{
+  const S=servidor(),a=abre(S.fetch);assert.equal(a.mostraEntrada(),true);
+  a.addSet(serie(T(1),"Superiores 1",1));await a.entrarComGoogle();
+  const q=new URL(a.ctx.foi).searchParams;assert.equal(q.get("provider"),"google");assert.equal(q.get("redirect_to"),"https://app/g/");assert.equal(q.get("code_challenge_method"),"s256");
+  a.ctx.location.search="?code=abc";const c=await a.concluiLogin();assert.equal(c.nome,"Ana Lima");assert.equal(S.token.auth_code,"abc");
+  const dig=require("crypto").createHash("sha256").update(S.token.code_verifier).digest("base64url");assert.equal(dig,q.get("code_challenge"));
+  assert.equal(a.mostraEntrada(),false);await a.sincroniza();assert.equal(S.vivas()[0].user_id,"u1");
+});
+test("login: apagar antigo deste aparelho não apaga o que já está na conta",async()=>{
+  const[S,cel]=par();cel.addSet(serie(T(1),"Superiores 1",1));await cel.sincroniza();
+  const ipad=abre(S.fetch);ipad.markWorkoutLogDeleted();await ipad.entrarComGoogle();ipad.ctx.location.search="?code=x";await ipad.concluiLogin();await ipad.sincroniza();
+  assert.equal(ipad.getWorkoutLog().length,1);assert.equal(S.vivas().length,1);
+});
+test("login: treinos de uma pessoa não sobem para a conta de outra",async()=>{
+  const S=servidor(),a=abre(S.fetch,Object.assign({},CONTA,{expirada:true}));a.addSet(serie(T(1),"Superiores 1",1));
+  S.entraComo="u2";await a.entrarComGoogle();a.ctx.location.search="?code=x";
+  await assert.rejects(a.concluiLogin(),/a@x\.com/);await a.sincroniza();assert.equal(S.linhas.size,0);
+});
+test("login cancelado ou recusado explica e não prende",async()=>{
+  const S=servidor(),a=abre(S.fetch);a.ctx.location.search="?error=access_denied";await assert.rejects(a.concluiLogin(),/cancelou/);
+  await a.entrarComGoogle();S.recusa=400;a.ctx.location.search="?code=x";await assert.rejects(a.concluiLogin(),/não aceitou/);
+  a.ficaSemConta();assert.equal(a.mostraEntrada(),false);
+});
+test("token vencido renova uma vez só; recusa pede nova entrada sem perder treino",async()=>{
+  const S=servidor(),a=abre(S.fetch,Object.assign({},CONTA,{expira:1}));
+  const[x,y]=await Promise.all([a.tokenDeAcesso(),a.tokenDeAcesso()]);assert.equal(x,"novo");assert.equal(y,"novo");assert.equal(S.pedidos.length,1);
+  const b=abre(S.fetch,Object.assign({},CONTA,{expira:1}));b.addSet(serie(T(1),"Superiores 1",1));
+  S.recusa=500;assert.equal((await b.sincroniza()).ok,false);assert.equal(!!b.getConta().expirada,false,"servidor instável não derruba a entrada");
+  S.recusa=400;assert.equal((await b.sincroniza()).reason,"login");assert.equal(b.getConta().expirada,true);assert.equal(b.getWorkoutLog().length,1);assert.equal(b.mostraEntrada(),false);
+});
+test("sair só limpa o aparelho depois de tudo subir",async()=>{
+  const[S,cel]=par();cel.addSet(serie(T(1),"Superiores 1",1));S.caiu=true;
+  assert.equal((await cel.sairDaConta()).ok,false);assert.equal(cel.getWorkoutLog().length,1);
+  S.caiu=false;assert.equal((await cel.sairDaConta()).ok,true);assert.equal(cel.getWorkoutLog().length,0);assert.equal(S.vivas().length,1);assert.equal(cel.mostraEntrada(),true);
+});
+test("app sem nuvem configurada abre direto, sem oferecer login",()=>{
+  const a=abre();assert.equal(a.mostraEntrada(),false);a.addSet(serie(T(1),"Superiores 1",1));assert.equal(a.situacaoNuvem().emRisco,true);
+});
+test("nenhuma chave secreta no frontend",()=>{
+  fs.readdirSync(path.join(raiz,"js")).forEach(f=>assert.doesNotMatch(ler("js/"+f),/sb_secret_|"eyJ[\w-]+\./));
 });
 test("versão igual em index.html e sw.js, e todo script está no cache offline",()=>{
   const i=ler("index.html"),sw=ler("sw.js"),v=i.match(/APP_VERSION="v(\d+)"/)[1];
