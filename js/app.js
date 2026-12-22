@@ -30,6 +30,23 @@ function App(){
       h("button",{key:id,"aria-current":ativa===id?"page":undefined,onClick:()=>{if(chave!==id)ir([id]);}},h(Icone,{nome:id,t:24}),l))),
     h(Anfitriao,null));
 }
+// Decide entre a entrada e o app. Voltando do Google, conclui o login antes.
+function Raiz(){
+  const[fase,setFase]=useState(()=>voltandoDoLogin()?"entrando":"pronto"),[erro,setErro]=useState(""),[,muda]=useState(0);
+  useEffect(()=>onLogChange(()=>muda(x=>x+1)),[]);
+  useEffect(()=>{
+    if(fase==="entrando")concluiLogin()
+      .then(async c=>{
+        const r=await sincroniza();// já abre com o histórico da conta na tela
+        setFase("pronto");
+        setTimeout(()=>toast(r.ok?"Olá, "+(c.nome.split(" ")[0]||c.email)+". "+(r.total?plural(r.total,"série","séries")+" na sua conta.":"Sua conta está pronta."):"Você entrou. Os treinos sobem quando a nuvem responder."),50);
+      },e=>{setErro(e.message);if(usaSemConta()||getConta())setTimeout(()=>toast(e.message,"erro"),50);setFase("pronto");});
+    else autoRestoreAndSync();
+    sincronizaAoVoltar();
+  },[]);
+  if(fase==="entrando"||mostraEntrada())return h(Fragment,null,h(Entrada,{entrando:fase==="entrando",erro}),h(Anfitriao,null));
+  return h(App);
+}
 // Um erro de tela não pode parecer perda de treino: diz que está salvo e dá saída.
 class Protecao extends React.Component{
   constructor(p){super(p);this.state={erro:null};}
@@ -43,8 +60,7 @@ class Protecao extends React.Component{
       h("button",{className:"btn btn--texto",onClick:()=>exportWorkoutData()},"Guardar cópia dos treinos"));
   }
 }
-ReactDOM.createRoot(document.getElementById("root")).render(h(Protecao,null,h(App)));
+ReactDOM.createRoot(document.getElementById("root")).render(h(Protecao,null,h(Raiz)));
 // Pede ao navegador para não limpar os dados quando faltar espaço
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-setTimeout(autoRestoreAndSync,0);
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});

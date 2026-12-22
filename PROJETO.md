@@ -16,7 +16,8 @@ python3 -m http.server 3344
 node --test tests/
 ```
 
-Em `localhost` a nuvem fica desligada, para teste nunca chegar aos dados reais.
+Sem entrar em uma conta, nada sai do aparelho. Em `localhost` a tela de entrada aparece mesmo
+sem nuvem configurada, para dar para trabalhar nela.
 
 ## Arquivos
 
@@ -24,7 +25,11 @@ Em `localhost` a nuvem fica desligada, para teste nunca chegar aos dados reais.
 |---|---|
 | `js/data.js` | Exercícios, imagens, programas, ciclos, dieta e plano de 12 semanas |
 | `js/log.js` | Histórico no aparelho: salvar, corrigir, apagar, exportar, importar |
-| `js/sync.js` | Cópia na nuvem (Supabase) |
+| `js/config.js` | Endereço e chave pública da nuvem |
+| `js/conta.js` | Login com Google (Supabase Auth, PKCE), token, sair |
+| `js/sync.js` | Concilia o aparelho com a conta |
+| `js/entrada.js` | Tela de entrada |
+| `supabase/esquema.sql` | Tabela e regras de acesso (RLS) |
 | `js/regras.js` | Regras sem tela: sugestão de carga, progresso, ciclo, recordes, métricas |
 | `js/ui.js` | Ícones, rotas, diálogos, campos, gráfico, alarme |
 | `js/home.js`, `treino.js`, `coach.js`, `dieta.js`, `ajustes.js` | Uma área do app em cada |
@@ -49,6 +54,28 @@ Em `localhost` a nuvem fica desligada, para teste nunca chegar aos dados reais.
 - **Carga sugerida:** na primeira série do dia, usa a média do treino anterior; depois, a série
   que acabou de sair. Sobe, mantém ou reduz conforme repetições e PSE do bloco, e alivia
   depois de uma pausa longa.
+
+## Conta e sincronização
+
+- O aparelho é onde se grava; a nuvem concilia (`conciliar`, em `js/sync.js`). Mudança ainda não
+  enviada vence; no resto vale a nuvem. Série que a nuvem não conhece nunca é descartada.
+- Apagar deixa uma marca sem conteúdo (`apagada`), para o outro aparelho apagar também.
+- Os treinos de uma pessoa nunca sobem para a conta de outra (`conta_dono`).
+- Sair só limpa o aparelho depois de tudo ter subido.
+
+### Ligar o login (uma vez)
+
+Com `js/config.js` vazio, o app publicado abre direto, sem oferecer login. Para ligar:
+
+1. **Supabase:** crie um projeto pessoal e execute `supabase/esquema.sql` no SQL Editor.
+2. **Google Cloud:** em Google Auth Platform, crie um cliente OAuth do tipo Web application.
+   - Origem: `https://robgarcia82.github.io`
+   - Redirecionamento: `https://<projeto>.supabase.co/auth/v1/callback`
+3. **Supabase, Authentication > Providers > Google:** cole o Client ID e o Client Secret. O secret
+   fica só ali, nunca neste repositório.
+4. **Supabase, Authentication > URL Configuration:** em Site URL e em Redirect URLs, use
+   `https://robgarcia82.github.io/personaltrainer/`.
+5. Preencha `NUVEM_URL` e `NUVEM_CHAVE` (a chave *publishable*) em `js/config.js` e publique.
 
 ## Publicar
 

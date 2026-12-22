@@ -81,7 +81,8 @@ function AvisoBackup({agora}){
   const s=situacaoNuvem(agora);
   if(!s.emRisco||leJSON("backup_notice_until",0)>agora)return null;
   return h("div",{className:"nota",style:{marginTop:12}},
-    h("p",null,h("strong",null,"Seus treinos estão só neste aparelho. "),"O backup na nuvem parou de responder. Guarde uma cópia para não perder o histórico."),
+    h("p",null,h("strong",null,"Seus treinos estão só neste aparelho. "),s.ligada?"A sincronização parou de responder. Guarde uma cópia para não perder o histórico.":s.podeEntrar?"Entre na sua conta para ver em qualquer aparelho, ou guarde uma cópia.":"Guarde uma cópia para não perder o histórico."),
+    !s.ligada&&s.podeEntrar&&h("button",{className:"btn",onClick:abreConta},"Entrar com o Google"),
     h("button",{className:"btn",onClick:()=>salvaCopia()},"Guardar cópia"),
     h("button",{className:"btn btn--texto",style:{marginTop:0},onClick:()=>{gravaJSON("backup_notice_until",agora+7*DIA);muda(x=>x+1);}},"Lembrar em 7 dias"));
 }
