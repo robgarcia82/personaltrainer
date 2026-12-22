@@ -56,6 +56,7 @@ function fmtPrescricao(ex,bloco){
 // ── Sugestão de carga ─────────────────────────────────────────────
 function getLoadStep(ex){
   if(!ex)return 2.5;
+  if(ex.passo)return ex.passo;
   if(ex.f==="Braços"||ex.f==="Ombro")return 1;
   return ex.eq==="halter"?2:2.5;
 }

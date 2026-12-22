@@ -110,7 +110,9 @@ float corpo(vec3 p){
   d=sm(sm(d,m,.05),hd,.03);
   return sm(d,min(mao0(p),mao1(p)),.016);}
 float caixa(vec3 p,vec4 c,vec4 h){vec3 q=p-c.xyz;float s=sin(c.w),k=cos(c.w);q=vec3(q.x,k*q.y+s*q.z,-s*q.y+k*q.z);vec3 d=abs(q)-h.xyz+h.w;return length(max(d,0.))+min(max(d.x,max(d.y,d.z)),0.)-h.w;}
-float ferro(vec3 p){float d=9.;for(int i=0;i<${N.barra};i++){if(i>=nBarra)break;d=min(d,cap(p,GA[i],GB[i]));}for(int i=0;i<${N.caixa};i++){if(i>=nCaixa)break;d=min(d,caixa(p,XC[i],XH[i]));}return d;}
+// Peça curta e muito grossa é anilha: disco, não cápsula
+float disco(vec3 p,vec4 a,vec4 b){vec3 q=p-a.xyz,d=b.xyz-a.xyz;float l=length(d)*.5;d/=l*2.;float y=dot(q,d);vec2 e=vec2(length(q-d*y)-a.w,abs(y-l)-l)+.008;return length(max(e,0.))+min(max(e.x,e.y),0.)-.008;}
+float ferro(vec3 p){float d=9.;for(int i=0;i<${N.barra};i++){if(i>=nBarra)break;d=min(d,GA[i].w>.12?disco(p,GA[i],GB[i]):cap(p,GA[i],GB[i]));}for(int i=0;i<${N.caixa};i++){if(i>=nCaixa)break;d=min(d,caixa(p,XC[i],XH[i]));}return d;}
 float cena(vec3 p){return min(corpo(p),ferro(p));}
 vec3 normal(vec3 p){vec2 e=vec2(.0012,-.0012);return normalize(e.xyy*cena(p+e.xyy)+e.yyx*cena(p+e.yyx)+e.yxy*cena(p+e.yxy)+e.xxx*cena(p+e.xxx));}
 void main(){
@@ -180,7 +182,7 @@ function desenha(mov,k,giro,alto,w,h,forca){
   v3("uU",M.A.u);v3("uF",M.A.f);v3("uQ",M.quadril);v3("uU2",M.B.u);v3("uF2",M.B.f);v3("uP2",M.pivo);v3("uCab",M.cab);v3("uH0",M.centros[0]);v3("uH1",M.centros[1]);
   // esfera que envolve a cena: fora dela o raio nem começa
   const pts=[M.cab,...M.cap.flatMap(c=>[c[0],c[1]]),...M.barras.flatMap(c=>[c[0],c[1]]),...M.caixas.flatMap(c=>[-1,1].map(l=>V.s(c[0],V.m(c[1],l))))],cx=[0,1,2].map(i=>(Math.min(...pts.map(p=>p[i]))+Math.max(...pts.map(p=>p[i])))/2);
-  v3("uCentro",cx);gl.uniform1f(loc("uRaio"),Math.max(...pts.map(p=>Math.hypot(...V.d(p,cx))))+.13);
+  v3("uCentro",cx);gl.uniform1f(loc("uRaio"),Math.max(...pts.map(p=>Math.hypot(...V.d(p,cx))),...M.barras.filter(b=>b[2]>.12).map(b=>Math.hypot(...V.d(b[0],cx))+b[2]))+.13);
   lista("HA[0]","HB[0]",M.dedos,N.mao*2);lista("A[0]","B[0]",M.cap,N.cap);gl.uniform4fv(loc("C[0]"),new Float32Array(M.cap.flatMap(c=>c[4])));lista("NA[0]","NB[0]",M.nucleo,N.nucleo);
   lista("MA[0]","MB[0]",M.musc,N.musc);lista("GA[0]","GB[0]",M.barras,N.barra);
   const xc=new Float32Array(N.caixa*4),xh=new Float32Array(N.caixa*4);M.caixas.slice(0,N.caixa).forEach((x,i)=>{xc.set([...x[0],x[2]||0],i*4);xh.set([...x[1],.02],i*4);});gl.uniform4fv(loc("XC[0]"),xc);gl.uniform4fv(loc("XH[0]"),xh);
