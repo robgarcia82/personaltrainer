@@ -112,7 +112,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
       etapa==="contagem"&&h(Contagem,{ex,sug,alvoReps,pronto:()=>setEtapa("serie"),cancela:()=>setEtapa(null)}),
       etapa==="serie"&&h(EmSerie,{ex,n,planejadas:linha.planejadas,sug,alvoReps,terminou:s=>{setDur(s);setEtapa("registro");}}),
       etapa==="registro"&&h(Registro,{ex,n,dur,sug,ultima,salva,descarta:()=>setEtapa(null)}),
-      etapa==="descanso"&&h(Descanso,{segundos:descanso,linha,depois,sug,alvoReps,seguir,fechar:()=>setEtapa(null)})),
+      etapa==="descanso"&&h(Descanso,{segundos:descanso,linha,depois,seguir,fechar:()=>setEtapa(null)})),
     editando&&h(EditorSerie,{serie:editando,fechar:()=>setEditando(null)}));
 }
 
@@ -152,7 +152,7 @@ function Registro({ex,n,dur,sug,ultima,salva,descarta}){
       h("button",{className:"btn btn--acao",disabled:!v.pse,onClick:()=>salva(v)},v.pse?"Salvar série":"Escolha o esforço para salvar"),
       h("button",{className:"btn btn--texto",onClick:sai},"Descartar")));
 }
-function Descanso({segundos,linha,depois,sug,alvoReps,seguir,fechar}){
+function Descanso({segundos,linha,depois,seguir,fechar}){
   const[fim,setFim]=useState(()=>Date.now()+segundos*1000),[total,setTotal]=useState(segundos),[agora,setAgora]=useState(Date.now);
   const tocou=useRef(false);
   useEffect(()=>{const f=()=>setAgora(Date.now()),id=setInterval(f,250);document.addEventListener("visibilitychange",f);
@@ -160,9 +160,8 @@ function Descanso({segundos,linha,depois,sug,alvoReps,seguir,fechar}){
   const resta=(fim-agora)/1000,acabou=resta<=0;
   useEffect(()=>{
     if(!acabou||tocou.current)return;
-    tocou.current=true;tocaAlarme();
-    let n=1;const id=setInterval(()=>{tocaAlarme();if(++n>=6)clearInterval(id);},4000);// ~20s e silencia
-    return()=>clearInterval(id);
+    tocou.current=true;
+    return tocaAlarme();// começar a série, pedir mais tempo ou fechar cala
   },[acabou]);
   const mais=s=>{const agr=Date.now(),b=Math.max(fim,agr);tocou.current=false;setFim(b+s*1000);setTotal(t=>acabou?s:t+s);setAgora(agr);};
   const mesma=!linha.completo,ex=mesma?linha.ex:depois&&depois.ex,C=2*Math.PI*46;
@@ -177,8 +176,7 @@ function Descanso({segundos,linha,depois,sug,alvoReps,seguir,fechar}){
       h("button",{className:"btn",style:{width:"auto",minHeight:44,marginTop:16},onClick:()=>mais(15)},"Mais 15 s")),
     ex&&h("div",{className:"card linha",style:{marginBottom:12,padding:14}},
       h("div",{className:"ficha__foto"},h(Boneco,{ex})),
-      h("div",{className:"cresce"},h("p",{className:"peq sec"},mesma?"A seguir, série "+(linha.feitas.length+1)+" de "+linha.planejadas:"A seguir"),h("h3",null,ex.n),
-        mesma&&h("p",{className:"peq sec",style:{marginTop:2}},(sug.carga>0?fmtKg(sug.carga)+" × ":"")+alvoReps))),
+      h("div",{className:"cresce"},h("p",{className:"peq sec"},mesma?"A seguir, série "+(linha.feitas.length+1)+" de "+linha.planejadas:"A seguir"),h("h3",null,ex.n))),
     h("button",{className:"btn btn--acao",onClick:seguir},mesma?"Começar série "+(linha.feitas.length+1):depois?"Ir para "+nomeCurto(depois.ex.n):"Fechar"));
 }
 
