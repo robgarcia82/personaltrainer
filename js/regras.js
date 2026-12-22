@@ -138,6 +138,13 @@ function sentidoDaTela(antes,agora,ordem){
   return"entra";
 }
 
+// Um passo da mola da rolagem: `o` é o deslocamento, `v` a velocidade dele, `alvo` vem da velocidade da rolagem.
+function passoMola(m,alvo,ms){
+  let{o,v}=m;
+  for(let t=Math.min(ms,64);t>0;t-=8){const s=Math.min(t,8)/1000;v+=(-180*(o-alvo)-14*v)*s;o+=v*s;}
+  return{o,v};
+}
+
 // ── Trocas ────────────────────────────────────────────────────────
 // Um exercício no lugar de outro, só no próximo treino daquela ficha:
 // {"Superiores 1":{ts,pares:{"1":83}}}. Depois do treino (ou de 7 dias) a ficha volta ao normal.

@@ -63,6 +63,33 @@ function montaTela(tela,sentido){
   });
 }
 
+// ── Rolagem elástica ──────────────────────────────────────────────
+// Os blocos atrasam um pouco em relação ao dedo e voltam como mola; quanto mais longe do toque,
+// maior o atraso. Usa `translate`, separado do `transform` da montagem, e limpa tudo ao parar.
+const _ELASTICO=22;// px, no bloco mais distante do dedo
+(function(){
+  let itens=[],m={o:0,v:0},y=0,antes=0,rodando=false,dedo=null;
+  const solta=()=>{itens.forEach(i=>{i.e.style.translate="";});itens=[];m={o:0,v:0};rodando=false;};
+  const quadro=agora=>{
+    if(!rodando)return;
+    const ms=Math.max(1,agora-antes),dy=scrollY-y;antes=agora;y=scrollY;
+    if(Math.abs(dy)>innerHeight*.6)return solta();// salto de tela, não rolagem
+    m=passoMola(m,Math.max(-_ELASTICO,Math.min(_ELASTICO,dy/ms*14)),ms);
+    if(!dy&&Math.abs(m.o)<.2&&Math.abs(m.v)<4)return solta();
+    const foco=dedo===null?innerHeight/2:dedo;
+    itens.forEach(i=>{i.e.style.translate="0 "+(m.o*Math.min(1.2,Math.abs(i.meio-y-foco)/innerHeight*1.3)).toFixed(2)+"px";});
+    requestAnimationFrame(quadro);
+  };
+  window.addEventListener("touchstart",e=>{dedo=e.touches[0].clientY;},{passive:true});
+  window.addEventListener("scroll",()=>{
+    if(rodando||_calmo())return;
+    const tela=document.querySelector("main.tela");if(!tela)return;
+    itens=_blocos(tela).filter(e=>!e.matches(".rodape,.papo__campo,.papo__fim,.veu"))
+      .map(e=>{const r=e.getBoundingClientRect();return{e,meio:r.top+r.height/2+scrollY};});
+    rodando=true;y=scrollY;antes=performance.now();requestAnimationFrame(quadro);
+  },{passive:true});
+})();
+
 // ── Estado compartilhado ──────────────────────────────────────────
 function useLog(){
   const[log,setLog]=useState(getWorkoutLog);
