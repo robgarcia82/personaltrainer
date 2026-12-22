@@ -51,7 +51,7 @@ img{display:block}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* ── Estrutura ── */
-.tela{max-width:640px;margin:0 auto;padding:var(--topo) var(--margem) calc(var(--nav) + var(--base) + 32px)}
+.tela{overflow-x:clip;max-width:640px;margin:0 auto;padding:var(--topo) var(--margem) calc(var(--nav) + var(--base) + 32px)}
 .tela--sem-nav{padding-bottom:calc(var(--base) + 132px)}
 .pilha{display:flex;flex-direction:column;gap:12px}
 .bloco{margin-top:32px}
