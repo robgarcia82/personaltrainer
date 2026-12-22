@@ -1,0 +1,13 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Protótipo: boneco 3D</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Geist:wght@400..700&display=swap"><link rel="stylesheet" href="../css/app.css">
+<style>.tela{max-width:640px;margin:auto}#boneco{display:block;width:100%;height:min(400px,56vh);border-radius:24px;cursor:grab;background:#202020}.pe{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 20px}</style></head>
+<body><main class="tela"><div class="seg" role="group" aria-label="Exercício" style="margin-bottom:16px"></div>
+<canvas id="boneco" role="img"></canvas><div class="pe"><div><h1 id="nome"></h1><p class="sec" id="musculo" style="margin-top:4px"></p></div><button class="btn" id="pausa" style="width:auto">Pausar</button></div>
+<p class="sec">Arraste o boneco para girar.</p></main>
+<script src="boneco.js"></script><script>
+const $=q=>document.querySelector(q),curto={pulldown:"Pulldown",goblet:"Agachamento",supino:"Supino"};let b;
+function abre(k){const x=EXERCICIOS[k];if(!b)b=Boneco($("#boneco"),x);else b.troca(x);$("#nome").textContent=x.nome;$("#musculo").textContent="Músculo principal: "+x.musculo;$("#boneco").setAttribute("aria-label","Animação de "+x.nome);document.querySelectorAll(".seg button").forEach(e=>e.setAttribute("aria-pressed",e.dataset.k===k));}
+Object.keys(EXERCICIOS).forEach(k=>{const e=document.createElement("button");e.dataset.k=k;e.textContent=curto[k];e.onclick=()=>abre(k);$(".seg").append(e);});
+abre("pulldown");if(matchMedia("(prefers-reduced-motion:reduce)").matches)b.pausa=true;
+const rot=()=>$("#pausa").textContent=b.pausa?"Animar":"Pausar";rot();$("#pausa").onclick=()=>{b.pausa=!b.pausa;rot();};
+</script></body></html>
