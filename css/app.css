@@ -1,0 +1,251 @@
+/* Guia Treino
+   Regra da cor: lima é ação e série feita. Nada mais usa lima. */
+:root{
+  --fundo:#050505;
+  --card:#202020;
+  --card-2:#2C2C2C;
+  --linha:#383838;
+  --texto:#F5F5F5;
+  --texto-2:#B8B8B8;
+  --texto-3:#969696;
+  --lima:#C6FF00;
+  --ambar:#FFB020;
+  --vermelho:#FF6B61;
+  --display:'Instrument Sans','Geist',system-ui,-apple-system,sans-serif;
+  --corpo:'Geist',system-ui,-apple-system,'SF Pro Text','Helvetica Neue',Arial,sans-serif;
+  --margem:20px;
+  --topo:max(20px,calc(env(safe-area-inset-top,0px) + 8px));
+  --base:env(safe-area-inset-bottom,0px);
+  --nav:64px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;color-scheme:dark}
+html,body{min-height:100%;background:var(--fundo)}
+body{color:var(--texto);font:400 15px/1.45 var(--corpo);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-align:inherit}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid var(--lima);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.025em;line-height:1.1;text-wrap:balance}
+h1{font-size:32px}
+h2{font-size:20px;letter-spacing:-.015em}
+h3{font-size:17px;letter-spacing:-.01em;line-height:1.25}
+ul,ol{list-style:none}
+img{display:block}
+.num{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1}
+.sec{color:var(--texto-2)}
+.ter{color:var(--texto-3)}
+.peq{font-size:13px}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ── Estrutura ── */
+.tela{max-width:640px;margin:0 auto;padding:var(--topo) var(--margem) calc(var(--nav) + var(--base) + 32px)}
+.tela--sem-nav{padding-bottom:calc(var(--base) + 132px)}
+.pilha{display:flex;flex-direction:column;gap:12px}
+.bloco{margin-top:32px}
+.bloco>h2{margin-bottom:12px}
+.linha{display:flex;align-items:center;gap:12px}
+.entre{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cresce{flex:1;min-width:0}
+.card{background:var(--card);border-radius:20px;padding:18px}
+
+/* ── Botões ── */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:12px 20px;border-radius:16px;font-weight:600;font-size:16px;text-align:center;background:var(--card-2);transition:transform .12s ease,background-color .12s ease}
+.btn:active{transform:scale(.98)}
+.btn--acao{background:var(--lima);color:#050505;font-family:var(--display);font-weight:700;font-size:18px;min-height:60px;border-radius:18px}
+.btn--acao:disabled{background:var(--card-2);color:var(--texto-3)}
+.btn--texto{background:none;color:var(--texto-2);min-height:44px;font-size:15px;font-weight:500}
+.btn--perigo{color:var(--vermelho)}
+.btn-ic{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:14px;flex-shrink:0;color:var(--texto)}
+.btn-ic:active{background:var(--card-2)}
+.btn-ic:disabled{color:var(--linha)}
+
+/* ── Barra do topo ── */
+.topo{display:flex;align-items:center;gap:4px;min-height:44px;margin:0 -10px 12px}
+.topo .cresce{text-align:center;color:var(--texto-2);font-size:14px;font-weight:500}
+
+/* ── Seletor segmentado ── */
+.seg{display:flex;gap:4px;padding:4px;background:var(--card);border-radius:16px}
+.seg button{flex:1;min-width:0;min-height:44px;padding:6px 4px;border-radius:12px;text-align:center;font-size:14px;font-weight:600;color:var(--texto-2);white-space:nowrap;transition:background-color .15s ease,color .15s ease}
+.seg button[aria-pressed=true]{background:var(--texto);color:#050505}
+
+/* ── Semana ── */
+.semana{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.semana li{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--texto-3)}
+.semana span{display:flex;align-items:center;justify-content:center;width:100%;height:44px;border-radius:12px;background:var(--card);font-weight:600;font-size:15px;color:var(--texto-2);font-variant-numeric:tabular-nums}
+.semana .hoje{color:var(--texto)}
+.semana .hoje span{box-shadow:inset 0 0 0 2px var(--texto);color:var(--texto)}
+.semana .feito span{background:var(--lima);color:#050505;box-shadow:none}
+.semana .passou span{background:none;color:var(--texto-3)}
+
+/* ── Treino do dia ── */
+.hoje-card{background:var(--card);border-radius:24px;overflow:hidden}
+.hoje-card__foto{position:relative;height:168px;background:var(--card-2)}
+.hoje-card__foto img{width:100%;height:100%;object-fit:cover;object-position:center 8%}
+.hoje-card__corpo{padding:18px}
+.hoje-card h1{margin:2px 0 4px}
+.hoje-card .btn{margin-top:16px}
+
+/* ── Outros treinos ── */
+.trilho{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 calc(var(--margem)*-1);padding:0 var(--margem);scroll-padding-left:var(--margem);scrollbar-width:none}
+.trilho::-webkit-scrollbar{display:none}
+.trilho>button{flex:0 0 148px;scroll-snap-align:start;background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.trilho img{width:100%;height:84px;object-fit:cover;object-position:center 8%;background:var(--card-2)}
+.trilho div{padding:12px}
+
+/* ── Painel ── */
+.dias28{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;width:132px;flex-shrink:0}
+.dias28 span{height:14px;border-radius:4px;background:var(--card-2)}
+.dias28 .feito{background:var(--lima)}
+.dias28 .hoje:not(.feito){box-shadow:inset 0 0 0 1.5px var(--texto-3)}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.valor{font-size:32px;margin:6px 0 4px}
+
+/* ── Ficha: a peça central ──
+   Um espaço por série. Vazio mostra a carga da última vez; feito, a de hoje. */
+.slots{display:flex;gap:6px}
+.slot{flex:1 1 0;min-width:0;min-height:48px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1.5px dashed #4A4A4A;color:var(--texto-3);text-align:center;font-size:12px;line-height:1.1;font-variant-numeric:tabular-nums}
+.slot b{font-family:var(--display);font-size:17px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.slot--vez{border:2px solid var(--texto);color:var(--texto-2)}
+.slot--feito{background:var(--lima);border:0;color:#2A3600}
+.slot--feito b{color:#050505}
+.slot--novo{animation:carimba .32s cubic-bezier(.2,1.4,.4,1)}
+@keyframes carimba{from{transform:scale(.7);opacity:0}}
+.slots--grande .slot{min-height:64px;border-radius:14px;font-size:13px}
+.slots--grande .slot b{font-size:22px}
+
+.ficha{display:flex;flex-direction:column;gap:10px}
+.ficha__item{background:var(--card);border-radius:20px;padding:14px}
+.ficha__abre{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:12px;border-radius:12px}
+.ficha__foto{width:56px;height:56px;border-radius:12px;overflow:hidden;background:var(--card-2);flex-shrink:0}
+.ficha__foto img{width:100%;height:100%;object-fit:cover}
+.progresso{height:6px;border-radius:3px;background:var(--card-2);overflow:hidden}
+.progresso i{display:block;height:100%;border-radius:3px;background:var(--lima);transition:width .3s ease}
+
+.rodape{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:24px var(--margem) calc(var(--base) + 16px);background:linear-gradient(transparent,var(--fundo) 24px)}
+.rodape>div{max-width:600px;margin:0 auto}
+.rodape .btn--texto{margin-top:4px;margin-bottom:-8px}
+
+/* ── Exercício ── */
+.foto-ex{position:relative;height:220px;border-radius:24px;overflow:hidden;background:var(--card);margin-bottom:18px}
+.foto-ex img,.foto-ex video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.foto-ex .fim{opacity:0;animation:movimento 3.2s ease-in-out infinite}
+@keyframes movimento{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
+.alvo{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.alvo .num{font-size:44px}
+.alvo span{font-size:18px;font-weight:600}
+.fichas-op{display:flex;gap:6px;flex-wrap:wrap}
+.fichas-op button{flex:1 0 auto;min-width:52px;min-height:44px;padding:0 10px;border-radius:12px;background:var(--card);text-align:center;font-weight:600;font-size:14px;color:var(--texto-2);font-variant-numeric:tabular-nums}
+.fichas-op button[aria-pressed=true]{background:var(--texto);color:#050505}
+.dobra{background:var(--card);border-radius:16px;overflow:hidden}
+.dobra>button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:12px 16px;font-weight:600}
+.dobra>button svg{transition:transform .2s ease;flex-shrink:0}
+.dobra>button[aria-expanded=true] svg{transform:rotate(180deg)}
+.dobra>div{padding:0 16px 16px}
+.passos{counter-reset:p;display:flex;flex-direction:column;gap:12px}
+.passos li{counter-increment:p;display:grid;grid-template-columns:22px 1fr;color:var(--texto-2)}
+.passos li::before{content:counter(p);font-weight:600;color:var(--texto)}
+
+/* ── Fluxo da série (tela cheia) ── */
+.fluxo{position:fixed;inset:0;z-index:60;background:var(--fundo);overflow-y:auto;overscroll-behavior:contain}
+.fluxo__in{position:relative;min-height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:calc(var(--topo) + 8px) var(--margem) calc(var(--base) + 20px)}
+.fluxo__centro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:24px 0}
+.gigante{font-size:clamp(104px,34vw,152px);letter-spacing:-.05em}
+.fundo-foto{position:fixed;inset:0;opacity:.28}
+.fundo-foto img,.fundo-foto video{width:100%;height:100%;object-fit:cover}
+.fundo-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,5,5,.5),rgba(5,5,5,.25) 45%,var(--fundo))}
+.btn--fim{min-height:88px;font-size:24px;border-radius:26px}
+.campo{background:var(--card);border-radius:20px;padding:14px 16px}
+.campo__valor{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;margin-top:8px}
+.campo__valor>div{display:flex;gap:6px}
+.passo{min-width:46px;height:52px;padding:0 4px;border-radius:14px;background:var(--card-2);font-weight:600;font-size:16px;text-align:center;font-variant-numeric:tabular-nums}
+.passo:active{background:var(--linha)}
+.campo input{width:100%;min-width:0;height:52px;background:none;border:0;border-radius:12px;text-align:center;font-family:var(--display);font-weight:700;font-size:32px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.pse{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+.pse button{height:50px;border-radius:14px;background:var(--card-2);text-align:center;font-family:var(--display);font-weight:700;font-size:20px;color:var(--texto-2)}
+.pse .alvo-pse{box-shadow:inset 0 0 0 1.5px var(--texto-3);color:var(--texto)}
+.pse button[aria-checked=true]{background:var(--texto);color:#050505;box-shadow:none}
+.anel{position:relative;width:min(280px,72vw);aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.anel svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.anel circle{fill:none;stroke-width:8;stroke:var(--card)}
+.anel .resta{stroke:var(--texto);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.anel.acabou .resta{stroke:var(--lima);stroke-dashoffset:0!important}
+.anel .num{font-size:76px}
+.entra{animation:entra .2s ease-out}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}}
+
+/* ── Folha (diálogo) ── */
+.veu{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.66);display:flex;align-items:flex-end;justify-content:center;animation:surge .15s ease-out}
+.folha{width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;background:#161616;border-radius:26px 26px 0 0;padding:22px var(--margem) calc(var(--base) + 20px);animation:sobe .24s cubic-bezier(.2,.9,.3,1)}
+.folha h2{margin-bottom:4px}
+@keyframes surge{from{opacity:0}}
+@keyframes sobe{from{transform:translateY(40px)}}
+
+/* ── Aviso curto ── */
+.avisos{position:fixed;left:var(--margem);right:var(--margem);bottom:calc(var(--nav) + var(--base) + 16px);z-index:90;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.aviso{background:var(--texto);color:#050505;font-weight:500;font-size:14px;padding:12px 18px;border-radius:14px;max-width:440px;animation:entra .2s ease-out}
+.aviso--erro{background:var(--vermelho)}
+
+/* ── Histórico ── */
+.lista{background:var(--card);border-radius:20px;overflow:hidden}
+.lista>*+*{border-top:1px solid var(--card-2)}
+.item{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:12px 16px}
+.series{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.serie{min-height:44px;padding:0 12px;border-radius:12px;background:var(--card-2);font-weight:500;font-size:14px;font-variant-numeric:tabular-nums}
+.serie small{color:var(--texto-3);font-size:12px;margin-left:6px}
+.grafico{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.grafico svg{display:block;width:100%;height:auto;overflow:visible}
+.grafico text{font:500 11px var(--corpo);fill:var(--texto-3);font-variant-numeric:tabular-nums}
+.grafico .rotulo{fill:var(--texto);font-weight:600;font-size:12px}
+.fato{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fato .num{font-size:24px;margin-bottom:4px}
+
+/* ── Dieta ── */
+.check{width:28px;height:28px;border-radius:9px;border:2px solid var(--texto-3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+[aria-checked=true] .check{background:var(--lima);border-color:var(--lima)}
+.dias-sel{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dias-sel button{min-height:44px;border-radius:12px;text-align:center;font-size:14px;font-weight:600;color:var(--texto-2);background:var(--card)}
+.dias-sel button[aria-pressed=true]{background:var(--texto);color:#050505}
+
+/* ── Navegação ── */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;padding-bottom:var(--base);background:rgba(18,18,18,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.nav button{flex:1;max-width:160px;height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600;color:var(--texto-3)}
+.nav button[aria-current=page]{color:var(--texto)}
+
+.nota{background:var(--card);border-radius:16px;padding:14px 16px}
+.nota .btn{min-height:44px;margin-top:12px;font-size:15px}
+.cor-ambar{color:var(--ambar)}
+.cor-vermelho{color:var(--vermelho)}
+
+@media (max-width:350px){
+  :root{--margem:16px}
+  h1{font-size:28px}
+  .seg button{font-size:13px}
+  .passo{min-width:42px;font-size:14px}
+  .campo__valor,.campo__valor>div{gap:4px}
+  .campo input{font-size:24px}
+  .dias28{width:112px}
+}
+/* iPad: a ficha em duas colunas; no exercício, a foto ao lado dos números */
+@media (min-width:744px){
+  :root{--margem:32px}
+  .tela{max-width:960px}
+  h1{font-size:40px}
+  .hoje-card{display:grid;grid-template-columns:1fr 1fr}
+  .hoje-card__foto{height:auto;min-height:260px}
+  .hoje-card__foto img{position:absolute;inset:0}
+  .hoje-card__corpo{padding:28px;align-self:center}
+  .trilho>button{flex-basis:200px}
+  .trilho img{height:120px}
+  .ficha{display:grid;grid-template-columns:1fr 1fr}
+  .ex{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start}
+  .ex__lado{position:sticky;top:var(--topo)}
+  .foto-ex{height:min(46vh,420px)}
+  .passo{min-width:56px}
+  .campo input{font-size:44px}
+  .dias28{width:220px}
+  .dias28 span{height:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
