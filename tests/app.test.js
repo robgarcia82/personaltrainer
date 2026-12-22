@@ -327,6 +327,12 @@ test("o Coach recebe ficha, catálogo e cargas, sem nome nem e-mail",()=>{
   assert.ok(a.contextoDoCoach({programa:"split",bloco:"b1",log:cheio,encerrados:{},agora:T(10,20)}).length<30000,"cabe no limite do servidor");
   const l=J(a.falasParaEnviar(Array.from({length:40},(_,i)=>({p:i%2?"coach":"eu",t:"m"+i,ts:i}))));assert.equal(l[0].p,"eu");assert.ok(l.length<=16);
 });
+test("Coach: função que falta não se passa por queda de rede",async()=>{
+  const pede=async f=>{const a=abre(f,CONTA);try{await a.perguntaAoCoach([],"c");return"ok";}catch(e){return e.message;}},cai=()=>{const e=new Error("Failed to fetch");e.name="TypeError";throw e;};
+  assert.equal(await pede(async(u,o)=>o.method==="POST"?cai():{}),"desligado");
+  assert.equal(await pede(async()=>cai()),"falhou");
+  assert.equal(await pede(async()=>({ok:false,status:402,json:async()=>({erro:"creditos"})})),"creditos");
+});
 // A função do servidor, com o Supabase e o Claude de mentira
 function funcao(env,claude){
   class APIError extends Error{}

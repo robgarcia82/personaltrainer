@@ -61,7 +61,12 @@ async function perguntaAoCoach(falas,contexto){
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(ERROS_COACH[j.erro]?j.erro:r.status===404?"desligado":r.status===401?"login":"falhou");
     return j;
-  }catch(e){throw new Error(ERROS_COACH[e.message]?e.message:"falhou");}
+  }catch(e){
+    if(ERROS_COACH[e.message])throw e;
+    // Função que não existe responde sem CORS e parece queda de rede. Se o servidor atende, falta ligá-la.
+    if(e.name==="TypeError"&&await fetch(NUVEM_URL+"/functions/v1/coach",{method:"GET",mode:"no-cors"}).then(()=>true,()=>false))throw new Error("desligado");
+    throw new Error("falhou");
+  }
   finally{clearTimeout(t);}
 }
 // As últimas falas, começando por uma da pessoa. As trocas entram no texto para ele lembrar o que propôs.
