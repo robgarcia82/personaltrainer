@@ -135,8 +135,7 @@ fica no aparelho.
    Ultra a uma organização do Claude Console.
 2. **Chave:** no Claude Console, crie uma API key e ponha um limite de gasto no workspace.
 3. **Supabase, Edge Functions:** crie a função `coach` com o conteúdo de
-   `supabase/functions/coach/index.ts` e desligue *Verify JWT*: os tokens do projeto são ES256, que
-   essa checagem antiga pode recusar, e a função já confere o login.
+   `supabase/functions/coach/index.ts`. Deixe *Verify JWT* ligado: ele aceita o login do app.
 4. **Supabase, Edge Functions > Secrets:** crie `ANTHROPIC_API_KEY` com a chave e `COACH_EMAILS` com
    os e-mails que podem usar, separados por vírgula. Sem os dois, a função não responde.
 
