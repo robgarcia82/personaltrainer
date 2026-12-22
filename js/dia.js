@@ -43,7 +43,7 @@ const PLACAR=[["subiu","evoluiu","evoluíram"],["igual","igual","iguais"],["desc
 function TreinoDoDia({t,treinos,bloco,agora,ativo}){
   const a=useMemo(()=>analisaTreino(t,treinos,bloco,!!ativo),[t,treinos,bloco,!!ativo]),n=nomeSessao(t.sessao);
   const[ed,setEd]=useState(null);
-  const pontos=treinos.filter(x=>x.sessao===t.sessao&&x.ini<=t.ini&&x.volume>0).slice(0,10).reverse().map(x=>({ts:x.fim,valor:x.volume}));
+  const pontos=treinos.filter(x=>x.sessao===t.sessao&&x.ini<=t.ini&&x.volume>0).slice(0,10).reverse().map((x,i,l)=>({ts:x.fim,valor:(x.volume/l[0].volume-1)*100}));
   const entre=Math.max(0,t.minutos-a.emSerie),sobre=a.anterior?" sobre "+fmtDiaAno(a.anterior.fim,agora):"";
   const sinal=v=>(v>0?"+":"−")+Math.abs(v);
   const fato=(rotulo,valor,nota,meio)=>h("div",{className:"card"},h("p",{className:"peq sec"},rotulo),h("div",{className:"num valor"},valor),meio,nota&&h("p",{className:"peq ter"},nota));
@@ -61,15 +61,17 @@ function TreinoDoDia({t,treinos,bloco,agora,ativo}){
       fato("Duração",t.minutos?t.minutos+" min":"–",
         a.emSerie>0&&t.minutos?a.emSerie+" min em série, "+entre+" entre elas":a.dMinutos?sinal(a.dMinutos)+" min"+sobre:"",
         a.emSerie>0&&t.minutos>0&&h("div",{className:"tempo","aria-hidden":true},h("i",{style:{flex:Math.max(1,a.emSerie)}}),h("i",{style:{flex:Math.max(1,entre)}}))),
-      fato(t.volume?"Volume":"Repetições",t.volume?fmtVolume(t.volume):t.reps,a.dVolume===null?(t.volume?"carga × repetições":""):a.dVolume===0?"igual a "+fmtDiaAno(a.anterior.fim,agora):sinal(a.dVolume)+"%"+sobre),
+      a.dVolume===null?fato("Repetições",t.reps,"somando todas as séries")
+        :fato("Carga total",fmtVariacao(a.dVolume),(a.dVolume?"sobre ":"a ")+fmtDiaAno(a.anterior.fim,agora)),
       fato("Séries",t.series.length,a.planejadas?"de "+a.planejadas+" do plano":""),
       fato("Esforço",t.pse?fmtNum(t.pse):"–",a.alvo?"PSE médio, alvo "+faixa(a.alvo.pMin,a.alvo.pMax):"PSE médio, de 10")),
     !ativo&&a.leituras.length>0&&h("section",{className:"bloco"},h("h2",null,"Como foi"),
       h("div",{className:"lista"},a.leituras.map(l=>h("div",{key:l.titulo,className:"item",style:{display:"block"}},h("h3",null,l.titulo),h("p",{className:"sec",style:{marginTop:4}},l.texto))))),
     h("section",{className:"bloco"},h("h2",null,"O que você fez"),
       h("div",{className:"pilha",style:{gap:8}},a.movimentos.map(m=>h(MovimentoDoDia,{key:m.id,m,agora,editar:setEd})))),
-    pontos.length>2&&h("section",{className:"bloco"},h("h2",null,"Volume deste treino"),
-      h("div",{className:"card"},h(GraficoLinha,{pontos,formato:fmtVolume,rotulo:"Volume de "+n.titulo}))),
+    pontos.length>2&&h("section",{className:"bloco"},h("h2",{style:{marginBottom:4}},"Evolução da carga total"),
+      h("p",{className:"sec",style:{marginBottom:12}},"Quanto mudou desde "+fmtDiaAno(pontos[0].ts,agora)+", contando peso e repetições."),
+      h("div",{className:"card"},h(GraficoLinha,{pontos,formato:v=>Math.round(v)?fmtVariacao(v):"0%",rotulo:"Evolução da carga total de "+n.titulo}))),
     ed&&h(EditorSerie,{serie:ed,fechar:()=>setEd(null)}));
 }
 function MovimentoDoDia({m,agora,editar}){

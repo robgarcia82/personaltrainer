@@ -190,9 +190,9 @@ function Resumo({sessao,log,agora}){
     h(Topo,{pai:["treino"],titulo:n.titulo}),
     h("h1",{style:{fontSize:44,margin:"12px 0 20px"}},"Treino feito"),
     h("div",{className:"card fato"},
-      [[t.series.length,"séries"],[t.minutos?t.minutos+" min":"–","de treino"],[t.volume?fmtVolume(t.volume):t.reps,t.volume?"levantados":"repetições"]].map(([v,l],i)=>
+      [[t.series.length,"séries"],[t.minutos?t.minutos+" min":"–","de treino"],[t.reps,"repetições"]].map(([v,l],i)=>
         h("div",{key:i},h("div",{className:"num"},v),h("p",{className:"peq sec"},l)))),
-    dv!==null&&h("p",{className:"sec",style:{marginTop:12}},dv===0?"Mesmo volume da última vez.":Math.abs(dv)+"% "+(dv>0?"a mais":"a menos")+" de volume que na última vez ("+haQuanto(ant.fim,agora)+")."),
+    dv!==null&&h("p",{className:"sec",style:{marginTop:12}},dv===0?"Mesma carga total da última vez.":Math.abs(dv)+"% "+(dv>0?"a mais":"a menos")+" de carga total que na última vez ("+haQuanto(ant.fim,agora)+")."),
     rec.length>0&&h("section",{className:"bloco"},h("h2",null,rec.length===1?"Recorde novo":"Recordes novos"),
       h("div",{className:"lista"},rec.map(r=>h("div",{key:r.id,className:"item"},h("div",{className:"cresce"},h("h3",null,r.nome),h("p",{className:"peq sec"},"antes, "+fmtMarca(r.de,r.comCarga))),h("div",{className:"num",style:{fontSize:22}},fmtMarca(r.para,r.comCarga)))))),
     h("section",{className:"bloco"},h("h2",null,"O que você fez"),h(DetalheTreino,{t})),

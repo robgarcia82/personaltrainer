@@ -30,7 +30,9 @@ function haQuanto(ts,agora){
 function num1(v){return parseFloat(Number(v||0).toFixed(1));}
 function fmtNum(v){return String(num1(v)).replace(".",",");}
 function fmtKg(v){return fmtNum(v)+" kg";}
-function fmtVolume(v){return v>=1000?(v/1000).toFixed(1).replace(".",",")+" t":Math.round(v)+" kg";}
+// A soma de carga × reps só serve para comparar treinos. Na tela ela aparece
+// como variação: "5 toneladas" não diz nada a quem treina.
+function fmtVariacao(v){const n=Math.round(v);return n?(n>0?"+":"−")+Math.abs(n)+"%":"Igual";}
 function faixa(a,b){return a===b?String(a):a+"–"+b;}
 function media(arr){return arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0;}
 function fmtRelogio(s){return Math.floor(s/60)+":"+String(Math.floor(s)%60).padStart(2,"0");}
