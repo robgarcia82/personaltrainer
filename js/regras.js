@@ -56,6 +56,7 @@ function fmtPrescricao(ex,bloco){
 // ── Sugestão de carga ─────────────────────────────────────────────
 function getLoadStep(ex){
   if(!ex)return 2.5;
+  if(ex.passo)return ex.passo;
   if(ex.f==="Braços"||ex.f==="Ombro")return 1;
   return ex.eq==="halter"?2:2.5;
 }
@@ -122,6 +123,48 @@ function exerciciosDa(sessao){
   });
   return _fichas[sessao];
 }
+// ── Trocas ────────────────────────────────────────────────────────
+// Um exercício no lugar de outro, só no próximo treino daquela ficha:
+// {"Superiores 1":{ts,pares:{"1":83}}}. Depois do treino (ou de 7 dias) a ficha volta ao normal.
+// A série feita guarda `trocaDe`, e é por ela que o outro aparelho e o histórico sabem da troca.
+const TROCAS_KEY="trocas";
+function leTrocas(){try{return JSON.parse(localStorage.getItem(TROCAS_KEY))||{};}catch(e){return{};}}
+function trocasPendentes(sessao,log,agora){
+  const t=leTrocas()[sessao],hoje=diaKey(agora);
+  return t&&agora-t.ts<7*DIA&&!log.some(e=>e.session===sessao&&e.ts>t.ts&&diaKey(e.ts)!==hoje)?t.pares:{};
+}
+function noLugarDe(novo,ex){// o exercício novo, com o número de séries do que saiu
+  const r=Object.assign({},novo,{trocaDe:ex.id});
+  BLOCOS.forEach(b=>{const n=String(ex[b]).match(/^\d+(-\d+)?/);if(n)r[b]=String(novo[b]).replace(/^\d+(-\d+)?/,n[0]);});
+  return r;
+}
+function fichaCom(sessao,pares){return exerciciosDa(sessao).map(ex=>{const n=pares[ex.id]&&EX.find(x=>x.id===pares[ex.id]);return n?noLugarDe(n,ex):ex;});}
+function trocasFeitas(series){const p={};series.forEach(e=>{if(e.trocaDe)p[e.trocaDe]=e.exerciseId;});return p;}
+function fichaDoDia(sessao,log,agora){
+  const k=diaKey(agora),hoje=log.filter(e=>e.session===sessao&&diaKey(e.ts)===k),pares={},pend=trocasPendentes(sessao,log,agora);
+  // Quem já tem série hoje fica: a troca espera o próximo treino
+  Object.keys(pend).forEach(id=>{if(!hoje.some(e=>e.exerciseId===Number(id)))pares[id]=pend[id];});
+  return fichaCom(sessao,Object.assign(pares,trocasFeitas(hoje)));
+}
+// Por que a troca não pode ser feita, em palavras. "" = pode.
+function recusaTroca(sessao,de,para,log,agora,bloco,encerrados){
+  const ficha=fichaDoDia(sessao,log,agora),sai=ficha.find(x=>x.id===de),entra=EX.find(x=>x.id===para);
+  if(!sai)return"Esse exercício não está mais na ficha.";
+  if(!entra)return"O app não tem esse exercício.";
+  if(ficha.some(x=>x.id===para))return entra.n+" já está nesta ficha.";
+  const ativo=treinoAtivo(log,bloco,encerrados,agora);
+  if(ativo&&ativo.sessao===sessao&&seriesHoje(sai,sessao,log,agora).length)return"Você já começou "+sai.n+" neste treino.";
+  return"";
+}
+// `de` é quem está na ficha agora. Pôr o original de volta desfaz a troca.
+function trocaExercicio(sessao,de,para,log,agora){
+  const sai=fichaDoDia(sessao,log,agora).find(x=>x.id===de);if(!sai)return false;
+  const original=sai.trocaDe||sai.id,todas=leTrocas(),pares=Object.assign({},trocasPendentes(sessao,log,agora));
+  if(para===original)delete pares[original];else pares[original]=para;
+  todas[sessao]={ts:agora,pares};
+  try{localStorage.setItem(TROCAS_KEY,JSON.stringify(todas));}catch(e){return false;}
+  avisaLogMudou();return true;
+}
 const EM_USO=new Set(Object.keys(FICHAS).reduce((a,s)=>a.concat(FICHAS[s].map(i=>[].concat(i)[0])),[]));
 function sessaoInfo(s){return SESSIONS.find(x=>x.s===s)||{s:s,sub:s};}
 function capaDa(s){return EX.find(x=>x.id===sessaoInfo(s).capa)||exerciciosDa(s)[0];}
@@ -153,7 +196,7 @@ function referencia(ex,log,agora){
   return Object.assign({},u,{reps:m("reps"),pse:m("pse")});
 }
 function progressoSessao(sessao,bloco,log,agora){
-  const linhas=exerciciosDa(sessao).map(ex=>{
+  const linhas=fichaDoDia(sessao,log,agora).map(ex=>{
     const feitas=seriesHoje(ex,sessao,log,agora),planejadas=seriesPlanejadas(ex,bloco);
     return{ex,feitas,planejadas,completo:planejadas>0&&feitas.length>=planejadas};
   });
@@ -379,7 +422,7 @@ function comparaMovimento(m,p){
   return{status:"igual",texto:"Igual"};
 }
 function analisaTreino(t,treinos,bloco,emAndamento){
-  const blocoT=t.bloco||bloco,leve=blocoT==="dl",ficha=t.ini<FICHAS_DESDE?[]:exerciciosDa(t.sessao);
+  const blocoT=t.bloco||bloco,leve=blocoT==="dl",ficha=t.ini<FICHAS_DESDE?[]:fichaCom(t.sessao,trocasFeitas(t.series));
   const antes=treinos.filter(x=>x.fim<t.ini),depois=treinos.filter(x=>x.ini>t.fim);
   const tem=(x,id)=>x.movimentos.find(m=>m.id===id);
   const movimentos=t.movimentos.map(m=>{

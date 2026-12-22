@@ -29,6 +29,8 @@ sem nuvem configurada, para dar para trabalhar nela.
 | `js/conta.js` | Login com Google (Supabase Auth, PKCE), token, sair |
 | `js/sync.js` | Concilia o aparelho com a conta |
 | `js/entrada.js` | Tela de entrada |
+| `js/conversa.js` | Conversa com o Coach: o que ele recebe, o envio e o cartão de troca |
+| `supabase/functions/coach/index.ts` | Função do servidor que fala com o Claude |
 | `supabase/esquema.sql` | Tabela e regras de acesso (RLS) |
 | `js/regras.js` | Regras sem tela: sugestão de carga, progresso, ciclo, recordes, métricas |
 | `js/boneco.js` | Boneco 3D: corpo, articulações e desenho |
@@ -44,8 +46,10 @@ sem nuvem configurada, para dar para trabalhar nela.
 - **O histórico é do movimento, não do programa.** `EX` é o catálogo de movimentos e `FICHAS` diz
   quais entram em cada treino. Nunca reutilize um id, nem os antigos listados em `CLONE_TO_BASE`.
 - **Formato da série salva** (`workout_log`): `id, ts, date, session, exerciseId, exerciseName,
-  duration, reps, pse, carga, block, setNumber, restSeconds`.
-- **Nada de chave secreta no frontend.** Só a chave anon do Supabase, com RLS.
+  duration, reps, pse, carga, block, setNumber, restSeconds`, e `trocaDe` quando o exercício
+  entrou no lugar de outro.
+- **Nada de chave secreta no frontend.** Só a chave anon do Supabase, com RLS. A chave do Claude vive
+  nos segredos da função `coach`.
 - **Lima é ação e série feita.** Nenhum outro elemento usa essa cor.
 
 ## Como o app decide
@@ -56,6 +60,11 @@ sem nuvem configurada, para dar para trabalhar nela.
 - **Carga sugerida:** na primeira série do dia, usa a média do treino anterior; depois, a série
   que acabou de sair. Sobe, mantém ou reduz conforme repetições e PSE do bloco, e alivia
   depois de uma pausa longa.
+
+- **Troca de exercício:** vale só no próximo treino daquela ficha, ou por 7 dias (`trocas`, no
+  aparelho). O substituto usa as próprias repetições e o número de séries do original, e cada um
+  mantém o seu histórico. `fichaDoDia` devolve a ficha com as trocas; `exerciciosDa`, a original.
+- **Aparelhos de academia** (ids 79 a 90) estão no catálogo só para trocas, em nenhuma ficha.
 
 ## Como as fichas foram montadas
 
@@ -112,6 +121,24 @@ Com `js/config.js` vazio, o app publicado abre direto, sem oferecer login. Para 
 4. **Supabase, Authentication > URL Configuration:** em Site URL e em Redirect URLs, use
    `https://robgarcia82.github.io/personaltrainer/`.
 5. Preencha `NUVEM_URL` e `NUVEM_CHAVE` (a chave *publishable*) em `js/config.js` e publique.
+
+## Coach
+
+A pergunta vai com as fichas, o catálogo e as últimas cargas, sem nome nem e-mail. A função confere
+o login, responde só aos e-mails autorizados e devolve texto e propostas de troca. Uma proposta só
+vira botão se o app consegue cumpri-la, e a ficha só muda quando a pessoa toca em Trocar. A conversa
+fica no aparelho.
+
+### Ligar o Coach (uma vez)
+
+1. **Créditos:** em claude.ai, Settings > Billing > API credits, ligue os créditos do plano Max ou
+   Ultra a uma organização do Claude Console.
+2. **Chave:** no Claude Console, crie uma API key e ponha um limite de gasto no workspace.
+3. **Supabase, Edge Functions:** crie a função `coach` com o conteúdo de
+   `supabase/functions/coach/index.ts` e desligue *Verify JWT*: os tokens do projeto são ES256, que
+   essa checagem antiga pode recusar, e a função já confere o login.
+4. **Supabase, Edge Functions > Secrets:** crie `ANTHROPIC_API_KEY` com a chave e `COACH_EMAILS` com
+   os e-mails que podem usar, separados por vírgula. Sem os dois, a função não responde.
 
 ## Publicar
 

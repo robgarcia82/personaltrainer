@@ -177,7 +177,7 @@ async function resetAppData(){
     "currentBlock","training_cycle","activeProgram","guia_treino_settings",
     "guia_user_id","guia_user_id_override","workout_synced_ids","workout_deleted_ids",
     "workout_finished","restSeconds","diet_checks","backup_exported_at","backup_notice_until",
-    "workout_last_cloud_ok","conta","conta_dono","conta_pkce","sem_conta"
+    "workout_last_cloud_ok","conta","conta_dono","conta_pkce","sem_conta","trocas","coach_conversa"
   ];
   APP_KEYS.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
   try{sessionStorage.removeItem("__guia_restored_session");}catch(e){}
@@ -267,3 +267,6 @@ function importWorkoutData(file){
     reader.readAsText(file);
   });
 }
+
+function leJSON(k,padrao){try{const v=JSON.parse(localStorage.getItem(k));return v==null?padrao:v;}catch(e){return padrao;}}
+function gravaJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}

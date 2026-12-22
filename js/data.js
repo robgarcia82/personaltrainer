@@ -233,11 +233,97 @@ b1:"3x10-12/braço | PSE 7-8",b2:"3x10-12/braço | PSE 8-9",b3:"3x8-10/braço | 
 st:["Deite de costas em piso liso, com os calcanhares sobre uma toalha e as pernas estendidas.","Eleve o quadril e mantenha o corpo reto dos ombros aos calcanhares.","Puxe os calcanhares em direção ao glúteo, sem deixar o quadril cair.","Volte em 3 segundos até quase esticar as pernas.","Ficou difícil? Faça só a volta: suba com as pernas dobradas e deslize devagar."],
 t:"O stiff treina o posterior pelo quadril. Este treina pelo joelho, que é o que faltava sem a máquina flexora. Quando passar de 15 repetições, faça com uma perna.",
 e:"Não deixar o quadril cair na volta. Não prender a respiração. Se der cãibra, diminua a distância.",
-b1:"3x8-12 | PSE 7-8",b2:"3x10-15 | PSE 8-9",b3:"3x12-15 | PSE 8-9",dl:"2x8-10 | PSE 5-6"}
+b1:"3x8-12 | PSE 7-8",b2:"3x10-15 | PSE 8-9",b3:"3x12-15 | PSE 8-9",dl:"2x8-10 | PSE 5-6"},
+
+// Aparelhos de academia. Não entram em nenhuma ficha: aparecem quando o Coach troca um exercício.
+// `passo` é de quantos em quantos quilos a carga sobe.
+{id:79,n:"Leg Press 45°",m:"Quadríceps e glúteo",f:"Pernas",eq:"maquina",passo:10,
+st:["Encoste as costas e o quadril inteiros no banco. Pés no meio da plataforma, na largura dos ombros.","Empurre um pouco e solte as travas de segurança.","Desça em 3 segundos, com os joelhos indo na direção dos pés.","Pare antes de o quadril desencostar do banco.","Empurre com o pé inteiro, sem travar os joelhos no final. Recoloque as travas ao terminar."],
+t:"Desça até onde o quadril continua encostado. Pés mais altos na plataforma puxam mais o glúteo; mais baixos, o quadríceps.",
+e:"Não deixar o quadril enrolar embaixo. Não travar os joelhos. Não deixar os joelhos caírem para dentro.",
+b1:"3x8-12 | PSE 7-8",b2:"3x8-12 | PSE 8-9",b3:"3x6-10 | PSE 8-9",dl:"2x8-12 | PSE 5-6"},
+
+{id:80,n:"Cadeira Extensora",m:"Quadríceps, isolado",f:"Pernas",eq:"maquina",passo:5,
+st:["Ajuste o encosto para o joelho ficar alinhado com o eixo da máquina.","Apoie o rolo logo acima do peito do pé e segure nas alças.","Estenda os joelhos até quase esticar e aperte por 1 segundo.","Volte em 3 segundos até dobrar bem os joelhos."],
+t:"A parte de baixo, com o joelho bem dobrado, é a que mais estimula. Não encurte a volta.",
+e:"Não tirar o quadril do banco. Não chutar com impulso. Não deixar o peso bater embaixo.",
+b1:"3x10-15 | PSE 7-8",b2:"3x10-15 | PSE 8-9",b3:"3x8-12 | PSE 8-9",dl:"2x10-15 | PSE 5-6"},
+
+{id:81,n:"Mesa Flexora",m:"Isquiotibiais, dobrando o joelho",f:"Pernas",eq:"maquina",passo:5,
+st:["Deite de bruços com os joelhos logo depois da borda do banco, alinhados com o eixo da máquina.","Apoie o rolo acima do calcanhar e segure nas alças.","Dobre os joelhos trazendo os calcanhares em direção ao glúteo.","Aperte por 1 segundo e volte em 3 segundos até quase esticar."],
+t:"Mantenha o quadril colado no banco. Se ele sobe, a carga está alta demais.",
+e:"Não levantar o quadril. Não soltar o peso na volta. Não usar impulso.",
+b1:"3x10-15 | PSE 7-8",b2:"3x10-15 | PSE 8-9",b3:"3x8-12 | PSE 8-9",dl:"2x10-15 | PSE 5-6"},
+
+{id:82,n:"Supino Reto com Barra",m:"Peito, com ombro e tríceps",f:"Peito",eq:"barra",
+st:["Deite com os olhos embaixo da barra e os pés firmes no chão.","Segure um pouco além da largura dos ombros, com o polegar em volta da barra.","Junte as escápulas, tire a barra do suporte e alinhe com os ombros.","Desça em 2 a 3 segundos até tocar de leve no meio do peito.","Empurre de volta até esticar os braços e só então guarde a barra."],
+t:"Use as travas de segurança do suporte ou peça ajuda a alguém. Cotovelos a uns 45 graus do corpo poupam os ombros.",
+e:"Não quicar a barra no peito. Não abrir os cotovelos em 90 graus. Não treinar pesado sem trava nem ajuda.",
+b1:"3x8-12 | PSE 7-8",b2:"3x8-12 | PSE 8-9",b3:"3x6-10 | PSE 8-9",dl:"2x8-12 | PSE 5-6"},
+
+{id:83,n:"Supino na Máquina",m:"Peito, com ombro e tríceps",f:"Peito",eq:"maquina",passo:5,
+st:["Ajuste o banco para as alças ficarem na altura do meio do peito.","Encoste as costas e junte as escápulas.","Empurre para a frente até quase esticar os braços.","Volte em 3 segundos, até sentir o peito alongar."],
+t:"A máquina dá estabilidade, então dá para chegar perto da falha com segurança.",
+e:"Não tirar os ombros do encosto. Não travar os cotovelos com força. Não encurtar a volta.",
+b1:"3x8-12 | PSE 7-8",b2:"3x8-12 | PSE 8-9",b3:"3x6-10 | PSE 8-9",dl:"2x8-12 | PSE 5-6"},
+
+{id:84,n:"Remada na Máquina",m:"Dorsais e meio das costas, com o peito apoiado",f:"Costas",eq:"maquina",passo:5,
+st:["Ajuste o apoio para o peito ficar firme e os braços esticarem por completo.","Segure nas alças neutras e deixe os ombros irem um pouco à frente.","Puxe os cotovelos para trás, rentes ao corpo.","Aperte por 1 segundo e volte em 3 segundos até esticar os braços."],
+t:"Com o peito apoiado, a lombar descansa e o trabalho fica nas costas. Cotovelo rente ao corpo dá prioridade aos dorsais.",
+e:"Não desencostar o peito do apoio. Não subir os ombros. Não puxar com as mãos.",
+b1:"3x8-12 | PSE 7-8",b2:"3x8-12 | PSE 8-9",b3:"3x6-10 | PSE 8-9",dl:"2x8-12 | PSE 5-6"},
+
+{id:85,n:"Remada Curvada com Barra",m:"Dorsais e meio das costas",f:"Costas",eq:"barra",
+st:["Segure a barra na largura dos ombros, com as palmas viradas para o corpo.","Leve o quadril para trás e incline o tronco, com as costas retas e os joelhos levemente dobrados.","Puxe a barra em direção ao umbigo, com os cotovelos rentes.","Aperte por 1 segundo e desça em 2 a 3 segundos até esticar os braços."],
+t:"O tronco fica parado do começo ao fim. Se a lombar cansar antes das costas, prefira a remada na máquina.",
+e:"Não arredondar as costas. Não levantar o tronco para ajudar. Não puxar em direção ao peito.",
+b1:"3x8-12 | PSE 7-8",b2:"3x8-12 | PSE 8-9",b3:"3x6-10 | PSE 8-9",dl:"2x8-12 | PSE 5-6"},
+
+{id:86,n:"Crucifixo na Máquina",m:"Peito, isolado",f:"Peito",eq:"maquina",passo:5,
+st:["Ajuste o banco para as alças ficarem na altura do peito.","Encoste as costas e segure as alças com os cotovelos levemente dobrados.","Feche os braços à frente, como num abraço, e aperte por 1 segundo.","Volte em 3 segundos até sentir o peito alongar."],
+t:"O ângulo do cotovelo não muda: quem se move é o ombro.",
+e:"Não dobrar os cotovelos para empurrar. Não deixar o peso puxar o ombro para trás de uma vez.",
+b1:"3x10-15 | PSE 7-8",b2:"3x10-15 | PSE 8-9",b3:"3x8-12 | PSE 8-9",dl:"2x10-15 | PSE 5-6"},
+
+{id:87,n:"Crucifixo Inverso na Máquina",m:"Ombro posterior e meio das costas",f:"Ombro",eq:"maquina",passo:5,
+st:["Sente de frente para o encosto, com o peito apoiado.","Segure as alças na altura dos ombros, com os braços à frente.","Abra os braços para trás, com os cotovelos levemente dobrados.","Pare na linha do corpo e volte em 3 segundos."],
+t:"Use pouca carga e controle a volta. O ombro posterior é pequeno e cansa rápido.",
+e:"Não encolher os ombros. Não afastar o peito do apoio. Não jogar o peso.",
+b1:"3x10-15 | PSE 7-8",b2:"3x10-15 | PSE 8-9",b3:"3x8-12 | PSE 8-9",dl:"2x10-15 | PSE 5-6"},
+
+{id:88,n:"Desenvolvimento na Máquina",m:"Ombro anterior e lateral, com tríceps",f:"Ombro",eq:"maquina",passo:5,
+st:["Ajuste o banco para as alças ficarem na altura das orelhas.","Encoste as costas e firme os pés no chão.","Empurre para cima até quase esticar os braços.","Desça em 3 segundos até as mãos chegarem à altura do queixo."],
+t:"Se o ombro incomodar, use a pegada neutra ou desça um pouco menos.",
+e:"Não arquear a lombar. Não travar os cotovelos. Não encolher os ombros.",
+b1:"3x8-12 | PSE 7-8",b2:"3x8-12 | PSE 8-9",b3:"3x6-10 | PSE 8-9",dl:"2x8-12 | PSE 5-6"},
+
+{id:89,n:"Agachamento no Smith",m:"Quadríceps e glúteo",f:"Pernas",eq:"barra",passo:5,
+st:["Apoie a barra no trapézio, nunca no pescoço, e deixe os pés um pouco à frente do corpo.","Gire a barra para soltar das travas.","Desça em 3 segundos, com o peito aberto e os joelhos na direção dos pés.","Vá até a coxa ficar paralela ao chão, ou até onde as costas continuam retas.","Suba empurrando com o pé inteiro. Gire a barra para travar ao terminar."],
+t:"Ajuste os limitadores de segurança logo abaixo do ponto mais baixo do movimento.",
+e:"Não arredondar as costas embaixo. Não deixar os joelhos caírem para dentro. Não tirar os calcanhares do chão.",
+b1:"3x8-12 | PSE 7-8",b2:"3x8-12 | PSE 8-9",b3:"3x6-10 | PSE 8-9",dl:"2x8-12 | PSE 5-6"},
+
+{id:90,n:"Panturrilha em Pé na Máquina",m:"Panturrilha",f:"Pernas",eq:"maquina",passo:5,
+st:["Apoie os ombros embaixo das almofadas e a ponta dos pés no degrau.","Desça os calcanhares em 3 segundos, até sentir alongar.","Suba o máximo que conseguir e aperte por 1 segundo.","Mantenha os joelhos quase esticados o tempo todo."],
+t:"O alongamento embaixo conta tanto quanto a subida. Faça uma pausa curta no ponto mais baixo.",
+e:"Não quicar embaixo. Não dobrar os joelhos para ajudar. Não encurtar o movimento.",
+b1:"3x10-15 | PSE 7-8",b2:"3x10-15 | PSE 8-9",b3:"3x8-12 | PSE 8-9",dl:"2x10-15 | PSE 5-6"}
 ];
 
 const BASE="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
 const EX_IMGS={
+  79:BASE+"Leg_Press/0.jpg",
+  80:BASE+"Leg_Extensions/0.jpg",
+  81:BASE+"Lying_Leg_Curls/0.jpg",
+  82:BASE+"Barbell_Bench_Press_-_Medium_Grip/0.jpg",
+  83:BASE+"Machine_Bench_Press/0.jpg",
+  84:BASE+"Leverage_Iso_Row/0.jpg",
+  85:BASE+"Bent_Over_Barbell_Row/0.jpg",
+  86:BASE+"Butterfly/0.jpg",
+  87:BASE+"Reverse_Machine_Flyes/0.jpg",
+  88:BASE+"Machine_Shoulder_Military_Press/0.jpg",
+  89:BASE+"Smith_Machine_Squat/0.jpg",
+  90:BASE+"Standing_Calf_Raises/0.jpg",
   1:BASE+"Dumbbell_Bench_Press/0.jpg",
   2:BASE+"Incline_Dumbbell_Press/0.jpg",
   3:BASE+"Cable_Crossover/0.jpg",
