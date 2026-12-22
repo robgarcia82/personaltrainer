@@ -320,6 +320,15 @@ test("troca: recusa o que não dá, desfaz, e aceita trocar de novo",()=>{
   const v=a.trocasValidas([{sessao:S,de,para:83},{sessao:S,de:base[1],para:83},{sessao:"X",de,para:84},{sessao:S,de,para:"83"},null],[],n,"b1",{});
   assert.deepEqual(J(v),[{sessao:S,de,para:83,motivo:""}]);
 });
+test("troca com o nome da ficha escrito por extenso ainda vira botão",()=>{
+  const a=abre(),v=s=>J(a.trocasValidas([{sessao:s,de:8,para:9}],[],T(10),"b1",{}).map(t=>t.sessao));
+  assert.deepEqual(v("Superiores 2, Dorsais + Bíceps"),["Superiores 2"]);assert.deepEqual(v('"Superiores 2"'),["Superiores 2"]);
+  assert.deepEqual(v("Superiores 22"),[]);assert.deepEqual(v("Outra"),[]);assert.deepEqual(v(null),[]);
+});
+test("o Coach sabe o que há em casa e o que só existe em academia",()=>{
+  const c=abre().contextoDoCoach({programa:"split",bloco:"b1",log:[],encerrados:{},agora:T(10)});
+  [/em casa, salvo/,/MC-1000/,/halteres de 2,5 a 24 kg/,/banco regulável/,/sandbags de 10 e 20 kg/,/79 Leg Press.*só em academia/,/82 Supino Reto.*só em academia/,/  9 Remada.*em casa ou academia/].forEach(r=>assert.match(c,r));
+});
 test("o Coach recebe ficha, catálogo e cargas, sem nome nem e-mail",()=>{
   const a=abre(null,CONTA),log=[serie(T(9),"Superiores 1",1,{carga:42.5})],c=a.contextoDoCoach({programa:"split",bloco:"b1",log,encerrados:{},agora:T(10)});
   a.EX.forEach(x=>assert.ok(c.includes("  "+x.id+" "+x.n)));assert.match(c,/42,5 kg/);assert.doesNotMatch(c,/undefined|NaN|\[object|Ana|a@x\.com/);
