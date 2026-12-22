@@ -136,7 +136,7 @@ function EmSerie({ex,n,planejadas,sug,alvoReps,terminou}){
     h("div",null,h("h1",null,ex.n),h("p",{className:"sec",style:{marginTop:6}},n<=planejadas?"Série "+n+" de "+planejadas:"Série extra")),
     h("div",{className:"serie__boneco"},h(Boneco,{ex,vivo:true})),
     h("div",{className:"serie__tempo"},
-      h("div",{className:"num gigante",role:"timer"},fmtRelogio(s)),
+      h(Relogio,{s,classe:"gigante"}),
       h("p",{style:{fontSize:20,fontWeight:600}},(sug.carga>0?fmtKg(sug.carga)+" × ":"")+alvoReps),
       sug.pMin>0&&h("p",{className:"sec"},"PSE "+faixa(sug.pMin,sug.pMax))),
     h("button",{className:"btn btn--acao btn--fim",onClick:()=>terminou(Math.round((Date.now()-ini.current)/1000))},"Terminei a série"));
@@ -173,7 +173,7 @@ function Descanso({segundos,linha,depois,sug,alvoReps,seguir,fechar}){
         h("svg",{viewBox:"0 0 100 100","aria-hidden":true},h("circle",{cx:50,cy:50,r:46,style:{strokeWidth:3}}),
           h("circle",{className:"resta",cx:50,cy:50,r:46,style:{strokeWidth:3},strokeDasharray:C,strokeDashoffset:C*(1-Math.max(0,Math.min(1,resta/total)))})),
         h("p",{className:"sec"},acabou?"Hora da próxima":"Descanse"),
-        h("div",{className:"num",role:"timer"},acabou?"+"+fmtRelogio(-resta):fmtRelogio(Math.ceil(resta)))),
+        h(Relogio,{s:acabou?-resta:Math.ceil(resta),mais:acabou})),
       h("button",{className:"btn",style:{width:"auto",minHeight:44,marginTop:16},onClick:()=>mais(15)},"Mais 15 s")),
     ex&&h("div",{className:"card linha",style:{marginBottom:12,padding:14}},
       h("div",{className:"ficha__foto"},h(Boneco,{ex})),

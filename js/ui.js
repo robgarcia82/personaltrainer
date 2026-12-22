@@ -155,6 +155,11 @@ function Folha({titulo,fechar,children}){
 }
 
 // ── Peças ─────────────────────────────────────────────────────────
+// Relógio que não treme: algarismos com largura fixa, lidos como um texto só
+function Relogio({s,mais,classe}){
+  const t=(mais?"+":"")+fmtRelogio(s);
+  return h("div",{className:"num "+(classe||""),role:"timer","aria-label":t},[...t].map((c,i)=>h("span",{key:t.length-i,className:/\d/.test(c)?"alg":undefined,"aria-hidden":true},c)));
+}
 function Topo({pai,titulo,children}){
   return h("div",{className:"topo"},
     h("button",{className:"btn-ic","aria-label":"Voltar",onClick:()=>voltar(pai)},h(Icone,{nome:"voltar"})),
