@@ -54,6 +54,8 @@ function montaTela(tela,sentido,troca){
     const q=e.animate([Object.assign({offset:0},de)],{duration:dura,delay:atraso,easing:base,fill:"backwards"});
     setTimeout(()=>q.finish(),atraso+dura+250);// app em segundo plano congela a animação: o bloco não pode ficar escondido
   }catch(_){}};
+  // O encaixe da faixa persegue os cards em movimento e rola a faixa sozinho: só volta quando eles param
+  tela.querySelectorAll(".trilho").forEach(t=>{t.style.scrollSnapType="none";setTimeout(()=>{t.style.scrollSnapType="";},1000);});
   let n=0;
   _blocos(tela).slice(troca||sentido==="aba"?2:0).flatMap(e=>e.matches(".trilho")?[...e.children]:[e]).forEach(e=>{
     if(e.matches(".rodape,.papo__campo"))return chega(e,{opacity:0,transform:"translateY(28px)"},volta?0:90,240);
