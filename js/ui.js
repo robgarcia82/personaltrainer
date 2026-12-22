@@ -1,0 +1,252 @@
+// Peças de interface compartilhadas: rota, log reativo, folha, avisos, campos.
+const h=React.createElement,{useState,useEffect,useRef,useMemo,useCallback,Fragment}=React;
+
+// ── Ícones (traço 2px, 24x24) ─────────────────────────────────────
+const TRACOS={
+  voltar:["M15 5l-7 7 7 7"],avancar:["M9 5l7 7-7 7"],baixo:["M6 9l6 6 6-6"],fechar:["M6 6l12 12M18 6L6 18"],
+  certo:["M5 12.5l4.5 4.5L19 7.5"],mais:["M12 5v14M5 12h14"],menos:["M5 12h14"],
+  ajustes:["M4 7h9M19 7h1M4 17h1M11 17h9","M16 4.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z","M8 14.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z"],
+  treino:["M4 9.5v5M7.5 6.5v11M16.5 6.5v11M20 9.5v5M7.5 12h9"],
+  coach:["M4 19V5M4 19h16","M7.5 14.5l4-4.5 3 3L20 7"],
+  dieta:["M7 4v7a2.5 2.5 0 005 0V4M9.5 13.5V20M9.5 4v5","M17 20v-6c-1.5 0-2.5-1-2.5-4.500S15.500 4 17 4z"]
+};
+function Icone({nome,t}){
+  return h("svg",{width:t||22,height:t||22,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":true},
+    TRACOS[nome].map((d,i)=>h("path",{key:i,d})));
+}
+
+// ── Rota (#/treino/Superiores 1/31). O voltar do celular funciona. ─
+let _travaRota=null;// durante uma série, o voltar não pode descartar o que está em curso
+function rotaAtual(){return location.hash.replace(/^#\/?/,"").split("/").filter(Boolean).map(p=>{try{return decodeURIComponent(p);}catch(e){return p;}});}
+function caminho(partes){return"#/"+partes.map(encodeURIComponent).join("/");}
+function profundidade(){return(history.state&&history.state.d)||0;}
+let _rotaVista=location.hash;
+function _mudouRota(){_rotaVista=location.hash;window.dispatchEvent(new Event("guia:rota"));}
+function ir(partes,trocar){
+  if(trocar)history.replaceState({d:profundidade()},"",caminho(partes));
+  else history.pushState({d:profundidade()+1},"",caminho(partes));
+  _mudouRota();
+}
+function voltar(pai){if(profundidade()>0)history.back();else ir(pai,true);}
+window.addEventListener("popstate",()=>{
+  if(_travaRota){history.pushState({d:profundidade()+1},"",_rotaVista||"#/");return;}
+  _mudouRota();
+});
+function useRota(){
+  const[r,setR]=useState(rotaAtual);
+  useEffect(()=>{const f=()=>setR(rotaAtual());window.addEventListener("guia:rota",f);return()=>window.removeEventListener("guia:rota",f);},[]);
+  return r;
+}
+
+// ── Estado compartilhado ──────────────────────────────────────────
+function useLog(){
+  const[log,setLog]=useState(getWorkoutLog);
+  useEffect(()=>onLogChange(()=>setLog(getWorkoutLog())),[]);
+  return log;
+}
+// Relógio de minuto: o app fica dias aberto, e "hoje" precisa virar junto.
+function useAgora(){
+  const[t,setT]=useState(Date.now);
+  useEffect(()=>{
+    const f=()=>setT(Date.now()),id=setInterval(f,60000);
+    document.addEventListener("visibilitychange",f);
+    return()=>{clearInterval(id);document.removeEventListener("visibilitychange",f);};
+  },[]);
+  return t;
+}
+function leJSON(k,padrao){try{const v=JSON.parse(localStorage.getItem(k));return v==null?padrao:v;}catch(e){return padrao;}}
+function gravaJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+function useTexto(k,padrao,validos){
+  const[v,setV]=useState(()=>{let x=null;try{x=localStorage.getItem(k);}catch(e){}return validos.includes(x)?x:padrao;});
+  return[v,useCallback(n=>{try{localStorage.setItem(k,n);}catch(e){}setV(n);},[k])];
+}
+
+// ── Avisos e confirmação ──────────────────────────────────────────
+let _mostraAviso=null,_pedeConfirmacao=null;
+function toast(msg,tipo){if(_mostraAviso)_mostraAviso({msg,tipo,id:Date.now()});}
+function confirmar(op){return new Promise(ok=>{_pedeConfirmacao?_pedeConfirmacao(Object.assign({ok},op)):ok(false);});}
+function Anfitriao(){
+  const[aviso,setAviso]=useState(null),[conf,setConf]=useState(null),[texto,setTexto]=useState("");
+  _mostraAviso=setAviso;_pedeConfirmacao=c=>{setTexto("");setConf(c);};
+  useEffect(()=>{if(!aviso)return;const id=setTimeout(()=>setAviso(null),aviso.tipo==="erro"?6000:3200);return()=>clearTimeout(id);},[aviso]);
+  const fecha=r=>{conf.ok(r);setConf(null);};
+  return h(Fragment,null,
+    h("div",{className:"avisos",role:"status","aria-live":"polite"},aviso&&h("div",{key:aviso.id,className:"aviso"+(aviso.tipo==="erro"?" aviso--erro":"")},aviso.msg)),
+    conf&&h(Folha,{titulo:conf.titulo,fechar:()=>fecha(false)},
+      h("p",{className:"sec",style:{margin:"6px 0 16px"}},conf.texto),
+      conf.digite&&h("label",{className:"campo",style:{display:"block",marginBottom:12}},
+        h("span",{className:"peq sec"},"Digite "+conf.digite+" para confirmar"),
+        h("input",{value:texto,onChange:e=>setTexto(e.target.value),autoCapitalize:"characters",autoComplete:"off",style:{fontSize:20,textAlign:"left"}})),
+      h("button",{className:"btn"+(conf.perigo?" btn--perigo":""),disabled:!!conf.digite&&texto.trim().toUpperCase()!==conf.digite,onClick:()=>fecha(true)},conf.acao),
+      h("button",{className:"btn btn--texto",onClick:()=>fecha(false)},"Cancelar")));
+}
+function Folha({titulo,fechar,children}){
+  const ref=useRef(null),fecharRef=useRef(fechar);fecharRef.current=fechar;
+  useEffect(()=>{
+    const antes=document.activeElement;
+    ref.current.focus();
+    const tecla=e=>{
+      if(e.key==="Escape"){e.stopPropagation();fecharRef.current();}
+      if(e.key!=="Tab")return;
+      const f=ref.current.querySelectorAll("button:not(:disabled),input,a[href]");if(!f.length)return;
+      const p=f[0],u=f[f.length-1];
+      if(e.shiftKey&&(document.activeElement===p||document.activeElement===ref.current)){e.preventDefault();u.focus();}
+      else if(!e.shiftKey&&document.activeElement===u){e.preventDefault();p.focus();}
+    };
+    document.addEventListener("keydown",tecla,true);
+    const rolagem=document.body.style.overflow;document.body.style.overflow="hidden";
+    return()=>{document.removeEventListener("keydown",tecla,true);document.body.style.overflow=rolagem;if(antes&&antes.focus)antes.focus();};
+  },[]);
+  return h("div",{className:"veu",onClick:e=>{if(e.target===e.currentTarget)fechar();}},
+    h("div",{className:"folha",role:"dialog","aria-modal":true,"aria-label":titulo,tabIndex:-1,ref,style:{outline:"none"}},
+      h("div",{className:"entre"},h("h2",null,titulo),
+        h("button",{className:"btn-ic","aria-label":"Fechar",onClick:fechar,style:{marginRight:-10}},h(Icone,{nome:"fechar"}))),
+      children));
+}
+
+// ── Peças ─────────────────────────────────────────────────────────
+function Topo({pai,titulo,children}){
+  return h("div",{className:"topo"},
+    h("button",{className:"btn-ic","aria-label":"Voltar",onClick:()=>voltar(pai)},h(Icone,{nome:"voltar"})),
+    h("div",{className:"cresce"},titulo),
+    children||h("span",{style:{width:44}}));
+}
+function Segmentado({rotulo,opcoes,valor,mudar}){
+  return h("div",{className:"seg",role:"group","aria-label":rotulo},opcoes.map(([id,l])=>
+    h("button",{key:id,"aria-pressed":valor===id,onClick:()=>mudar(id)},l)));
+}
+function Dobra({titulo,aberta,children}){
+  const[ab,setAb]=useState(!!aberta);
+  return h("div",{className:"dobra"},
+    h("button",{"aria-expanded":ab,onClick:()=>setAb(!ab)},h("span",null,titulo),h(Icone,{nome:"baixo",t:18})),
+    ab&&h("div",null,children));
+}
+const _some=e=>{e.target.style.display="none";};
+function Foto({ex,movimento}){
+  const url=EX_IMGS[ex.id];
+  if(movimento&&ex.video)return h("video",{src:ex.video,poster:url,autoPlay:true,loop:true,muted:true,playsInline:true,onError:_some,"aria-label":"Demonstração de "+ex.n});
+  if(!url)return null;
+  return h(Fragment,null,
+    h("img",{src:url,alt:movimento?"Demonstração de "+ex.n:"",loading:movimento?"eager":"lazy",onError:_some}),
+    movimento&&h("img",{className:"fim",src:url.replace("/0.jpg","/1.jpg"),alt:"",onError:_some}));
+}
+// Número grande com passos nos dois lados e digitação direta
+function CampoNumero({rotulo,unidade,valor,mudar,passos,min,max}){
+  const[txt,setTxt]=useState(null);// null = mostra o valor; string = digitando
+  const poe=v=>{setTxt(null);mudar(num1(Math.min(max,Math.max(min,v))));};
+  const botao=p=>h("button",{key:p,type:"button",className:"passo","aria-label":rotulo+": "+(p>0?"somar ":"tirar ")+fmtNum(Math.abs(p)),onClick:()=>poe(Number(valor)+p)},(p>0?"+":"−")+fmtNum(Math.abs(p)));
+  return h("div",{className:"campo"},
+    h("div",{className:"entre"},h("span",{className:"sec"},rotulo),unidade&&h("span",{className:"ter peq"},unidade)),
+    h("div",{className:"campo__valor"},
+      h("div",null,passos.slice().reverse().map(p=>botao(-p))),
+      h("input",{"aria-label":rotulo,inputMode:passos[0]%1?"decimal":"numeric",value:txt!==null?txt:fmtNum(valor),
+        onFocus:e=>e.target.select(),
+        onChange:e=>{const t=e.target.value.replace(/[^\d.,]/g,"");setTxt(t);const n=parseFloat(t.replace(",","."));if(!isNaN(n))mudar(num1(Math.min(max,Math.max(min,n))));},
+        onBlur:()=>setTxt(null),onKeyDown:e=>{if(e.key==="Enter")e.target.blur();}}),
+      h("div",null,passos.map(botao))));
+}
+function CampoPse({valor,mudar,alvo}){
+  return h("div",{className:"campo"},
+    h("div",{className:"entre"},h("span",{className:"sec",id:"rot-pse"},"Esforço (PSE)"),alvo&&alvo[1]>0&&h("span",{className:"ter peq"},"alvo "+faixa(alvo[0],alvo[1]))),
+    h("div",{className:"pse",role:"radiogroup","aria-labelledby":"rot-pse"},[1,2,3,4,5,6,7,8,9,10].map(n=>
+      h("button",{key:n,type:"button",role:"radio","aria-checked":valor===n,"aria-label":n+": "+PSE_TEXTO[n],
+        className:alvo&&n>=alvo[0]&&n<=alvo[1]?"alvo-pse":"",onClick:()=>mudar(n)},n))),
+    h("p",{className:"peq sec",style:{marginTop:10,minHeight:19},"aria-live":"polite"},valor?PSE_TEXTO[valor]:"Quantas repetições ainda sairiam?"));
+}
+const CARGA_MAX=300,REPS_MAX=100;
+function CamposSerie({v,mudar,alvo}){
+  return h("div",{className:"pilha"},
+    h(CampoNumero,{rotulo:"Carga",unidade:"kg",valor:v.carga,mudar:x=>mudar({carga:x}),passos:[.5,2.5],min:0,max:CARGA_MAX}),
+    h(CampoNumero,{rotulo:"Repetições",valor:v.reps,mudar:x=>mudar({reps:Math.round(x)}),passos:[1],min:1,max:REPS_MAX}),
+    h(CampoPse,{valor:v.pse,mudar:x=>mudar({pse:x}),alvo}));
+}
+// Corrigir ou apagar uma série já salva
+function EditorSerie({serie,fechar}){
+  const[v,setV]=useState({carga:Number(serie.carga)||0,reps:Number(serie.reps)||1,pse:Number(serie.pse)||null});
+  const salva=()=>{
+    if(updateSet(serie.id,v)){toast("Série atualizada.");fechar();}
+    else toast("Não deu para salvar: o aparelho está sem espaço.","erro");
+  };
+  const apaga=async()=>{
+    fechar();
+    if(await confirmar({titulo:"Apagar esta série?",texto:serie.exerciseName+", "+textoSerie(serie)+". Ela sai do histórico e dos gráficos.",acao:"Apagar série",perigo:true})){
+      if(deleteSet(serie.id))toast("Série apagada.");
+    }
+  };
+  return h(Folha,{titulo:"Corrigir série",fechar},
+    h("p",{className:"sec",style:{marginBottom:14}},serie.exerciseName+", "+fmtDiaAno(serie.ts)),
+    h(CamposSerie,{v,mudar:p=>setV(a=>Object.assign({},a,p))}),
+    h("button",{className:"btn btn--acao",style:{marginTop:16},disabled:!v.pse,onClick:salva},"Salvar correção"),
+    h("button",{className:"btn btn--texto btn--perigo",onClick:apaga},"Apagar série"));
+}
+// Séries da ficha: feitas em lima, próximas com a carga da última vez
+function Slots({feitas,anteriores,planejadas,grande,editar,novaId}){
+  const n=Math.max(planejadas,feitas.length);
+  return h("div",{className:"slots"+(grande?" slots--grande":"")},Array.from({length:n},(_,i)=>{
+    const f=feitas[i],a=anteriores[i]||anteriores[anteriores.length-1];
+    const corpo=e=>Number(e.carga)>0?[h("b",{key:1},fmtNum(e.carga)),h("span",{key:2},"× "+(e.reps||"?"))]:[h("b",{key:1},e.reps||"?"),h("span",{key:2},"reps")];
+    if(f){
+      const cls="slot slot--feito"+(f.id===novaId?" slot--novo":""),rot="Série "+(i+1)+" feita: "+textoSerie(f)+", PSE "+f.pse;
+      return editar?h("button",{key:f.id,className:cls,"aria-label":rot+". Corrigir",onClick:()=>editar(f)},corpo(f))
+        :h("div",{key:f.id,className:cls,role:"img","aria-label":rot},corpo(f));
+    }
+    return h("div",{key:i,className:"slot"+(grande&&i===feitas.length?" slot--vez":""),role:"img","aria-label":"Série "+(i+1)+(a?", última vez "+textoSerie(a):", ainda sem carga")},
+      a?corpo(a):h("span",null,"Série "+(i+1)));
+  }));
+}
+// Linha de progressão: uma medida, uma linha. Toque ou arraste para ler cada ponto;
+// a lista de treinos logo abaixo traz os mesmos números em texto.
+function GraficoLinha({pontos,formato,rotulo}){
+  const[sel,setSel]=useState(null),ref=useRef(null);
+  const L=335,A=170,esq=6,dir=6,topo=30,base=24;
+  const vs=pontos.map(p=>p.valor),mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs),folga=(mx-mn)*.15||Math.max(1,mx*.1);
+  const lo=mn-folga,hi=mx+folga,t0=pontos[0].ts,t1=pontos[pontos.length-1].ts;
+  const X=p=>t1===t0?L/2:esq+(p.ts-t0)/(t1-t0)*(L-esq-dir),Y=v=>topo+(hi-v)/(hi-lo)*(A-topo-base);
+  const i=sel===null||sel>=pontos.length?pontos.length-1:sel,p=pontos[i];
+  const acha=e=>{const r=ref.current.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*L;let m=0;pontos.forEach((q,j)=>{if(Math.abs(X(q)-x)<Math.abs(X(pontos[m])-x))m=j;});setSel(m);};
+  const lado=X(p)<60?"start":X(p)>L-60?"end":"middle";
+  return h("div",{className:"grafico",ref,tabIndex:0,role:"img","aria-label":rotulo+", de "+formato(vs[0])+" a "+formato(vs[vs.length-1])+" em "+pontos.length+" treinos",
+    onPointerDown:acha,onPointerMove:acha,onPointerLeave:()=>setSel(null),
+    onKeyDown:e=>{if(e.key==="ArrowLeft")setSel(Math.max(0,i-1));if(e.key==="ArrowRight")setSel(Math.min(pontos.length-1,i+1));}},
+    h("svg",{viewBox:"0 0 "+L+" "+A,"aria-hidden":true},
+      h("line",{x1:0,x2:L,y1:A-base,y2:A-base,stroke:"#383838"}),
+      h("line",{x1:X(p),x2:X(p),y1:topo-6,y2:A-base,stroke:"#5A5A5A"}),
+      pontos.length>1&&h("path",{d:"M"+pontos.map(q=>X(q).toFixed(1)+" "+Y(q.valor).toFixed(1)).join("L"),fill:"none",stroke:"#F5F5F5",strokeWidth:2,strokeLinejoin:"round",strokeLinecap:"round"}),
+      h("circle",{cx:X(p),cy:Y(p.valor),r:5,fill:"#F5F5F5",stroke:"#202020",strokeWidth:2}),
+      h("text",{className:"rotulo",x:X(p),y:14,textAnchor:lado},formato(p.valor)+", "+fmtDia(p.ts)),
+      h("text",{x:0,y:A-6},fmtDiaAno(t0)),
+      t1!==t0&&h("text",{x:L,y:A-6,textAnchor:"end"},fmtDiaAno(t1))));
+}
+function Faisca({valores,larg,alt}){
+  const v=valores.slice(-10);if(v.length<2)return h("svg",{width:larg,height:alt,"aria-hidden":true});
+  const mn=Math.min.apply(null,v),mx=Math.max.apply(null,v),r=(mx-mn)||1;
+  const pts=v.map((y,i)=>[3+i*(larg-6)/(v.length-1),mx===mn?alt/2:alt-3-(y-mn)/r*(alt-6)]);
+  return h("svg",{width:larg,height:alt,viewBox:"0 0 "+larg+" "+alt,"aria-hidden":true},
+    h("path",{d:"M"+pts.map(q=>q.map(n=>n.toFixed(1)).join(" ")).join("L"),fill:"none",stroke:"#B8B8B8",strokeWidth:2,strokeLinejoin:"round",strokeLinecap:"round"}),
+    h("circle",{cx:pts[pts.length-1][0],cy:pts[pts.length-1][1],r:3,fill:"#F5F5F5"}));
+}
+
+// ── Som e tela acesa ──────────────────────────────────────────────
+// O iOS só toca áudio criado num toque: o contexto nasce em "Começar série".
+let _audio=null;
+function preparaAudio(){try{_audio=_audio||new(window.AudioContext||window.webkitAudioContext)();if(_audio.state!=="running")_audio.resume();}catch(e){}}
+function vibra(p){try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}}
+function tocaAlarme(){
+  vibra([200,100,200,100,200]);
+  try{
+    if(!_audio)return;
+    if(_audio.state!=="running")_audio.resume();
+    [0,.35,.7].forEach(t=>{const o=_audio.createOscillator(),g=_audio.createGain(),q=_audio.currentTime+t;
+      o.connect(g);g.connect(_audio.destination);o.frequency.value=880;
+      g.gain.setValueAtTime(.6,q);g.gain.exponentialRampToValueAtTime(.001,q+.28);o.start(q);o.stop(q+.3);});
+  }catch(e){}
+}
+function useTelaAcesa(ligada){
+  useEffect(()=>{
+    if(!ligada||!navigator.wakeLock)return;
+    let trava=null,vivo=true;
+    const pede=()=>{if(document.visibilityState==="visible")navigator.wakeLock.request("screen").then(t=>{if(vivo)trava=t;else t.release();}).catch(()=>{});};
+    pede();document.addEventListener("visibilitychange",pede);
+    return()=>{vivo=false;document.removeEventListener("visibilitychange",pede);if(trava)trava.release().catch(()=>{});};
+  },[ligada]);
+}

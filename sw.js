@@ -1,22 +1,47 @@
-const CACHE_NAME = 'guia-treino-v126';
-const ASSETS = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './assets/videos/supino-halteres.mp4', './assets/videos/supino-inclinado-halteres.mp4'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE_NAME).map(n => caches.delete(n))))); self.clients.claim(); });
+// Offline: o app abre e registra treino sem internet.
+const V = '127';
+const CACHE_NAME = 'guia-treino-v' + V;
+const CACHE_IMAGENS = 'guia-treino-imagens';// sobrevive a versões: as fotos não mudam
+const JS = ['data', 'log', 'sync', 'regras', 'ui', 'home', 'treino', 'coach', 'dieta', 'ajustes', 'app'];
+const LOCAIS = ['./index.html', './manifest.json', './icons/icon-192.png', './css/app.css?v=' + V].concat(JS.map(n => './js/' + n + '.js?v=' + V));
+const REACT = 'https://cdnjs.cloudflare.com/ajax/libs/';
+const EXTERNOS = [REACT + 'react/18.2.0/umd/react.production.min.js', REACT + 'react-dom/18.2.0/umd/react-dom.production.min.js'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE_NAME)
+    .then(c => c.addAll(LOCAIS.map(u => new Request(u, { cache: 'reload' })).concat(EXTERNOS.map(u => new Request(u, { mode: 'cors' })))))
+    .then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys()
+    .then(ks => Promise.all(ks.filter(k => k.startsWith('guia-treino') && k !== CACHE_NAME && k !== CACHE_IMAGENS).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+// Página: rede primeiro, mas sem prender o app no wifi ruim da academia
+async function pagina(req) {
+  const rede = fetch(req).then(async r => {
+    if (r.ok) (await caches.open(CACHE_NAME)).put('./index.html', r.clone());
+    return r;
+  });
+  rede.catch(() => {});
+  const guardada = await caches.match('./index.html');
+  if (!guardada) return rede;
+  return Promise.race([rede.catch(() => guardada), new Promise(ok => setTimeout(() => ok(guardada), 3000))]);
+}
+async function cachePrimeiro(req, nome) {
+  const r = await caches.match(req);
+  if (r) return r;
+  const nova = await fetch(req);
+  // 206 (pedaço de vídeo) não pode ir para o cache; opaca (foto) pode
+  if (nova.status === 200 || nova.type === 'opaque') (await caches.open(nome)).put(req, nova.clone()).catch(() => {});
+  return nova;
+}
 self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET' || e.request.headers.has('range')) return;
   const url = new URL(e.request.url);
-  // Bypass cross-origin (Google Fonts etc) — deixa o browser cuidar
-  if (url.origin !== self.location.origin) return;
-  // Network-first para HTML (evita servir index.html velho)
-  if (e.request.mode === 'navigate' || e.request.destination === 'document') {
-    e.respondWith(
-      fetch(e.request).then(r => {
-        const clone = r.clone();
-        caches.open(CACHE_NAME).then(c => c.put(e.request, clone));
-        return r;
-      }).catch(() => caches.match(e.request))
-    );
-    return;
-  }
-  // Cache-first para outros assets locais
-  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+  if (e.request.mode === 'navigate') return e.respondWith(pagina(e.request));
+  if (url.origin === self.location.origin || url.hostname === 'cdnjs.cloudflare.com') return e.respondWith(cachePrimeiro(e.request, CACHE_NAME));
+  if (url.hostname === 'raw.githubusercontent.com' || url.hostname.endsWith('.gstatic.com') || url.hostname === 'fonts.googleapis.com') return e.respondWith(cachePrimeiro(e.request, CACHE_IMAGENS));
+  // O resto (nuvem) segue direto para a rede
 });
