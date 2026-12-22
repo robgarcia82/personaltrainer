@@ -23,6 +23,9 @@
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;color-scheme:dark}
 html,body{min-height:100%;background:var(--fundo)}
+/* App instalado no iPhone: numa tela com pouco conteúdo, 100% não conta a faixa do relógio e o
+   menu fixo para acima do fim da tela. A página precisa ter ao menos a altura da tela inteira. */
+@media (display-mode:standalone){html{min-height:max(100vh,calc(100% + env(safe-area-inset-top,0px)))}}
 body{color:var(--texto);font:400 15px/1.45 var(--corpo);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 button,input{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-align:inherit}
