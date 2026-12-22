@@ -12,7 +12,7 @@ function abre(nuvem,conta){
     setTimeout,clearTimeout,AbortController,URLSearchParams,TextEncoder,crypto:globalThis.crypto,btoa,APP_VERSION:"t",toast(){},
     fetch:async(u,o)=>nuvem(u,Object.assign({method:"GET"},o))};
   vm.createContext(ctx);
-  const nomes="EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa";
+  const nomes="EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe";
   const js=["data","config","log","conta","sync","regras"].map(f=>ler("js/"+f+".js")).join("\n")
     .replace(/NUVEM_URL="[^"]*"/,'NUVEM_URL="'+(nuvem?"https://n":"")+'"').replace(/NUVEM_CHAVE="[^"]*"/,'NUVEM_CHAVE="'+(nuvem?"pub":"")+'"');
   vm.runInContext(js+"\nthis.A={"+nomes+"}",ctx);
@@ -120,6 +120,38 @@ test("aviso de bloco conta semanas e zera depois de uma parada",()=>{
 test("volume compara janelas de 7 dias terminando hoje",()=>{
   const{metricasHome}=abre(),m=metricasHome("split",[serie(T(14),"Superiores 1",1,{carga:10}),serie(T(21),"Superiores 1",1)],T(22));
   assert.equal(m.volumes[7],200);assert.equal(m.volumes[6],100);assert.equal(m.variacaoVolume,100);assert.equal(m.treinos28,2);
+});
+test("o dia compara cada exercício com a última vez dele",()=>{
+  const{agrupaTreinos,analisaTreino}=abre(),S="Superiores 1",d=(n,id,x,m)=>serie(T(n)+(m||0)*6e4,S,id,Object.assign({block:"b1"},x));
+  const log=[
+    d(1,1,{carga:30,reps:10}),d(1,2,{carga:10,reps:10},5),d(1,3,{carga:20,reps:10},10),d(1,4,{carga:20,reps:10,pse:9},15),
+    serie(T(4),"Full Body A",1,{carga:32,reps:10,block:"b1"}),// a régua é o movimento, não o programa
+    d(6,1,{carga:20,reps:10,block:"dl"}),// semana leve não vira régua
+    d(8,1,{carga:34,reps:8}),d(8,2,{carga:10,reps:12},5),d(8,3,{carga:18,reps:12},10),d(8,4,{carga:20,reps:10,pse:7},15),d(8,5,{carga:5},20)];
+  const ts=agrupaTreinos(log),a=analisaTreino(ts[0],ts,"b1",false);
+  assert.deepEqual(J(a.movimentos.map(m=>[m.status,m.texto])),[["subiu","+2 kg"],["subiu","+2 reps"],["desceu","−2 kg"],["subiu","Mais fácil"],["novo","Primeira vez"]]);
+  assert.equal(a.veredito,"3 de 4 exercícios evoluíram.");assert.equal(a.anterior.ini,ts[3].ini);
+  assert.ok(a.movimentos[0].proxima.reps);assert.equal(analisaTreino(ts[3],ts,"b1",false).movimentos[0].proxima,null,"sem sugestão para treino já superado");
+  assert.match(analisaTreino(ts[1],ts,"b1",false).veredito,/^Semana leve/);
+});
+test("o dia mede descanso, cansaço e o que faltou",()=>{
+  const{agrupaTreinos,analisaTreino,exerciciosDa}=abre(),S="Superiores 1";
+  const log=[0,1,2,3].map(i=>serie(T(8)+i*200e3,S,1,{carga:20,reps:[12,11,9,7][i],duration:40,restSeconds:90,block:"b1"}));
+  const ts=agrupaTreinos(log),a=analisaTreino(ts[0],ts,"b1",false),tit=J(a.leituras.map(l=>l.titulo));
+  assert.equal(a.descanso,160);assert.equal(a.emSerie,3);
+  assert.ok(tit.includes("As repetições caíram"));assert.ok(!tit.includes("Descanso maior que o plano"),"não manda descansar menos a quem cansou");
+  assert.doesNotMatch(a.leituras.map(l=>l.texto).join(" "),/descanse mais/i);
+  const firme=agrupaTreinos(log.map(e=>Object.assign({},e,{reps:10})));
+  assert.ok(analisaTreino(firme[0],firme,"b1",false).leituras.some(l=>l.titulo==="Descanso maior que o plano"));
+  assert.equal(a.faltou.length,exerciciosDa(S).length-1);
+  assert.equal(analisaTreino(ts[0],ts,"b1",true).faltou.length,0,"no meio do treino nada faltou ainda");
+  const dois=agrupaTreinos(log.concat(log.map(e=>Object.assign({},e,{id:e.id+"b",ts:e.ts-7*864e5}))));
+  assert.equal(analisaTreino(dois[0],dois,"b1",false).dVolume,0);assert.equal(analisaTreino(dois[0],dois,"b1",true).dVolume,null,"treino pela metade não se compara");
+});
+test("a semana marca treino de qualquer programa",()=>{
+  const{semanaDe}=abre(),s=semanaDe(T(22),[serie(T(21),"Full Body A",1)],T(22));
+  assert.equal(s.length,7);assert.equal(new Date(s[0].ts).getDay(),1);
+  assert.deepEqual(J(s.filter(d=>d.feito).map(d=>d.num)),[21]);assert.equal(s.filter(d=>d.hoje)[0].num,22);
 });
 test("salvar, corrigir e apagar uma série",()=>{
   const{addSet,updateSet,deleteSet,getWorkoutLog,ls}=abre(),s=serie(T(1),"Superiores 1",1);

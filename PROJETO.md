@@ -32,7 +32,7 @@ sem nuvem configurada, para dar para trabalhar nela.
 | `supabase/esquema.sql` | Tabela e regras de acesso (RLS) |
 | `js/regras.js` | Regras sem tela: sugestão de carga, progresso, ciclo, recordes, métricas |
 | `js/ui.js` | Ícones, rotas, diálogos, campos, gráfico, alarme |
-| `js/home.js`, `treino.js`, `coach.js`, `dieta.js`, `ajustes.js` | Uma área do app em cada |
+| `js/home.js`, `treino.js`, `coach.js`, `dia.js`, `dieta.js`, `ajustes.js` | Uma área do app em cada |
 | `js/app.js` | Liga rota, tela e preferências |
 | `css/app.css` | Tokens e componentes |
 | `sw.js` | Uso offline |

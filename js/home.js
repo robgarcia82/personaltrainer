@@ -9,6 +9,14 @@ function nomeSessao(s){
   return{titulo:sub,detalhe:s};
 }
 
+// A faixa da semana. Cada dia que já chegou abre o que foi feito nele.
+function Semana({dias,sel,abre}){
+  return h("ul",{className:"semana"+(sel?" semana--dia":""),"aria-label":"Dias da semana"},dias.map((d,i)=>
+    h("li",{key:d.key},h("button",{disabled:d.futuro,"aria-current":sel===d.key?"date":undefined,onClick:()=>abre(d.key),
+        className:(d.feito?"feito ":"")+(d.hoje?"hoje ":"")+(!d.feito&&!d.hoje&&!d.futuro?"passou":""),
+        "aria-label":DIAS_LONGOS[i]+", dia "+d.num+(d.hoje?", hoje":"")+(d.feito?", treino feito":"")},
+      h("small",null,DIAS_CURTOS[i]),h("span",null,d.feito&&!sel?h(Icone,{nome:"certo",t:20}):d.num)))));
+}
 function CartaoHoje({rec,ativo,bloco,descanso,agora}){
   const s=ativo?ativo.sessao:rec.sessao,n=nomeSessao(s),abre=()=>ir(["treino",s]);
   const rotulo=ativo?"Treino em andamento"
@@ -41,10 +49,7 @@ function Home({log,agora,programa,setPrograma,bloco,setBloco,descanso,encerrados
     h("div",{className:"linha",style:{marginBottom:20}},
       h("div",{className:"cresce"},h(Segmentado,{rotulo:"Programa",opcoes:Object.keys(PROGRAMS).map(k=>[k,PROGRAMS[k].label]),valor:programa,mudar:setPrograma})),
       h(AcoesTopo,{agora})),
-    h("ul",{className:"semana","aria-label":"Esta semana",style:{marginBottom:20}},m.semana.map((d,i)=>
-      h("li",{key:d.ts,className:(d.feito?"feito ":"")+(d.hoje?"hoje ":"")+(!d.feito&&!d.hoje&&!d.futuro?"passou":"")},
-        h("div",{"aria-hidden":true},DIAS_CURTOS[i]),
-        h("span",{role:"img","aria-label":DIAS_LONGOS[i]+", dia "+d.num+(d.hoje?", hoje":"")+(d.feito?", treino feito":"")},d.feito?h(Icone,{nome:"certo",t:20}):d.num)))),
+    h(Semana,{dias:m.semana,abre:k=>ir(["dia",k])}),
     h(CartaoHoje,{rec,ativo,bloco,descanso,agora}),
     h(AvisoBackup,{agora}),
     aviso&&h("div",{className:"nota",style:{marginTop:12}},

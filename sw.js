@@ -1,8 +1,8 @@
 // Offline: o app abre e registra treino sem internet.
-const V = '128';
+const V = '129';
 const CACHE_NAME = 'guia-treino-v' + V;
 const CACHE_IMAGENS = 'guia-treino-imagens';// sobrevive a versões: as fotos não mudam
-const JS = ['data', 'config', 'log', 'conta', 'sync', 'regras', 'ui', 'home', 'treino', 'coach', 'dieta', 'ajustes', 'entrada', 'app'];
+const JS = ['data', 'config', 'log', 'conta', 'sync', 'regras', 'ui', 'home', 'treino', 'coach', 'dia', 'dieta', 'ajustes', 'entrada', 'app'];
 const LOCAIS = ['./index.html', './manifest.json', './icons/icon-192.png', './css/app.css?v=' + V].concat(JS.map(n => './js/' + n + '.js?v=' + V));
 const REACT = 'https://cdnjs.cloudflare.com/ajax/libs/';
 const EXTERNOS = [REACT + 'react/18.2.0/umd/react.production.min.js', REACT + 'react-dom/18.2.0/umd/react-dom.production.min.js'];

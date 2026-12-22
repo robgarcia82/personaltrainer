@@ -21,6 +21,7 @@ function App(){
   else if(sessao){tela=h(Ficha,Object.assign({key:sessao,sessao},comum));nav=false;}
   else if(aba==="coach"&&b==="movimento"&&c)tela=h(Movimento,Object.assign({key:c,id:isNaN(Number(c))?c:Number(c)},comum));
   else if(aba==="coach")tela=h(Coach,Object.assign({aba:b},comum));
+  else if(aba==="dia"&&/^\d{4}-\d\d-\d\d$/.test(b))tela=h(Dia,Object.assign({chave:b},comum));
   else if(aba==="dieta")tela=h(Dieta,comum);
   else if(aba==="ajustes")tela=h(Ajustes,comum);
   else tela=h(Home,comum);

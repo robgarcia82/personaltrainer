@@ -1,6 +1,5 @@
 // Treino: a ficha da sessão, o exercício, o fluxo da série e o resumo.
 const DESCANSOS=[45,60,90,120,180];
-const fmtRelogio=s=>Math.floor(s/60)+":"+String(Math.floor(s)%60).padStart(2,"0");
 let _entrySeq=0;// desempata ids de séries salvas no mesmo milissegundo
 
 // ── Ficha ─────────────────────────────────────────────────────────
@@ -37,7 +36,6 @@ function Ficha({sessao,log,agora,bloco,setBloco,encerrar}){
       p.comecou&&!p.completo&&h("button",{className:"btn btn--texto",onClick:finaliza},"Encerrar treino"))),
     editando&&h(EditorSerie,{serie:editando,fechar:()=>setEditando(null)}));
 }
-function nomeCurto(n){return n.replace(/\s*[—(].*$/,"").replace(/ (na|nas|com|c\/|em) .*$/,"");}
 
 // ── Exercício ─────────────────────────────────────────────────────
 function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
