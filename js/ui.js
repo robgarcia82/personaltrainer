@@ -155,10 +155,10 @@ function Folha({titulo,fechar,children}){
 }
 
 // ── Peças ─────────────────────────────────────────────────────────
-// Relógio que não treme: algarismos com largura fixa, lidos como um texto só
+// Relógio que não treme: segundos com largura fixa, lidos como um texto só
 function Relogio({s,mais,classe}){
   const t=(mais?"+":"")+fmtRelogio(s);
-  return h("div",{className:"num "+(classe||""),role:"timer","aria-label":t},[...t].map((c,i)=>h("span",{key:t.length-i,className:/\d/.test(c)?"alg":undefined,"aria-hidden":true},c)));
+  return h("div",{className:"num "+(classe||""),role:"timer","aria-label":t},[...t].map((c,i)=>h("span",{key:t.length-i,className:i>t.indexOf(":")?"alg":undefined,"aria-hidden":true},c)));
 }
 function Topo({pai,titulo,children}){
   return h("div",{className:"topo"},
@@ -339,20 +339,42 @@ function Faisca({valores,larg,alt}){
 }
 
 // ── Som e tela acesa ──────────────────────────────────────────────
-// O iOS só toca áudio criado num toque: o contexto nasce em "Começar série".
-let _audio=null;
-function preparaAudio(){try{_audio=_audio||new(window.AudioContext||window.webkitAudioContext)();if(_audio.state!=="running")_audio.resume();}catch(e){}}
+// O iOS só toca áudio criado num toque: o contexto nasce em "Começar série". Ligação, Siri ou troca
+// de app o interrompem, por isso todo toque seguinte (e a volta ao app) o acorda de novo.
+let _audio=null,_alarme=null;
+function preparaAudio(){try{_audio=_audio||new(window.AudioContext||window.webkitAudioContext)();if(_audio.state!=="running")_audio.resume().catch(()=>{});}catch(e){}}
+const _acordaAudio=()=>{if(_audio)preparaAudio();};
+window.addEventListener("click",_acordaAudio,true);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")_acordaAudio();});
 function vibra(p){try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}}
-function tocaAlarme(){
-  vibra([200,100,200,100,200]);
-  try{
-    if(!_audio)return;
-    if(_audio.state!=="running")_audio.resume();
-    [0,.35,.7].forEach(t=>{const o=_audio.createOscillator(),g=_audio.createGain(),q=_audio.currentTime+t;
-      o.connect(g);g.connect(_audio.destination);o.frequency.value=880;
-      g.gain.setValueAtTime(.6,q);g.gain.exponentialRampToValueAtTime(.001,q+.28);o.start(q);o.stop(q+.3);});
-  }catch(e){}
+// "playback" é o que toca com a chave de silencioso ligada. Só durante o alarme: ele pausa a música.
+function _sessaoDeAudio(tipo){try{if(navigator.audioSession)navigator.audioSession.type=tipo;}catch(e){}}
+// Quatro bipes de despertador, agudos porque o alto-falante do celular quase não toca grave
+function _bipes(a,saida){
+  [0,.13,.26,.39].forEach(t=>{const o=a.createOscillator(),g=a.createGain(),q=a.currentTime+.02+t;
+    o.type="square";o.frequency.value=2093;o.connect(g);g.connect(saida);
+    g.gain.setValueAtTime(0,q);g.gain.linearRampToValueAtTime(.55,q+.005);g.gain.setValueAtTime(.55,q+.08);g.gain.linearRampToValueAtTime(0,q+.095);
+    o.start(q);o.stop(q+.1);});
 }
+// Toca por uns 20 s ou até calar. Devolve a função que cala.
+function tocaAlarme(){
+  calaAlarme();
+  const este=_alarme={n:0};
+  _sessaoDeAudio("playback");
+  const toca=()=>{
+    if(_alarme!==este)return;
+    if(++este.n>20)return calaAlarme();
+    vibra([90,40,90,40,90,40,90]);
+    try{
+      if(!_audio)return;
+      if(_audio.state==="running")_bipes(_audio,_audio.destination);
+      else _audio.resume().catch(()=>{});// os próximos bipes já o encontram acordado
+    }catch(e){}
+  };
+  este.id=setInterval(toca,1000);toca();
+  return()=>{if(_alarme===este)calaAlarme();};
+}
+function calaAlarme(){if(!_alarme)return;clearInterval(_alarme.id);_alarme=null;vibra(0);_sessaoDeAudio("auto");}
 function useTelaAcesa(ligada){
   useEffect(()=>{
     if(!ligada||!navigator.wakeLock)return;

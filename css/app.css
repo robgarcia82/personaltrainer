@@ -42,7 +42,7 @@ h3{font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
 ul,ol{list-style:none}
 img{display:block}
 .num{font-family:var(--display);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.005em;line-height:1}
-/* O 1 da Big Shoulders é estreito: no relógio cada algarismo ocupa a mesma largura */
+/* O 1 da Big Shoulders é estreito: no relógio os segundos ocupam sempre a mesma largura */
 .alg{display:inline-block;width:.485em;text-align:center}
 .sec{color:var(--texto-2)}
 .ter{color:var(--texto-3)}
