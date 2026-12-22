@@ -12,7 +12,7 @@ function CartaoTreino({t,treinos,aberto,agora}){
   return h("article",{className:"dobra"},
     h("button",{"aria-expanded":ab,onClick:()=>setAb(!ab),style:{padding:"14px 16px"}},
       h("div",{className:"cresce"},h("div",{className:"entre"},h("h3",null,n.titulo),h("span",{className:"peq sec"},fmtDiaAno(t.fim,agora))),
-        h("p",{className:"peq sec",style:{marginTop:4,fontWeight:400}},[plural(t.series.length,"série","séries"),t.minutos?t.minutos+" min":null,t.volume?fmtVolume(t.volume):null,t.pse?"PSE "+fmtNum(t.pse):null].filter(Boolean).join(", "))),
+        h("p",{className:"peq sec",style:{marginTop:4,fontWeight:400}},[plural(t.series.length,"série","séries"),t.minutos?t.minutos+" min":null,plural(t.reps,"repetição","repetições"),t.pse?"PSE "+fmtNum(t.pse):null].filter(Boolean).join(", "))),
       h(Icone,{nome:"baixo",t:18})),
     ab&&h("div",{style:{padding:"0 0 4px"}},
       com.length>0&&h("div",{className:"sec pilha",style:{padding:"0 16px 12px",gap:6}},com.map((c,i)=>h("p",{key:i},c))),

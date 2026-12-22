@@ -30,9 +30,12 @@ function haQuanto(ts,agora){
 function num1(v){return parseFloat(Number(v||0).toFixed(1));}
 function fmtNum(v){return String(num1(v)).replace(".",",");}
 function fmtKg(v){return fmtNum(v)+" kg";}
-function fmtVolume(v){return v>=1000?(v/1000).toFixed(1).replace(".",",")+" t":Math.round(v)+" kg";}
+// A soma de carga × reps só serve para comparar treinos. Na tela ela aparece
+// como variação: "5 toneladas" não diz nada a quem treina.
+function fmtVariacao(v){const n=Math.round(v);return n?(n>0?"+":"−")+Math.abs(n)+"%":"Igual";}
 function faixa(a,b){return a===b?String(a):a+"–"+b;}
 function media(arr){return arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0;}
+function fmtRelogio(s){return Math.floor(s/60)+":"+String(Math.floor(s)%60).padStart(2,"0");}
 function plural(n,um,varios){return n+" "+(n===1?um:varios);}
 
 // ── Prescrição ("3-4x8-10 | PSE 7-8", "3x10/perna", "3× máx") ─────
@@ -214,6 +217,14 @@ function avisoDeBloco(log,bloco,agora){
   return{semanas:n,max,proximo:BLOCOS[(BLOCOS.indexOf(bloco)+1)%4]};
 }
 
+// Segunda a domingo da semana de `ts`. Conta treino de qualquer programa.
+function semanaDe(ts,log,agora){
+  const d0=addDias(ts,0),seg=addDias(d0,-((d0.getDay()+6)%7)),hoje=addDias(agora,0);
+  const com=new Set(log.filter(e=>e&&e.session&&e.ts).map(e=>diaKey(e.ts)));
+  return Array.from({length:7},(_,i)=>{const d=addDias(seg,i);
+    return{ts:+d,key:diaKey(d),num:d.getDate(),feito:com.has(diaKey(d)),hoje:+d===+hoje,futuro:d>hoje};});
+}
+
 // ── Painel da Home ────────────────────────────────────────────────
 function metricasHome(programa,log,agora){
   const nomes=new Set((PROGRAMS[programa]||PROGRAMS.split).sessions);
@@ -230,9 +241,7 @@ function metricasHome(programa,log,agora){
       if(Number(e.carga)>0)(porMov[e.exerciseId]=porMov[e.exerciseId]||[]).push(e);
     }
   });
-  const seg=addDias(hoje,-((hoje.getDay()+6)%7));
-  const semana=Array.from({length:7},(_,i)=>{const d=addDias(seg,i);
-    return{ts:+d,num:d.getDate(),feito:!!porDia[diaKey(d)],hoje:+d===+hoje,futuro:d>hoje};});
+  const semana=semanaDe(agora,log,agora);
   const dias28=Array.from({length:28},(_,i)=>{const d=addDias(hoje,i-27);return{ts:+d,feito:!!porDia[diaKey(d)],hoje:i===27};});
   const volumes=Array.from({length:8},(_,i)=>{
     const fim=addDias(hoje,-(7-i)*7);let v=0;
@@ -334,6 +343,92 @@ function comentariosDo(treino,treinos){
   if(sobe)out.push(sobe.m.nome+" subiu de "+fmtKg(sobe.p.carga)+" para "+fmtKg(sobe.m.carga)+".");
   else if(desce)out.push(desce.m.nome+" caiu de "+fmtKg(desce.p.carga)+" para "+fmtKg(desce.m.carga)+". Pode ser cansaço ou ajuste de técnica.");
   return out.slice(0,3);
+}
+
+function nomeCurto(n){return n.replace(/\s*[—(].*$/,"").replace(/ (na|nas|com|c\/|em) .*$/,"");}
+
+// ── Análise de um treino (tela do dia) ────────────────────────────
+// Compara com a última vez do mesmo movimento, em qualquer programa. A carga
+// manda; com a mesma carga valem as reps; com as mesmas reps, o esforço.
+function comparaMovimento(m,p){
+  const dc=num1(m.carga-p.carga),sinal=v=>(v>0?"+":"−")+fmtNum(Math.abs(v));
+  if(dc)return{status:dc>0?"subiu":"desceu",texto:sinal(dc)+" kg"};
+  const topo=x=>x.series.filter(e=>(Number(e.carga)||0)===x.carga&&Number(e.reps)>0),a=topo(m),b=topo(p);
+  if(!a.length||!b.length)return{status:"igual",texto:"Mesma carga"};
+  const soma=l=>l.reduce((x,e)=>x+Number(e.reps),0),iguais=a.length===b.length;
+  const dr=iguais?soma(a)-soma(b):num1(soma(a)/a.length-soma(b)/b.length);
+  if(iguais?dr!==0:Math.abs(dr)>=.5)return{status:dr>0?"subiu":"desceu",texto:sinal(dr)+(Math.abs(dr)===1?" rep":" reps")+(iguais?"":" por série")};
+  const pse=l=>media(l.map(e=>Number(e.pse)||0).filter(Boolean)),pa=pse(a),pb=pse(b);
+  if(pa&&pb&&pb-pa>=1)return{status:"subiu",texto:"Mais fácil"};
+  return{status:"igual",texto:"Igual"};
+}
+function analisaTreino(t,treinos,bloco,emAndamento){
+  const blocoT=t.bloco||bloco,leve=blocoT==="dl",ficha=exerciciosDa(t.sessao);
+  const antes=treinos.filter(x=>x.fim<t.ini),depois=treinos.filter(x=>x.ini>t.fim);
+  const tem=(x,id)=>x.movimentos.find(m=>m.id===id);
+  const movimentos=t.movimentos.map(m=>{
+    // Semana leve não serve de régua: contra ela, qualquer volta parece evolução
+    const ta=antes.find(x=>x.bloco!=="dl"&&tem(x,m.id)),p=ta&&tem(ta,m.id);
+    const c=!p?{status:"novo",texto:"Primeira vez"}:leve?{status:"leve",texto:"Semana leve"}:comparaMovimento(m,p);
+    const ex=ficha.find(x=>trackId(x)===m.id)||EX.find(x=>x.id===m.id);
+    let proxima=null;
+    if(ex&&!emAndamento&&!depois.some(x=>tem(x,m.id))){// sugestão velha só confunde
+      const u=m.series[m.series.length-1],med=k=>Math.round(media(m.series.map(e=>Number(e[k])||0).filter(Boolean)));
+      const s=getSugestao(ex,Object.assign({},u,{reps:med("reps"),pse:med("pse")}),bloco,u.ts);
+      proxima={carga:s.carga,reps:s.rMin?faixa(s.rMin,s.rMax)+" reps":"máximo de reps",motivo:s.motivo,muda:num1(s.carga-(Number(u.carga)||0))};
+    }
+    return Object.assign({},m,c,{antes:p?{ts:ta.fim,series:p.series}:null,proxima});
+  });
+  const conta=s=>movimentos.filter(m=>m.status===s).length;
+  const anterior=antes.find(x=>x.sessao===t.sessao&&x.bloco!=="dl")||null;
+  // Tempo: em série (cronômetro) e o descanso real entre séries do mesmo exercício
+  const crono=t.series.filter(e=>Number(e.duration)>0),emSerie=Math.round(crono.reduce((a,e)=>a+Number(e.duration),0)/60);
+  const pausas=[],plano=[];
+  t.movimentos.forEach(m=>m.series.forEach((e,i)=>{
+    if(!i||!(Number(e.duration)>0))return;
+    const s=(e.ts-m.series[i-1].ts)/1000-Number(e.duration);
+    if(s>10&&s<900){pausas.push(s);if(Number(e.restSeconds)>0)plano.push(Number(e.restSeconds));}
+  }));
+  const descanso=pausas.length>=3?Math.round(media(pausas)):0,descansoPlano=plano.length?Math.round(media(plano)):0;
+  const alvo=ficha.map(x=>parseBloco(x[blocoT])).find(Boolean)||null;
+  const planejadas=ficha.reduce((a,x)=>a+seriesPlanejadas(x,blocoT),0);
+  const faltou=emAndamento?[]:ficha.filter(x=>!tem(t,trackId(x))).map(x=>x.n);
+
+  // Um conselho por causa: quem já descansou bastante e mesmo assim cansou
+  // precisa de menos carga, não de mais descanso (nem de menos).
+  const leituras=[],diz=(titulo,texto)=>leituras.push({titulo,texto});
+  const lista=l=>l.length<2?l.join(""):l.slice(0,-1).join(", ")+" e "+l[l.length-1];
+  const longo=descanso>0&&descansoPlano>0&&descanso-descansoPlano>=40,pesado=!!alvo&&t.pse>alvo.pMax+.3;
+  let queda=null;
+  t.movimentos.forEach(m=>{
+    const a=m.series[0],b=m.series[m.series.length-1],ra=Number(a.reps),rb=Number(b.reps);
+    if(m.series.length>2&&Number(a.carga)===Number(b.carga)&&ra>=6&&rb>0&&rb/ra<=.7&&(!queda||rb/ra<queda.f))queda={f:rb/ra,nome:nomeCurto(m.nome),ra,rb};
+  });
+  const recordes=recordesDo(t,treinos.reduce((a,x)=>a.concat(x.series),[]));
+  if(recordes.length)diz(recordes.length===1?"Recorde novo":recordes.length+" recordes novos",
+    lista(recordes.slice(0,3).map(r=>nomeCurto(r.nome)+" com "+fmtMarca(r.para,r.comCarga)).concat(recordes.length>3?["mais "+(recordes.length-3)]:[]))+".");
+  if(alvo&&t.pse>0){
+    const v="A média foi "+fmtNum(t.pse)+" e o alvo era "+faixa(alvo.pMin,alvo.pMax)+".";
+    if(pesado)diz("Esforço acima do alvo",v+(t.pesadas>=3?" Em "+t.pesadas+" séries você chegou perto da falha.":"")+(longo?" Você já descansou bastante, então tire um pouco de carga.":" Na próxima, tire um pouco de carga ou descanse mais."));
+    else if(t.pse<alvo.pMin-.3)diz("Sobrou esforço",v+(leve?" É o esperado numa semana leve.":" Se a técnica estiver boa, suba a carga."));
+    else diz("Esforço no alvo",v+" Mantenha a carga e busque mais 1 repetição.");
+  }
+  if(queda)diz("As repetições caíram",queda.nome+" foi de "+queda.ra+" para "+queda.rb+" com a mesma carga. "+(longo?"Comece um pouco mais leve.":"Descanse mais entre as séries ou comece um pouco mais leve."));
+  if(longo&&!pesado&&!queda){
+    const ganho=Math.round((descanso-descansoPlano)*pausas.length/60);
+    diz("Descanso maior que o plano","Foram "+fmtRelogio(descanso)+" em média entre séries, e o plano era "+fmtRelogio(descansoPlano)+"."+(ganho>=3?" No tempo certo, o treino fica uns "+ganho+" min mais curto.":""));
+  }
+  if(faltou.length)diz(faltou.length===1?"Faltou 1 exercício":"Faltaram "+faltou.length+" exercícios",lista(faltou.slice(0,3).map(nomeCurto).concat(faltou.length>3?["mais "+(faltou.length-3)]:[]))+". Comece por "+(faltou.length===1?"ele":"eles")+" na próxima.");
+
+  const subiu=conta("subiu"),igual=conta("igual"),desceu=conta("desceu"),comparados=subiu+igual+desceu;
+  const veredito=leve?"Semana leve: o objetivo era recuperar, não bater marca."
+    :!comparados?"Primeira vez destes exercícios. O próximo treino já terá comparação."
+    :!subiu&&!desceu?"Você manteve o nível da última vez."
+    :subiu>=desceu?(subiu===comparados&&subiu>1?"Todos os "+subiu+" exercícios evoluíram.":subiu+" de "+comparados+(subiu===1?" exercício evoluiu.":" exercícios evoluíram."))
+    :desceu+" de "+comparados+(desceu===1?" exercício ficou":" exercícios ficaram")+" abaixo da última vez.";
+  return{movimentos,subiu,igual,desceu,comparados,veredito,anterior,emSerie,descanso,descansoPlano,alvo,planejadas,faltou,leituras,
+    dVolume:anterior&&!emAndamento&&!leve&&anterior.volume>0&&t.volume>0?Math.round((t.volume-anterior.volume)/anterior.volume*100):null,
+    dMinutos:anterior&&!emAndamento&&anterior.minutos&&t.minutos?t.minutos-anterior.minutos:null};
 }
 
 const PSE_TEXTO={1:"Muito leve",2:"Muito leve",3:"Leve",4:"Leve",5:"Sobravam 5 ou mais repetições",6:"Sobravam 4 repetições",7:"Sobravam 3 repetições",8:"Sobravam 2 repetições",9:"Sobrava 1 repetição",10:"Falha: não saía mais nenhuma"};
