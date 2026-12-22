@@ -60,6 +60,10 @@ img{display:block}
 .btn-ic{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:14px;flex-shrink:0;color:var(--texto)}
 .btn-ic:active{background:var(--card-2)}
 .btn-ic:disabled{color:var(--linha)}
+.acoes-topo{display:flex;flex-shrink:0;margin-right:-10px}
+.acoes-topo .btn-ic+.btn-ic{margin-left:-4px}
+.avatar{position:relative;width:34px;height:34px;border-radius:50%;background:var(--texto);color:#050505;display:flex;align-items:center;justify-content:center;font-size:16px}
+.avatar--alerta::after{content:"";position:absolute;top:-1px;right:-1px;width:11px;height:11px;border-radius:50%;background:var(--ambar);border:2px solid #050505}
 
 /* ── Barra do topo ── */
 .topo{display:flex;align-items:center;gap:4px;min-height:44px;margin:0 -10px 12px}

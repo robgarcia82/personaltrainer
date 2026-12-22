@@ -81,7 +81,7 @@ function AbaGuia({programa,bloco}){
 function Coach({aba,log,agora,programa,bloco}){
   const a=["movimentos","guia"].includes(aba)?aba:"treinos";
   return h("main",{className:"tela"},
-    h("div",{className:"entre",style:{marginBottom:16}},h("h1",null,"Coach"),h("button",{className:"btn-ic","aria-label":"Ajustes",style:{marginRight:-10},onClick:()=>ir(["ajustes"])},h(Icone,{nome:"ajustes"}))),
+    h("div",{className:"entre",style:{marginBottom:16}},h("h1",null,"Coach"),h(AcoesTopo,{agora})),
     h("div",{style:{marginBottom:16}},h(Segmentado,{rotulo:"Seção",opcoes:[["treinos","Treinos"],["movimentos","Evolução"],["guia","Plano"]],valor:a,mudar:x=>ir(["coach",x],true)})),
     a==="treinos"?h(AbaTreinos,{log,agora}):a==="movimentos"?h(AbaMovimentos,{log,agora}):h(AbaGuia,{programa,bloco}));
 }

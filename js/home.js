@@ -40,7 +40,7 @@ function Home({log,agora,programa,setPrograma,bloco,setBloco,descanso,encerrados
   return h("main",{className:"tela"},
     h("div",{className:"linha",style:{marginBottom:20}},
       h("div",{className:"cresce"},h(Segmentado,{rotulo:"Programa",opcoes:Object.keys(PROGRAMS).map(k=>[k,PROGRAMS[k].label]),valor:programa,mudar:setPrograma})),
-      h("button",{className:"btn-ic","aria-label":"Ajustes",style:{marginRight:-10},onClick:()=>ir(["ajustes"])},h(Icone,{nome:"ajustes"}))),
+      h(AcoesTopo,{agora})),
     h("ul",{className:"semana","aria-label":"Esta semana",style:{marginBottom:20}},m.semana.map((d,i)=>
       h("li",{key:d.ts,className:(d.feito?"feito ":"")+(d.hoje?"hoje ":"")+(!d.feito&&!d.hoje&&!d.futuro?"passou":"")},
         h("div",{"aria-hidden":true},DIAS_CURTOS[i]),
