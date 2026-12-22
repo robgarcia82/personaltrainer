@@ -11,7 +11,7 @@ function App(){
     Object.keys(encerrados).filter(k=>k.indexOf(hoje)===0).forEach(k=>{novo[k]=encerrados[k];});// só o dia de hoje importa
     novo[hoje+"|"+s]=Date.now();setEncerrados(novo);gravaJSON("workout_finished",novo);
   };
-  const[aba,b,c]=rota,sessao=aba==="treino"&&SESSIONS.some(s=>s.s===b)?b:null,ex=sessao&&EX.find(x=>x.s===sessao&&String(x.id)===c);
+  const[aba,b,c]=rota,sessao=aba==="treino"&&SESSIONS.some(s=>s.s===b)?b:null,ex=sessao&&exerciciosDa(sessao).find(x=>String(x.id)===c);
   const chave=rota.join("/");
   useEffect(()=>{window.scrollTo(0,0);},[chave]);
   const comum={log,agora,bloco,setBloco,programa,setPrograma,descanso:Number(desc),setDescanso:s=>setDesc(String(s)),encerrados,encerrar};
