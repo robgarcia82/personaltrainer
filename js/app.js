@@ -13,7 +13,12 @@ function App(){
   };
   const[aba,b,c]=rota,sessao=aba==="treino"&&SESSIONS.some(s=>s.s===b)?b:null,ex=sessao&&fichaDoDia(sessao,log,agora).find(x=>String(x.id)===c);
   const chave=rota.join("/");
-  useEffect(()=>{window.scrollTo(0,0);},[chave]);
+  const vista=useRef(null);
+  useLayoutEffect(()=>{
+    const nova={rota,d:profundidade()};window.scrollTo(0,0);
+    montaTela(document.querySelector("main.tela"),sentidoDaTela(vista.current,nova,sessao?fichaDoDia(sessao,log,agora).map(x=>String(x.id)):[]));
+    vista.current=nova;
+  },[chave]);
   const comum={log,agora,bloco,setBloco,programa,setPrograma,descanso:Number(desc),setDescanso:s=>setDesc(String(s)),encerrados,encerrar};
   let tela,nav=true;
   if(ex){tela=h(Exercicio,Object.assign({key:ex.id,sessao,ex},comum));nav=false;}

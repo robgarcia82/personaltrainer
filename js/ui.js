@@ -1,5 +1,5 @@
 // Peças de interface compartilhadas: rota, log reativo, folha, avisos, campos.
-const h=React.createElement,{useState,useEffect,useRef,useMemo,useCallback,Fragment}=React;
+const h=React.createElement,{useState,useEffect,useLayoutEffect,useRef,useMemo,useCallback,Fragment}=React;
 
 // ── Ícones (traço 2px, 24x24) ─────────────────────────────────────
 const TRACOS={
@@ -39,6 +39,56 @@ function useRota(){
   useEffect(()=>{const f=()=>setR(rotaAtual());window.addEventListener("guia:rota",f);return()=>window.removeEventListener("guia:rota",f);},[]);
   return r;
 }
+
+// ── Montagem da tela ──────────────────────────────────────────────
+// Os blocos visíveis chegam um depois do outro, em menos de meio segundo. A animação roda por
+// cima da tela pronta: tudo já pode ser tocado, e nada fica escondido se ela não rodar.
+const _ABRE=".ficha,.ex,.ex>*,.papo,.papo__inicio,.pilha,.bloco,.fluxo__centro";
+function _blocos(el){return[...el.children].flatMap(f=>f.matches(_ABRE)&&!f.matches(".card")?_blocos(f):[f]);}
+function montaTela(tela,sentido){
+  if(!tela||!tela.animate||_calmo())return;
+  const volta=sentido==="volta",x=sentido==="dir"?28:sentido==="esq"?-28:0,y=x||volta?0:18;
+  const base=getComputedStyle(tela).getPropertyValue("--curva").trim()||"ease-out",alto=innerHeight;
+  const chega=(e,de,atraso,dura)=>{try{
+    const q=e.animate([Object.assign({offset:0},de)],{duration:dura,delay:atraso,easing:base,fill:"backwards"});
+    setTimeout(()=>q.finish(),atraso+dura+250);// app em segundo plano congela a animação: o bloco não pode ficar escondido
+  }catch(_){}};
+  let n=0;
+  _blocos(tela).slice(sentido==="aba"?2:0).forEach(e=>{
+    if(e.matches(".rodape,.papo__campo"))return chega(e,{opacity:0,transform:"translateY(28px)"},volta?0:90,240);
+    if(e.matches(".veu,.papo__fim"))return;
+    const r=e.getBoundingClientRect();if(r.top>alto||!r.height)return;
+    if(volta)return chega(e,{opacity:0},0,160);
+    chega(e,{opacity:0,transform:"translate("+x+"px,"+y+"px)"},Math.min(n++,8)*26,260);
+  });
+}
+
+// ── Rolagem elástica ──────────────────────────────────────────────
+// Os blocos atrasam um pouco em relação ao dedo e voltam como mola; quanto mais longe do toque,
+// maior o atraso. Usa `translate`, separado do `transform` da montagem, e limpa tudo ao parar.
+const _ELASTICO=22;// px, no bloco mais distante do dedo
+(function(){
+  let itens=[],m={o:0,v:0},y=0,antes=0,rodando=false,dedo=null;
+  const solta=()=>{itens.forEach(i=>{i.e.style.translate="";});itens=[];m={o:0,v:0};rodando=false;};
+  const quadro=agora=>{
+    if(!rodando)return;
+    const ms=Math.max(1,agora-antes),dy=scrollY-y;antes=agora;y=scrollY;
+    if(Math.abs(dy)>innerHeight*.6)return solta();// salto de tela, não rolagem
+    m=passoMola(m,Math.max(-_ELASTICO,Math.min(_ELASTICO,dy/ms*14)),ms);
+    if(!dy&&Math.abs(m.o)<.2&&Math.abs(m.v)<4)return solta();
+    const foco=dedo===null?innerHeight/2:dedo;
+    itens.forEach(i=>{i.e.style.translate="0 "+(m.o*Math.min(1.2,Math.abs(i.meio-y-foco)/innerHeight*1.3)).toFixed(2)+"px";});
+    requestAnimationFrame(quadro);
+  };
+  window.addEventListener("touchstart",e=>{dedo=e.touches[0].clientY;},{passive:true});
+  window.addEventListener("scroll",()=>{
+    if(rodando||_calmo())return;
+    const tela=document.querySelector("main.tela");if(!tela)return;
+    itens=_blocos(tela).filter(e=>!e.matches(".rodape,.papo__campo,.papo__fim,.veu"))
+      .map(e=>{const r=e.getBoundingClientRect();return{e,meio:r.top+r.height/2+scrollY};});
+    rodando=true;y=scrollY;antes=performance.now();requestAnimationFrame(quadro);
+  },{passive:true});
+})();
 
 // ── Estado compartilhado ──────────────────────────────────────────
 function useLog(){
@@ -105,6 +155,11 @@ function Folha({titulo,fechar,children}){
 }
 
 // ── Peças ─────────────────────────────────────────────────────────
+// Relógio que não treme: algarismos com largura fixa, lidos como um texto só
+function Relogio({s,mais,classe}){
+  const t=(mais?"+":"")+fmtRelogio(s);
+  return h("div",{className:"num "+(classe||""),role:"timer","aria-label":t},[...t].map((c,i)=>h("span",{key:t.length-i,className:/\d/.test(c)?"alg":undefined,"aria-hidden":true},c)));
+}
 function Topo({pai,titulo,children}){
   return h("div",{className:"topo"},
     h("button",{className:"btn-ic","aria-label":"Voltar",onClick:()=>voltar(pai)},h(Icone,{nome:"voltar"})),

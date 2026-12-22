@@ -12,7 +12,7 @@ function abre(nuvem,conta){
     setTimeout,clearTimeout,AbortController,URLSearchParams,TextEncoder,crypto:globalThis.crypto,btoa,APP_VERSION:"t",toast(){},
     fetch:async(u,o)=>nuvem(u,Object.assign({method:"GET"},o))};
   vm.createContext(ctx);
-  const nomes="fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtVariacao,FICHAS,CLONE_TO_BASE";
+  const nomes="passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtVariacao,FICHAS,CLONE_TO_BASE";
   const js=["data","config","log","conta","sync","regras","conversa"].map(f=>ler("js/"+f+".js")).join("\n")
     .replace(/NUVEM_URL="[^"]*"/,'NUVEM_URL="'+(nuvem?"https://n":"")+'"').replace(/NUVEM_CHAVE="[^"]*"/,'NUVEM_CHAVE="'+(nuvem?"pub":"")+'"');
   vm.runInContext(js+"\nthis.A={"+nomes+"}",ctx);
@@ -368,6 +368,19 @@ test("função do Coach: só o dono usa, e cada falha tem nome",async()=>{
   assert.deepEqual(await erro(funcao(AMB,E=>{throw new E.AuthenticationError("x");}).pede("t1",PERG)),[503,"chave"]);
   assert.deepEqual(await erro(funcao(AMB,E=>{throw new E.RateLimitError("x");}).pede("t1",PERG)),[429,"ocupado"]);
   assert.deepEqual(await erro(funcao(AMB,E=>{throw new (Object.getPrototypeOf(E.RateLimitError))("Your credit balance is too low");}).pede("t1",PERG)),[402,"creditos"]);
+});
+test("a tela chega do lado certo",()=>{
+  const{sentidoDaTela:s}=abre(),r=(d,...rota)=>({d,rota}),o=["1","2","3"];
+  assert.equal(s(null,r(0)),"entra");assert.equal(s(r(0),r(1,"coach")),"dir");assert.equal(s(r(1,"dieta"),r(2,"coach")),"esq");assert.equal(s(r(1,"dieta"),r(2,"treino")),"esq");
+  assert.equal(s(r(0,"treino"),r(1,"treino","S")),"entra");assert.equal(s(r(1,"treino","S"),r(0,"treino")),"volta");assert.equal(s(r(0),r(1,"ajustes")),"entra");
+  assert.equal(s(r(1,"coach"),r(1,"coach","treinos")),"aba");assert.equal(s(r(1,"coach","movimentos"),r(2,"coach","movimento","7")),"entra");
+  assert.equal(s(r(2,"treino","S","1"),r(2,"treino","S","2"),o),"dir");assert.equal(s(r(2,"treino","S","3"),r(2,"treino","S","2"),o),"esq");assert.equal(s(r(2,"treino","S","3"),r(2,"treino","S","resumo"),o),"entra");
+});
+test("a mola da rolagem passa do ponto, volta e para",()=>{
+  const{passoMola}=abre();let m={o:22,v:0},menor=0;
+  for(let i=0;i<90;i++){m=passoMola(m,0,16);menor=Math.min(menor,m.o);}
+  assert.ok(menor<-1&&menor>-8,"quique de "+menor);assert.ok(Math.abs(m.o)<.2&&Math.abs(m.v)<4);
+  m=passoMola({o:22,v:0},0,5000);assert.ok(Math.abs(m.o)<30,"quadro atrasado não pode estourar");
 });
 test("nenhuma chave secreta no frontend",()=>{
   fs.readdirSync(path.join(raiz,"js")).forEach(f=>assert.doesNotMatch(ler("js/"+f),/sb_secret_|sk-ant-|"eyJ[\w-]+\./));

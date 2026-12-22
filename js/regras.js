@@ -123,6 +123,28 @@ function exerciciosDa(sessao){
   });
   return _fichas[sessao];
 }
+// De onde a tela nova chega. `ordem` é a sequência dos exercícios na ficha.
+// "entra" monta de baixo, "volta" só aparece, "dir"/"esq" vêm do lado, "aba" troca só o miolo.
+function sentidoDaTela(antes,agora,ordem){
+  if(!antes)return"entra";
+  if(agora.d<antes.d)return"volta";
+  const a=antes.rota,b=agora.rota,abas=["treino","coach","dieta"],aba=r=>["ajustes","dia"].includes(r[0])?-1:Math.max(0,abas.indexOf(r[0]));
+  const ia=aba(a),ib=aba(b);
+  if(ib<0||ia<0&&agora.d===antes.d)return"entra";
+  if(ia!==ib)return ib>ia?"dir":"esq";
+  if(ib===1&&a[1]!=="movimento"&&b[1]!=="movimento")return"aba";
+  const pa=(ordem||[]).indexOf(a[2]),pb=(ordem||[]).indexOf(b[2]);
+  if(ib===0&&a[1]===b[1]&&pa>=0&&pb>=0)return pb>pa?"dir":"esq";
+  return"entra";
+}
+
+// Um passo da mola da rolagem: `o` é o deslocamento, `v` a velocidade dele, `alvo` vem da velocidade da rolagem.
+function passoMola(m,alvo,ms){
+  let{o,v}=m;
+  for(let t=Math.min(ms,64);t>0;t-=8){const s=Math.min(t,8)/1000;v+=(-180*(o-alvo)-14*v)*s;o+=v*s;}
+  return{o,v};
+}
+
 // ── Trocas ────────────────────────────────────────────────────────
 // Um exercício no lugar de outro, só no próximo treino daquela ficha:
 // {"Superiores 1":{ts,pares:{"1":83}}}. Depois do treino (ou de 7 dias) a ficha volta ao normal.

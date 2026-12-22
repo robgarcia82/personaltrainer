@@ -50,7 +50,7 @@ sem nuvem configurada, para dar para trabalhar nela.
   entrou no lugar de outro.
 - **Nada de chave secreta no frontend.** Só a chave anon do Supabase, com RLS. A chave do Claude vive
   nos segredos da função `coach`.
-- **Lima é ação e série feita.** Nenhum outro elemento usa essa cor.
+- **Lima é ação, série feita e a aba aberta no menu.** Nenhum outro elemento usa essa cor.
 
 ## Como o app decide
 
