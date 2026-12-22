@@ -242,6 +242,19 @@ function treinoAtivo(log,bloco,encerrados,agora){
 // ── Recomendação do dia (segue o ciclo, não o calendário) ─────────
 const PRIMEIRO_USO_SPLIT={1:"Superiores 1",2:"Superiores 2",3:null,4:"Inferiores",5:"Superiores 3",6:null,0:null};
 const DEPOIS_DO_DESCANSO={3:"Inferiores",6:"Superiores 1",0:"Superiores 1"};
+// Treinos do GRUPOS já resolvidos: o próprio treino foi feito, ou o músculo dele recebeu ao menos
+// metade das séries da ficha. Vale a semana, de segunda a domingo; na segunda, também o domingo.
+function gruposFeitos(log,agora,ativo){
+  const seg=(new Date(agora).getDay()+6)%7,ini=+addDias(agora,-Math.max(1,seg)),hoje=diaKey(agora);
+  const semana=log.filter(e=>e.ts>=ini&&e.ts<=agora),musculo=new Map(EX.map(x=>[trackId(x),x.m]));
+  return new Set(Object.keys(GRUPO_ALVO).filter(s=>{
+    if(ativo&&ativo.sessao===s)return false;
+    if(semana.some(e=>e.session===s))return true;
+    const eh=m=>GRUPO_ALVO[s].m.test(m||"");
+    const plano=exerciciosDa(s).filter(x=>eh(x.m)).reduce((a,x)=>a+seriesPlanejadas(x,"b1"),0);
+    return semana.filter(e=>eh(musculo.get(e.exerciseId))).length>=plano/2;
+  }));
+}
 function recomendacao(programa,log,agora,ativo){
   const prog=PROGRAMS[programa]||PROGRAMS.split,ciclo=prog.cycle;
   const noCiclo=new Set(ciclo.filter(i=>i.type==="workout").map(i=>i.session));
@@ -251,13 +264,16 @@ function recomendacao(programa,log,agora,ativo){
     if(!noCiclo.has(e.session)||(ativo&&ativo.sessao===e.session&&diaKey(e.ts)===hoje))return;
     if(!ultimo||e.ts>ultimo.ts)ultimo=e;
   });
+  const feitos=programa==="grupos"?gruposFeitos(log,agora,ativo):new Set();
+  if(feitos.size===noCiclo.size)feitos.clear();// semana completa: o ciclo recomeça
   const depoisDe=s=>{
-    const i=ciclo.findIndex(x=>x.type==="workout"&&x.session===s);
+    const i=s?ciclo.findIndex(x=>x.type==="workout"&&x.session===s):-1,pulou=[];
     let descanso=false;
     for(let k=1;k<=ciclo.length;k++){
       const it=ciclo[(i+k)%ciclo.length];
-      if(it.type==="workout")return{sessao:it.session,descanso};
-      descanso=true;
+      if(it.type!=="workout")descanso=true;
+      else if(feitos.has(it.session)&&it.session!==s)pulou.push(it.session);
+      else return{sessao:it.session,descanso,pulou};
     }
   };
   if(!ultimo){
@@ -266,7 +282,7 @@ function recomendacao(programa,log,agora,ativo){
       const s=PRIMEIRO_USO_SPLIT[dow];
       return s?{status:"treino",sessao:s}:{status:"descanso",sessao:DEPOIS_DO_DESCANSO[dow]};
     }
-    return{status:"treino",sessao:ciclo.find(i=>i.type==="workout").session};
+    const p=depoisDe(null);return{status:"treino",sessao:p.sessao,pulou:p.pulou};
   }
   const prox=depoisDe(ultimo.session);
   if(diaKey(ultimo.ts)===hoje)return{status:"feito",sessao:prox.sessao,feito:ultimo.session,descanso:prox.descanso};
@@ -274,7 +290,7 @@ function recomendacao(programa,log,agora,ativo){
   // antes a Home repetia "Descanso" até alguém treinar, mesmo semanas depois.
   const diasParado=Math.round((addDias(agora,0)-addDias(ultimo.ts,0))/DIA);
   if(prox.descanso&&diasParado<=1)return{status:"descanso",sessao:prox.sessao,ultimo:ultimo.ts};
-  return{status:"treino",sessao:prox.sessao,ultimo:ultimo.ts,diasParado};
+  return{status:"treino",sessao:prox.sessao,ultimo:ultimo.ts,diasParado,pulou:prox.pulou};
 }
 function duracaoEstimada(sessao,bloco,descanso){
   // 40s por série (80s quando é um lado de cada vez), o descanso escolhido e 1 min de troca de aparelho

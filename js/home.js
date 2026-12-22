@@ -22,6 +22,7 @@ function CartaoHoje({rec,ativo,bloco,descanso,agora}){
   const rotulo=ativo?"Treino em andamento"
     :rec.status==="feito"?"Treino de hoje feito. O próximo é"
     :rec.status==="descanso"?"Hoje é descanso. O próximo é"
+    :rec.pulou&&rec.pulou.length?"Você já treinou "+rec.pulou.map(x=>GRUPO_ALVO[x].nome).join(", ").replace(/, ([^,]*)$/," e $1")+". Agora é"
     :rec.ultimo?"Seu próximo treino. O último foi "+haQuanto(rec.ultimo,agora):"Treino de hoje";
   const principal=ativo||rec.status==="treino";
   return h("section",{className:"hoje-card"},
@@ -36,9 +37,16 @@ function CartaoHoje({rec,ativo,bloco,descanso,agora}){
         :h("p",{className:"sec"},(n.detalhe?n.detalhe+", ":"")+exerciciosDa(s).length+" exercícios, cerca de "+duracaoEstimada(s,bloco,descanso)+" min"),
       h("button",{className:"btn"+(principal?" btn--acao":""),onClick:abre},ativo?"Continuar treino":rec.status==="treino"?"Começar treino":"Ver treino")));
 }
+// Um treino começado em outro programa não prende o card, mas continua a um toque
+function OutroEmAndamento({ativo}){
+  const n=nomeSessao(ativo.sessao);
+  return h("button",{className:"card linha",style:{marginTop:10,width:"100%"},onClick:()=>ir(["treino",ativo.sessao])},
+    h("div",{className:"cresce"},h("p",{className:"peq sec"},"Em andamento, "+ativo.feitas+" de "+ativo.total+" séries"),h("h3",{style:{marginTop:3}},n.titulo)),
+    h("span",{className:"ter"},h(Icone,{nome:"avancar",t:18})));
+}
 function Home({log,agora,programa,setPrograma,bloco,setBloco,descanso,encerrados}){
-  const ativo=treinoAtivo(log,bloco,encerrados,agora);
-  const rec=recomendacao(programa,log,agora,ativo);
+  const emCurso=treinoAtivo(log,bloco,encerrados,agora),ativo=emCurso&&PROGRAMS[programa].sessions.includes(emCurso.sessao)?emCurso:null;
+  const rec=recomendacao(programa,log,agora,emCurso);
   const hoje=diaKey(agora);
   const m=useMemo(()=>metricasHome(programa,log,agora),[programa,log,hoje]);
   const aviso=avisoDeBloco(log,bloco,agora);
@@ -51,6 +59,7 @@ function Home({log,agora,programa,setPrograma,bloco,setBloco,descanso,encerrados
       h(AcoesTopo,{agora})),
     h(Semana,{dias:m.semana,abre:k=>ir(["dia",k])}),
     h(CartaoHoje,{rec,ativo,bloco,descanso,agora}),
+    emCurso&&!ativo&&h(OutroEmAndamento,{ativo:emCurso}),
     h(AvisoBackup,{agora}),
     aviso&&h("div",{className:"nota",style:{marginTop:12}},
       h("p",null,"Você está na "+aviso.semanas+"ª semana do "+BLOCO_NOME[bloco]+", planejado para "+aviso.max+". Hora de passar para o "+BLOCO_NOME[aviso.proximo]+" ("+BLOCO_CURTO[aviso.proximo].toLowerCase()+")."),
