@@ -170,16 +170,18 @@ async function resetAppData(){
   console.log("[GuiaTreino] resetAppData: iniciando wipe completo");
   // 1. Conta primeiro: sem a confirmação da nuvem, zerar aqui não apagaria lá
   if(getConta()){const r=await apagaNuvem();if(!r.ok)return r;}
-  // 2. Remove TODAS as chaves do app de localStorage
+  // 2. Remove os dados do app de localStorage. O login fica ("conta", "conta_dono", "sem_conta"):
+  //    para sair existe o botão Sair.
   const APP_KEYS=[
     "workout_log","workout_log_deleted_at","workout_log_deleted",
     "workout_sessions","workout_backup","guia_treino_backup","workout_log_backup",
     "currentBlock","training_cycle","activeProgram","guia_treino_settings",
     "guia_user_id","guia_user_id_override","workout_synced_ids","workout_deleted_ids",
     "workout_finished","restSeconds","diet_checks","backup_exported_at","backup_notice_until",
-    "workout_last_cloud_ok","conta","conta_dono","conta_pkce","sem_conta","trocas","coach_conversa"
+    "workout_last_cloud_ok","trocas","coach_conversa"
   ];
   APP_KEYS.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+  if(!getConta())try{localStorage.removeItem("conta_dono");}catch(e){}// aparelho vazio e sem conta não é mais de ninguém
   try{sessionStorage.removeItem("__guia_restored_session");}catch(e){}
   try{sessionStorage.removeItem("__guia_restore_msg");}catch(e){}
   // 3. Re-marca a deleção APÓS limpar tudo: vira a marca d'água que descarta

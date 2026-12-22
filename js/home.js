@@ -53,19 +53,25 @@ function Home({log,agora,programa,setPrograma,bloco,setBloco,descanso,encerrados
   const prog=PROGRAMS[programa],ordem=prog.cycle.filter(i=>i.type==="workout").map(i=>i.session);
   const outros=ordem.concat(prog.sessions.filter(s=>!ordem.includes(s))).filter(s=>s!==(ativo?ativo.sessao:rec.sessao));
   const v=m.volumes[7],tem=m.treinos28>0;
-  return h("main",{className:"tela"},
+  const tela=useRef(null),antes=useRef(programa);
+  useLayoutEffect(()=>{
+    if(antes.current===programa)return;// a abertura da tela já é montada pela casca
+    const l=Object.keys(PROGRAMS),dir=l.indexOf(programa)>l.indexOf(antes.current);antes.current=programa;
+    montaTela(tela.current,dir?"dir":"esq",true);
+  },[programa]);
+  return h("main",{className:"tela",ref:tela},
     h("div",{className:"linha",style:{marginBottom:20}},
       h("div",{className:"cresce"},h(Segmentado,{rotulo:"Programa",opcoes:Object.keys(PROGRAMS).map(k=>[k,PROGRAMS[k].label]),valor:programa,mudar:setPrograma})),
       h(AcoesTopo,{agora})),
     h(Semana,{dias:m.semana,abre:k=>ir(["dia",k])}),
-    h(CartaoHoje,{rec,ativo,bloco,descanso,agora}),
+    h(CartaoHoje,{key:"hoje-"+programa,rec,ativo,bloco,descanso,agora}),
     emCurso&&!ativo&&h(OutroEmAndamento,{ativo:emCurso}),
     h(AvisoBackup,{agora}),
     aviso&&h("div",{className:"nota",style:{marginTop:12}},
       h("p",null,"Você está na "+aviso.semanas+"ª semana do "+BLOCO_NOME[bloco]+", planejado para "+aviso.max+". Hora de passar para o "+BLOCO_NOME[aviso.proximo]+" ("+BLOCO_CURTO[aviso.proximo].toLowerCase()+")."),
       h("button",{className:"btn",onClick:()=>{setBloco(aviso.proximo);toast(BLOCO_NOME[aviso.proximo]+" ativado.");}},"Mudar para "+BLOCO_NOME[aviso.proximo])),
     h("section",{className:"bloco"},h("h2",null,"Outros treinos"),
-      h("div",{className:"trilho"},outros.map(s=>{const n=nomeSessao(s);
+      h("div",{key:programa,className:"trilho"},outros.map(s=>{const n=nomeSessao(s);
         return h("button",{key:s,onClick:()=>ir(["treino",s])},
           h("div",{className:"trilho__capa"},h(Boneco,{ex:capaDa(s)})),
           h("div",null,h("h3",{style:{fontSize:15}},n.titulo),h("p",{className:"peq ter",style:{marginTop:2}},n.detalhe||exerciciosDa(s).length+" exercícios")));}))),

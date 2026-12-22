@@ -48,7 +48,7 @@ function Ajustes({log,agora}){
     toast(!r.ok?"O aparelho não deixou apagar tudo. Tente de novo.":r.cloudResult&&!r.cloudResult.ok?"Histórico apagado aqui. Os outros aparelhos recebem quando houver internet.":"Histórico apagado.",r.ok?"":"erro");
   };
   const zera=async()=>{
-    if(!await confirmar({titulo:"Zerar o app?",texto:"Apaga treinos, preferências e marcações da dieta"+(s.conta?", aqui e na sua conta, e sai dela":" deste aparelho")+". Não dá para desfazer.",acao:"Zerar o app",digite:"ZERAR",perigo:true}))return;
+    if(!await confirmar({titulo:"Zerar seus dados?",texto:"Apaga "+(s.conta?"os treinos, aqui e na sua conta, e também":"os treinos,")+" a conversa com o Coach, as trocas, a dieta marcada e as preferências deste aparelho. "+(s.conta?"Você continua com o login. ":"")+"Não dá para desfazer.",acao:"Zerar meus dados",digite:"ZERAR",perigo:true}))return;
     const r=await resetAppData();
     if(!r.ok){toast("Não deu para apagar da sua conta: "+motivoNuvem(r)+". Nada foi apagado.","erro");return;}
     location.hash="";location.reload();
@@ -71,6 +71,6 @@ function Ajustes({log,agora}){
     h("section",{className:"bloco"},h("h2",null,"Apagar"),
       h("div",{className:"pilha",style:{gap:8}},
         h("button",{className:"btn btn--perigo",disabled:!log.length,onClick:apaga},"Apagar histórico"),
-        h("button",{className:"btn btn--perigo",onClick:zera},"Zerar o app"))),
+        h("button",{className:"btn btn--perigo",onClick:zera},"Zerar meus dados"))),
     h("p",{className:"peq ter",style:{marginTop:28}},"Guia Treino "+APP_VERSION));
 }

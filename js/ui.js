@@ -45,21 +45,22 @@ function useRota(){
 // cima da tela pronta: tudo já pode ser tocado, e nada fica escondido se ela não rodar.
 const _ABRE=".ficha,.ex,.ex>*,.papo,.papo__inicio,.pilha,.bloco,.fluxo__centro";
 function _blocos(el){return[...el.children].flatMap(f=>f.matches(_ABRE)&&!f.matches(".card")?_blocos(f):[f]);}
-function montaTela(tela,sentido){
+// `troca` é a de programa na tela inicial: o topo fica parado e os cards vêm de mais longe, um a um.
+function montaTela(tela,sentido,troca){
   if(!tela||!tela.animate||_calmo())return;
-  const volta=sentido==="volta",x=sentido==="dir"?28:sentido==="esq"?-28:0,y=x||volta?0:18;
+  const volta=sentido==="volta",longe=troca?56:28,x=sentido==="dir"?longe:sentido==="esq"?-longe:0,y=x||volta?0:18;
   const base=getComputedStyle(tela).getPropertyValue("--curva").trim()||"ease-out",alto=innerHeight;
   const chega=(e,de,atraso,dura)=>{try{
     const q=e.animate([Object.assign({offset:0},de)],{duration:dura,delay:atraso,easing:base,fill:"backwards"});
     setTimeout(()=>q.finish(),atraso+dura+250);// app em segundo plano congela a animação: o bloco não pode ficar escondido
   }catch(_){}};
   let n=0;
-  _blocos(tela).slice(sentido==="aba"?2:0).forEach(e=>{
+  _blocos(tela).slice(troca||sentido==="aba"?2:0).flatMap(e=>e.matches(".trilho")?[...e.children]:[e]).forEach(e=>{
     if(e.matches(".rodape,.papo__campo"))return chega(e,{opacity:0,transform:"translateY(28px)"},volta?0:90,240);
     if(e.matches(".veu,.papo__fim"))return;
-    const r=e.getBoundingClientRect();if(r.top>alto||!r.height)return;
+    const r=e.getBoundingClientRect();if(r.top>alto||r.left>innerWidth+longe||!r.height)return;
     if(volta)return chega(e,{opacity:0},0,160);
-    chega(e,{opacity:0,transform:"translate("+x+"px,"+y+"px)"},Math.min(n++,8)*26,260);
+    chega(e,{opacity:0,transform:"translate("+x+"px,"+y+"px)"},Math.min(n++,8)*(troca?45:26),troca?360:260);
   });
 }
 
