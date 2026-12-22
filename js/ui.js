@@ -49,7 +49,10 @@ function montaTela(tela,sentido){
   if(!tela||!tela.animate||_calmo())return;
   const volta=sentido==="volta",x=sentido==="dir"?28:sentido==="esq"?-28:0,y=x||volta?0:18;
   const base=getComputedStyle(tela).getPropertyValue("--curva").trim()||"ease-out",alto=innerHeight;
-  const chega=(e,de,atraso,dura)=>{try{e.animate([Object.assign({offset:0},de)],{duration:dura,delay:atraso,easing:base,fill:"backwards"});}catch(_){}};
+  const chega=(e,de,atraso,dura)=>{try{
+    const q=e.animate([Object.assign({offset:0},de)],{duration:dura,delay:atraso,easing:base,fill:"backwards"});
+    setTimeout(()=>q.finish(),atraso+dura+250);// app em segundo plano congela a animação: o bloco não pode ficar escondido
+  }catch(_){}};
   let n=0;
   _blocos(tela).slice(sentido==="aba"?2:0).forEach(e=>{
     if(e.matches(".rodape,.papo__campo"))return chega(e,{opacity:0,transform:"translateY(28px)"},volta?0:90,240);
