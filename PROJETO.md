@@ -95,6 +95,8 @@ puxada unilateral como superior: ela entrou por variar o estímulo e trabalhar u
 
 Todo exercício é demonstrado por um boneco 3D desenhado na hora (WebGL, sem biblioteca, sem arquivo de modelo, funciona offline). Na tela do exercício ele se move e gira com o dedo; nas listas é uma imagem parada. O vermelho marca o músculo principal. As fotos antigas (`EX_IMGS`) só aparecem se o aparelho não conseguir desenhar em 3D.
 
+O corpo é o de um manequim atlético de bermuda, esculpido músculo a músculo no desenho (`ESCULTURA`, em `boneco.js`): cada parte tem as suas medidas e acompanha o osso, então exercício novo já sai com ele. Peito, dorsal, ombro e trapézio são calculados em `monta` porque esticam com o braço. Cada ponto da tela só calcula as partes por onde passa (`marca`): ao aumentar um músculo, confira se ele ainda cabe no raio da sua parte em `partes`, senão aparece um corte.
+
 **Exercício novo só entra com boneco.** Os testes falham se faltar um em `js/movimentos.js`. Para criar:
 
 1. Em `MOVIMENTOS`, acrescente a entrada com o mesmo id do exercício: `musculos` (nomes em `MUSCULOS`, `boneco.js`), `camera: [giro, altura]` e `pose(k)`. Parta do movimento mais parecido.
