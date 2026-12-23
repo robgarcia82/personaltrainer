@@ -99,7 +99,7 @@ return{
   mao:s=>s>0?{cima:sag(mix(2,-88,k),.16),ante:sag(mix(4,6,k),.05),pol:neutra(mix(2,6,k))}:apoiada(s,[-.17,.475,.24],[0,-1,0],[0,0,1]),
   pe:s=>s>0?{p:[.2,.08,-.34]}:{coxa:sag(0,-.05),canela:[0,0,-1],dir:[0,-.05,-1],sola:[0,1,0]},
   aparelho:m=>[caixa([-.14,.41,-.08],[.14,.045,.56]),barra([-.14,.38,.36],[-.14,.03,.36],.024),barra([-.14,.38,-.5],[-.14,.03,-.5],.024),...halter(m[1].mao,m[1].pol)]})},
-10:{musculos:["dorsal"],camera:[1.95,.18],pose:k=>{const a=mix(128,7,k);return{quadril:[0,.94,-.08],inclina:22*G,cabeca:.7,mao:s=>({cima:sag(a,s*-.06),ante:sag(a+9,s*-.12),pol:pronada(s)}),pe:s=>emPe(s,0,.13),
+10:{musculos:["dorsal"],camera:[1.9,.15],pose:k=>{const a=mix(119,-4,k);return{quadril:[0,.945,-.05],inclina:15*G,ombro:mix(.035,-.015,k),cabeca:.7,mao:s=>({cima:sag(a,s*.05),ante:sag(a+18,s*-.1),pol:pronada(s)}),pe:s=>emPe(s,0,.13),
   aparelho:m=>barraReta(m,polia(0,2.1,.95),.26)};}},
 11:{musculos:["biceps"],camera:[1.2,.2],pose:k=>({quadril:SENTADO,inclina:-32*G,cabeca:.4,mao:rosca(k,-6,2,138,null,.3),pe:sentado,aparelho:m=>[...encosto(SENTADO,-32),...halteres(m)]})},
 12:{musculos:["biceps"],lado:1,camera:[1.15,.2],pose:k=>{const q=[0,.53,0],i=10,o=[0,q[1]+Math.cos(i*G)*.47,Math.sin(i*G)*.47],d=sag(44),c=V.s(V.s(o,V.m(d,.27)),V.m([0,-d[2],d[1]],.095));return{quadril:q,inclina:i*G,cabeca:.7,
