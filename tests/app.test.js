@@ -99,7 +99,17 @@ test("boneco 3D: a execução respeita a técnica",()=>{
   fixo([3,10,15,17,18,51,54,86,87],"cotovelo");                            // crucifixos, elevações e pullover: só o ombro gira
   faixa([3,10,15,17,18,51,54,86,87],[0],"cotovelo",140,175);
   fixo([5,6,11,12,52,53],"braco");                                         // roscas e tríceps: só o cotovelo gira
-  faixa([10],[1],"braco",0,35);                                            // mãos chegam às coxas
+  faixa([10],[1],"braco",0,15);faixa([10],[0],"braco",125,150);            // pulldown: de cima da cabeça até as coxas
+  faixa([10],passos,"cotovelo",150,168);                                   // cotovelo levemente flexionado, nunca travado
+  {const M=monta(MOVIMENTOS[10],1),a=M.m[1],t=(a.mao[1]-a.quadril[1])/(a.joelho[1]-a.quadril[1]);
+   assert.ok(a.mao[2]-V.mix(a.quadril,a.joelho,t)[2]<.12,"pulldown: a barra para longe das coxas");}
+  // Pegada: a mão que trabalha fecha no meio da barra ou da alça, no sentido dela e longe da ponta
+  EX.forEach(x=>passos.forEach(k=>{const m=MOVIMENTOS[x.id],M=monta(m,k);(m.lado?[1]:[-1,1]).forEach(s=>{const a=M.m[s];
+    const l=M.barras.filter(b=>b[2]<.03).map(b=>{const d=V.d(b[1],b[0]),L=Math.hypot(...d),h=Math.max(0,Math.min(1,V.p(V.d(a.mao,b[0]),d)/(L*L)));
+      return{longe:Math.hypot(...V.d(a.mao,V.mix(b[0],b[1],h))),ponta:Math.min(h,1-h)*L,giro:Math.abs(V.p(V.n(d),a.pol))};}).sort((p,q)=>p.longe-q.longe)[0];
+    if(!l||l.longe>.12||[27,51].includes(x.id))return;// goblet e pullover: as mãos abraçam a cabeça do halter
+    assert.ok(l.longe<.01&&l.ponta>.035&&l.giro>.97,x.n+" em "+k+": a mão "+(s<0?"direita":"esquerda")+" não segura direito");});}));
+  {const a=monta(MOVIMENTOS[16],1).m[1];assert.ok(entre(V.d(a.punho,a.cotovelo),V.d(a.mao,a.punho))<35,"face pull: punho dobrado");}
   faixa([22,36],[1],"quadril",165,180);faixa([78],passos,"quadril",165,180); // corpo reto, sem hiperestender a lombar
   faixa([23,90],passos,"joelho",165,178);                                  // panturrilha: joelho quase esticado
   faixa([79],[0],"quadril",45,75);                                         // leg press: quadril não desencosta
