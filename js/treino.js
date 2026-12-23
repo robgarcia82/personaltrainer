@@ -14,8 +14,7 @@ function Ficha({sessao,log,agora,bloco,setBloco,encerrar}){
     encerrar(sessao);ir(["treino",sessao,"resumo"],true);
   };
   return h("main",{className:"tela tela--sem-nav"},
-    h(Topo,{pai:["treino"],titulo:n.detalhe}),
-    h("h1",{style:{marginBottom:16}},n.titulo),
+    h(Topo,{pai:["treino"],titulo:h("h1",null,n.titulo)}),
     h(Segmentado,{rotulo:"Bloco do plano",opcoes:BLOCOS.map(b=>[b,BLOCO_CURTO[b]]),valor:bloco,mudar:setBloco}),
     h("p",{className:"peq sec",style:{margin:"10px 0 20px"}},BLOCO_BENEFITS[bloco]),
     h("div",{className:"entre",style:{marginBottom:8}},h("h2",null,"Ficha"),
