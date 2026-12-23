@@ -17,9 +17,6 @@ function Ficha({sessao,log,agora,bloco,setBloco,encerrar}){
     h(Topo,{pai:["treino"],titulo:h("h1",null,n.titulo)}),
     h(Segmentado,{rotulo:"Bloco do plano",opcoes:BLOCOS.map(b=>[b,BLOCO_CURTO[b]]),valor:bloco,mudar:setBloco}),
     h("p",{className:"peq sec",style:{margin:"10px 0 20px"}},BLOCO_BENEFITS[bloco]),
-    h("div",{className:"entre",style:{marginBottom:8}},h("h2",null,"Ficha"),
-      h("span",{className:"sec"},p.comecou?p.feitas+" de "+p.total+" séries":p.total+" séries")),
-    h("div",{className:"progresso",style:{marginBottom:14}},h("i",{style:{width:(p.total?p.feitas/p.total*100:0)+"%"}})),
     h("ol",{className:"ficha"},p.linhas.map(l=>{
       const pr=fmtPrescricao(l.ex,bloco);
       return h("li",{key:l.ex.id,className:"ficha__item toca"},

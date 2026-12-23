@@ -88,7 +88,7 @@ button.card{width:100%;transition:transform .12s ease}
 /* ── Barra do topo ── */
 .topo{display:flex;align-items:center;gap:4px;min-height:44px;margin:0 -10px 12px}
 .topo .cresce{text-align:center;color:var(--texto-2);font-size:14px;font-weight:500}
-.topo h1{font-size:20px;color:var(--texto)}
+.topo h1{font:inherit;letter-spacing:normal}
 
 /* ── Seletor segmentado ── */
 .seg{display:flex;gap:4px;padding:4px;background:var(--card);border-radius:16px}
