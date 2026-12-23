@@ -20,7 +20,7 @@ e:"Não subir o banco acima de 45°.",
 b1:"3x10-12 | PSE 7-8",b2:"3x8-10 | PSE 8-9",b3:"3x8-10 | PSE 8-9",dl:"2x10-12 | PSE 5-6",video:"assets/videos/supino-inclinado-halteres.mp4"},
 
 {id:3,n:"Voador na Polia",m:"Peitoral — contração constante",f:"Peito",eq:"mc1000",
-st:["Polia na altura do peito ou levemente acima. Fique de lado para a MC-1000.","Segure o cabo com a mão mais afastada da máquina — cotovelo levemente flexionado e fixo.","Traga o cabo em arco na frente do peito até cruzar levemente a linha central.","Pause 1s na contração máxima — aperte o peitoral.","Retorne controlando em 2-3 segundos. Complete a série e troque o lado."],
+st:["Polia na altura do peito ou levemente acima. Fique de lado para a MC-1000.","Segure o cabo com a mão do lado da máquina, braço aberto — cotovelo levemente flexionado e fixo.","Traga o cabo em arco na frente do peito até cruzar levemente a linha central.","Pause 1s na contração máxima — aperte o peitoral.","Retorne controlando em 2-3 segundos. Complete a série e troque o lado."],
 t:"A polia mantém tensão no fim do movimento, onde o halter quase não pesa. Use carga leve e controle a volta.",
 e:"Não deixar o cotovelo dobrar mais durante o movimento — ele fica fixo. Não usar impulso do tronco. Não subir o braço acima da altura do ombro.",
 b1:"3x12-15 | PSE 7-8",b2:"3x10-12 | PSE 8-9",b3:"3x10-12 | PSE 8-9",dl:"2x12-15 | PSE 5-6"},
