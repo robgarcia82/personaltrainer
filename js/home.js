@@ -25,7 +25,7 @@ function CartaoHoje({rec,ativo,bloco,descanso,agora}){
     :rec.pulou&&rec.pulou.length?"Você já treinou "+rec.pulou.map(x=>GRUPO_ALVO[x].nome).join(", ").replace(/, ([^,]*)$/," e $1")+". Agora é"
     :rec.ultimo?"Seu próximo treino. O último foi "+haQuanto(rec.ultimo,agora):"Treino de hoje";
   const principal=ativo||rec.status==="treino";
-  return h("section",{className:"hoje-card"},
+  return h("section",{className:"hoje-card toca"},
     h("div",{className:"hoje-card__foto"},h(Boneco,{key:s,ex:capaDa(s)})),
     h("div",{className:"hoje-card__corpo"},
       h("p",{className:"peq sec"},rotulo),
@@ -35,7 +35,7 @@ function CartaoHoje({rec,ativo,bloco,descanso,agora}){
             h("p",{className:"sec",style:{marginBottom:10}},ativo.feitas+" de "+ativo.total+" séries"),
             h("div",{className:"progresso"},h("i",{style:{width:ativo.feitas/ativo.total*100+"%"}})))
         :h("p",{className:"sec"},(n.detalhe?n.detalhe+", ":"")+exerciciosDa(s).length+" exercícios, cerca de "+duracaoEstimada(s,bloco,descanso)+" min"),
-      h("button",{className:"btn"+(principal?" btn--acao":""),onClick:abre},ativo?"Continuar treino":rec.status==="treino"?"Começar treino":"Ver treino")));
+      h("button",{className:"btn toca__alvo"+(principal?" btn--acao":""),onClick:abre},ativo?"Continuar treino":rec.status==="treino"?"Começar treino":"Ver treino")));
 }
 // Um treino começado em outro programa não prende o card, mas continua a um toque
 function OutroEmAndamento({ativo}){
@@ -52,7 +52,7 @@ function Home({log,agora,programa,setPrograma,bloco,setBloco,descanso,encerrados
   const aviso=avisoDeBloco(log,bloco,agora);
   const prog=PROGRAMS[programa],ordem=prog.cycle.filter(i=>i.type==="workout").map(i=>i.session);
   const outros=ordem.concat(prog.sessions.filter(s=>!ordem.includes(s))).filter(s=>s!==(ativo?ativo.sessao:rec.sessao));
-  const v=m.volumes[7],tem=m.treinos28>0;
+  const v=m.volumes[7],tem=m.treinos28>0,historico=()=>ir(["coach","treinos"]);
   const tela=useRef(null),antes=useRef(programa);
   useLayoutEffect(()=>{
     if(antes.current===programa)return;// a abertura da tela já é montada pela casca
@@ -77,16 +77,16 @@ function Home({log,agora,programa,setPrograma,bloco,setBloco,descanso,encerrados
           h("div",null,h("h3",{style:{fontSize:15}},n.titulo),h("p",{className:"peq ter",style:{marginTop:2}},n.detalhe||exerciciosDa(s).length+" exercícios")));}))),
     h("section",{className:"bloco"},h("h2",null,"Seu ritmo"),
       h("div",{className:"pilha"},
-        h("div",{className:"card entre"},
+        h("button",{className:"card entre",onClick:historico},
           h("div",null,h("div",{className:"num",style:{fontSize:44}},m.treinos28),
             h("p",{className:"sec",style:{marginTop:6}},(m.treinos28===1?"treino":"treinos")+" em 28 dias")),
           h("div",{className:"dias28",role:"img","aria-label":m.treinos28+" de 28 dias com treino"},m.dias28.map(d=>
             h("span",{key:d.ts,className:(d.feito?"feito ":"")+(d.hoje?"hoje":"")})))),
         tem&&h("div",{className:"dupla"},
-          h("div",{className:"card"},h("p",{className:"peq sec"},"Carga em 7 dias"),
+          h("button",{className:"card",onClick:historico},h("p",{className:"peq sec"},"Carga em 7 dias"),
             h("div",{className:"num valor"},v>0&&m.variacaoVolume!==null?fmtVariacao(m.variacaoVolume):"–"),
             h("p",{className:"peq ter"},v<=0?"sem treino com peso":m.variacaoVolume===null?"compara na próxima semana":Math.round(m.variacaoVolume)?"sobre os 7 dias anteriores":"aos 7 dias anteriores")),
-          h("div",{className:"card"},h("p",{className:"peq sec"},"Esforço no mês"),
+          h("button",{className:"card",onClick:historico},h("p",{className:"peq sec"},"Esforço no mês"),
             h("div",{className:"num valor"},m.pseMedio?fmtNum(m.pseMedio):"–"),
             h("p",{className:"peq ter"},"PSE médio, de 10"))),
         m.evolucao&&h("button",{className:"card linha",onClick:()=>ir(["coach","movimento",String(m.evolucao.id)])},

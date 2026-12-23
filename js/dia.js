@@ -47,14 +47,14 @@ function TreinoDoDia({t,treinos,bloco,agora,ativo}){
   const fato=(rotulo,valor,nota,meio)=>h("div",{className:"card"},h("p",{className:"peq sec"},rotulo),h("div",{className:"num valor"},valor),meio,nota&&h("p",{className:"peq ter"},nota));
   return h("article",{style:{marginBottom:40}},
     h("h1",null,n.titulo),
-    h("section",{className:"card",style:{marginTop:16}},
+    h("section",{className:"card"+(ativo?" toca":""),style:{marginTop:16}},
       h("h2",null,ativo?"Treino em andamento":a.veredito),
       ativo&&h("p",{className:"sec",style:{marginTop:4}},ativo.feitas+" de "+ativo.total+" séries feitas."),
       a.comparados>0&&h(Fragment,null,
         h("div",{className:"placar","aria-hidden":true},a.movimentos.map(m=>h("i",{key:m.id,className:m.status}))),
         h("div",{className:"legenda"},PLACAR.filter(([s])=>a[s]>0).map(([s,um,varios])=>
           h("span",{key:s},h("span",{className:"placar placar--legenda","aria-hidden":true},h("i",{className:s})),a[s]+" "+(a[s]===1?um:varios))))),
-      ativo&&h("button",{className:"btn btn--acao",style:{marginTop:16},onClick:()=>ir(["treino",t.sessao])},"Continuar treino")),
+      ativo&&h("button",{className:"btn btn--acao toca__alvo",style:{marginTop:16},onClick:()=>ir(["treino",t.sessao])},"Continuar treino")),
     h("div",{className:"dupla",style:{marginTop:12}},
       fato("Duração",t.minutos?t.minutos+" min":"–",
         a.emSerie>0&&t.minutos?a.emSerie+" min em série, "+entre+" entre elas":a.dMinutos?sinal(a.dMinutos)+" min"+sobre:"",
@@ -74,8 +74,8 @@ function TreinoDoDia({t,treinos,bloco,agora,ativo}){
 }
 function MovimentoDoDia({m,agora,editar}){
   const p=m.proxima;
-  return h("div",{className:"card mov"},
-    h("button",{className:"entre",style:{width:"100%",minHeight:44},onClick:()=>ir(["coach","movimento",String(m.id)])},
+  return h("div",{className:"card mov toca"},
+    h("button",{className:"entre toca__alvo",style:{width:"100%",minHeight:44},onClick:()=>ir(["coach","movimento",String(m.id)])},
       h("h3",null,m.nome),h("span",{className:"mov__marca "+m.status},m.texto)),
     h("div",{className:"series",style:{marginTop:2}},m.series.map(e=>h("button",{key:e.id,className:"serie","aria-label":"Corrigir "+textoSerie(e)+", PSE "+e.pse,onClick:()=>editar(e)},textoSerie(e),h("small",null,"PSE "+e.pse)))),
     m.antes&&h("p",{className:"peq sec",style:{marginTop:10}},"Em "+fmtDiaAno(m.antes.ts,agora)+": "+textoSeries(m.antes.series)),

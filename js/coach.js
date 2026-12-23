@@ -2,8 +2,8 @@
 function DetalheTreino({t}){
   const[ed,setEd]=useState(null);
   return h(Fragment,null,
-    h("div",{className:"lista"},t.movimentos.map(m=>h("div",{key:m.id,className:"item",style:{display:"block"}},
-      h("button",{className:"entre",style:{width:"100%",minHeight:44},onClick:()=>ir(["coach","movimento",String(m.id)])},h("h3",null,m.nome),h("span",{className:"ter"},h(Icone,{nome:"avancar",t:18}))),
+    h("div",{className:"lista"},t.movimentos.map(m=>h("div",{key:m.id,className:"item toca",style:{display:"block"}},
+      h("button",{className:"entre toca__alvo",style:{width:"100%",minHeight:44},onClick:()=>ir(["coach","movimento",String(m.id)])},h("h3",null,m.nome),h("span",{className:"ter"},h(Icone,{nome:"avancar",t:18}))),
       h("div",{className:"series",style:{marginTop:2}},m.series.map(e=>h("button",{key:e.id,className:"serie","aria-label":"Corrigir "+textoSerie(e)+", PSE "+e.pse,onClick:()=>setEd(e)},textoSerie(e),h("small",null,"PSE "+e.pse))))))),
     ed&&h(EditorSerie,{serie:ed,fechar:()=>setEd(null)}));
 }
@@ -26,8 +26,8 @@ function AbaTreinos({log,agora}){
     treinos.length>max&&h("button",{className:"btn",onClick:()=>setMax(max+20)},"Mostrar mais ("+(treinos.length-max)+")"));
 }
 function Vazio(){
-  return h("div",{className:"card"},h("h3",null,"Nenhum treino salvo ainda"),h("p",{className:"sec",style:{margin:"6px 0 16px"}},"Salve uma série e ela aparece aqui, com a evolução de cada exercício."),
-    h("button",{className:"btn",onClick:()=>ir(["treino"])},"Escolher treino"));
+  return h("div",{className:"card toca"},h("h3",null,"Nenhum treino salvo ainda"),h("p",{className:"sec",style:{margin:"6px 0 16px"}},"Salve uma série e ela aparece aqui, com a evolução de cada exercício."),
+    h("button",{className:"btn toca__alvo",onClick:()=>ir(["treino"])},"Escolher treino"));
 }
 function AbaMovimentos({log,agora}){
   const lista=useMemo(()=>listaMovimentos(log),[log]),[g,setG]=useState("Todos");
@@ -57,8 +57,8 @@ function Movimento({id,log,agora}){
       [[fmtMarca(d.recorde.valor,d.comCarga),"recorde, "+fmtDia(d.recorde.ts)],[(delta>0?"+":delta<0?"−":"")+fmtMarca(Math.abs(delta),d.comCarga),"desde o início"],[d.totalSeries,"séries no total"]].map(([v,l],i)=>
         h("div",{key:i},h("div",{className:"num"},v),h("p",{className:"peq sec"},l)))),
     d.dias.length>0&&h("section",{className:"bloco"},h("h2",null,"Todos os treinos"),
-      h("div",{className:"lista"},d.dias.map(t=>h("div",{key:t.key,className:"item",style:{display:"block"}},
-        h("div",{className:"entre"},h("strong",{style:{fontWeight:600}},fmtDiaAno(t.fim,agora)),h("span",{className:"peq sec"},t.sessao)),
+      h("div",{className:"lista"},d.dias.map(t=>h("div",{key:t.key,className:"item toca",style:{display:"block"}},
+        h("button",{className:"entre toca__alvo",style:{width:"100%",minHeight:32},onClick:()=>ir(["dia",diaKey(t.ini)])},h("strong",{className:"cresce",style:{fontWeight:600}},fmtDiaAno(t.fim,agora)),h("span",{className:"peq sec"},t.sessao),h("span",{className:"ter"},h(Icone,{nome:"avancar",t:18}))),
         h("div",{className:"series"},t.series.map(e=>h("button",{key:e.id,className:"serie","aria-label":"Corrigir "+textoSerie(e)+", PSE "+e.pse,onClick:()=>setEd(e)},textoSerie(e),h("small",null,"PSE "+e.pse)))))))),
     ed&&h(EditorSerie,{serie:ed,fechar:()=>setEd(null)}));
 }
@@ -67,7 +67,8 @@ function AbaGuia({programa,bloco}){
   return h("div",{className:"pilha"},
     h("section",null,h("h2",{style:{marginBottom:12}},"Ciclo "+PROGRAMS[programa].label),
       h("ol",{className:"lista"},ciclo.map((c,i)=>{const n=c.type==="workout"&&nomeSessao(c.session);
-        return h("li",{key:i,className:"item"+(n?"":" ter"),style:{minHeight:48}},h("span",{className:"num ter",style:{width:20}},i+1),n?h("span",{className:"cresce"},n.titulo,n.detalhe&&h("span",{className:"sec"},", "+n.detalhe)):"Descanso");})),
+        return h("li",{key:i,className:"item"+(n?" toca":" ter"),style:{minHeight:48}},h("span",{className:"num ter",style:{width:20}},i+1),
+          n?h("button",{className:"entre cresce toca__alvo",onClick:()=>ir(["treino",c.session])},h("span",null,n.titulo,n.detalhe&&h("span",{className:"sec"},", "+n.detalhe)),h("span",{className:"ter"},h(Icone,{nome:"avancar",t:18}))):"Descanso");})),
       h("p",{className:"peq ter",style:{marginTop:8}},"O ciclo anda conforme você treina, não pelo dia da semana.")),
     h("section",{className:"bloco"},h("h2",null,"Plano de 12 semanas"),h("div",{className:"pilha",style:{gap:8}},COACH.blocos.map((b,i)=>
       h(Dobra,{key:i,titulo:b.nome.replace(" — ",": ")+(BLOCOS[i]===bloco?" (atual)":""),aberta:BLOCOS[i]===bloco},

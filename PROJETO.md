@@ -101,7 +101,12 @@ Todo exercício é demonstrado por um boneco 3D desenhado na hora (WebGL, sem bi
 2. `k=0` é o ponto de maior alongamento e `k=1` o de maior contração. O ritmo é igual para todos: 1 s de força, meio segundo parado, 2,2 s de volta.
 3. Mãos e pés vão até o ponto que você der (`g`, `p`) e cotovelos e joelhos se ajeitam sozinhos, dobrando para o lado de `polo`. Em roscas e elevações é mais fácil dar os ângulos (`cima` e `ante`).
 4. Há peças prontas: `banco`, `encosto`, `halteres`, `polia` com `puxador`, `corda` ou `barraReta`, `barraFixa`, `sandbag`.
-5. Rode os testes (alcance, chão, saltos) e olhe o resultado em `tests/bonecos.html#ID`, com quatro ângulos. O teste não sabe se a execução está certa: compare com o passo a passo do exercício.
+5. Rode os testes (alcance, chão, saltos) e olhe o resultado em `tests/bonecos.html#ID`, com quatro ângulos. Compare cada ângulo com o passo a passo do exercício.
+6. Inclua o id nas faixas do teste "a execução respeita a técnica" (cotovelo, quadril, joelho, o que fica parado). Nos de halter, barra e polia ele também confere se a carga puxa contra a subida. O teste só conhece as regras escritas nele: não substitui olhar o movimento.
+
+## Cards
+
+Card que leva a algum lugar é tocável por inteiro, não só no botão. Sem outro botão dentro, use `h("button",{className:"card"})`. Com outros botões dentro, ponha `toca` no card e `toca__alvo` no botão principal. Ficam só no botão os cards que mudam a ficha ou o plano (trocar exercício, mudar de bloco) e os avisos com mais de uma opção.
 
 ## Conta e sincronização
 
