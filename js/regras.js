@@ -47,13 +47,13 @@ function parseBloco(str){
     pMin:ps?+ps[1]:6,pMax:ps?+(ps[2]||ps[1]):8,cada:/\/perna/i.test(s)?" por perna":/\/braço/i.test(s)?" por braço":""};
 }
 function seriesPlanejadas(ex,bloco){const m=String((ex&&ex[bloco])||"").match(/(\d+)/);return m?+m[1]:0;}
-// `series` é a forma curta (contexto do Coach); `texto`, a que se lê na ficha
+// `series` é a forma curta, com "por perna/braço" (contexto do Coach); `texto`, a que se lê na ficha
 function fmtPrescricao(ex,bloco){
   const ate=(a,b)=>a===b?String(a):a+" a "+b;
   const p=parseBloco(ex[bloco]);
   if(!p){const n=seriesPlanejadas(ex,bloco);return n?{series:n+" × máximo",texto:plural(n,"série","séries")+" até o máximo",pse:""}:{series:"",texto:"",pse:""};}
   return{series:faixa(p.seriesMin,p.seriesMax)+" × "+faixa(p.rMin,p.rMax)+p.cada,
-    texto:ate(p.seriesMin,p.seriesMax)+(p.seriesMax===1?" série de ":" séries de ")+ate(p.rMin,p.rMax)+p.cada,pse:"PSE "+faixa(p.pMin,p.pMax)};
+    texto:ate(p.seriesMin,p.seriesMax)+(p.seriesMax===1?" série de ":" séries de ")+ate(p.rMin,p.rMax),pse:"PSE "+faixa(p.pMin,p.pMax)};
 }
 
 // ── Sugestão de carga ─────────────────────────────────────────────

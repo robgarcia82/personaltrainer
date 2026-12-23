@@ -16,7 +16,8 @@
      nos aparelhos da Apple; nos outros entra a fonte do sistema. Números: sempre Big Shoulders, que é
      carregada só com os algarismos; por isso vem primeiro e não pega nenhuma letra. */
   --display:'Big Shoulders Display','Avenir Next',-apple-system,system-ui,sans-serif;
-  --corpo:'Big Shoulders Text',-apple-system,system-ui,'Helvetica Neue',Arial,sans-serif;
+  --sistema:-apple-system,system-ui,'Helvetica Neue',Arial,sans-serif;
+  --corpo:'Big Shoulders Text',var(--sistema);
   --margem:20px;
   --topo:max(20px,calc(env(safe-area-inset-top,0px) + 8px));
   --base:env(safe-area-inset-bottom,0px);
@@ -169,6 +170,8 @@ button.card{width:100%;transition:transform .12s ease}
 
 .ficha{display:flex;flex-direction:column;gap:10px}
 .ficha__item{background:var(--card);border-radius:20px;padding:14px}
+/* Séries e PSE da ficha: San Francisco também nos números, a exceção à regra do Big Shoulders */
+.so-letra,.chip{font-family:var(--sistema)}
 /* Esforço pedido (PSE): âmbar bem apagado, porque a lima é só de ação */
 .chip,.alvo .chip{display:inline-block;padding:3px 8px;border-radius:8px;background:rgba(255,176,32,.12);color:#E3C48F;font-size:12px;font-weight:600;line-height:16px;white-space:nowrap}
 .alvo .chip{align-self:center;font-size:14px;padding:4px 10px}

@@ -153,8 +153,8 @@ test("prescrição em texto",()=>{
   assert.deepEqual(J(fmtPrescricao(e(1),"b1")),{series:"3 × 10–12",texto:"3 séries de 10 a 12",pse:"PSE 7–8"});
   assert.equal(fmtPrescricao(e(19),"b2").series,"3–4 × 8–10 por perna");assert.equal(fmtPrescricao(e(76),"b1").series,"3 × 10–12 por braço");
   assert.equal(fmtPrescricao(e(25),"b1").series,"3 × máximo");
-  assert.equal(fmtPrescricao(e(1),"b2").texto,"4 séries de 8 a 10");assert.equal(fmtPrescricao(e(19),"b2").texto,"3 a 4 séries de 8 a 10 por perna");
-  assert.equal(fmtPrescricao(e(19),"dl").texto,"2 séries de 10 por perna");assert.equal(fmtPrescricao(e(25),"b1").texto,"3 séries até o máximo");
+  assert.equal(fmtPrescricao(e(1),"b2").texto,"4 séries de 8 a 10");assert.equal(fmtPrescricao(e(19),"b2").texto,"3 a 4 séries de 8 a 10");
+  assert.equal(fmtPrescricao(e(19),"dl").texto,"2 séries de 10");assert.equal(fmtPrescricao(e(25),"b1").texto,"3 séries até o máximo");
 });
 test("sugestão: sobe, desce, mantém e alivia depois de pausa longa",()=>{
   const{EX,getSugestao}=abre(),ex=EX.find(x=>x.id===1),dips=EX.find(x=>x.id===4),agora=T(22);
