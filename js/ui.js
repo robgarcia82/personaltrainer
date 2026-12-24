@@ -376,11 +376,11 @@ function CampoPse({valor,mudar,alvo}){
     h("p",{className:"peq sec",style:{marginTop:10,minHeight:19},"aria-live":"polite"},valor?PSE_TEXTO[valor]+(nivel==="baixo"?". Abaixo do alvo":nivel==="alto"?". Acima do alvo":""):"Quantas repetições ainda sairiam?"));
 }
 // Fim da régua. Digitando passa disso, porque há fichas de 12 a 15 repetições
-const REGUA_CARGA=120,REGUA_REPS=12,CARGA_MAX=300,REPS_MAX=100;
+const REGUA_CARGA=120,CARGA_MAX=300,REPS_MAX=100;
 function CamposSerie({v,mudar,alvo}){
   return h("div",{className:"pilha"},
     h(CampoNumero,{rotulo:"Carga",unidade:"kg",valor:v.carga,mudar:x=>mudar({carga:x}),passo:.5,min:0,max:CARGA_MAX,ate:REGUA_CARGA}),
-    h(CampoNumero,{rotulo:"Repetições",valor:v.reps,mudar:x=>mudar({reps:Math.round(x)}),passo:1,min:1,max:REPS_MAX,ate:REGUA_REPS}),
+    h(CampoNumero,{rotulo:"Repetições",valor:v.reps,mudar:x=>mudar({reps:Math.round(x)}),passo:1,min:1,max:REPS_MAX,ate:fimDaReguaDeReps()}),
     h(CampoPse,{valor:v.pse,mudar:x=>mudar({pse:x}),alvo}));
 }
 // Corrigir ou apagar uma série já salva

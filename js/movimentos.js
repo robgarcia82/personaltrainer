@@ -113,32 +113,6 @@ const porta=z=>[caixa([0,1.03,z],[.42,1.03,.022],0,true)];
 const kettle=(h,eixo,d)=>{const e=V.m(V.n(eixo),.075),n=V.n(d),a=V.s(h,V.m(e,-1)),b=V.s(h,e),c=V.s(h,V.m(n,.135));
   return[barra(a,b,.0145),barra(a,V.s(c,V.m(e,-.75)),.015),barra(b,V.s(c,V.m(e,.75)),.015),barra(V.s(c,[0,.004,0]),V.s(c,[0,-.012,0]),.088)];};
 
-// ── Equipamentos sozinhos, para a pessoa escolher o que tem ── A parte em lima vem por último.
-const lima=l=>l.map(x=>Object.assign(x,{lima:true}));
-const disco=(c,e,r,g)=>barra(V.s(c,V.m(e,-g)),V.s(c,V.m(e,g)),r);
-const EIXO=[1,0,0],copia=(l,d)=>l.map(x=>Object.assign([V.s(x[0],d),x.caixa?x[1]:V.s(x[1],d),...x.slice(2)],{caixa:x.caixa}));
-const grandeHalter=(c,e)=>[barra(V.s(c,V.m(e,-.36)),V.s(c,V.m(e,.36)),.035),...[-1,1].flatMap(s=>[disco(V.s(c,V.m(e,s*.26)),e,.2,.06),disco(V.s(c,V.m(e,s*.4)),e,.165,.055)])];
-// Do exercício fica só a máquina; as alças (e o rolo das pernas) vão em lima
-const soAparelho=(id,k)=>{const M=Motor3D.monta(MOV[id],k),e=M.m[1].joelho,verde=b=>b[2]===.016||b[2]===.045,liso=b=>barra(b[0],b[1],b[2]);
-  return[...M.barras.filter(b=>!verde(b)).map(liso),...(id===81?[barra([.27,e[1],e[2]],[0,.5,e[2]],.018)]:[]),...M.caixas.map(c=>caixa(c[0],c[1],c[2])),...lima(M.barras.filter(verde).map(liso))];};
-const comAnilhas=n=>({camera:[.42,.16],peca:()=>[...[-1,1].flatMap(s=>Array.from({length:n},(_,i)=>disco([s*(.4+i*.1),.28,0],EIXO,.28-i*.055,.036))),...lima([barra([-.82,.28,0],[.82,.28,0],.024)])]});
-const PECAS={
-  nivel1:comAnilhas(1),nivel2:comAnilhas(2),nivel3:comAnilhas(3),
-  halter:{camera:[.75,.35],peca:()=>[...grandeHalter([-.05,.2,-.24],V.n([1,0,.12])),...lima([barra([-.31,.2,.27],[.41,.2,.13],.036)]),...copia(grandeHalter([.05,.2,.2],V.n([1,0,-.2])).slice(1),[0,0,0])]},
-  kettlebell:{camera:[.6,.2],peca:()=>[barra([0,.122,0],[0,.118,0],.116),barra([0,.03,0],[0,.026,0],.07),...lima([[-.07,.2,-.088,.275],[-.088,.275,-.05,.32],[-.05,.32,.05,.32],[.05,.32,.088,.275],[.088,.275,.07,.2]].map(l=>barra([l[0],l[1],0],[l[2],l[3],0],.018)))]},
-  elastico:{camera:[.35,.3],peca:()=>[...[-1,1].flatMap(s=>[barra([s*.42,.62,.12],[s*.42,.62,-.12],.045),barra([s*.42,.62,.12],[s*.36,.44,0],.014),barra([s*.42,.62,-.12],[s*.36,.44,0],.014)]),
-    ...lima((()=>{const p=t=>[-.36+.72*t,.44-.36*Math.sin(t*Math.PI),Math.sin(t*2*Math.PI)*.24];return Array.from({length:9},(_,i)=>barra(p(i/9),p((i+1)/9),.026));})())]},
-  banco:{camera:[.85,.25],peca:()=>[...banco(-.7,.5),...pes(-.58),...lima([barra([-.11,.47,-.67],[.11,.47,-.67],.012)])]},
-  barraFixa:{camera:[.55,.06],peca:()=>[caixa([-.62,.95,0],[.05,.95,.05]),caixa([.62,.95,0],[.05,.95,.05]),caixa([-.62,.03,0],[.07,.03,.36]),caixa([.62,.03,0],[.07,.03,.36]),...lima([barra([-.62,1.84,0],[.62,1.84,0],.035)])]},
-  paralelas:{camera:[.7,.25],peca:()=>[...[-1,1].flatMap(s=>[barra([s*.3,.03,-.42],[s*.3,.03,.42],.03),barra([s*.3,.03,-.32],[s*.3,.82,-.32],.03),barra([s*.3,.03,.32],[s*.3,.82,.32],.03)]),barra([-.3,.03,-.32],[.3,.03,-.32],.03),...lima([-1,1].map(s=>barra([s*.3,.84,-.46],[s*.3,.84,.46],.036)))]},
-  polia:{camera:[.6,.1],peca:()=>[caixa([0,1,-.1],[.16,1,.05]),caixa([0,.03,.05],[.34,.03,.34]),caixa([0,.52,.0],[.13,.42,.07]),barra([0,1.94,-.1],[0,1.94,.36],.04),barra([-.02,1.9,.36],[.02,1.9,.36],.075),barra([0,1.86,.36],[0,1.46,.36],.012),...lima([barra([-.4,1.42,.36],[.4,1.42,.36],.028),barra([-.4,1.42,.36],[-.5,1.34,.36],.028),barra([.4,1.42,.36],[.5,1.34,.36],.028)])]},
-  barra:{camera:[.5,.2],peca:()=>[...[-1,1].flatMap(s=>[disco([s*.62,.28,0],EIXO,.28,.035),disco([s*.71,.28,0],EIXO,.21,.03),disco([s*.78,.28,0],EIXO,.14,.025)]),...lima([barra([-.95,.28,0],[.95,.28,0],.024)])]},
-  sandbag:{camera:[.6,.4],peca:()=>[barra([-.34,.19,0],[.34,.19,0],.185),...lima([barra([-.22,.38,0],[-.14,.46,0],.022),barra([-.14,.46,0],[.14,.46,0],.026),barra([.14,.46,0],[.22,.38,0],.022)])]},
-  smith:{camera:[.6,.12],peca:()=>[...[-1,1].flatMap(s=>[caixa([s*.62,1,0],[.045,1,.045]),caixa([s*.62,.03,0],[.06,.03,.4])]),barra([-.62,1.97,0],[.62,1.97,0],.035),...[-1,1].map(s=>disco([s*.8,1.15,.06],EIXO,.2,.04)),...lima([barra([-.92,1.15,.06],[.92,1.15,.06],.026)])]}
-};
-// As máquinas são as mesmas dos exercícios, sem ninguém em cima
-[["legpress",79,.4,[.9,.2]],["extensora",80,.35,[.8,.2]],["flexora",81,.3,[.8,.25]],["maqPeito",83,.4,[.7,.2]],["maqRemada",84,.4,[.8,.2]],["peckdeck",86,.45,[.6,.2]],["maqOmbro",88,.4,[.65,.2]],["maqPanturrilha",90,.5,[.8,.12]]]
-  .forEach(([n,id,k,camera])=>{PECAS[n]={camera,peca:()=>soAparelho(id,k)};});
 const TRAS=2.5,FRENTE=.7;// câmeras de costume
 
 const MOV={
@@ -292,6 +266,5 @@ const MOV={
 [1,2,4,5,13,14,82,83,88,104,106,109,115,116,118].forEach(id=>{MOV[id].empurra=true;});
 // Alças, cordas e elásticos que se ajeitam na mão. Barra fixa e barra reta não giram
 [3,15,16,17,18,42,52,76,77,79,80,81,90,102,103,104,106,107,108,109,110,111].forEach(id=>{MOV[id].gira=true;});
-Motor3D.PECAS=PECAS;
 return MOV;
 })();

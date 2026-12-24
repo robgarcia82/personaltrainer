@@ -12,7 +12,7 @@ function abre(nuvem,conta){
     setTimeout,clearTimeout,AbortController,URLSearchParams,TextEncoder,crypto:globalThis.crypto,btoa,APP_VERSION:"t",toast(){},
     fetch:async(u,o)=>nuvem(u,Object.assign({method:"GET"},o))};
   vm.createContext(ctx);
-  const nomes="montaPlano,montaFicha,podeFazer,motivosDoPlano,valeComprar,seriesDaSemana,metaDePeso,limitesDaMeta,pesoParaCarga,aplicaPerfil,perfilPessoal,lePerfil,salvaPerfil,enviaPerfil,reconheceQuemJaUsa,alternativas,limiteDe,cargaDePartida,PADROES,PRECISA,EVITA,ITENS,ITENS_DO_LUGAR,LOCAIS,OBJETIVOS,NIVEIS,GRUPOS_FOCO,treinosDe,marcaBatida,medalhasDe,medalhasNovas,proximaMedalha,FAMILIAS,ESPECIAIS,linhaDoTempo,marcosDe,semanasDoMovimento,luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
+  const nomes="montaPlano,montaFicha,podeFazer,motivosDoPlano,valeComprar,seriesDaSemana,metaDePeso,limitesDaMeta,pesoParaCarga,TECNICOS,DOSES,CORPOS,aplicaPerfil,perfilPessoal,lePerfil,salvaPerfil,enviaPerfil,reconheceQuemJaUsa,alternativas,limiteDe,cargaDePartida,PADROES,PRECISA,EVITA,ITENS,ITENS_DO_LUGAR,LOCAIS,OBJETIVOS,NIVEIS,GRUPOS_FOCO,treinosDe,marcaBatida,medalhasDe,medalhasNovas,proximaMedalha,FAMILIAS,ESPECIAIS,linhaDoTempo,marcosDe,semanasDoMovimento,luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
   const js=["data","config","log","conta","sync","regras","perfil","conquistas","conversa"].map(f=>ler("js/"+f+".js")).join("\n")
     .replace(/NUVEM_URL="[^"]*"/,'NUVEM_URL="'+(nuvem?"https://n":"")+'"').replace(/NUVEM_CHAVE="[^"]*"/,'NUVEM_CHAVE="'+(nuvem?"pub":"")+'"');
   vm.runInContext(js+"\nthis.A={"+nomes+"}",ctx);
@@ -656,6 +656,32 @@ test("marca nova: compara as séries de hoje com os treinos anteriores",()=>{
 
 // ── Onboarding e ficha própria ────────────────────────────────────
 const RESP=(o)=>Object.assign({objetivo:"massa",prioridade:[],locais:["casa"],itens:{casa:[]},halterMax:{},dias:3,minutos:45,nivel:"voltando",dores:[],peso:null,gordura:null,meta:null},o);
+test("objetivo: muda repetições e esforço da ficha, e a ficha original volta intacta",()=>{
+  const A=abre(),{EX,BLOCOS,COACH,parseBloco,aplicaPerfil,montaPlano,OBJETIVOS,DOSES,CORPOS}=A,foto=()=>JSON.stringify([EX.map(x=>BLOCOS.map(b=>x[b])),COACH.blocos,COACH.descanso]),antes=foto();
+  const usa=o=>{const p=RESP(Object.assign({locais:["academia"],itens:{}},o));p.plano=montaPlano(p);aplicaPerfil(p);return p;},puxada=()=>parseBloco(EX.find(x=>x.id===7).b1);
+  Object.keys(DOSES).forEach(k=>assert.ok(CORPOS[k]||OBJETIVOS[k]&&!OBJETIVOS[k].antigo,k));
+  assert.equal(Object.values(OBJETIVOS).filter(o=>!o.antigo).length,4);
+  usa({objetivo:"forca"});assert.equal(puxada().rMax,8);
+  usa({objetivo:"forca",nivel:"comecando"});assert.equal(puxada().rMin,8);
+  for(const objetivo of Object.keys(DOSES)){usa(CORPOS[objetivo]?{objetivo:"recompor",corpo:objetivo}:{objetivo});
+    EX.forEach(x=>BLOCOS.forEach(b=>{const p=parseBloco(x[b]);if(!p)return;assert.ok(p.seriesMax<=3&&p.rMin>=4&&p.rMax<=20&&p.rMin<=p.rMax&&p.pMin<=p.pMax,objetivo+" "+x.n+" "+x[b]);}));
+    EX.filter(x=>x.id===19||x.id===76).forEach(x=>assert.match(x.b1,/\/(perna|braço)/));}
+  usa({objetivo:"resistencia"});assert.equal(puxada().rMin,12);assert.equal(parseBloco(EX.find(x=>x.id===7).b2).rMax,20);
+  usa({objetivo:"voltar"});assert.equal(puxada().pMax,7);
+  usa({objetivo:"recompor",corpo:"musculoso"});assert.equal(puxada().pMin,8);assert.equal(puxada().rMax,10);
+  usa({objetivo:"recompor",corpo:"musculoso",nivel:"comecando"});assert.equal(puxada().pMin,7);
+  usa({objetivo:"recompor",corpo:"definido"});assert.equal(puxada().rMax,12);
+  usa({objetivo:"forca",corpo:"musculoso"});assert.equal(puxada().rMax,8,"o corpo só vale para quem quer músculo e menos gordura");
+  usa({objetivo:"recompor",corpo:"atletico"});assert.equal(foto(),antes);
+  ["recompor","massa","definir"].forEach(objetivo=>{usa({objetivo});assert.equal(foto(),antes,objetivo);});
+  usa({objetivo:"forca"});aplicaPerfil(null);assert.equal(foto(),antes);
+});
+test("mais disposição: ficha sem exercício técnico nem difícil, em qualquer nível",()=>{
+  const A=abre(),{TECNICOS}=A;
+  for(const nivel of["comecando","voltando","treina"])for(const local of["casa","academia"])for(let dias=2;dias<=6;dias++){
+    const p=RESP({objetivo:"voltar",nivel,dias,locais:[local],itens:{casa:["halter","banco","elastico"]},halterMax:{casa:20}}),l=A.montaPlano(p)[local];
+    assert.equal(l.length,dias);l.forEach(f=>{assert.ok(f.length>=3,f.join());f.forEach(id=>assert.ok(![100,99,4,26].includes(id)&&!TECNICOS.includes(id),nivel+" "+local+" "+id));});}
+});
 test("meta de peso: prazo, percentual de chegada e limites",()=>{
   const{metaDePeso,limitesDaMeta,pesoParaCarga}=abre(),m=metaDePeso({peso:80,meta:72,gordura:25});
   assert.equal(m.falta,8);assert.ok(m.perde);assert.equal(m.gordura,17);assert.equal(m.tempo,"2 a 5 meses");
@@ -683,7 +709,7 @@ test("ficha montada: a prioridade ganha séries e o começo do treino",()=>{
   const A=abre();
   for(const g of A.GRUPOS_FOCO)for(const dias of[3,4,5]){
     const conta=f=>{const p=RESP({locais:["academia"],dias,minutos:60,prioridade:f});p.plano=A.montaPlano(p);return A.seriesDaSemana(p)[g];};
-    assert.ok(conta([g])>=conta([]),g+" em "+dias+" dias: "+conta([g])+" contra "+conta([]));assert.ok(conta([g])>=6,g+" "+dias+": "+conta([g]));
+    assert.ok(conta([g])>conta([]),g+" em "+dias+" dias: "+conta([g])+" contra "+conta([]));assert.ok(conta([g])>=6,g+" "+dias+": "+conta([g]));
   }
 });
 test("perfil: a ficha entra no app, e quem já usava não muda em nada",()=>{
@@ -724,9 +750,13 @@ test("elástico no 3D: sempre mais esticado no fim da força",()=>{
   const ctx=vm.createContext({console});vm.runInContext(["data","regras","boneco","movimentos"].map(f=>ler("js/"+f+".js")).join("\n").replace("limiteDe(","((q)=>CARGA_LIMITE[q])(")+"\nthis.A={EX,Motor3D,MOVIMENTOS}",ctx);
   const{EX,Motor3D,MOVIMENTOS}=ctx.A;
   EX.filter(x=>x.eq==="elastico").forEach(x=>{const c=k=>Motor3D.monta(MOVIMENTOS[x.id],k).barras.filter(b=>b.lima).reduce((a,b)=>a+Math.hypot(...Motor3D.V.d(b[0],b[1])),0);assert.ok(c(1)>c(0)*1.05,x.n+" "+c(0).toFixed(2)+" → "+c(1).toFixed(2));});
-  Object.keys(Motor3D.PECAS).forEach(n=>{const m=Motor3D.monta(Motor3D.PECAS[n],0);assert.ok(m.barras.length+m.caixas.length>0,n);});
 });
 
+test("onboarding: todo aparelho, nível e lugar tem a sua foto, leve",()=>{
+  const{ITENS,LOCAIS,CORPOS}=abre(),raiz=path.join(__dirname,"..","videos");
+  const fotos=Object.keys(ITENS).concat("nivel1","nivel2","nivel3").map(n=>"aparelhos/"+n).concat(Object.keys(LOCAIS).map(n=>"lugares/"+n),Object.keys(CORPOS).flatMap(n=>["corpos/homem-"+n,"corpos/mulher-"+n]));
+  fotos.forEach(n=>{const f=path.join(raiz,n+"-1.jpg");assert.ok(fs.existsSync(f),n);assert.ok(fs.statSync(f).size<90000,n+" pesada");});
+});
 test("vídeos: cada um da lista está no projeto, é leve e tem o primeiro quadro",()=>{
   const c=vm.createContext({console,localStorage:{getItem:()=>null}});vm.runInContext("const leJSON=()=>null,lePerfil=()=>null;"+["data","video"].map(f=>ler("js/"+f+".js")).join("\n")+"\nthis.A={VIDEOS,EX}",c);
   const raiz=path.join(__dirname,"..","videos");

@@ -148,7 +148,7 @@ button.card{width:100%;transition:transform .12s ease}
 @keyframes esq-passa{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.esqueleto::after{animation:none}}
 /* A foto ou o vídeo da pessoa nas miniaturas */
-:is(.peca__foto,.podio__foto,.ficha__foto,.ciclo__foto,.barra-fixa__foto,.troca-op__cena,.ob-op__cena,.ob-lugar__cena,.ob-treinos__cena)>:is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+:is(.peca__foto,.podio__foto,.ficha__foto,.ciclo__foto,.barra-fixa__foto,.troca-op__cena,.ob-op__cena,.ob-lugar__cena,.ob-item__cena,.ob-compra__cena,.ob-treinos__cena)>:is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
 .ob-treinos__cena>:is(img,video){object-position:50% 6%}
 .demo-troca~.boneco__dica{bottom:48px}
 .demo-troca{position:absolute;z-index:1;left:var(--margem);bottom:6px;min-height:32px;padding:0 12px;border-radius:16px;background:var(--vidro);color:var(--texto)}
@@ -859,7 +859,8 @@ body:has(.fluxo) .avisos{bottom:auto;top:calc(var(--topo) + 72px)}
 .ob .boneco{display:block}
 .ob-op__cena canvas,.ob-lugar__cena canvas,.ob-item__cena canvas,.ob-treinos__cena canvas,.ob-compra__cena canvas,.troca-op__cena canvas{position:absolute;inset:0;width:100%;height:100%}
 .ob-op__pe{padding:12px 14px 15px}
-.ob-op__pe h3{font-size:16px}
+.ob-op__pe h3{font-size:16px;line-height:1.25;text-wrap:balance}
+.ob-quatro .ob-op__pe{min-height:104px}
 .ob-op__pe p{margin-top:3px;line-height:1.35}
 /* Prioridade e dores */
 .ob-corpo{position:relative;flex:1 1 380px;min-height:290px;margin:-8px calc(var(--margem)*-1) 0;overflow:hidden}
@@ -888,6 +889,13 @@ body:has(.fluxo) .avisos{bottom:auto;top:calc(var(--topo) + 72px)}
 @keyframes ob-pulsa{from{opacity:.6}to{opacity:0;transform:scale(2.4)}}
 .ob-linha{position:relative;display:flex;align-items:center;width:100%;min-height:60px;padding:0 18px;margin-bottom:12px;border-radius:20px;background:var(--card)}
 .ob-linha .ob-marca{top:16px;right:16px}
+/* Corpos: a foto ocupa o card e o nome fica por cima, embaixo */
+.ob-quatro.ob-corpos{grid-auto-rows:minmax(188px,1fr)}
+.ob-corpos .ob-op__cena{position:absolute;inset:0}
+.ob-corpos .ob-op__cena>img{object-position:50% 12%}
+.ob-corpos .ob-op__pe{position:absolute;inset:auto 0 0;min-height:0;padding:30px 48px 18px 16px;background:linear-gradient(to top,#191A17 20%,rgba(25,26,23,0))}
+.ob-corpos .ob-op.on .ob-op__pe{background:linear-gradient(to top,#30332A 20%,rgba(48,51,42,0))}
+.ob-corpos .ob-marca{top:auto;bottom:12px;right:12px}
 /* Lugares e experiência */
 .ob-lugares{flex:1;gap:10px}
 .ob-lugar{position:relative;flex:1 0 auto;min-height:118px;max-height:180px;width:100%;display:flex;align-items:center;border-radius:24px;overflow:hidden;background:var(--card);transition:background-color .2s ease,transform .12s ease}
@@ -898,6 +906,7 @@ body:has(.fluxo) .avisos{bottom:auto;top:calc(var(--topo) + 72px)}
 .ob-itens{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense;gap:10px}
 .ob-item{position:relative;border-radius:22px;overflow:hidden;background:var(--card);transition:background-color .2s ease,transform .12s ease}
 .ob-item__cena{height:128px}
+:is(.ob-item__cena,.ob-lugar__cena,.ob-compra__cena)>img{object-position:50% 50%}
 .ob-item h3{padding:11px 14px 14px;font-size:15px}
 .ob-peso{grid-column:1/-1}
 .ob-conta{display:flex;align-items:baseline;gap:10px;margin:0 0 10px}
@@ -914,7 +923,7 @@ body:has(.fluxo) .avisos{bottom:auto;top:calc(var(--topo) + 72px)}
 .ob-naosei .ob-marca{position:static;width:24px;height:24px}
 .ob-gordura{position:relative;overflow:hidden;padding-top:0}
 .ob-gordura__cena{position:absolute;top:0;right:0;width:58%;height:290px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%),linear-gradient(#000 78%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 34%),linear-gradient(#000 78%,transparent);mask-composite:intersect;transition:opacity .2s ease}
-.ob-gordura__cena canvas,.ob-meta__cena canvas{position:absolute;inset:0;width:100%;height:100%}
+.ob-gordura__cena canvas{position:absolute;inset:0;width:100%;height:100%}
 .ob-gordura__texto{position:relative;width:52%;min-height:276px;padding-top:18px;display:flex;flex-direction:column}
 .ob-gordura__texto h3+p{margin-top:4px}
 .ob-gordura .num{margin-top:auto;font-size:56px;color:var(--lima)}
@@ -923,16 +932,6 @@ body:has(.fluxo) .avisos{bottom:auto;top:calc(var(--topo) + 72px)}
 .ob-gordura .regua{position:relative;transition:opacity .2s ease}
 .ob-gordura.sem :is(.regua,.ob-gordura__cena){opacity:.4}
 .ob-gordura.sem .num{color:var(--texto-3)}
-.ob-meta{margin-top:18px}
-.ob-meta__par{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
-.ob-meta__lado{min-width:0;text-align:center}
-.ob-meta__cena{position:relative;height:150px;border-radius:18px;overflow:hidden;margin-bottom:10px}
-.ob-meta__lado .num{font-size:30px}
-.ob-meta__lado .num small{font-size:15px;font-weight:500;color:var(--texto-2);margin-left:3px}
-.ob-meta__lado:last-child .num{color:var(--lima)}
-.ob-meta__seta{display:flex;width:32px;height:32px;border-radius:50%;align-items:center;justify-content:center;background:var(--card-2);transform:rotate(180deg)}
-.ob-meta__texto{margin-top:14px;font-size:15px;color:var(--texto-2);text-align:center;text-wrap:balance}
-.ob-meta__texto b{font-weight:600;color:var(--texto)}
 /* Rotina */
 .ob-dias,.ob-tempo{margin-bottom:10px}
 .ob-semana{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:16px 0 8px}
@@ -955,6 +954,24 @@ body:has(.fluxo) .avisos{bottom:auto;top:calc(var(--topo) + 72px)}
 .ob-tempo{padding-top:12px}
 .ob-dias .sec{margin-top:10px;text-wrap:balance}
 .ob-tempo>.sec{font-size:15px;text-wrap:balance}
+/* O Coach lendo as respostas */
+.ob--lendo .ondas{opacity:.45;transition:opacity .8s ease}
+.ob--lendo:has(.pronta) .ondas{opacity:1}
+.ob-lendo{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--topo) + 8px) var(--margem) calc(var(--base) + 20px);animation:surge .3s ease-out}
+.ob-lendo .bicho{margin-left:-8px}
+.ob-lendo h1{margin:20px 0 26px;min-height:3.18em;font-size:clamp(26px,7.8vw,34px);line-height:1.06;text-wrap:balance;animation:ob-vai .42s var(--curva)}
+.ob-lendo ul{display:grid;gap:clamp(8px,1.6vh,14px)}
+.ob-lendo li{display:grid;grid-template-columns:26px 104px minmax(0,1fr);align-items:center;gap:8px;font-size:15px;opacity:.28;transition:opacity .3s ease}
+.ob-lendo li.lendo,.ob-lendo li.lida{opacity:1}
+.ob-lendo b{font-weight:500;line-height:1.3;text-wrap:balance}
+.ob-lendo .sec{transition:color .4s ease}
+.pronta .sec{color:rgba(255,255,255,.86)}
+.ob-lendo__v{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);color:#050505;transition:background-color .2s ease}
+.ob-lendo__v svg{stroke-width:3}
+.lendo .ob-lendo__v{background:none;border:2.5px solid rgba(198,255,0,.25);border-top-color:var(--lima);animation:gira-lendo .7s linear infinite}
+.lida .ob-lendo__v{background:var(--lima);animation:ob-marca .34s var(--curva)}
+@keyframes gira-lendo{to{transform:rotate(360deg)}}
+@media (max-height:700px){.ob-lendo .bicho{width:84px;height:88px}.ob-lendo h1{margin:14px 0 18px;font-size:25px}}
 /* A ficha pronta */
 .ob--fim{background:none}
 .ob--fim .ondas{z-index:-1}
@@ -993,5 +1010,5 @@ body:has(.fluxo) .avisos{bottom:auto;top:calc(var(--topo) + 72px)}
 @keyframes chega-troca{from{opacity:0;transform:translateY(14px)}}
 @media (prefers-reduced-motion:reduce){.troca-lista>*{animation:none}}
 @media (min-width:561px){.ob-abre::after,.ob-corpo::after{background:linear-gradient(90deg,var(--fundo),transparent 16%,transparent 84%,var(--fundo)),linear-gradient(transparent 62%,var(--fundo))}}
-@media (max-height:700px){.ob-quatro{grid-auto-rows:minmax(176px,1fr)}.ob__titulo{margin-bottom:14px}.ob__titulo h1{font-size:26px}.ob-lugar{min-height:104px}.ob--fluido .ob-corpo::before{flex-basis:210px}.ob--fluido .ob-corpo--dor::before{flex-basis:290px}}
+@media (max-height:700px){.ob-quatro{grid-auto-rows:minmax(176px,1fr)}.ob-quatro .ob-op__pe{min-height:0}.ob__titulo{margin-bottom:14px}.ob__titulo h1{font-size:26px}.ob-lugar{min-height:104px}.ob--fluido .ob-corpo::before{flex-basis:210px}.ob--fluido .ob-corpo--dor::before{flex-basis:290px}}
 @media (prefers-reduced-motion:reduce){.ob *,.ob{animation:none!important}}

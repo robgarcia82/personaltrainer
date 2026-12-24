@@ -7,12 +7,24 @@ const LOCAIS={
   casa:{nome:"Em casa",curto:"Casa",em:"em casa"},predio:{nome:"Academia do prédio",curto:"Prédio",em:"no prédio"},
   academia:{nome:"Academia completa",curto:"Academia",em:"na academia"},parque:{nome:"Ao ar livre",curto:"Parque",em:"ao ar livre"}
 };
+// `antigo`: saiu da tela de escolha, mas quem já escolheu continua com a ficha dele
 const OBJETIVOS={
-  massa:{nome:"Ganhar músculo",texto:"Volume e carga na medida",descanso:90},
-  forca:{nome:"Ficar mais forte",texto:"Mais carga, mais descanso",descanso:120},
-  definir:{nome:"Perder gordura",texto:"Baixar o percentual",descanso:60},
-  voltar:{nome:"Voltar à forma",texto:"Do começo, sem pressa",descanso:90}
+  recompor:{nome:"Ganhar músculos e perder gordura",texto:"O corpo muda mais que a balança",descanso:90},
+  forca:{nome:"Ter mais força",texto:"Cargas altas e poucas repetições",descanso:120},
+  resistencia:{nome:"Ter mais resistência",texto:"Muitas repetições e pouco descanso",descanso:60},
+  voltar:{nome:"Ter mais disposição",texto:"Força e equilíbrio para o dia a dia",descanso:90},
+  massa:{nome:"Ganhar músculo",texto:"Volume e carga na medida",descanso:90,antigo:true},
+  definir:{nome:"Perder gordura",texto:"Baixar o percentual de gordura",descanso:60,antigo:true}
 };
+// Quem quer ganhar músculo e perder gordura escolhe também aonde quer chegar, e isso muda a dose
+const CORPOS={
+  magro:{nome:"Magro",descanso:45},
+  definido:{nome:"Definido",descanso:60},
+  atletico:{nome:"Fit / atlético",descanso:90},
+  musculoso:{nome:"Musculoso",descanso:90}
+};
+const corpoDe=p=>p.objetivo==="recompor"&&CORPOS[p.corpo]?p.corpo:null;
+const descansoDe=p=>(CORPOS[corpoDe(p)]||OBJETIVOS[p.objetivo]).descanso;
 const NIVEIS={comecando:{nome:"Estou começando",texto:"Nunca treinei ou faz muito tempo"},voltando:{nome:"Estou voltando",texto:"Já treinei e parei por uns meses"},treina:{nome:"Treino há mais de um ano",texto:"Conheço os exercícios e as cargas"}};
 const DORES={ombro:"Ombro",lombar:"Lombar",joelho:"Joelho"};
 const GRUPOS_FOCO=["Peito","Costas","Ombro","Braços","Abdômen","Glúteos","Pernas"];
@@ -79,9 +91,9 @@ const divisaoDe=n=>n<=3?"Corpo inteiro em cada treino, com folga no meio.":n===4
 const itensDe=(p,local)=>local==="academia"?Object.keys(ITENS).filter(i=>i!=="elastico"&&i!=="sandbag"):((p.itens||{})[local]||[]);
 const foraPelaDor=p=>new Set((p.dores||[]).flatMap(d=>EVITA[d]||[]));
 function podeFazer(p,local){
-  const tem=new Set(itensDe(p,local)),fora=foraPelaDor(p),novato=p.nivel==="comecando",firme=p.nivel==="treina";
+  const tem=new Set(itensDe(p,local)),fora=foraPelaDor(p),novato=p.nivel==="comecando",simples=novato||p.objetivo==="voltar",firme=p.nivel==="treina"&&!simples;
   const cabe=id=>{
-    if(novato&&TECNICOS.includes(id)&&!(id===25&&!tem.has("polia")&&!tem.has("elastico")))return false;// só com barra fixa, a descida lenta é o caminho
+    if(simples&&TECNICOS.includes(id)&&!(id===25&&!tem.has("polia")&&!tem.has("elastico")))return false;// só com barra fixa, a descida lenta é o caminho
     if(id===91)return !novato;// flexão
     if([100,99,4,26].includes(id))return firme;// flexões difíceis, paralelas e barra fixa pedem mais de um ano de treino
     return true;
@@ -92,7 +104,7 @@ const segundosDe=(x,descanso)=>seriesPlanejadas(x,"b1")*((/\/(perna|braço)/.tes
 function ordemDe(padrao,p,local){
   const ids=PADROES[padrao].ids.slice(),max=(p.halterMax||{})[local];
   const antes=id=>{const i=ids.indexOf(id);if(i>=0){ids.splice(i,1);ids.unshift(id);}};
-  if(p.nivel==="comecando"){if(padrao==="peito")antes(83);if(padrao==="remada")antes(84);if(padrao==="ombro")antes(88);}
+  if(p.nivel==="comecando"||p.objetivo==="voltar"){if(padrao==="peito")antes(83);if(padrao==="remada")antes(84);if(padrao==="ombro")antes(88);}
   // Com halter leve, uma perna de cada vez rende mais que as duas juntas
   if(padrao==="agacha"&&local!=="academia"&&max&&max<=12&&p.nivel==="treina")antes(44);
   return ids;
@@ -107,7 +119,7 @@ function escolhe(padrao,p,local,pode,naFicha,usos){
   return melhor;
 }
 function montaFicha(modelo,p,local,usos){
-  const pode=podeFazer(p,local),descanso=OBJETIVOS[p.objetivo].descanso,foco=p.prioridade||[],M=MODELOS[modelo],full=modelo.length===1;
+  const pode=podeFazer(p,local),descanso=descansoDe(p),foco=p.prioridade||[],M=MODELOS[modelo],full=modelo.length===1;
   const passos=M.p.map((n,i)=>({n,peso:i-(foco.includes(PADROES[n].g)?2.5:0)}));
   foco.forEach(g=>{
     const n=g==="Braços"&&modelo.charCodeAt(modelo.length-1)%2?"triceps":REFORCO[g],emCima=!DE_BAIXO.includes(g);
@@ -134,13 +146,38 @@ function montaFicha(modelo,p,local,usos){
 // {casa:[[ids],[ids],…],predio:[…]}: um treino por posição da semana, em cada lugar
 function montaPlano(p){
   const plano={};
-  p.locais.forEach(local=>{const usos={};plano[local]=treinosDe(p.dias).map(m=>montaFicha(m,p,local,usos));});
+  const monta=(q,local)=>{const usos={};return treinosDe(q.dias).map(m=>montaFicha(m,q,local,usos));};
+  p.locais.forEach(local=>{plano[local]=monta(p,local);if((p.prioridade||[]).length)garantePrioridade(p,local,plano[local],monta(Object.assign({},p,{prioridade:[]}),local));});
   return plano;
+}
+const grupoDe=id=>PADROES.gluteo.ids.includes(id)?"Glúteos":(Object.values(PADROES).find(d=>d.ids.includes(id))||{g:EX.find(x=>x.id===id).f}).g;
+const contaGrupo=(fichas,g)=>fichas.flat().filter(id=>grupoDe(id)===g).reduce((a,id)=>a+seriesPlanejadas(EX.find(x=>x.id===id),"b1"),0);
+// Prioridade que não ganhou séries troca de lugar com o grupo que mais tem, desde que haja exercício possível
+function garantePrioridade(p,local,fichas,sem){
+  const pode=podeFazer(p,local),modelos=treinosDe(p.dias),foco=p.prioridade,limite=p.minutos*60+120,descanso=descansoDe(p),ex=id=>EX.find(x=>x.id===id);
+  const tempo=f=>f.reduce((a,id)=>a+segundosDe(ex(id),descanso),0);
+  foco.forEach(g=>{
+    const alvo=contaGrupo(sem,g),nomes=Object.keys(PADROES).filter(n=>PADROES[n].g===g),baixo=DE_BAIXO.includes(g);
+    if(contaGrupo(fichas,g)>alvo)return;
+    let melhor=null;
+    modelos.forEach((m,i)=>{
+      if(m.length>1&&g!=="Abdômen"&&baixo!==/^(baixo|pernas)/.test(m))return;// perna não entra em dia de parte de cima
+      const f=fichas[i],novo=nomes.flatMap(n=>ordemDe(n,p,local)).find(id=>pode.has(id)&&!f.includes(id)&&!(id===93&&f.some(x=>[27,79,89,105,113].includes(x))));
+      if(!novo)return;
+      const nota=f.filter(id=>grupoDe(id)===g).length*10+fichas.flat().filter(id=>id===novo).length*4;
+      f.forEach((id,k)=>{
+        const de=grupoDe(id);if(foco.includes(de))return;
+        const f2=f.slice();f2[k]=novo;if(f2.length>3&&tempo(f2)>Math.max(limite,tempo(f)))return;
+        const n=nota-contaGrupo(fichas,de)-k*.5;if(!melhor||n<melhor.n)melhor={n,i,f2};
+      });
+    });
+    if(melhor)fichas[melhor.i]=melhor.f2;
+  });
 }
 // Séries por semana de cada grupo, no primeiro lugar da lista
 function seriesDaSemana(p){
   const n={};GRUPOS_FOCO.forEach(g=>{n[g]=0;});
-  p.plano[p.locais[0]].forEach(ids=>ids.forEach(id=>{const x=EX.find(e=>e.id===id),g=PADROES.gluteo.ids.includes(id)?"Glúteos":(Object.values(PADROES).find(d=>d.ids.includes(id))||{g:x.f}).g;n[g]=(n[g]||0)+seriesPlanejadas(x,"b1");}));
+  p.plano[p.locais[0]].forEach(ids=>ids.forEach(id=>{const g=grupoDe(id);n[g]=(n[g]||0)+seriesPlanejadas(EX.find(x=>x.id===id),"b1");}));
   return n;
 }
 const _junta=l=>l.length<2?l.join(""):l.slice(0,-1).join(", ")+" e "+l[l.length-1];
@@ -153,8 +190,8 @@ function motivosDoPlano(p){
     blocos:[
       {rotulo:"Dias por semana",valor:p.dias,texto:divisaoDe(n)},
       {rotulo:"Exercícios",valor:todos.size,texto:p.locais.length>1?"Cada lugar tem a sua versão do mesmo treino.":!meus.length?"Máquinas, polias e pesos livres.":itens.length?"Todos cabem no que você tem.":"Todos usam só o peso do corpo."},
-      {rotulo:"Descanso",valor:fmtRelogio(OBJETIVOS[p.objetivo].descanso),texto:forca?"Carga alta pede mais tempo entre as séries.":p.objetivo==="definir"?"Curto, para manter o ritmo.":"Para repetir a série com a mesma qualidade."},
-      {rotulo:"Primeira semana",valor:"2 a 3",texto:"Repetições que devem sobrar no fim da série."}],
+      {rotulo:"Descanso",valor:fmtRelogio(descansoDe(p)),texto:forca?"Carga alta pede mais tempo entre as séries.":["definir","resistencia"].includes(p.objetivo)||["magro","definido"].includes(corpoDe(p))?"Curto, para manter o ritmo.":p.objetivo==="voltar"?"Com calma, para fazer cada série bem.":"Para repetir a série com a mesma qualidade."},
+      {rotulo:"Repetições",valor:forca&&comCuidado(p)?"8 a 10":(doseDe(p)||{resumo:"10 a 15"}).resumo,texto:p.objetivo==="voltar"?"Pare quando ainda der para fazer mais 3 ou 4.":corpoDe(p)==="musculoso"&&!comCuidado(p)?"Pare quando só der para fazer mais 1 ou 2.":"Pare quando ainda der para fazer mais 2 ou 3."}],
     dor:dores.length?_junta(dores.map(d=>DORES[d]))+(dores.length>1?" protegidos":dores[0]==="lombar"?" protegida":" protegido"):null
   };
 }
@@ -188,6 +225,60 @@ function cargaDePartida(ex){
   return Math.min(lim||1e9,Math.max(passo,Math.round(bruto/passo)*passo));
 }
 
+// ── A dose de cada objetivo ───────────────────────────────────────
+// Repetições e esforço por bloco. Sem dose (recompor e os antigos), vale o que está escrito em cada exercício.
+const PESADOS=[1,2,7,8,9,13,20,79,82,83,84,85,88,89,114,115,116,117,118,120];// aguentam poucas repetições com carga alta
+const NO_LIMITE=[4,24,25,26,99,100];// o peso do corpo já define as repetições
+const _BLOCOS4=["b1","b2","b3","dl"];
+const comCuidado=p=>p.nivel==="comecando"||(p.dores||[]).length>0;
+const DOSES={
+  magro:{
+    reps:x=>NO_LIMITE.includes(x.id)?null:PESADOS.includes(x.id)?["12-15","12-15","10-12","12-15"]:["12-15","15-20","15-20","12-15"],pse:["7-8","7-8","8-9","5-6"],
+    plano:()=>["12-15 / 12-15","12-15 / 15-20","10-12 / 15-20","12-15 / 12-15"],
+    foco:["Pegar ritmo, com pausas curtas","Mais repetições sem alongar o descanso","Um pouco mais de carga para segurar o músculo","Recuperação: uma série a menos e carga leve"],
+    descanso:[["Exercícios principais",45,75],["Acessórios",30,60],["Abdômen",30,45]],resumo:"12 a 15"},
+  definido:{
+    reps:x=>NO_LIMITE.includes(x.id)?null:PESADOS.includes(x.id)?["10-12","10-12","8-10","10-12"]:["12-15","12-15","12-15","12-15"],pse:["7-8","8-9","8-9","5-6"],
+    plano:()=>["10-12 / 12-15","10-12 / 12-15","8-10 / 12-15","10-12 / 12-15"],
+    foco:["Aprender os movimentos em ritmo firme","Subir a carga sem alongar o descanso","Manter a carga alta para segurar o músculo","Recuperação: uma série a menos e carga leve"],
+    descanso:[["Exercícios principais",60,90],["Acessórios",45,60],["Abdômen",45,60]],resumo:"10 a 15"},
+  musculoso:{
+    reps:x=>NO_LIMITE.includes(x.id)?null:PESADOS.includes(x.id)?["8-10","8-10","6-8","8-10"]:["10-12","10-12","8-12","10-12"],pse:p=>comCuidado(p)?["7-8","8-9","8-9","5-6"]:["8-9","8-9","8-9","5-6"],
+    plano:()=>["8-10 / 10-12","8-10 / 10-12","6-8 / 8-12","8-10 / 10-12"],
+    foco:["Carga alta desde o começo, com o movimento limpo","Subir a carga sempre que fechar as repetições","As cargas mais altas do ciclo","Recuperação: uma série a menos e carga leve"],
+    descanso:[["Exercícios principais",90,150],["Acessórios",60,90],["Abdômen",60,60]],resumo:"8 a 12"},
+  forca:{
+    reps:(x,p)=>!PESADOS.includes(x.id)?null:comCuidado(p)?["8-10","6-8","6-8","8-10"]:["6-8","5-6","4-6","6-8"],pse:["7-8","8-9","8-9","5-6"],
+    plano:p=>comCuidado(p)?["8-10 / 12-15","6-8 / 10-12","6-8 / 10-12","8-10 / 12-15"]:["6-8 / 12-15","5-6 / 10-12","4-6 / 10-12","6-8 / 12-15"],
+    foco:["Acertar o movimento com carga já alta","Subir a carga e manter a execução limpa","As cargas mais altas do ciclo, com descanso longo","Recuperação: uma série a menos e carga leve"],
+    descanso:[["Exercícios principais",120,180],["Acessórios",60,90],["Abdômen",60,60]],resumo:"6 a 8"},
+  resistencia:{
+    reps:x=>NO_LIMITE.includes(x.id)?null:["12-15","15-20","15-20","12-15"],pse:["7-8","7-8","8-9","5-6"],
+    plano:()=>["12-15 / 12-15","15-20 / 15-20","15-20 / 15-20","12-15 / 12-15"],
+    foco:["Acostumar o corpo a séries longas","Mais repetições com a mesma carga","Mais carga sem perder repetições","Recuperação: uma série a menos e carga leve"],
+    descanso:[["Todos os exercícios",45,60]],resumo:"12 a 15"},
+  voltar:{
+    reps:x=>NO_LIMITE.includes(x.id)||!PESADOS.includes(x.id)?null:["10-12","10-12","8-10","10-12"],pse:["6-7","7-8","7-8","5-6"],
+    plano:()=>["10-12 / 12-15","10-12 / 10-12","8-10 / 10-12","10-12 / 12-15"],
+    foco:["Aprender os movimentos sem chegar perto do limite","Subir a carga aos poucos","Um pouco mais de carga, ainda com folga","Recuperação: uma série a menos e carga leve"],
+    descanso:[["Exercícios principais",90,120],["Acessórios",60,90],["Abdômen",60,60]],resumo:"10 a 12"}
+};
+const doseDe=p=>DOSES[corpoDe(p)||p.objetivo];
+const _DOSE_DE_FABRICA={ex:EX.map(x=>_BLOCOS4.map(b=>x[b])),blocos:COACH.blocos.map(b=>({reps:b.reps,pse:b.pse,foco:b.foco})),descanso:COACH.descanso.slice()};
+function aplicaDose(p){
+  const d=p&&doseDe(p),de=_DOSE_DE_FABRICA,pse=d&&(typeof d.pse==="function"?d.pse(p):d.pse);
+  EX.forEach((x,i)=>{
+    const r=d&&d.reps(x,p);
+    _BLOCOS4.forEach((b,k)=>{
+      const s=de.ex[i][k];if(s===undefined)return;
+      x[b]=!d||!/PSE/.test(s)?s:s.replace(/(\d+[x×])\d+(-\d+)?/,(t,n)=>r?n+r[k]:t).replace(/PSE [\d-]+/,"PSE "+pse[k]);
+    });
+  });
+  COACH.blocos.forEach((b,k)=>Object.assign(b,de.blocos[k],d?{reps:d.plano(p)[k],pse:pse[k],foco:d.foco[k]}:{}));
+  COACH.descanso.splice(0,COACH.descanso.length,...(d?d.descanso.map(([tipo,a,b])=>({tipo,de:a,ate:b})):de.descanso));
+}
+const fimDaReguaDeReps=()=>_perfilAtivo&&(_perfilAtivo.objetivo==="resistencia"||corpoDe(_perfilAtivo)==="magro")?20:12;
+
 // ── Aplicar ───────────────────────────────────────────────────────
 const _DE_FABRICA={programas:Object.assign({},PROGRAMS),sessoes:SESSIONS.slice(),fichas:Object.assign({},FICHAS),desde:FICHAS_DESDE};
 let _perfilAtivo=null;
@@ -196,6 +287,7 @@ const nomeNoLugar=(modelo,local,p)=>MODELOS[modelo].nome+(p.locais.length>1?" ("
 function aplicaPerfil(p){
   const troca=(o,n)=>{Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,n);};
   _perfilAtivo=p&&p.plano?p:null;
+  aplicaDose(_perfilAtivo);
   if(!_perfilAtivo){
     troca(PROGRAMS,_DE_FABRICA.programas);troca(FICHAS,_DE_FABRICA.fichas);SESSIONS.splice(0,SESSIONS.length,..._DE_FABRICA.sessoes);FICHAS_DESDE=_DE_FABRICA.desde;
   }else{
