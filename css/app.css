@@ -73,6 +73,7 @@ button.card{width:100%;transition:transform .12s ease}
 .btn--acao:disabled{background:var(--card-2);color:var(--texto-3)}
 .btn--texto{background:none;color:var(--texto-2);min-height:44px;font-size:15px;font-weight:500}
 .btn--perigo{color:var(--vermelho)}
+.btn--link{width:auto;margin:16px auto 8px;color:var(--lima);font-size:16px;font-weight:600}
 .btn-ic{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:14px;flex-shrink:0;color:var(--texto)}
 .btn-ic:active{background:var(--card-2)}
 .btn-ic:disabled{color:var(--linha)}
