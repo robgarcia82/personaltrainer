@@ -123,8 +123,10 @@ button.card{width:100%;transition:transform .12s ease}
 .mov__prox{margin-top:12px;padding-top:12px;border-top:1px solid var(--linha)}
 
 /* ── Palco: o exercício em cena no alto da tela, com a barra e o título por cima ── */
-.palco{position:relative;margin:calc(var(--topo)*-1) calc(var(--margem)*-1) 0;height:430px;overflow:hidden}
-.palco__cena{position:absolute;inset:0 0 60px}
+.palco{position:relative;margin:calc(var(--topo)*-1) calc(var(--margem)*-1) 0;height:calc(440px + var(--topo));overflow:hidden}
+/* O respiro do alto é lido pelo Boneco: o personagem é desenhado abaixo dele, e a luz ocupa tudo */
+.palco__cena{position:absolute;inset:0 0 76px;padding-top:var(--topo)}
+.palco--menu .palco__cena{padding-top:calc(var(--topo) + 56px)}
 .palco__cena .boneco,.palco__cena img,.palco__cena video{position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
 .palco__cena img,.palco__cena video{object-fit:cover}
 .palco__cena .fim{opacity:0;animation:movimento 3.2s ease-in-out infinite}
@@ -136,7 +138,7 @@ button.card{width:100%;transition:transform .12s ease}
 .palco .seg{flex:1;border-radius:24px;background:var(--vidro);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .palco .seg button{min-height:40px;border-radius:20px;color:#DADADA}
 .palco .seg button[aria-pressed=true]{color:#050505}
-.palco--ex{height:330px}
+.palco--ex{height:calc(320px + var(--topo))}
 .palco--ex .palco__cena{inset:0 0 14px}
 /* Botões redondos: de vidro sobre o palco, cinza nas listas e verde na ação principal */
 .vidro{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:48px;height:48px;border-radius:50%;background:var(--vidro);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
@@ -271,7 +273,7 @@ button.card{width:100%;transition:transform .12s ease}
 .pse .alvo-pse{box-shadow:inset 0 0 0 1.5px var(--texto-3);color:var(--texto)}
 .pse button[aria-checked=true]{background:var(--texto);color:#050505;box-shadow:none}
 /* Descanso: o palco cede altura ao anel em tela baixa */
-.palco--pausa{flex:1 1 0;height:auto;min-height:150px;max-height:max(370px,46vh);margin-top:calc((var(--topo) + 8px)*-1)}
+.palco--pausa{flex:1 1 0;height:auto;min-height:150px;max-height:max(350px + var(--topo),46vh);margin-top:calc((var(--topo) + 8px)*-1)}
 .palco--pausa .palco__cena{inset:0}
 .roda{position:relative;flex-shrink:0;width:min(224px,30vh);aspect-ratio:1;margin:14px auto 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .roda svg{position:absolute;inset:0;transform:rotate(-90deg)}

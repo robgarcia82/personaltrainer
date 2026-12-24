@@ -192,10 +192,10 @@ function Dobra({titulo,aberta,children}){
 const _aPintar=[];let _pintando=false;
 function _pintaProximo(){const f=_aPintar.shift();if(!f){_pintando=false;return;}f();requestAnimationFrame(_pintaProximo);}
 function _naVez(f){_aPintar.push(f);if(!_pintando){_pintando=true;requestAnimationFrame(_pintaProximo);}return()=>{const i=_aPintar.indexOf(f);if(i>=0)_aPintar.splice(i,1);};}
-function _pinta(c,mov,k,giro,escala,forca,clima){
+function _pinta(c,mov,k,giro,escala,forca,clima,livre){
   const L=c.clientWidth,A=c.clientHeight;if(!L||!A)return true;
   const w=Math.round(L*escala),alt=Math.round(A*escala);if(c.width!==w||c.height!==alt){c.width=w;c.height=alt;}
-  let r=null;try{r=Motor3D.desenha(mov,k,giro,mov.camera[1],w,alt,forca,clima);}catch(e){console.warn(e);}
+  let r=null;try{r=Motor3D.desenha(mov,k,giro,mov.camera[1],w,alt,forca,clima,livre);}catch(e){console.warn(e);}
   if(r)c.getContext("2d").drawImage(r.tela,r.x,r.y,w,alt,0,0,w,alt);
   return!!r;
 }
@@ -209,10 +209,12 @@ function Boneco({ex,vivo,controles,parado,clima}){
   useEffect(()=>{
     const c=ref.current;if(!c||!mov||semGl)return;
     const anima=vivo&&!pausa&&!parado,capa=mov.capa==null?1:mov.capa;
-    let quadro=0,visivel=true,antes=0,lentos=0,escala=Math.min(2,window.devicePixelRatio||1);
+    let quadro=0,visivel=true,antes=0,lentos=0,livre=0,escala=Math.min(2,window.devicePixelRatio||1);
     // Tela cheia não precisa de nitidez de foto: limita os pontos desenhados
     escala=Math.min(escala,Math.sqrt((vivo?360000:260000)/Math.max(1,c.clientWidth*c.clientHeight)));
-    const desenha=()=>{const k=vivo?Motor3D.fase(tempo.current):capa;if(!_pinta(c,mov,k,mov.camera[0]+giro.current,escala,vivo?null:1,clima))setSemGl(true);};
+    // No palco, o respiro no alto da cena (CSS) é a faixa do relógio e do menu: o personagem começa abaixo
+    const mede=()=>{if(clima)livre=Math.min(.4,parseFloat(getComputedStyle(c.parentNode).paddingTop)/Math.max(1,c.clientHeight)||0);};mede();
+    const desenha=()=>{const k=vivo?Motor3D.fase(tempo.current):capa;if(!_pinta(c,mov,k,mov.camera[0]+giro.current,escala,vivo?null:1,clima,livre))setSemGl(true);};
     const passo=t=>{
       quadro=requestAnimationFrame(passo);
       if(!visivel||document.hidden){antes=0;return;}
@@ -224,7 +226,7 @@ function Boneco({ex,vivo,controles,parado,clima}){
     refaz.current=()=>{if(!anima)desenha();};
     const tira=_naVez(()=>{desenha();if(anima)quadro=requestAnimationFrame(passo);});
     const olho=window.IntersectionObserver&&new IntersectionObserver(l=>{visivel=l[l.length-1].isIntersecting;});if(olho)olho.observe(c);
-    const medida=window.ResizeObserver&&new ResizeObserver(()=>{if(c.width&&!anima&&Math.abs(c.clientWidth*escala-c.width)>1)desenha();});if(medida)medida.observe(c);
+    const medida=window.ResizeObserver&&new ResizeObserver(()=>{mede();if(c.width&&!anima&&Math.abs(c.clientWidth*escala-c.width)>1)desenha();});if(medida)medida.observe(c);
     return()=>{tira();cancelAnimationFrame(quadro);if(olho)olho.disconnect();if(medida)medida.disconnect();};
   },[ex.id,vivo,pausa,parado,semGl]);
   if(!mov||semGl)return h(Foto,{ex,movimento:vivo});
