@@ -64,7 +64,7 @@ function Ficha({sessao,log,agora,bloco,setBloco,descanso,encerrar}){
 const BARRAS=9;
 function CartaoBarras({hist,abre}){
   const[sel,setSel]=useState(null),marca=v=>fmtMarca(v,hist.comCarga);
-  const ps=hist.pontos,l=ps.length>BARRAS?Array.from({length:BARRAS},(_,i)=>ps[Math.round(i*(ps.length-1)/(BARRAS-1))]):ps;
+  const ps=hist.pontos,l=amostra(ps,BARRAS);
   const fim=l.length-1,i=sel===null||sel>fim?fim:sel,q=l[i],u=l[fim],ganho=num1(u.valor-l[0].valor),maior=Math.max(...l.map(x=>x.valor));
   const subiu=ganho>0&&u.valor>=hist.recorde.valor;
   const linha=i<fim?fmtDia(q.ts)+", agora "+marca(u.valor):subiu?fmtGanho(ganho,hist.comCarga)+" desde "+fmtDia(l[0].ts):"Recorde: "+marca(hist.recorde.valor);

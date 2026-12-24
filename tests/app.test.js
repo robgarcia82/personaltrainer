@@ -12,7 +12,7 @@ function abre(nuvem,conta){
     setTimeout,clearTimeout,AbortController,URLSearchParams,TextEncoder,crypto:globalThis.crypto,btoa,APP_VERSION:"t",toast(){},
     fetch:async(u,o)=>nuvem(u,Object.assign({method:"GET"},o))};
   vm.createContext(ctx);
-  const nomes="nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
+  const nomes="luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
   const js=["data","config","log","conta","sync","regras","conversa"].map(f=>ler("js/"+f+".js")).join("\n")
     .replace(/NUVEM_URL="[^"]*"/,'NUVEM_URL="'+(nuvem?"https://n":"")+'"').replace(/NUVEM_CHAVE="[^"]*"/,'NUVEM_CHAVE="'+(nuvem?"pub":"")+'"');
   vm.runInContext(js+"\nthis.A={"+nomes+"}",ctx);
@@ -506,4 +506,38 @@ test("versão igual em index.html e sw.js, e todo script está no cache offline"
   const nos=[...i.matchAll(/js\/(\w+)\.js/g)].map(m=>m[1]),cache=JSON.parse(sw.match(/const JS = (\[.*?\])/)[1].replace(/'/g,'"'));
   assert.deepEqual(cache,nos);
   assert.match(i,/fonts\.googleapis\.com\/css2\?family=Poppins/);["fonts.googleapis.com","fonts.gstatic.com"].forEach(d=>assert.ok(sw.includes(d),d+" fora do uso offline"));
+});
+
+test("Evolução: ganho por grupo, brilho dos músculos e exercício feito uma vez só",()=>{
+  const A=abre(),D=864e5,t0=Date.UTC(2026,9,1,15);
+  const s=(id,dia,carga,reps)=>({id:id+"-"+dia,ts:t0+dia*D,session:"X",exerciseId:id,carga,reps,pse:8});
+  // Costas 7: +10 kg; ombro 15: +4 kg; peito 1: um treino só; core 24: sem peso, +5 reps
+  const log=[s(7,0,30,8),s(7,7,40,8),s(15,0,5,10),s(15,7,9,10),s(1,7,20,8),s(24,0,0,8),s(24,7,0,13)];
+  const movs=A.listaMovimentos(log),g=A.evolucaoPorGrupo(movs,log),de=n=>g.find(x=>x.nome===n);
+  assert.equal([...g].map(x=>x.nome).join(),"Todos,Costas,Peito,Ombro,Core");
+  assert.equal(de("Todos").ganho,7);assert.equal(de("Costas").ganho,10);assert.equal(de("Peito").ganho,null);
+  assert.equal(de("Core").ganho,5);assert.equal(de("Core").comCarga,false);
+  assert.equal([...de("Todos").movs].map(m=>m.id).join(),"7,15,1,24");
+  const luz=A.calorDosMusculos(movs,id=>({7:["dorsal"],15:["ombroLateral"],1:["peito"],24:["abdomen"]})[id]);
+  assert.equal(luz.dorsal,1);assert.ok(Math.abs(luz.ombroLateral-.52)<1e-9);assert.equal(luz.peito,.2);assert.equal(luz.abdomen,.2);
+  assert.equal(A.evolucaoPorGrupo([],[])[0].ganho,null);
+  assert.equal(A.calorDosMusculos([movs.find(m=>m.id===1)],()=>["peito"]).peito,.5);
+  assert.equal([...A.amostra([0,1,2,3,4,5,6,7,8,9,10],3)].join(),"0,5,10");
+});
+
+test("Treinos: placar de cada treino, músculos acesos e calendário do mês",()=>{
+  const A=abre(),em=(m,d)=>+new Date(2026,m-1,d,18),s=(id,ts,carga,reps,block)=>({id:id+"-"+ts,ts,session:"X",exerciseId:id,carga,reps,pse:8,block});
+  const d1=em(11,30),d2=em(12,7),d3=em(12,14),d4=em(12,21);
+  const log=[s(7,d1,30,8),s(8,d1+1,30,8),s(7,d2,35,8),s(8,d2+1,30,8),s(1,d2+2,20,8),s(7,d3,20,8,"dl"),s(7,d4,35,7),s(8,d4+1,32,8)];
+  const tr=A.agrupaTreinos(log),p=A.placarDosTreinos(tr),de=i=>[...p[tr[i].key].status].join();
+  // Do mais novo ao mais antigo. A semana leve não vira régua para o treino seguinte
+  assert.equal(de(3),"novo,novo");assert.equal(de(2),"subiu,igual,novo");assert.equal(de(1),"leve");assert.equal(de(0),"desceu,subiu");
+  assert.equal(p[tr[2].key].subiu,1);assert.equal(p[tr[2].key].comparados,2);assert.equal(p[tr[1].key].comparados,0);
+  tr.forEach(t=>assert.equal([...p[t.key].status].join(),[...A.analisaTreino(t,tr,"b1").movimentos.map(m=>m.status)].join(),"igual à tela do dia"));
+  const luz=A.luzDoTreino(tr[2],id=>({7:["dorsal"],8:["dorsal"],1:["peito"]})[id]);
+  assert.equal(luz.dorsal,1);assert.ok(Math.abs(luz.peito-.7)<1e-9);
+  const m=A.calendarioDoMes(A.mesDe(d4),tr,em(12,24));
+  assert.equal(m.mes,11);assert.equal(m.vazios,1);assert.equal(m.dias.length,31);assert.equal(m.treinos.length,3);
+  assert.equal(m.dias[6].treinos.length,1);assert.ok(m.dias[23].hoje&&m.dias[24].futuro&&!m.dias[22].futuro);
+  assert.equal(A.calendarioDoMes(A.mesDe(em(12,1))+1,tr,d4).ano,2027);
 });

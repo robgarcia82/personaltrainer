@@ -4,6 +4,7 @@ const h=React.createElement,{useState,useEffect,useLayoutEffect,useRef,useMemo,u
 // ── Ícones (traço 2px, 24x24) ─────────────────────────────────────
 const TRACOS={
   pausa:["M9 6v12M15 6v12"],tocar:["M8 5l11 7-11 7z"],voltar:["M15 5l-7 7 7 7"],avancar:["M9 5l7 7-7 7"],baixo:["M6 9l6 6 6-6"],fechar:["M6 6l12 12M18 6L6 18"],
+  lua:["M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"],
   certo:["M5 12.5l4.5 4.5L19 7.5"],lapis:["M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z","M13.5 7l3.5 3.5"],mais:["M12 5v14M5 12h14"],menos:["M5 12h14"],
   ajustes:["M4 7h9M19 7h1M4 17h1M11 17h9","M16 4.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z","M8 14.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z"],
   pessoa:["M12 4.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z","M5 19.5c.8-3.200 3.500-5 7-5s6.200 1.800 7 5"],
@@ -428,14 +429,6 @@ function GraficoLinha({pontos,formato,rotulo}){
       h("text",{className:"rotulo",x:X(p),y:14,textAnchor:lado},formato(p.valor)+", "+fmtDia(p.ts)),
       h("text",{x:0,y:A-6},fmtDiaAno(t0)),
       t1!==t0&&h("text",{x:L,y:A-6,textAnchor:"end"},fmtDiaAno(t1))));
-}
-function Faisca({valores,larg,alt}){
-  const v=valores.slice(-10);if(v.length<2)return h("svg",{width:larg,height:alt,"aria-hidden":true});
-  const mn=Math.min.apply(null,v),mx=Math.max.apply(null,v),r=(mx-mn)||1;
-  const pts=v.map((y,i)=>[3+i*(larg-6)/(v.length-1),mx===mn?alt/2:alt-3-(y-mn)/r*(alt-6)]);
-  return h("svg",{width:larg,height:alt,viewBox:"0 0 "+larg+" "+alt,"aria-hidden":true},
-    h("path",{d:"M"+pts.map(q=>q.map(n=>n.toFixed(1)).join(" ")).join("L"),fill:"none",stroke:"var(--lima)",strokeWidth:2,strokeLinejoin:"round",strokeLinecap:"round"}),
-    h("circle",{cx:pts[pts.length-1][0],cy:pts[pts.length-1][1],r:3,fill:"var(--lima)"}));
 }
 
 // ── Som e tela acesa ──────────────────────────────────────────────

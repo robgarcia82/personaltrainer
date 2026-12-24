@@ -218,6 +218,151 @@ button.card{width:100%;transition:transform .12s ease}
 .colunas small{font-size:12px;color:var(--texto-3)}
 .valor{font-size:32px;margin:6px 0 4px}
 
+/* ── Evolução ── */
+/* O personagem ocupa o alto da tela; o título e as abas ficam por cima */
+.tela--evo>h1,.tela--evo>h1+div{position:relative;z-index:1}
+.tela--evo .seg{background:var(--vidro)}
+.tela--evo .seg button{color:#DADADA}
+.tela--evo .seg button[aria-pressed=true]{color:#050505}
+.corpo{--alto:calc(var(--topo) + 128px);position:relative;height:348px}
+.corpo__cena{position:absolute;top:calc(var(--alto)*-1);left:calc(var(--margem)*-1);right:calc(var(--margem)*-1);bottom:0;padding-top:var(--alto);overflow:hidden}
+.corpo__cena .boneco{position:absolute;inset:0}
+.corpo__cena::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 72%,var(--fundo))}
+.corpo__texto{position:absolute;left:0;bottom:22px;width:52%;pointer-events:none}
+.corpo__texto .num{font-size:54px;letter-spacing:-.05em;margin:10px 0 8px;white-space:nowrap}
+.corpo__texto .num small{font-size:20px;font-weight:500;letter-spacing:0;color:var(--texto-2);margin-left:5px}
+.corpo__texto .sec{max-width:180px;text-wrap:balance;text-shadow:0 1px 10px #050505}
+.corpo__texto h2+.sec{margin-top:8px}
+.grupos{position:relative;display:flex;gap:8px;overflow-x:auto;margin:0 calc(var(--margem)*-1);padding:0 var(--margem);scrollbar-width:none}
+.grupos::-webkit-scrollbar{display:none}
+.grupos button{flex:none;min-width:88px;padding:11px 14px;border-radius:18px;background:var(--card);transition:background-color .2s ease}
+.grupos span{display:block;font-size:13px;color:var(--texto-2)}
+.grupos b{display:block;margin-top:2px;font-size:16px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.grupos button[aria-pressed=true]{background:var(--lima)}
+.grupos button[aria-pressed=true] *{color:#050505}
+.curva{margin:18px calc(var(--margem)*-1) 0;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
+.curva svg{display:block;width:100%;height:auto;overflow:visible}
+.curva line{stroke:#1E1F1B}
+.curva text{font:500 11px var(--fonte);fill:var(--texto-3)}
+.curva__area{fill:url(#curva-luz);animation:surge .9s ease-out}
+.curva__linha{fill:none;stroke:var(--lima);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;animation:traca 1s var(--curva)}
+.curva .curva__dia{stroke:var(--lima);stroke-opacity:.5;stroke-dasharray:2 3}
+.curva circle{fill:var(--lima)}
+.curva .curva__halo{fill-opacity:.22}
+@keyframes traca{from{stroke-dashoffset:1}}
+@keyframes surge{from{opacity:0}}
+.podio{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;align-items:end}
+.podio button{display:block;align-self:end;transition:transform .12s ease}
+.podio button:active{transform:scale(.97)}
+.podio__foto{position:relative;aspect-ratio:1;border-radius:20px 20px 0 0;overflow:hidden;background:var(--card-2)}
+.podio__col{padding:12px;border-radius:0 0 20px 20px;background:linear-gradient(#4A4D43,#262822);transform-origin:bottom;animation:cresce .6s var(--curva)}
+.podio__col--1{background:var(--lima);color:#050505}
+.podio strong{font-size:24px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.podio small{font-size:13px;font-weight:500;letter-spacing:0}
+.podio p span{display:block}
+.podio p{height:54px;margin-top:8px;line-height:18px;overflow:hidden}
+@keyframes cresce{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.subida__pe{display:flex;align-items:flex-end;gap:16px;margin-top:8px}
+.barrinhas{display:flex;align-items:flex-end;gap:3px;flex:1;height:40px}
+.barrinhas i{flex:1;max-width:14px;border-radius:3px;background:linear-gradient(#5B5E53,#33362D)}
+.barrinhas .atual{background:var(--lima)}
+.subida__num{min-width:74px;padding-right:6px;text-align:right}
+.subida .num{font-size:22px;white-space:nowrap}
+.subida .num small{font-size:13px;font-weight:500;color:var(--texto-2)}
+.subida__num p{margin-top:4px}
+
+/* ── Treinos: o mês, com o corpo treinado em cada dia ── */
+.tela--luz{background:radial-gradient(75% 460px at 72% 0,#3A3A3A,transparent) no-repeat}
+.tela--luz .seg{background:var(--vidro)}
+.tela--luz .seg button{color:#DADADA}
+.tela--luz .seg button[aria-pressed=true]{color:#050505}
+.mes{margin-top:28px}
+.mes__topo{display:flex;align-items:flex-end;gap:8px;margin-bottom:20px}
+.mes__topo .num{font-size:64px;letter-spacing:-.05em;margin-top:8px}
+.mes__topo small{font-size:20px;font-weight:500;letter-spacing:0;color:var(--texto-2);margin-left:8px}
+.mes__dias,.mes__grade{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.mes__dias{margin-bottom:8px;font-size:12px;color:var(--texto-3);text-align:center}
+.casa-dia{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:3/4;border-radius:13px;overflow:hidden;background:var(--card);font-weight:500;font-size:14px;color:var(--texto-3);font-variant-numeric:tabular-nums}
+.casa-dia.futuro{background:none;color:#5E6057}
+.casa-dia.feito{transition:transform .12s ease}
+.casa-dia.feito:active{transform:scale(.94)}
+.casa-dia.hoje{box-shadow:inset 0 0 0 2px var(--lima);color:var(--lima)}
+.casa-dia .boneco{position:absolute;inset:0}
+.casa-dia b{position:absolute;left:6px;top:4px;font-size:11px;font-weight:600;color:var(--texto);text-shadow:0 0 4px #050505,0 0 4px #050505}
+.casa-dia.feito.hoje::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--lima)}
+.feito-em .peca__foto{height:112px}
+.feito-em p{margin-top:2px}
+.feito-em .placar{margin:12px 0 8px}
+.feito-em .placar i{height:8px;border-radius:4px}
+.feito-em .cresce{padding-right:6px}
+.feito-em .entre p{white-space:nowrap}
+
+/* ── Plano ── */
+.plano{margin-top:28px}
+.plano__texto{min-height:142px}
+.plano__texto h2{font-size:54px;font-weight:600;letter-spacing:-.05em;margin:4px 0 10px}
+.plano__texto .voce{color:var(--lima);font-weight:500}
+.plano__texto p:last-child{max-width:320px;text-wrap:balance}
+.equal{margin-top:20px;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
+.equal svg{display:block;width:100%;height:auto;overflow:visible}
+.equal g{animation:surge .4s ease-out backwards}
+.equal rect{fill:#34372E;transition:fill .25s ease}
+.equal .faixa{fill:#5B5E53}
+.equal .sel rect{fill:rgba(198,255,0,.42)}
+.equal .sel .faixa{fill:var(--lima)}
+.equal rect.apagada,.equal .sel rect.apagada{fill:#171815}
+.equal .agora .faixa{animation:pisca 1.8s ease-in-out infinite}
+@keyframes pisca{50%{opacity:.45}}
+.equal text{font:500 12px var(--fonte);fill:var(--texto-3)}
+.equal text.sel{fill:var(--texto);font-weight:600}
+.trio{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr) minmax(0,.9fr);gap:8px;margin-top:16px}
+.trio .card{padding:14px}
+.trio .num{font-size:27px;margin:8px 0 6px;white-space:nowrap}
+.trio .ter{font-size:12px;white-space:nowrap}
+.ciclo{display:flex;gap:10px;overflow-x:auto;margin:0 calc(var(--margem)*-1);padding:0 var(--margem);scrollbar-width:none;position:relative}
+.ciclo::-webkit-scrollbar{display:none}
+.ciclo li{flex:none;width:158px;border-radius:24px;overflow:hidden;background:var(--card)}
+.ciclo button{display:flex;flex-direction:column;width:100%;height:100%;transition:transform .12s ease}
+.ciclo button:active{transform:scale(.985)}
+.ciclo__foto{position:relative;height:158px;background:var(--card-2)}
+.ciclo__pe{padding:12px 14px 16px}
+.ciclo small{display:block;font-size:12px;color:var(--texto-2);margin-bottom:3px}
+.ciclo .proximo .ciclo__pe{flex:1;background:var(--lima)}
+.ciclo .proximo small,.ciclo .proximo h3{color:#050505}
+.ciclo .ciclo__pausa{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;width:104px;padding:14px;color:var(--texto-3);font-size:13px}
+.regras{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.regras .num{font-size:22px;margin-bottom:8px;white-space:nowrap}
+.regras p{color:var(--texto-2)}
+.regras>:first-child,.regras>:last-child{grid-column:1/-1}
+.regra--1{position:relative;background:var(--lima);color:#050505}
+.regra--1 .num{font-size:44px;letter-spacing:-.045em;margin-bottom:12px}
+.regra--1 p{color:#050505;font-size:15px;max-width:290px}
+.regra__vezes{position:absolute;right:16px;top:16px;display:flex;gap:6px}
+.regra__vezes i{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#050505;color:var(--lima)}
+.pausas{display:flex;flex-direction:column;gap:16px}
+.pausas strong{font-weight:600;white-space:nowrap}
+.pausas>div:not(.vale) .entre{color:var(--texto-3)}
+.minutos{position:relative;height:14px;margin-top:8px;border-radius:7px;background:var(--card-2)}
+.minutos i{position:absolute;top:0;bottom:0;border-radius:7px;background:linear-gradient(#5B5E53,#43463C)}
+.pausas .vale .minutos i{background:var(--lima)}
+.minutos__pe{display:flex;justify-content:space-between;margin-top:-6px;font-size:12px;color:var(--texto-3)}
+.barra-fixa{display:block;padding:0 0 18px;margin-top:12px;overflow:hidden}
+.barra-fixa__foto{position:relative;height:260px;background:var(--card-2)}
+.barra-fixa>p{margin:18px 18px 0}
+.degraus{padding:18px 18px 0}
+.degraus li{position:relative;display:flex;gap:14px;padding-bottom:18px}
+.degraus li:last-child{padding-bottom:0}
+.degraus b{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:36px;height:36px;flex:none;border-radius:50%;background:var(--card-2);font-weight:600}
+.degraus li:not(:last-child)::before{content:"";position:absolute;left:17px;top:36px;bottom:0;width:2px;background:var(--card-2)}
+.degraus li:last-child b{background:var(--lima);color:#050505}
+
+@media (max-width:350px){
+  .feito-em .peca__foto{width:76px}
+  .trio .card{padding:12px 10px}
+  .trio .num{font-size:23px}
+  .trio .card p{font-size:11px;letter-spacing:-.02em}
+}
+
 @keyframes carimba{from{transform:scale(.7);opacity:0}}
 /* Esforço (PSE) */
 .chip{display:inline-block;padding:3px 8px;border-radius:8px;background:rgba(198,255,0,.13);color:var(--lima);font-size:12px;font-weight:600;line-height:16px;white-space:nowrap}
@@ -456,8 +601,16 @@ button.card{width:100%;transition:transform .12s ease}
 .fala{max-width:88%;overflow-wrap:anywhere}
 .fala>p{white-space:pre-line;font-size:16px}
 .fala--eu{align-self:flex-end;background:var(--card-2);border-radius:20px 20px 6px 20px;padding:12px 16px}
-.fala--coach{max-width:100%}
-.fala--erro{max-width:100%;background:var(--card);border-radius:16px;padding:14px 16px}
+.fala--coach{display:flex;align-items:flex-start;gap:12px;max-width:100%;scroll-margin-top:var(--topo)}
+.fala--coach>.bicho{margin:4px 0 0 -4px}
+/* O bico do balão aponta para o rosto */
+/* Verde-escuro do mesmo tom do kettlebell */
+.balao{--texto-2:#C3CBAF;--texto-3:#AAB394;position:relative;min-width:0;padding:14px 16px;border-radius:20px;background:#1E2A08;overflow-wrap:anywhere}
+.balao::before{content:"";position:absolute;left:-7px;top:16px;width:16px;height:16px;border-radius:0 0 0 5px;background:inherit;transform:rotate(45deg)}
+.apresenta .balao::before{top:calc(50% - 8px)}
+.balao>p{position:relative;white-space:pre-line;font-size:16px}
+.balao .troca{background:#2B3A0E}
+.balao .btn:not(.btn--texto){background:#40551A}
 .troca{margin-top:12px;background:var(--card);border-radius:20px;padding:14px}
 .papo__campo{position:sticky;bottom:calc(var(--nav) + var(--base));display:flex;align-items:flex-end;gap:8px;margin:0 calc(var(--margem)*-1);padding:10px var(--margem) 12px;background:var(--fundo)}
 /* 16px: abaixo disso o iPhone amplia a tela ao tocar no campo */
@@ -466,6 +619,34 @@ button.card{width:100%;transition:transform .12s ease}
 .papo__campo textarea:focus{outline:none;border-color:var(--texto-2)}
 .papo__manda{width:48px;height:48px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--lima);color:#050505}
 .papo__manda:disabled{background:var(--card-2);color:var(--texto-3)}
-.pensa::after{content:"…";animation:pensa 1.4s ease-in-out infinite}
-@keyframes pensa{50%{opacity:.2}}
-@media (prefers-reduced-motion:reduce){.pensa::after{animation:none}}
+.pensa{display:flex;gap:6px;padding:19px 18px}
+.pensa i{width:8px;height:8px;border-radius:50%;background:var(--lima);animation:quica 1.2s ease-in-out infinite}
+.pensa i:nth-of-type(2){animation-delay:.15s}
+.pensa i:nth-of-type(3){animation-delay:.3s}
+@keyframes quica{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-6px);opacity:1}}
+/* O Coach: um kettlebell de olhinhos pretos (bichinho.js) */
+.bicho{display:block;flex:none;overflow:visible}
+.bicho *{transform-box:fill-box}
+.bicho__olhos{transition:transform .25s var(--curva)}
+.bicho__olho{transform-origin:center;animation:pisca-olho 4.6s infinite}
+.bicho__todo{transform-origin:50% 100%;animation:respira 3.2s ease-in-out infinite}
+.bicho--fala .bicho__todo{animation:conversa .62s ease-in-out infinite}
+.bicho--pensa .bicho__todo{animation:balanca 1.8s ease-in-out infinite}
+.bicho--triste .bicho__todo{animation-duration:5s}
+.bicho--parado *{animation:none!important}
+@keyframes pisca-olho{0%,93%,100%{transform:none}96%{transform:scaleY(.08)}}
+@keyframes respira{50%{transform:scale(1.02,.975)}}
+@keyframes conversa{0%,100%{transform:none}25%{transform:translateY(-5px) rotate(-4deg)}75%{transform:translateY(-5px) rotate(4deg)}}
+@keyframes balanca{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.apresenta{display:flex;align-items:center;gap:14px;margin:4px 0 20px}
+.apresenta__bicho{flex:none;margin-left:-6px}
+.apresenta__bicho{animation:acena 1.1s ease-in-out .35s}
+.pulou .bicho{animation:pulo .6s var(--curva)}
+@keyframes acena{0%,100%{transform:none}20%,60%{transform:rotate(-13deg)}40%,80%{transform:rotate(11deg)}}
+@keyframes pulo{0%{transform:scale(1.08,.88)}40%{transform:translateY(-26px) scale(.95,1.06)}75%{transform:scale(1.06,.93)}}
+.apresenta .balao{flex:1;min-width:0}
+.apresenta h2{line-height:1.2}
+.apresenta .balao p{margin-top:6px;font-size:14px}
+@media (max-width:350px){.apresenta{gap:12px}.apresenta .bicho{width:96px;height:101px}.apresenta h2{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.bicho *,.pulou .bicho,.apresenta__bicho,.pensa i{animation:none!important}}
+
