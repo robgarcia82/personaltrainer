@@ -1,5 +1,5 @@
 // Offline: o app abre e registra treino sem internet.
-const V = '154';
+const V = '155';
 const CACHE_NAME = 'guia-treino-v' + V;
 const CACHE_IMAGENS = 'guia-treino-imagens';// sobrevive a versões: fotos e fonte não mudam
 const JS = ['data', 'config', 'log', 'conta', 'sync', 'regras', 'boneco', 'movimentos', 'ui', 'home', 'treino', 'bichinho', 'conversa', 'evolucao', 'calendario', 'plano', 'coach', 'dia', 'dieta', 'ajustes', 'entrada', 'app'];

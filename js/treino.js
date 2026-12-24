@@ -151,7 +151,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
         ex.e&&h(Dobra,{titulo:"Erros comuns"},h("p",{className:"sec"},ex.e)),
         !linha.feitas.length&&(ex.trocaDe
           ?h("button",{className:"btn",onClick:()=>{if(trocaExercicio(sessao,ex.id,ex.trocaDe,log,relogio))vai(ex.trocaDe);}},"Voltar para "+nomeDe(ex.trocaDe))
-          :h("button",{className:"btn",onClick:()=>ir(["coach","conversa",String(ex.id)])},"Trocar este exercício"))))),
+          :h("button",{className:"btn btn--texto btn--link",onClick:()=>ir(["coach","conversa",String(ex.id)])},"Trocar este exercício"))))),
       !etapa&&h("div",{className:"rodape"},h("div",null,
         linha.completo
           ?h(Fragment,null,

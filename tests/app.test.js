@@ -127,6 +127,23 @@ test("boneco 3D: a execução respeita a técnica",()=>{
       if(f)assert.ok(V.p(V.n(d),V.n(f))<0,x.n+" em "+k+": a carga ajuda em vez de resistir");});
   });
 });
+test("boneco 3D: o cabo da polia cai no ângulo da máquina de verdade",()=>{
+  const ctx={console};vm.createContext(ctx);
+  vm.runInContext(["data","regras","boneco","movimentos"].map(f=>ler("js/"+f+".js")).join("\n")+"\nthis.A={EX,Motor3D,MOVIMENTOS}",ctx);
+  const{EX,Motor3D:{V,monta},MOVIMENTOS}=ctx.A,passos=[0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1];
+  // Graus entre o cabo e a vertical: 0 = polia bem em cima da mão, 90 = na mesma altura, 180 = embaixo dela
+  const faixas={7:[0,12],76:[0,22],5:[0,18],10:[0,30],42:[0,25],52:[60,90],18:[50,80],3:[80,100],16:[70,100],8:[85,115],77:[85,115],15:[115,140],17:[115,140]};
+  EX.forEach(x=>passos.forEach(k=>{
+    const M=monta(MOVIMENTOS[x.id],k),cabo=M.barras.filter(b=>b.fora&&b[2]<.0065).pop();if(!cabo)return;
+    const d=V.n(V.d(cabo[1],cabo[0])),g=Math.round(Math.acos(Math.max(-1,Math.min(1,d[1])))*180/Math.PI),f=faixas[x.id];
+    assert.ok(f,x.n+": exercício com cabo precisa do ângulo esperado aqui");
+    assert.ok(g>=f[0]&&g<=f[1],x.n+" em "+k+": cabo a "+g+"° da vertical, esperado de "+f[0]+" a "+f[1]);
+    const h=Math.max(0,Math.min(1,V.p(V.d(M.cab,cabo[0]),V.d(cabo[1],cabo[0]))/V.p(V.d(cabo[1],cabo[0]),V.d(cabo[1],cabo[0]))));
+    assert.ok(Math.hypot(...V.d(M.cab,V.mix(cabo[0],cabo[1],h)))>.105,x.n+" em "+k+": o cabo atravessa a cabeça");
+    // Puxadas: a polia fica em cima da cabeça, não na frente da pessoa
+    if([7,76].includes(x.id))assert.ok(Math.abs(cabo[1][2]-M.cab[2])<.3&&cabo[1][1]>M.cab[1]+.5,x.n+": a polia saiu de cima da cabeça");
+  }));
+});
 test("card inteiro tocável: o alvo não encolhe durante o toque",()=>{
   const css=ler("css/app.css"),usa=["home","dia","coach","treino","conversa"].map(f=>ler("js/"+f+".js")).join("");
   assert.match(css,/\.toca \.toca__alvo:active\{[^}]*transform:none/);// sem isto o clique se perde: o .btn encolhe e a área vai junto
