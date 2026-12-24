@@ -68,12 +68,15 @@ const CARGA_LIMITE={halter:24,sandbag:30};// o que existe em casa
 function getSugestao(ex,ultima,bloco,agora){
   const nome=BLOCO_NOME[bloco]||"bloco",deload=bloco==="dl",b1=bloco==="b1",b3=bloco==="b3";
   const p=parseBloco(ex&&ex[bloco]);
-  const semPeso=ex&&ex.eq==="corporal"&&!(ultima&&Number(ultima.carga)>0);
+  const liga=!!ex&&ex.eq==="elastico",semPeso=ex&&(ex.eq==="corporal"||liga)&&!(ultima&&Number(ultima.carga)>0);
   if(!p)return{carga:ultima?Number(ultima.carga)||0:0,rMin:0,rMax:0,pMin:0,pMax:0,
     motivo:"Faça o máximo de repetições com boa técnica e pare antes de perder a forma.",status:"first_time"};
   const base={carga:0,rMin:p.rMin,rMax:p.rMax,pMin:p.pMin,pMax:p.pMax};
   if(!ultima){
-    const m=semPeso?"Primeira vez aqui. Comece só com o peso do corpo e mire no esforço indicado."
+    const inicio=!deload&&!semPeso?cargaDePartida(ex):0;
+    if(inicio)return Object.assign(base,{carga:inicio,motivo:"Uma carga para começar, pelo seu peso. Ajuste até sobrarem 2 ou 3 repetições.",status:"first_time"});
+    const m=liga?"Primeira vez aqui. Escolha o elástico em que sobram 2 ou 3 repetições no fim."
+      :semPeso?"Primeira vez aqui. Comece só com o peso do corpo e mire no esforço indicado."
       :deload?"Carga leve: a semana é de recuperação."
       :b3?"Escolha uma carga firme, que você controle do começo ao fim."
       :"Escolha uma carga confortável e mire no esforço indicado.";
@@ -82,7 +85,7 @@ function getSugestao(ex,ultima,bloco,agora){
   const pse=Number(ultima.pse||0),carga=Number(ultima.carga||0),r=Number(ultima.reps||0),step=getLoadStep(ex);
   const com=(c,motivo,status)=>Object.assign(base,{carga:num1(Math.max(0,c)),motivo,status});
   // Acima do limite, a pessoa anota a soma dos dois halteres ou trocou de halter
-  const lim=ex&&CARGA_LIMITE[ex.eq],noLimite=!!lim&&carga===lim;
+  const lim=ex&&limiteDe(ex.eq),noLimite=!!lim&&carga===lim;
   const semMais=lim+" kg é o máximo do seu equipamento. Passe de "+p.rMax+" repetições e desça em 3 segundos.";
   const parado=(agora||Date.now())-Number(ultima.ts||0);
   if(ultima.ts&&parado>PAUSA_LONGA){
@@ -102,6 +105,7 @@ function getSugestao(ex,ultima,bloco,agora){
   if(pse<p.pMin&&r>=p.rMax){
     if(deload)return com(carga,"Está fácil, e é para estar. Mantenha leve.","low_effort");
     if(noLimite)return com(carga,semMais,"progressing");
+    if(liga&&semPeso)return com(0,"Topo das repetições com folga. Use um elástico mais forte ou deixe ele mais esticado.","easy");
     return com(lim&&carga<lim?Math.min(lim,carga+step):carga+step,semPeso?"Topo das repetições com folga. Hora de adicionar peso.":"Topo das repetições com folga. Suba a carga.","easy");
   }
   if(pse<p.pMin){
@@ -127,7 +131,7 @@ function exerciciosDa(sessao){
 function sentidoDaTela(antes,agora,ordem){
   if(!antes)return"entra";
   if(agora.d<antes.d)return"volta";
-  const a=antes.rota,b=agora.rota,abas=["treino","coach","ajustes"],aba=r=>r[0]==="dia"?-1:Math.max(0,abas.indexOf(r[0]));
+  const a=antes.rota,b=agora.rota,abas=["treino","coach","medalhas","ajustes"],aba=r=>r[0]==="dia"?-1:Math.max(0,abas.indexOf(r[0]));
   const ia=aba(a),ib=aba(b);
   if(ib<0||ia<0&&agora.d===antes.d)return"entra";
   if(ia!==ib)return ib>ia?"dir":"esq";
@@ -283,7 +287,9 @@ function gruposFeitos(log,agora,ativo){
   }));
 }
 function recomendacao(programa,log,agora,ativo){
-  const prog=PROGRAMS[programa]||PROGRAMS.split,ciclo=prog.cycle;
+  const prog=PROGRAMS[programa]||PROGRAMS[programaInicial()],ciclo=prog.cycle;
+  // Quem treina em mais de um lugar tem o mesmo treino em cada um: feito no prédio, conta em casa
+  if(prog.iguais)log=log.map(e=>prog.iguais[e.session]&&prog.iguais[e.session]!==e.session?Object.assign({},e,{session:prog.iguais[e.session]}):e);
   const noCiclo=new Set(ciclo.filter(i=>i.type==="workout").map(i=>i.session));
   const hoje=diaKey(agora);
   let ultimo=null;
@@ -370,7 +376,7 @@ function cargaDaSemana(doPrograma,log,agora){
   return null;
 }
 function metricasHome(programa,log,agora){
-  const nomes=new Set((PROGRAMS[programa]||PROGRAMS.split).sessions);
+  const prog=PROGRAMS[programa]||PROGRAMS[programaInicial()],nomes=new Set(prog.iguais?Object.keys(prog.iguais):prog.sessions);
   const hoje=addDias(agora,0),Y=hoje.getFullYear(),M=hoje.getMonth();
   const porDia={},porMov={},pseMes=[];
   log.forEach(e=>{
@@ -421,10 +427,25 @@ function agrupaTreinos(log){
 function historicoMovimento(id,log){
   const dias=agrupaTreinos(log.filter(e=>e.exerciseId===id)).reverse();
   const comCarga=dias.some(d=>d.movimentos[0].carga>0);
-  const pontos=dias.map(d=>({ts:d.fim,valor:comCarga?d.movimentos[0].carga:d.movimentos[0].reps,sessao:d.sessao,series:d.series}))
+  const pontos=dias.map(d=>({ts:d.fim,valor:comCarga?d.movimentos[0].carga:d.movimentos[0].reps,sessao:d.sessao,dia:diaKey(d.ini),series:d.series}))
     .filter(p=>p.valor>0);
   let recorde=null;pontos.forEach(p=>{if(!recorde||p.valor>recorde.valor)recorde=p;});
   return{id,comCarga,pontos,recorde,dias:dias.reverse(),totalSeries:dias.reduce((a,d)=>a+d.series.length,0)};
+}
+// O primeiro treino e cada vez que a marca subiu: são os degraus da evolução
+function marcosDe(pontos){let topo=0;return pontos.filter(p=>p.valor>topo&&(topo=p.valor)).map(p=>({ts:p.ts,valor:p.valor,dia:p.dia}));}
+// A marca batida nas séries de hoje, comparada com os treinos anteriores; null se não bateu ou se é a primeira vez
+function marcaBatida(id,feitas,log){
+  const hoje=new Set(feitas.map(e=>e.id)),h=historicoMovimento(id,log.filter(e=>!hoje.has(e.id)));
+  if(!h.recorde)return null;
+  const para=Math.max(0,...feitas.map(e=>Number(h.comCarga?e.carga:e.reps)||0));
+  return para>h.recorde.valor?{de:h.recorde.valor,para,comCarga:h.comCarga}:null;
+}
+// Treinos por semana, da mais antiga à atual. A semana começa na segunda
+function semanasDoMovimento(dias,agora,n){
+  const seg=ts=>+addDias(ts,-((new Date(ts).getDay()+6)%7)),atual=seg(agora),conta=Array(n).fill(0);
+  dias.forEach(d=>{const k=n-1-Math.round((atual-seg(d.ini))/(7*DIA));if(k>=0&&k<n)conta[k]++;});
+  return conta;
 }
 function textoSerie(e){return(Number(e.carga)>0?fmtKg(e.carga)+" × ":"")+(Number(e.reps)||"?")+(Number(e.carga)>0?"":" reps");}
 // "16 kg × 12, 11, 10" quando a carga não muda; senão, série a série
@@ -470,6 +491,13 @@ function luzDoTreino(t,musculosDe){
   const n={};t.movimentos.forEach(m=>(musculosDe(m.id)||[]).forEach(x=>{n[x]=(n[x]||0)+1;}));
   const mx=Math.max(1,...Object.values(n)),r={};Object.keys(n).forEach(k=>{r[k]=.4+.6*n[k]/mx;});
   return r;
+}
+// Onde cada série caiu dentro do treino, de 0 a 1. O registro é salvo no fim da série
+function linhaDoTempo(t){
+  const l=t.movimentos.flatMap((m,i)=>m.series.map(e=>({i,ini:e.ts-(Number(e.duration)||40)*1000,fim:e.ts}))).sort((a,b)=>a.fim-b.fim);
+  if(l.length<2)return[];
+  const de=Math.min(...l.map(x=>x.ini)),total=l[l.length-1].fim-de;
+  return l.map(x=>({i:x.i,x:(x.ini-de)/total,w:(x.fim-x.ini)/total}));
 }
 // Como cada exercício foi contra a última vez dele, treino a treino, na régua de analisaTreino
 function placarDosTreinos(treinos){
@@ -579,7 +607,7 @@ function analisaTreino(t,treinos,bloco,emAndamento){
 
   // Um conselho por causa: quem já descansou bastante e mesmo assim cansou
   // precisa de menos carga, não de mais descanso (nem de menos).
-  const leituras=[],diz=(titulo,texto)=>leituras.push({titulo,texto});
+  const leituras=[],diz=(titulo,texto,recorde)=>leituras.push({titulo,texto,recorde});
   const lista=l=>l.length<2?l.join(""):l.slice(0,-1).join(", ")+" e "+l[l.length-1];
   const longo=descanso>0&&descansoPlano>0&&descanso-descansoPlano>=40,pesado=!!alvo&&t.pse>alvo.pMax+.3;
   let queda=null;
@@ -589,7 +617,7 @@ function analisaTreino(t,treinos,bloco,emAndamento){
   });
   const recordes=recordesDo(t,treinos.reduce((a,x)=>a.concat(x.series),[]));
   if(recordes.length)diz(recordes.length===1?"Recorde novo":recordes.length+" recordes novos",
-    lista(recordes.slice(0,3).map(r=>nomeCurto(r.nome)+" com "+fmtMarca(r.para,r.comCarga)).concat(recordes.length>3?["mais "+(recordes.length-3)]:[]))+".");
+    lista(recordes.slice(0,3).map(r=>nomeCurto(r.nome)+" com "+fmtMarca(r.para,r.comCarga)).concat(recordes.length>3?["mais "+(recordes.length-3)]:[]))+".",true);
   if(alvo&&t.pse>0){
     const v="A média foi "+fmtNum(t.pse)+" e o alvo era "+faixa(alvo.pMin,alvo.pMax)+".";
     if(pesado)diz("Esforço acima do alvo",v+(t.pesadas>=3?" Em "+t.pesadas+" séries você chegou perto da falha.":"")+(longo?" Você já descansou bastante, então tire um pouco de carga.":" Na próxima, tire um pouco de carga ou descanse mais."));
@@ -609,7 +637,7 @@ function analisaTreino(t,treinos,bloco,emAndamento){
     :!subiu&&!desceu?"Você manteve o nível da última vez."
     :subiu>=desceu?(subiu===comparados&&subiu>1?"Todos os "+subiu+" exercícios evoluíram.":subiu+" de "+comparados+(subiu===1?" exercício evoluiu.":" exercícios evoluíram."))
     :desceu+" de "+comparados+(desceu===1?" exercício ficou":" exercícios ficaram")+" abaixo da última vez.";
-  return{movimentos,subiu,igual,desceu,comparados,veredito,anterior,emSerie,descanso,descansoPlano,alvo,planejadas,faltou,leituras,
+  return{movimentos,recordes,subiu,igual,desceu,comparados,veredito,anterior,emSerie,descanso,descansoPlano,alvo,planejadas,faltou,leituras,
     dCarga:!leve&&kg.length?num1(media(kg)):null,// kg por exercício, em média, sobre a última vez de cada um
     dMinutos:anterior&&!emAndamento&&anterior.minutos&&t.minutos?t.minutos-anterior.minutos:null};
 }

@@ -12,8 +12,8 @@ function abre(nuvem,conta){
     setTimeout,clearTimeout,AbortController,URLSearchParams,TextEncoder,crypto:globalThis.crypto,btoa,APP_VERSION:"t",toast(){},
     fetch:async(u,o)=>nuvem(u,Object.assign({method:"GET"},o))};
   vm.createContext(ctx);
-  const nomes="luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
-  const js=["data","config","log","conta","sync","regras","conversa"].map(f=>ler("js/"+f+".js")).join("\n")
+  const nomes="montaPlano,montaFicha,podeFazer,motivosDoPlano,valeComprar,seriesDaSemana,aplicaPerfil,perfilPessoal,lePerfil,salvaPerfil,enviaPerfil,reconheceQuemJaUsa,alternativas,limiteDe,cargaDePartida,PADROES,PRECISA,EVITA,ITENS,ITENS_DO_LUGAR,LOCAIS,OBJETIVOS,NIVEIS,GRUPOS_FOCO,treinosDe,marcaBatida,medalhasDe,medalhasNovas,proximaMedalha,FAMILIAS,ESPECIAIS,linhaDoTempo,marcosDe,semanasDoMovimento,luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
+  const js=["data","config","log","conta","sync","regras","perfil","conquistas","conversa"].map(f=>ler("js/"+f+".js")).join("\n")
     .replace(/NUVEM_URL="[^"]*"/,'NUVEM_URL="'+(nuvem?"https://n":"")+'"').replace(/NUVEM_CHAVE="[^"]*"/,'NUVEM_CHAVE="'+(nuvem?"pub":"")+'"');
   vm.runInContext(js+"\nthis.A={"+nomes+"}",ctx);
   return Object.assign(ctx.A,{ls,ctx});
@@ -29,11 +29,12 @@ function servidor(){
     if(url.pathname==="/auth/v1/token"){
       S.token=corpo;if(S.recusa)return resp(S.recusa,{});
       const uid=S.entraComo||"u1";S.tokens.novo=uid;
-      return resp(200,{access_token:"novo",refresh_token:"r2",expires_in:3600,user:{id:uid,email:uid+"@x.com",user_metadata:{full_name:"Ana Lima"}}});
+      return resp(200,{access_token:"novo",refresh_token:"r2",expires_in:3600,user:{id:uid,email:uid+"@x.com",user_metadata:Object.assign({full_name:"Ana Lima"},(S.meta=S.meta||{})[uid])}});
     }
     if(url.pathname==="/auth/v1/logout")return resp(204);
     const uid=S.tokens[(o.headers.Authorization||"").slice(7)];
     if(!uid)return resp(401);
+    if(url.pathname==="/auth/v1/user"){S.meta=S.meta||{};S.meta[uid]=Object.assign({},S.meta[uid],corpo.data);return resp(200,{});}
     const minhas=()=>[...S.linhas.values()].filter(r=>r.user_id===uid);
     if(o.method==="POST"){corpo.forEach(r=>S.linhas.set(uid+r.id,Object.assign({user_id:uid},r)));if(S.antes)S.antes();return resp(201);}
     if(o.method==="PATCH"){minhas().forEach(r=>Object.assign(r,corpo));return resp(204);}
@@ -60,15 +61,15 @@ test("dados: ids únicos, imagens, prescrições e movimentos ligados à base",(
 test("boneco 3D: todo exercício tem o seu, dentro do que o corpo alcança",()=>{
   const ctx={console};vm.createContext(ctx);
   vm.runInContext(["data","regras","boneco","movimentos"].map(f=>ler("js/"+f+".js")).join("\n")+"\nthis.A={EX,SESSIONS,Motor3D,MOVIMENTOS,exerciciosDa}",ctx);
-  const{EX,SESSIONS,Motor3D,MOVIMENTOS,exerciciosDa}=ctx.A,N=Motor3D.N;
+  const{EX,SESSIONS,Motor3D,MOVIMENTOS,exerciciosDa}=ctx.A;
   EX.forEach(x=>{
     const m=MOVIMENTOS[x.id];assert.ok(m,"Falta o boneco 3D de "+x.id+" "+x.n+": crie em js/movimentos.js (PROJETO.md explica como)");
-    assert.ok(m.camera.length===2&&m.musculos.length&&m.musculos.every(n=>Motor3D.MUSCULOS[n]),x.n);
+    assert.ok(m.camera.length===2&&m.musculos.length&&m.musculos.every(n=>Motor3D.MUSCULOS[n].length),x.n);
     let antes=null,andou=0;
     for(let i=0;i<=20;i++){
       const r=Motor3D.monta(m,i/20),onde=x.n+" em "+i/20;
       assert.ok(r.falta<.002,"mão ou pé fora do alcance: "+onde);
-      assert.ok(r.barras.length<=N.barra&&r.caixas.length<=N.caixa&&r.musc.length<=N.musc,"peças demais: "+onde);
+      assert.ok(r.barras.length<=16&&r.caixas.length<=6,"peças demais: "+onde);
       const p=[...r.cap,...r.dedos].flatMap(c=>[[...c[0],c[2]],[...c[1],c[3]]]).concat([[...r.cab,.1]]);
       p.forEach(q=>{assert.ok(q.every(Number.isFinite),onde);assert.ok(q[1]-q[3]>-.02,"atravessa o chão: "+onde);});
       if(antes)p.forEach((q,j)=>{const d=Math.hypot(q[0]-antes[j][0],q[1]-antes[j][1],q[2]-antes[j][2]);assert.ok(d<.13,"salto: "+onde);andou=Math.max(andou,d);});
@@ -79,10 +80,35 @@ test("boneco 3D: todo exercício tem o seu, dentro do que o corpo alcança",()=>
   Object.keys(MOVIMENTOS).forEach(id=>assert.ok(EX.some(x=>x.id===+id),"boneco sem exercício: "+id));
   SESSIONS.forEach(s=>assert.ok(exerciciosDa(s.s).some(x=>x.id===s.capa),"capa fora da ficha: "+s.s));
 });
+test("corpo 3D: o arquivo abre, veste todo exercício e a coluna fica neutra",async()=>{
+  const ctx={console,DecompressionStream,Response,TextDecoder,setTimeout,document:{},fetch:async u=>new Response(fs.readFileSync(path.join(raiz,u)))};vm.createContext(ctx);
+  vm.runInContext(["data","regras","boneco","corpo","movimentos"].map(f=>ler("js/"+f+".js")).join("\n")+"\nthis.A={EX,Motor3D,MOVIMENTOS}",ctx);
+  const{EX,Motor3D,MOVIMENTOS}=ctx.A,V=Motor3D.V,graus=(a,b)=>Math.acos(Math.min(1,V.p(a,b)))*180/Math.PI;await Motor3D.abre();
+  const curva=[42,98,101];// nestes, dobrar a coluna é o movimento
+  EX.forEach(x=>[0,.25,.5,.75,1].forEach(k=>{
+    const R=Motor3D.ossos(MOVIMENTOS[x.id],k),onde=x.n+" em "+k;
+    Object.keys(R).forEach(n=>assert.ok([...R[n].o,...R[n].x,...R[n].y,...R[n].z].every(Number.isFinite),n+": "+onde));
+    // bacia para trás do tronco: menos que isso a lombar cava, mais que isso ela enrola
+    const g=graus(R.pelve.y,R.peito.y);if(!curva.includes(x.id))assert.ok(g>4&&g<20,"coluna em "+g.toFixed(0)+"°: "+onde);
+  }));
+  assert.ok(ler("sw.js").includes("modelos/corpo-1.bin")&&ler("js/corpo.js").includes("modelos/corpo-1.bin"),"o corpo precisa estar no cache offline");
+});
 test("PSE: abaixo, dentro e acima da faixa da ficha",()=>{
   const A=abre();
   assert.deepEqual([6,7,8,9].map(n=>A.nivelPse(n,[7,8])),["baixo","dentro","dentro","alto"]);
   assert.deepEqual([A.nivelPse(null,[7,8]),A.nivelPse(7,undefined),A.nivelPse(7,[0,0])],["","",""]);
+});
+test("boneco 3D: nenhum exercício entorta o punho",()=>{
+  const c=vm.createContext({console});vm.runInContext(["data","regras","boneco","movimentos"].map(f=>ler("js/"+f+".js")).join("\n")+"\nthis.A={EX,Motor3D,MOVIMENTOS}",c);
+  const{EX,Motor3D,MOVIMENTOS}=c.A,V=Motor3D.V,G=180/Math.PI;
+  for(const x of EX){const mv=MOVIMENTOS[x.id];for(const k of[0,.25,.5,.75,1]){const P=mv.pose(k),M=Motor3D.monta(mv,k);[-1,1].forEach((s,l)=>{
+    if(P.mao(s,M.m).palma)return;// mão espalmada, apoiada ou solta
+    const m=M.m[s],d=M.dedos.slice(l*17),onde=x.n+" em "+k,pol=V.n(m.pol),f=V.n(V.d(m.punho,m.cotovelo)),dedos=V.n(V.perp(V.d(V.mix(d[0][1],d[2][1],.5),m.punho),pol)),palma=V.m(V.x(dedos,pol),s);
+    const lado=Math.asin(V.p(f,pol))*G,dobra=Math.atan2(-V.p(f,palma),V.p(f,dedos))*G;// de lado; para a frente (+) ou para trás (-). 27 e 51 seguram a cabeça do halter na palma
+    assert.ok(Math.abs(lado)<38,onde+": punho torto de lado, "+lado.toFixed(0)+"°");
+    assert.ok(dobra>(x.id===51||x.id===27?-50:-35)&&dobra<15,onde+": punho dobrado, "+dobra.toFixed(0)+"°");
+    if(mv.empurra&&(!mv.lado||mv.lado===s)){const e=V.d(m.mao,m.punho),fora=V.p(V.d(e,V.m(f,V.p(e,f))),palma);assert.ok(Math.abs(fora)<.006,onde+": o peso saiu de cima do antebraço, "+(fora*100).toFixed(1)+" cm");}
+  });}}
 });
 test("boneco 3D: a execução respeita a técnica",()=>{
   const ctx={console};vm.createContext(ctx);
@@ -126,6 +152,55 @@ test("boneco 3D: a execução respeita a técnica",()=>{
       const cabo=a.M.barras.filter(b=>b.fora&&b[2]<.0065).pop(),f=cabo?V.d(cabo[1],a.mao):["halter","barra"].includes(x.eq)?[0,-1,0]:null;
       if(f)assert.ok(V.p(V.n(d),V.n(f))<0,x.n+" em "+k+": a carga ajuda em vez de resistir");});
   });
+});
+test("tela do exercício: marcas batidas e treinos por semana",()=>{
+  const{marcosDe,semanasDoMovimento}=abre(),dia=(m,d)=>+new Date(2026,m-1,d,10);
+  const p=[[1,20],[2,20],[3,22.5],[4,20],[5,22.5],[6,25]].map(([d,valor])=>({ts:dia(12,d),valor,dia:"2026-12-0"+d}));
+  assert.deepEqual(JSON.parse(JSON.stringify(marcosDe(p))).map(m=>[m.valor,m.dia]),[[20,"2026-12-01"],[22.5,"2026-12-03"],[25,"2026-12-06"]]);
+  assert.equal(marcosDe([]).length,0);
+  // Quinta, 24/12/2026: a semana atual vai de segunda, 21, a domingo, 27
+  const dias=[24,21,20,14,13].map(d=>({ini:dia(12,d)})).concat({ini:dia(9,1)});
+  assert.deepEqual([...semanasDoMovimento(dias,dia(12,24),3)],[1,2,2]);
+});
+test("medalhas: cada família conta o que diz, e o treino em andamento só vale depois",()=>{
+  const{medalhasDe,medalhasNovas,proximaMedalha,agrupaTreinos}=abre(),S="Superiores 1",H=36e5,D=24*H,mus=id=>id===7?["dorsal"]:["peito"];
+  const seg=+new Date(2026,8,7,18),log=[];// uma segunda-feira
+  // 5 semanas de 4 dias; a carga sobe 2,5 kg por semana
+  for(let s=0;s<5;s++)[0,1,3,4].forEach(d=>[1,1,1,7,7,7].forEach((id,k)=>log.push({id:s+"."+d+"."+k,ts:+new Date(2026,8,7+7*s+d,18,k*3),session:S,exerciseId:id,exerciseName:"Ex "+id,carga:20+2.5*s,reps:10,pse:8,block:"b1"})));
+  const fim=log[log.length-1].ts,l=medalhasDe(log,mus,"",fim),tem=id=>!!l.find(m=>m.id===id).ts,de=id=>l.find(m=>m.id===id);
+  assert.equal(l.length,42);assert.equal(new Set(l.map(m=>m.id)).size,42);
+  assert.ok(tem("constancia-2")&&tem("constancia-4")&&!tem("constancia-8"));assert.equal(de("constancia-8").atual,5);
+  assert.ok(tem("estrada-1")&&tem("estrada-10")&&!tem("estrada-25"));assert.equal(de("estrada-25").atual,20);
+  assert.ok(tem("forca-10")&&!tem("forca-15"));assert.match(de("forca-10").frase,/20 para 30 kg/);
+  assert.equal(de("recordes-10").atual,8);assert.ok(tem("recordes-5"));
+  assert.ok(tem("dorsais-50"));assert.equal(de("dorsais-100").atual,60);assert.ok(tem("mes-1"),"16 dias em setembro");
+  assert.ok(!tem("corpo")&&!tem("volta")&&!tem("barra")&&!tem("leve"));
+  // a série que cruza a linha é a que dá a medalha
+  assert.equal(de("dorsais-50").ts,log.filter(e=>e.exerciseId===7)[49].ts);
+  // uma semana sem treino zera a sequência em curso, mas não tira a medalha
+  const tarde=medalhasDe(log,mus,"",fim+15*D);assert.equal(tarde.find(m=>m.id==="constancia-8").atual,0);assert.ok(tarde.find(m=>m.id==="constancia-4").ts);
+  // em andamento: não conta como treino; menos de 4 séries: também não
+  const ult=agrupaTreinos(log)[0].key;assert.equal(medalhasDe(log,mus,ult,fim).find(m=>m.id==="estrada-25").atual,19);
+  assert.ok(!medalhasDe(log.slice(0,3),mus,"",fim).some(m=>m.ts));
+  // Full Body fecha a semana com 3 dias
+  const fb=log.filter(e=>!/\.4\./.test(e.id)).map(e=>Object.assign({},e,{session:"Full Body A"}));assert.ok(medalhasDe(fb,mus,"",fim).find(m=>m.id==="constancia-4").ts);
+  assert.ok(!medalhasDe(fb.map(e=>Object.assign({},e,{session:S})),mus,"",fim).some(m=>m.fam==="constancia"&&m.ts));
+  // volta e barra fixa
+  const v=log.concat([25,25,25,25].map((id,k)=>({id:"b"+k,ts:fim+20*D+k*6e4,session:"Bônus",exerciseId:id,carga:0,reps:3,pse:8,block:"b1"}))),lv=medalhasDe(v,mus,"",fim+21*D);
+  assert.ok(lv.find(m=>m.id==="volta").ts&&lv.find(m=>m.id==="barra").ts);
+  // o que aparece na tela: estreia uma vez, depois só o que é novo e recente, e nunca duas vezes
+  const a=medalhasNovas(l,null,fim);assert.ok(a.estreia&&!a.novas.length);assert.ok(!medalhasNovas(l,a.vistas,fim).mudou);
+  const antes=medalhasNovas(medalhasDe(log.slice(0,-12),mus,"",fim),null,fim).vistas,n=medalhasNovas(l,antes,fim);
+  assert.ok(!n.estreia);n.novas.forEach(m=>assert.ok(!antes[m.id]&&fim-m.ts<3*D));
+  assert.equal(medalhasNovas(l,{},fim+30*D).novas.length,0,"histórico antigo que chega da nuvem entra calado");
+  assert.ok(!medalhasNovas(medalhasDe([],mus,"",fim),null,fim).estreia,"sem treino não há festa");
+  assert.ok(proximaMedalha(l).alvo);assert.equal(proximaMedalha(medalhasDe([],mus,"",fim)).nivel,0);
+});
+test("tela do dia: a linha do tempo começa em 0, termina em 1 e segue a ordem das séries",()=>{
+  const{linhaDoTempo}=abre(),e=(min,duration)=>({ts:min*6e4,duration});
+  const l=linhaDoTempo({movimentos:[{series:[e(1,60),e(4,60)]},{series:[e(10,60)]}]});
+  assert.deepEqual([...l].map(x=>x.i),[0,0,1]);assert.equal(l[0].x,0);assert.ok(Math.abs(l[2].x+l[2].w-1)<1e-9);assert.ok(Math.abs(l[1].x-.3)<1e-9);
+  assert.equal(linhaDoTempo({movimentos:[{series:[e(1,60)]}]}).length,0);
 });
 test("boneco 3D: o cabo da polia cai no ângulo da máquina de verdade",()=>{
   const ctx={console};vm.createContext(ctx);
@@ -429,6 +504,14 @@ test("troca: recusa o que não dá, desfaz, e aceita trocar de novo",()=>{
   const v=a.trocasValidas([{sessao:S,de,para:83},{sessao:S,de:base[1],para:83},{sessao:"X",de,para:84},{sessao:S,de,para:"83"},null],[],n,"b1",{});
   assert.deepEqual(J(v),[{sessao:S,de,para:83,motivo:""}]);
 });
+test("troca na tela do exercício: todo exercício da ficha original tem opção, em casa e na academia",()=>{
+  const a=abre(),casa=["mc1000","halter","sandbag","corporal"];
+  Object.keys(a.FICHAS).forEach(S=>a.exerciciosDa(S).forEach(x=>["casa","academia"].forEach(l=>{
+    const o=a.alternativas(x,S,l),onde=S+", "+x.n+", "+l;
+    assert.ok(o.length||a.alternativas(x,S,l,[]).length,"sem opção: "+onde);
+    o.forEach(y=>{assert.equal(a.recusaTroca(S,x.id,y.id,[],T(10),"b1",{}),"",onde+": "+y.n);if(l==="casa")assert.ok(casa.includes(y.eq),onde+": "+y.n);});
+  })));
+});
 test("troca com o nome da ficha escrito por extenso ainda vira botão",()=>{
   const a=abre(),v=s=>J(a.trocasValidas([{sessao:s,de:8,para:9}],[],T(10),"b1",{}).map(t=>t.sessao));
   assert.deepEqual(v("Superiores 2, Dorsais + Bíceps"),["Superiores 2"]);assert.deepEqual(v('"Superiores 2"'),["Superiores 2"]);
@@ -557,4 +640,89 @@ test("Treinos: placar de cada treino, músculos acesos e calendário do mês",()
   assert.equal(m.mes,11);assert.equal(m.vazios,1);assert.equal(m.dias.length,31);assert.equal(m.treinos.length,3);
   assert.equal(m.dias[6].treinos.length,1);assert.ok(m.dias[23].hoje&&m.dias[24].futuro&&!m.dias[22].futuro);
   assert.equal(A.calendarioDoMes(A.mesDe(em(12,1))+1,tr,d4).ano,2027);
+});
+
+test("marca nova: compara as séries de hoje com os treinos anteriores",()=>{
+  const{marcaBatida}=abre(),s=(id,d,carga,reps=10)=>({id,exerciseId:1,session:"Superiores 1",ts:+new Date(2026,11,d,10),carga,reps,setNumber:1});
+  const antes=[s("a",1,20),s("b",8,22)],puro=x=>JSON.parse(JSON.stringify(x));
+  // A primeira série de hoje já bateu: continua valendo no fim, mesmo que a última tenha sido mais leve
+  const hoje=[s("c",15,24),s("d",15,22)];
+  assert.deepEqual(puro(marcaBatida(1,hoje,antes.concat(hoje[0]))),{de:22,para:24,comCarga:true});
+  assert.equal(marcaBatida(1,[s("e",15,22)],antes),null,"repetir a carga não é marca");
+  assert.equal(marcaBatida(1,hoje,[]),null,"a primeira vez não tem com o que comparar");
+  const corpo=[s("f",1,0,10)];
+  assert.deepEqual(puro(marcaBatida(1,[s("g",8,0,12)],corpo)),{de:10,para:12,comCarga:false});
+});
+
+// ── Onboarding e ficha própria ────────────────────────────────────
+const RESP=(o)=>Object.assign({objetivo:"massa",prioridade:[],locais:["casa"],itens:{casa:[]},halterMax:{},dias:3,minutos:45,nivel:"voltando",dores:[],peso:null,flexoes:null,barras:null},o);
+test("ficha montada: só o que a pessoa tem, sem o que dói, sem repetir, até 3 séries",()=>{
+  const A=abre(),{EX,PRECISA,EVITA,ITENS_DO_LUGAR,montaPlano,seriesPlanejadas,BLOCOS}=A,porId={};EX.forEach(x=>{porId[x.id]=x;});
+  Object.values(A.PADROES).forEach(p=>p.ids.forEach(id=>assert.ok(porId[id],"padrão pede "+id)));
+  Object.keys(PRECISA).forEach(id=>{assert.ok(porId[id],id);PRECISA[id].forEach(i=>assert.ok(A.ITENS[i],i));});
+  EX.forEach(x=>{if(x.eq!=="corporal")assert.ok((PRECISA[x.id]||[]).length||x.id===3||x.trackAs,x.n+" não diz do que precisa");});
+  for(const local of["casa","predio","parque"])for(let b=0;b<1<<ITENS_DO_LUGAR[local].length;b+=local==="predio"?37:local==="casa"?5:1)
+    for(const[dias,nivel,dores,foco,minutos]of[[2,"comecando",["ombro","lombar","joelho"],[],20],[3,"voltando",[],["Glúteos","Costas"],45],[4,"treina",["joelho"],["Braços"],60],[5,"voltando",["ombro"],["Abdômen","Peito"],30],[6,"comecando",["lombar"],["Pernas"],90]]){
+      const itens=ITENS_DO_LUGAR[local].filter((_,i)=>b>>i&1),p=RESP({locais:[local],itens:{[local]:itens},dias,nivel,dores,prioridade:foco,minutos}),onde=JSON.stringify([itens,dias,nivel]);
+      const l=montaPlano(p)[local],fora=new Set(dores.flatMap(d=>EVITA[d]));assert.equal(l.length,dias);
+      l.forEach(ids=>{
+        assert.ok(ids.length>=3&&ids.length<=9,onde+ids);assert.equal(new Set(ids).size,ids.length,onde);
+        ids.forEach(id=>{assert.ok((PRECISA[id]||[]).every(i=>itens.includes(i)),porId[id].n+" sem equipamento "+onde);assert.ok(!fora.has(id),porId[id].n+" força a dor");BLOCOS.forEach(k=>assert.ok(seriesPlanejadas(porId[id],k)<=3));});
+      });
+    }
+});
+test("ficha montada: a prioridade ganha séries e o começo do treino",()=>{
+  const A=abre();
+  for(const g of A.GRUPOS_FOCO)for(const dias of[3,4,5]){
+    const conta=f=>{const p=RESP({locais:["academia"],dias,minutos:60,prioridade:f});p.plano=A.montaPlano(p);return A.seriesDaSemana(p)[g];};
+    assert.ok(conta([g])>=conta([]),g+" em "+dias+" dias: "+conta([g])+" contra "+conta([]));assert.ok(conta([g])>=6,g+" "+dias+": "+conta([g]));
+  }
+});
+test("perfil: a ficha entra no app, e quem já usava não muda em nada",()=>{
+  const A=abre(),foto=()=>JSON.stringify([A.PROGRAMS,A.SESSIONS,A.ctx.A.exerciciosDa("Superiores 1").map(x=>x.id)]),antes=foto();
+  A.addSet(serie(T(1),"Superiores 1",1));A.reconheceQuemJaUsa();
+  assert.equal(A.lePerfil().original,true);assert.equal(foto(),antes);assert.equal(A.perfilPessoal(),null);assert.equal(A.limiteDe("halter"),24);
+  // Conta aberta por uma versão antiga, com o aparelho ainda vazio
+  const c=abre(servidor().fetch,CONTA);c.reconheceQuemJaUsa();assert.equal(c.lePerfil().original,true);
+  const nova=abre(servidor().fetch,Object.assign({comPerfil:true},CONTA));assert.equal(nova.reconheceQuemJaUsa(),null,"conta nova responde às perguntas");
+  // Pessoa nova, dois lugares: o treino feito no prédio faz o ciclo andar em casa
+  const N=abre(),p=RESP({locais:["casa","predio"],itens:{casa:["halter","elastico"],predio:["halter","banco","polia"]},halterMax:{casa:8,predio:20},peso:60});p.plano=A.montaPlano(p);
+  assert.ok(N.salvaPerfil(p));assert.deepEqual(J(Object.keys(N.PROGRAMS)),["casa","predio"]);
+  const[a]=N.PROGRAMS.predio.sessions,[ca,cb]=N.PROGRAMS.casa.sessions;assert.notEqual(a,ca);
+  assert.equal(N.recomendacao("casa",[],T(20),null).sessao,ca);
+  const log=N.exerciciosDa(a).map((x,i)=>serie(T(20)+i*60000,a,x.id));
+  assert.equal(N.recomendacao("casa",log,T(22),null).sessao,cb);
+  N.ls.setItem("activeProgram","casa");assert.equal(N.limiteDe("halter"),8);N.ls.setItem("activeProgram","predio");assert.equal(N.limiteDe("halter"),20);
+  N.exerciciosDa(ca).forEach(x=>{if(x.eq!=="halter")return;N.ls.setItem("activeProgram","casa");const k=N.cargaDePartida(x);assert.ok(k>0&&k<=8,x.n+" "+k);});
+  N.exerciciosDa(ca).forEach(x=>N.alternativas(x,ca).forEach(o=>assert.ok(N.podeFazer(p,"casa").has(o.id)&&o.id!==x.id)));
+  N.aplicaPerfil(null);assert.equal(JSON.stringify([N.PROGRAMS,N.SESSIONS]),JSON.stringify([A.PROGRAMS,A.SESSIONS]),"volta às fichas de fábrica");
+});
+test("perfil: vai para a conta e chega em outro aparelho",async()=>{
+  const S=servidor(),a=abre(S.fetch,Object.assign({comPerfil:true},CONTA)),p=RESP();p.plano=a.montaPlano(p);
+  S.caiu=true;a.salvaPerfil(p);await a.enviaPerfil();assert.equal(a.lePerfil().pendente,true,"sem internet, espera");
+  S.caiu=false;await a.sincroniza();assert.equal(a.lePerfil().pendente,undefined);assert.equal(S.meta.u1.perfil.dias,3);
+  const b=abre(S.fetch);await b.entrarComGoogle();b.ctx.location.search="?code=x";await b.concluiLogin();
+  assert.deepEqual(J(b.lePerfil().plano),J(p.plano));assert.ok(b.perfilPessoal());
+  await b.sairDaConta();assert.equal(b.lePerfil(),null);assert.equal(b.perfilPessoal(),null);assert.ok(b.PROGRAMS.split);
+  // Uma ficha que esta versão não entende não derruba o app
+  S.meta.u1.perfil={plano:{lua:[]},locais:["lua"],dias:9};const c=abre(S.fetch);await c.entrarComGoogle();c.ctx.location.search="?code=x";await c.concluiLogin();assert.equal(c.lePerfil(),null);
+});
+test("elástico: sem carga em kg, e no topo pede um mais forte",()=>{
+  const A=abre(),x=A.EX.find(e=>e.id===103);
+  assert.match(A.getSugestao(x,null,"b1",T(22)).motivo,/elástico/);
+  const g=A.getSugestao(x,{ts:T(20),carga:0,reps:15,pse:6},"b1",T(22));assert.equal(g.carga,0);assert.match(g.motivo,/mais forte/);
+});
+test("elástico no 3D: sempre mais esticado no fim da força",()=>{
+  const ctx=vm.createContext({console});vm.runInContext(["data","regras","boneco","movimentos"].map(f=>ler("js/"+f+".js")).join("\n").replace("limiteDe(","((q)=>CARGA_LIMITE[q])(")+"\nthis.A={EX,Motor3D,MOVIMENTOS}",ctx);
+  const{EX,Motor3D,MOVIMENTOS}=ctx.A;
+  EX.filter(x=>x.eq==="elastico").forEach(x=>{const c=k=>Motor3D.monta(MOVIMENTOS[x.id],k).barras.filter(b=>b.lima).reduce((a,b)=>a+Math.hypot(...Motor3D.V.d(b[0],b[1])),0);assert.ok(c(1)>c(0)*1.05,x.n+" "+c(0).toFixed(2)+" → "+c(1).toFixed(2));});
+  Object.keys(Motor3D.PECAS).forEach(n=>{const m=Motor3D.monta(Motor3D.PECAS[n],0);assert.ok(m.barras.length+m.caixas.length>0,n);});
+});
+
+test("vídeos: cada um da lista está no projeto, é leve e tem o primeiro quadro",()=>{
+  const c=vm.createContext({console,localStorage:{getItem:()=>null}});vm.runInContext("const leJSON=()=>null,lePerfil=()=>null;"+["data","video"].map(f=>ler("js/"+f+".js")).join("\n")+"\nthis.A={VIDEOS,EX}",c);
+  const raiz=path.join(__dirname,"..","videos");
+  for(const q of["homem","mulher"]){assert.ok(fs.existsSync(path.join(raiz,q+".jpg")),"foto do onboarding: "+q);
+    for(const[id,v]of Object.entries(c.A.VIDEOS[q])){assert.ok(c.A.EX.some(x=>x.id===Number(id)),"exercício "+id);
+      const f=path.join(raiz,q,id+"-"+v);assert.ok(fs.existsSync(f+".jpg"),f+".jpg");assert.ok(fs.statSync(f+".mp4").size<600000,f+".mp4 pesado demais");}}
 });

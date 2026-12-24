@@ -29,12 +29,16 @@ sem nuvem configurada, para dar para trabalhar nela.
 | `js/conta.js` | Login com Google (Supabase Auth, PKCE), token, sair |
 | `js/sync.js` | Concilia o aparelho com a conta |
 | `js/entrada.js` | Tela de entrada |
+| `js/onboarding.js` | As perguntas do começo, uma por tela |
 | `js/bichinho.js` | O Coach em desenho: kettlebell com olhos, humores e o balão de fala |
 | `js/conversa.js` | Conversa com o Coach: o que ele recebe, o envio e o cartão de troca |
 | `supabase/functions/coach/index.ts` | Função do servidor que fala com o Claude |
 | `supabase/esquema.sql` | Tabela e regras de acesso (RLS) |
 | `js/regras.js` | Regras sem tela: sugestão de carga, progresso, ciclo, recordes, métricas |
-| `js/boneco.js` | Boneco 3D: corpo, articulações e desenho |
+| `js/perfil.js` | Ficha de cada pessoa: respostas, escolha dos exercícios e envio para a conta |
+| `js/video.js` | Demonstração em vídeo com uma pessoa (homem ou mulher, conforme o perfil) e a troca para o 3D. A lista `VIDEOS` diz quais exercícios já têm vídeo. `Cena` é a mesma pessoa em miniatura (foto nas listas, vídeo no que está em destaque) |
+| `js/boneco.js` | Boneco 3D: articulações, mãos, câmera e ritmo |
+| `js/corpo.js` | O corpo do boneco: malha, ossos, músculos acesos e desenho |
 | `js/movimentos.js` | O movimento de cada exercício para o boneco |
 | `js/ui.js` | Ícones, rotas, diálogos, campos, gráfico, alarme |
 | `js/home.js`, `treino.js`, `coach.js`, `dia.js`, `dieta.js`, `ajustes.js` | Uma área do app em cada |
@@ -82,7 +86,7 @@ Revisão de dezembro de 2026. Objetivo: hipertrofia, com prioridade para os dors
 **Equipamento:** MC-1000 (polia ajustável, barra fixa, paralelas), halteres até 24 kg, banco
 regulável, sandbag de 10 e 20 kg. Não há extensora nem flexora.
 
-**Palco** (`Palco`, em `js/ui.js`): o boneco com luz cinza no alto da Home, da ficha, do exercício e do cronômetro da série, com a barra por cima. No exercício e no cronômetro, arrastar gira o boneco. O movimento é calculado uma vez, quadro a quadro, guardado (`_filme`) e repetido; durante a rolagem nada novo é calculado. Não use máscara nem desfoque por cima dele: o celular refaz esses efeitos a cada quadro.
+**Palco** (`Palco`, em `js/ui.js`): o boneco com luz cinza no alto da Home, da ficha, do exercício e do cronômetro da série, com a barra por cima. No exercício e no cronômetro, arrastar gira o boneco. Não use máscara nem desfoque por cima dele: o celular refaz esses efeitos a cada quadro.
 
 **Descanso** (`Descanso` e `Ondas`, em `js/treino.js`): sem boneco. Ondas de luz verde passam devagar atrás do anel e sobem e descem numa respiração de 10 s, com "Inspire" e "Expire" no mesmo compasso (CSS). Cada onda é uma imagem pequena, calculada uma vez. No play ou no fim do tempo, volta para a tela do exercício da vez, sem começar a série; no fim o alarme toca até o próximo toque na tela.
 
@@ -112,11 +116,27 @@ intensidade sobe pelas repetições e pelo PSE, não por mais séries. Um teste 
 ([Buonsenso](https://www.mdpi.com/2411-5142/10/3/345)). Não há estudo de crescimento que mostre a
 puxada unilateral como superior: ela entrou por variar o estímulo e trabalhar um lado por vez.
 
+## Onboarding e ficha própria
+
+- Quem já tinha treinos, ou já estava na conta antes da v156, recebe `perfil = {original:true}` e continua
+  com as fichas de `data.js`. Quem chega novo responde às perguntas e ganha um `plano` só seu.
+- O plano é guardado pronto (ids por lugar e por treino). Mudar o gerador não muda a ficha de ninguém:
+  só refazer as perguntas, no Perfil.
+- `aplicaPerfil` troca o conteúdo de `PROGRAMS`, `SESSIONS` e `FICHAS`. Cada lugar é um programa, e
+  `iguais` liga o mesmo treino entre lugares para o ciclo andar junto.
+- Exercício novo entra em três listas de `perfil.js`: `PRECISA` (equipamento), `PADROES` (movimento, do
+  melhor ao mais simples) e `EVITA` (região que ele força).
+- O perfil fica no aparelho e em `user_metadata.perfil` do login. A conversa do Coach não aparece para
+  quem tem ficha própria: a função só atende a conta do dono da chave.
+
 ## Boneco 3D
 
-Todo exercício é demonstrado por um boneco 3D desenhado na hora (WebGL, sem biblioteca, sem arquivo de modelo, funciona offline). Na tela do exercício ele se move e gira com o dedo; nas listas é uma imagem parada. O corpo é branco, a bermuda é grafite e o verde-limão marca o músculo principal. As fotos antigas (`EX_IMGS`) só aparecem se o aparelho não conseguir desenhar em 3D.
+Todo exercício é demonstrado por um boneco 3D desenhado na hora (WebGL, sem biblioteca, funciona offline). Na tela do exercício ele se move e gira com o dedo; nas listas é uma imagem parada. O corpo é branco, a bermuda é grafite e o verde-limão marca o músculo principal. As fotos antigas (`EX_IMGS`) só aparecem se o aparelho não conseguir desenhar em 3D.
 
-O corpo é o de um manequim atlético de bermuda, esculpido músculo a músculo no desenho (`ESCULTURA`, em `boneco.js`): cada parte tem as suas medidas e acompanha o osso, então exercício novo já sai com ele. Peito, dorsal, ombro e trapézio são calculados em `monta` porque esticam com o braço. Cada ponto da tela só calcula as partes por onde passa (`marca`): ao aumentar um músculo, confira se ele ainda cabe no raio da sua parte em `partes`, senão aparece um corte.
+- **Pose** (`js/boneco.js`): calcula as articulações e as mãos a partir de `movimentos.js`. A mão segue a linha do antebraço. Nos exercícios de empurrar (`empurra`, no fim de `movimentos.js`) o peso fica na base da palma, em cima do antebraço; nos de puxar, no gancho dos dedos. Alças e elásticos (`gira`) se ajeitam na mão. Um teste limita o ângulo do punho em todos os exercícios.
+- **Corpo** (`js/corpo.js`): uma malha com esqueleto, em `modelos/corpo-1.bin` (380 KB, baixada uma vez e guardada no aparelho). `ossos` transforma a pose na posição de cada osso, então exercício novo já sai com o corpo certo. Quanto mais o quadril dobra, mais a bacia fica para trás do tronco (`BACIA`): é o que mantém a lombar neutra nos exercícios inclinados.
+- **Músculos**: cada ponto do corpo tem um número de músculo no arquivo; `MUSCULOS` liga o nome ao número e a placa de vídeo acende só os que o exercício pede.
+- **Mudar o corpo**: os originais e o conversor estão em `ferramentas/corpo`. Rode `python3 ferramentas/corpo/converte.py modelos/corpo-2.bin` (precisa de numpy, scipy e Pillow) e troque o número em `js/corpo.js` e `sw.js`: o aparelho guarda o arquivo pelo nome.
 
 **Exercício novo só entra com boneco.** Os testes falham se faltar um em `js/movimentos.js`. Para criar:
 
@@ -159,6 +179,10 @@ A pergunta vai com as fichas, o catálogo e as últimas cargas, sem nome nem e-m
 o login, responde só aos e-mails autorizados e devolve texto e propostas de troca. Uma proposta só
 vira botão se o app consegue cumpri-la, e a ficha só muda quando a pessoa toca em Trocar. A conversa
 fica no aparelho.
+
+Na tela do exercício, "Trocar este exercício" abre uma folha ali mesmo (`TrocaAqui`, em `js/treino.js`), com o Coach e
+as opções para o mesmo músculo em casa ou em uma academia. Quem escolhe as opções são regras do app
+(`alternativas`, em `js/perfil.js`), não a IA: aparecem na hora, sem internet, conta nem custo.
 
 ### Ligar o Coach (uma vez)
 

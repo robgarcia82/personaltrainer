@@ -120,6 +120,7 @@ function sincroniza(){
     _gravaSyncedIds(r.synced);
     const ids=new Set(antes.map(e=>String(e.id)));
     const enviadas=await _enviaPendentes();
+    await enviaPerfil();
     return{recebidas:log.filter(e=>!ids.has(String(e.id))).length,enviadas,total:log.length};
   }).then(r=>{avisaLogMudou();return r;});
 }

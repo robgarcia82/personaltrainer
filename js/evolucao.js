@@ -5,6 +5,8 @@ const CORPO={musculos:[],pose:()=>({quadril:[0,.95,0],inclina:0,cabeca:.9,
   mao:s=>({cima:[s*.36,-1,-.05],ante:[s*.2,-1,.2],pol:[-s*.25,.1,1],raio:.034}),
   pe:s=>({p:[s*.15,.08,0],polo:[s*.25,0,1],dir:[s*.32,0,1]})})};
 const VISTAS={
+  TroncoFrente:[{giro:.42,y:1.2,D:2.4},{giro:2.78,y:1.2,D:2.4}],
+  TroncoCostas:[{giro:2.78,y:1.2,D:2.4},{giro:.42,y:1.2,D:2.4}],
   Todos:[{giro:.35,y:.9,D:3.42},{giro:2.8,y:.9,D:3.42}],
   Costas:[{giro:2.78,y:1.2,D:2.35}],
   Peito:[{giro:.42,y:1.23,D:2.3}],
@@ -16,25 +18,33 @@ const VISTAS={
 const LUZ_DO_GRUPO={Costas:["dorsal"],Peito:["peito","peitoSuperior"],Ombro:["ombroFrente","ombroLateral","ombroTras"],"Braços":["biceps","triceps"],Pernas:["quadriceps","posterior","gluteo","panturrilha"],Core:["abdomen"]};
 const _PASSOS=24;// quadros de uma virada: calculados na primeira vez, repetidos depois
 // Só calcula enquanto se mexe: parado, é uma imagem, e a tela rola leve.
-function Corpo({grupo,luz}){
-  const ref=useRef(null),est=useRef(null),refaz=useRef(null),mexeu=useRef(false),[semGl,setSemGl]=useState(false);
+// `toca` recebe o ponto tocado e `pintou` cada quadro novo; os dois ganham `proj`, que diz onde um ponto do corpo está na tela (0 a 1)
+function Corpo({grupo,luz,rotulo,toca,pintou}){
+  const ref=useRef(null),proj=useRef(null),avisa=useRef(null),est=useRef(null),refaz=useRef(null),mexeu=useRef(false),[semGl,setSemGl]=useState(false);
+  avisa.current=pintou;
   useEffect(()=>{
     const c=ref.current;if(!c||semGl)return;
     mexeu.current=false;
-    const vs=VISTAS[grupo]||VISTAS.Todos,calmo=_calmo(),suave=x=>x*x*(3-2*x),mix=(a,b,t)=>a+(b-a)*t;
+    const vs=VISTAS[grupo]||VISTAS.Todos,lado=vs[0].x==null?.6:vs[0].x,calmo=_calmo(),suave=x=>x*x*(3-2*x),mix=(a,b,t)=>a+(b-a)*t;
     const de=est.current||{giro:vs[0].giro-1.6,y:vs[0].y,D:vs[0].D,luz:{}},nomes=Array.from(new Set(Object.keys(de.luz).concat(Object.keys(luz))));
     const entre=(a,b,t,la)=>{const l={};nomes.forEach(m=>{const v=mix(la[m]||0,luz[m]||0,t);if(v>.01)l[m]=v;});return{giro:mix(a.giro,b.giro,t),y:mix(a.y,b.y,t),D:mix(a.D,b.D,t),luz:l};};
     let quadro=0,visivel=true,antes=0,etapa="chega",k=calmo?1:0,vez=0,filme=[],livre=0,escala=1;
     const mede=()=>{const L=c.clientWidth,A=c.clientHeight;escala=Math.min(2,window.devicePixelRatio||1,Math.sqrt(340000/Math.max(1,L*A)));livre=Math.min(.45,parseFloat(getComputedStyle(c.parentNode).paddingTop)/Math.max(1,A)||0);filme=[];};mede();
     const pinta=e=>{
       est.current=e;
-      const ok=_pinta(c,{pose:CORPO.pose,musculos:Object.keys(e.luz),luz:e.luz,foco:{x:.6,y:e.y,D:e.D},camera:[e.giro,.07]},0,e.giro,escala,1,true,livre);
+      const ok=_pinta(c,{pose:CORPO.pose,musculos:Object.keys(e.luz),luz:e.luz,foco:{x:lado,y:e.y,D:e.D},camera:[e.giro,.07]},0,e.giro,escala,1,true,livre);
+      proj.current=(p,n)=>{
+        const V=Motor3D.V,w=c.clientWidth/(c.clientHeight*(1-livre)),{alvo,olho}=Motor3D.camera({foco:{x:lado,y:e.y,D:e.D}},e.giro,.07,w),f=V.n(V.d(alvo,olho)),r=V.n(V.x(f,[0,1,0])),v=V.x(r,f),q=V.d(p,olho),z=V.p(q,f);
+        if(n&&V.p(n,f)>-.15)return null;// do outro lado do corpo
+        return[.5+V.p(q,r)*3.4/z/w/2,livre+(1-livre)*(.5-V.p(q,v)*3.4/z/2)];
+      };
+      if(avisa.current)avisa.current(proj.current);
       if(!ok)setSemGl(true);return ok;
     };
     const parado=()=>entre(vs[vez],vs[vez],1,luz);
     const vira=n=>{// n: 0 é a primeira vista e _PASSOS a segunda
       const e=entre(vs[0],vs[1],suave(n/_PASSOS),luz);
-      if(filme[n]){est.current=e;c.getContext("2d").drawImage(filme[n],0,0);return;}
+      if(filme[n]&&!avisa.current){est.current=e;c.getContext("2d").drawImage(filme[n],0,0);return;}
       if(!pinta(e))return;
       const q=document.createElement("canvas");q.width=c.width;q.height=c.height;q.getContext("2d",{alpha:false}).drawImage(c,0,0);filme[n]=q;
     };
@@ -63,18 +73,18 @@ function Corpo({grupo,luz}){
   },[grupo,luz,semGl]);
   if(semGl)return null;
   const arrasta=e=>{
-    const c=e.currentTarget;let x=e.clientX;
-    const move=v=>{if(Math.abs(v.clientX-x)<1)return;refaz.current((x-v.clientX)*.011);x=v.clientX;},solta=()=>{c.removeEventListener("pointermove",move);["pointerup","pointercancel"].forEach(n=>c.removeEventListener(n,solta));};
+    const c=e.currentTarget,x0=e.clientX,y0=e.clientY;let x=x0;
+    const move=v=>{if(Math.abs(v.clientX-x)<1||x===x0&&Math.abs(v.clientX-x)<6)return;refaz.current((x-v.clientX)*.011);x=v.clientX;},solta=s=>{if(toca&&proj.current&&s.type==="pointerup"&&x===x0&&Math.abs(s.clientY-y0)<8){const q=c.getBoundingClientRect();toca((s.clientX-q.left)/q.width,(s.clientY-q.top)/q.height,proj.current);}c.removeEventListener("pointermove",move);["pointerup","pointercancel"].forEach(n=>c.removeEventListener(n,solta));};
     try{c.setPointerCapture(e.pointerId);}catch(_){}
     c.addEventListener("pointermove",move);["pointerup","pointercancel"].forEach(n=>c.addEventListener(n,solta));
   };
   return h("canvas",{ref,className:"boneco boneco--gira",role:"img",tabIndex:0,onPointerDown:arrasta,
-    "aria-label":"Corpo em 3D com "+(grupo==="Todos"?"os músculos treinados":grupo.toLowerCase())+" em verde. Use as setas para girar.",
+    "aria-label":"Corpo em 3D com "+(rotulo||(grupo==="Todos"?"os músculos treinados":grupo.toLowerCase()))+" em verde. Use as setas para girar.",
     onKeyDown:e=>{const d=({ArrowLeft:-.25,ArrowRight:.25})[e.key];if(d){e.preventDefault();refaz.current(d);}}});
 }
-// De borda a borda. Tocar ou arrastar escolhe o dia, e o número lá em cima acompanha.
-function Curva({pontos,i,mudar,rotulo}){
-  const L=Math.min(960,window.innerWidth||393),A=L>700?210:150,topo=16,base=26,vs=pontos.map(p=>p.valor),hi=Math.max(1,...vs),lo=Math.min(0,...vs),t0=pontos[0].ts,t1=pontos[pontos.length-1].ts;
+// De borda a borda. Tocar ou arrastar escolhe o dia, e o número lá em cima acompanha. `piso`: valor da linha de baixo.
+function Curva({pontos,i,mudar,rotulo,piso}){
+  const L=Math.min(960,window.innerWidth||393),A=L>700?210:150,topo=16,base=26,vs=pontos.map(p=>p.valor),hi=Math.max(1,...vs),lo=piso==null?Math.min(0,...vs):piso,t0=pontos[0].ts,t1=pontos[pontos.length-1].ts;
   const X=p=>20+(t1===t0?1:(p.ts-t0)/(t1-t0))*(L-40),Y=v=>topo+(hi-v)/(hi-lo)*(A-topo-base),p=pontos[i];
   const acha=e=>{const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*L;let m=0;pontos.forEach((q,j)=>{if(Math.abs(X(q)-x)<Math.abs(X(pontos[m])-x))m=j;});mudar(m);};
   const linha=pontos.map(q=>X(q).toFixed(1)+" "+Y(q.valor).toFixed(1)).join("L"),meses=[];
@@ -98,14 +108,14 @@ function Podio({movs,porGrupo}){
   return h("section",{className:"bloco"},h("h2",null,porGrupo?"Campeões de cada grupo":"Quem mais subiu"),
     h("div",{className:"podio"},ordem.map(k=>{const m=t[k],ex=EX.find(x=>x.id===m.id),g=ganhoDo(m);
       return h("button",{key:m.id,onClick:()=>ir(["coach","movimento",String(m.id)]),"aria-label":(k+1)+"º, "+m.nome+", "+fmtGanho(g,m.h.comCarga)+". Ver evolução"},
-        h("div",{className:"podio__foto"},ex&&h(Boneco,{ex})),
+        h("div",{className:"podio__foto"},ex&&h(Cena,{ex})),
         h("div",{className:"podio__col"+(g<mx?"":" podio__col--1"),style:{height:Math.max(44,g/mx*132)}},h("strong",null,"+"+fmtNum(g),h("small",null,m.h.comCarga?" kg":" reps"))),
         h("p",{className:"peq"},porGrupo&&h("span",{className:"ter"},m.grupo),nomeCurto(m.nome)));})));
 }
 function LinhaMovimento({m}){
   const ex=EX.find(x=>x.id===m.id),p=m.h.pontos,u=p[p.length-1],l=amostra(p,BARRAS),mx=Math.max(1,...l.map(q=>q.valor)),g=ganhoDo(m);
   return h("button",{className:"peca subida",onClick:()=>ir(["coach","movimento",String(m.id)])},
-    h("div",{className:"peca__foto"},ex&&h(Boneco,{ex})),
+    h("div",{className:"peca__foto"},ex&&h(Cena,{ex})),
     h("div",{className:"cresce"},h("h3",null,nomeCurto(m.nome)),
       h("div",{className:"subida__pe"},
         h("div",{className:"barrinhas","aria-hidden":true},l.map((q,i)=>h("i",{key:i,className:i===l.length-1?"atual":"",style:{height:Math.max(12,q.valor/mx*100)+"%"}}))),

@@ -1,8 +1,8 @@
 // Casca do app: rota → tela, preferências e abertura.
-const ABAS=[["treino","Treino"],["coach","Coach"],["ajustes","Perfil","pessoa"]];
+const ABAS=[["treino","Treino"],["coach","Coach"],["medalhas","Medalhas"],["ajustes","Perfil","pessoa"]];
 function App(){
   const rota=useRota(),log=useLog(),agora=useAgora();
-  const[programa,setPrograma]=useTexto("activeProgram","split",Object.keys(PROGRAMS));
+  const[programa,setPrograma]=useTexto("activeProgram",programaInicial(),Object.keys(PROGRAMS));
   const[bloco,setBloco]=useTexto("currentBlock","b1",BLOCOS);
   const[desc,setDesc]=useTexto("restSeconds","90",DESCANSOS.map(String));
   const[encerrados,setEncerrados]=useState(()=>leJSON("workout_finished",{}));
@@ -20,6 +20,8 @@ function App(){
     vista.current=nova;
   },[chave]);
   const comum={log,agora,bloco,setBloco,programa,setPrograma,descanso:Number(desc),setDescanso:s=>setDesc(String(s)),encerrados,encerrar};
+  const correndo=treinoAtivo(log,bloco,encerrados,agora),emCurso=correndo?diaKey(agora)+"|"+correndo.sessao:"",hoje=diaKey(agora);
+  const medalhas=useMemo(()=>medalhasDe(log,_musculosDe,emCurso,agora),[log,emCurso,hoje]);
   let tela,nav=true;
   if(ex){tela=h(Exercicio,Object.assign({key:ex.id,sessao,ex},comum));nav=false;}
   else if(sessao&&c==="resumo"){tela=h(Resumo,Object.assign({sessao},comum));nav=false;}
@@ -27,32 +29,42 @@ function App(){
   else if(aba==="coach"&&b==="movimento"&&c)tela=h(Movimento,Object.assign({key:c,id:isNaN(Number(c))?c:Number(c)},comum));
   else if(aba==="coach")tela=h(Coach,Object.assign({key:c||"coach",aba:b,sobre:c},comum));
   else if(aba==="dia"&&/^\d{4}-\d\d-\d\d$/.test(b))tela=h(Dia,Object.assign({chave:b},comum));
+  else if(aba==="medalhas")tela=h(Medalhas,{medalhas,agora});
   else if(aba==="dieta")tela=h(Dieta,comum);
   else if(aba==="ajustes")tela=h(Ajustes,Object.assign({volta:!!b},comum));
   else tela=h(Home,comum);
-  const ativa=aba==="coach"||aba==="ajustes"?aba:"treino";
+  const ativa=ABAS.some(a=>a[0]===aba)?aba:"treino";
   const conta=getConta(),venceu=!!conta&&!!conta.expirada;
   return h(Fragment,null,tela,
     nav&&h("nav",{className:"nav","aria-label":"Principal"},ABAS.map(([id,l,icone])=>
       h("button",{key:id,className:id==="ajustes"&&venceu?"alerta":"","aria-label":id==="ajustes"&&venceu?l+", entre de novo na conta":undefined,"aria-current":ativa===id?"page":undefined,onClick:()=>{if(chave!==id)ir([id]);}},h(Icone,{nome:icone||id,t:24}),l))),
-    h(Anfitriao,null));
+    h(Anfitriao,null),h(Festeiro,{medalhas}));
 }
 // Decide entre a entrada e o app. Voltando do Google, conclui o login antes.
 function Raiz(){
-  const[fase,setFase]=useState(()=>voltandoDoLogin()?"entrando":"pronto"),[erro,setErro]=useState(""),[,muda]=useState(0);
+  // Aparelho vazio e sem respostas: antes de perguntar, confere se a conta já tem treinos
+  const[fase,setFase]=useState(()=>voltandoDoLogin()?"entrando":!reconheceQuemJaUsa()&&!mostraEntrada()?"buscando":"pronto"),[erro,setErro]=useState(""),[,muda]=useState(0);
   useEffect(()=>onLogChange(()=>muda(x=>x+1)),[]);
   useEffect(()=>{
     if(fase==="entrando")concluiLogin()
       .then(async c=>{
         const r=await sincroniza();// já abre com o histórico da conta na tela
-        setFase("pronto");
+        if(!r.ok&&!reconheceQuemJaUsa()){setFase("semRede");return;}
+        reconheceQuemJaUsa();setFase("pronto");
+        if(!lePerfil())return;
         setTimeout(()=>toast(r.ok?"Olá, "+(c.nome.split(" ")[0]||c.email)+". "+(r.total?plural(r.total,"série","séries")+" na sua conta.":"Sua conta está pronta."):"Você entrou. Os treinos sobem quando a nuvem responder."),50);
       },e=>{setErro(e.message);if(usaSemConta()||getConta())setTimeout(()=>toast(e.message,"erro"),50);setFase("pronto");});
-    else autoRestoreAndSync();
+    else Promise.resolve(autoRestoreAndSync()).catch(()=>{}).then(()=>{reconheceQuemJaUsa();setFase(f=>f==="buscando"?"pronto":f);});
     sincronizaAoVoltar();
   },[]);
   if(fase==="entrando"||mostraEntrada())return h(Fragment,null,h(Entrada,{entrando:fase==="entrando",erro}),h(Anfitriao,null));
-  return h(App);
+  if(fase==="buscando")return h("main",{className:"entrada"});
+  if(fase==="semRede")return h(Fragment,null,h("main",{className:"entrada"},h("div",{className:"entrada__painel",style:{marginTop:"auto"}},h("h1",null,"Sem resposta da nuvem"),
+    h("p",{className:"sec",style:{marginBottom:20}},"Você entrou, mas não deu para buscar os treinos da sua conta. Confira a internet."),
+    h("button",{className:"btn btn--acao",onClick:async()=>{setFase("buscando");const r=await sincroniza();setFase(!r.ok&&!reconheceQuemJaUsa()?"semRede":"pronto");}},"Tentar de novo"))),h(Anfitriao,null));
+  const p=lePerfil();
+  if(!p||querRefazer())return h(Fragment,null,h(Onboarding,{refaz:!!p,pronto:()=>{location.hash="";muda(x=>x+1);},fechar:()=>{_refazendo=false;_guarda.tira(RASCUNHO_KEY);muda(x=>x+1);}}),h(Anfitriao,null));
+  return h(App,{key:p.original?"original":"p"+p.ts});
 }
 // Um erro de tela não pode parecer perda de treino: diz que está salvo e dá saída.
 class Protecao extends React.Component{

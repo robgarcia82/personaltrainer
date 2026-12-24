@@ -18,6 +18,14 @@ function CabecaPerfil({conta,podeEntrar}){
       ?h("button",{className:"btn perfil__sair",disabled:ocupado,onClick:sai},h(Icone,{nome:"sair",t:20}),ocupado?"Saindo…":"Sair da conta")
       :podeEntrar&&h("div",{style:{marginTop:18,width:"100%"}},h(BotaoGoogle,null)));
 }
+// As respostas do começo, para quem tem ficha montada pelo app
+function SuaFicha({p}){
+  const linha=(l,v)=>h("div",{className:"item entre"},h("span",null,l),h("span",{className:"sec",style:{textAlign:"right"}},v));
+  return h("section",{className:"bloco"},h("h2",null,"Sua ficha"),
+    h("div",{className:"lista"},linha("Objetivo",OBJETIVOS[p.objetivo].nome),linha("Prioridade",_junta(p.prioridade)||"Corpo todo"),linha("Onde treina",_junta(p.locais.map(l=>LOCAIS[l].curto))),
+      linha("Rotina",p.dias+" dias, "+p.minutos+" min"),(p.dores||[]).length>0&&linha("Evita forçar",_junta(p.dores.map(d=>DORES[d])))),
+    h("button",{className:"btn",style:{marginTop:12},onClick:async()=>{if(await confirmar({titulo:"Refazer as perguntas?",texto:"A ficha muda conforme as novas respostas. Seus treinos e recordes continuam.",acao:"Refazer"}))refazPerfil();}},"Refazer as perguntas"));
+}
 function Ajustes({log,agora,volta}){
   const s=situacaoNuvem(agora),[ocupado,setOcupado]=useState(false),[resultado,setResultado]=useState("");
   const sincronizaJa=async()=>{
@@ -45,6 +53,9 @@ function Ajustes({log,agora,volta}){
   return h("main",{className:"tela"},
     volta&&h(Topo,{pai:["treino"]}),
     h(CabecaPerfil,{conta:s.conta,podeEntrar:s.podeEntrar}),
+    perfilPessoal()&&h(SuaFicha,{p:perfilPessoal()}),
+    escolhePessoa()&&h("section",{className:"bloco"},h("h2",null,"Quem mostra os exercícios"),
+      h(Segmentado,{rotulo:"Quem mostra os exercícios",opcoes:[["homem","Homem"],["mulher","Mulher"]],valor:demonstrador(),mudar:s=>{vibra(10);if(!trocaDemonstrador(s))toast("O aparelho não deixou salvar. Libere espaço e tente de novo.","erro");}})),
     h("section",{className:"bloco"},h("h2",null,"Seus dados"),
       h("div",{className:"lista"},
         h("div",{className:"item entre"},h("span",null,"Neste aparelho"),h("span",{className:"sec"},plural(log.length,"série","séries"))),

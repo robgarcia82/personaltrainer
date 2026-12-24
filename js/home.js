@@ -57,7 +57,7 @@ function Home({log,agora,programa,setPrograma,bloco,setBloco,descanso,encerrados
     montaTela(tela.current,dir?"dir":"esq",true);
   },[programa]);
   return h("main",{className:"tela",ref:tela},
-    h(Palco,{ex:capaDa(s),classe:"palco--menu",barra:h(Segmentado,{rotulo:"Programa",opcoes:Object.keys(PROGRAMS).map(k=>[k,PROGRAMS[k].label]),valor:programa,mudar:setPrograma})}),
+    h(Palco,{ex:capaDa(s),classe:"palco--menu",barra:Object.keys(PROGRAMS).length>1&&h(Segmentado,{rotulo:perfilPessoal()?"Lugar":"Programa",opcoes:Object.keys(PROGRAMS).map(k=>[k,PROGRAMS[k].label]),valor:programa,mudar:setPrograma})}),
     h(Semana,{dias:m.semana,abre:k=>ir(["dia",k])}),
     h("div",{key:"titulo-"+programa,className:"chamada"},h("p",null,rotuloDoDia(rec,ativo,agora)),h("h1",null,nomeSessao(s).titulo)),
     h(CartaoHoje,{key:"hoje-"+programa,s,ativo,bloco,descanso}),
@@ -69,7 +69,7 @@ function Home({log,agora,programa,setPrograma,bloco,setBloco,descanso,encerrados
     h("section",{className:"bloco"},h("h2",null,"Outros treinos"),
       h("div",{key:programa,className:"pecas"},outros.map(x=>{const u=ultimaVez[x];
         return h("button",{key:x,className:"peca",onClick:()=>ir(["treino",x])},
-          h("div",{className:"peca__foto"},h(Boneco,{ex:capaDa(x)})),
+          h("div",{className:"peca__foto"},h(Cena,{ex:capaDa(x)})),
           h("div",{className:"cresce"},h("h3",null,nomeSessao(x).titulo),
             h("p",{className:"peq sec",style:{marginTop:4}},plural(exerciciosDa(x).length,"exercício","exercícios")+", "+duracaoEstimada(x,bloco,descanso)+" min"),
             h("p",{className:"peq ter",style:{marginTop:2}},u?"Último "+haQuanto(u,agora):"Ainda não feito")),

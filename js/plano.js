@@ -21,7 +21,7 @@ function SeuCiclo({programa,log,agora}){
       if(c.type!=="workout")return h("li",{key:i,className:"ciclo__pausa"},h("small",null,"Dia "+(i+1)),h(Icone,{nome:"lua",t:26}),h("span",null,"Descanso"));
       const n=nomeSessao(c.session),prox=c.session===rec.sessao;
       return h("li",{key:i,className:prox?"proximo":""},h("button",{onClick:()=>ir(["treino",c.session])},
-        h("div",{className:"ciclo__foto"},h(Boneco,{ex:capaDa(c.session)})),
+        h("div",{className:"ciclo__foto"},h(Cena,{ex:capaDa(c.session)})),
         h("div",{className:"ciclo__pe"},h("small",null,prox?"Próximo":"Dia "+(i+1)),h("h3",null,n.titulo))));})),
     h("p",{className:"peq ter",style:{marginTop:10}},"O ciclo anda conforme você treina, não pelo dia da semana."));
 }
@@ -39,7 +39,7 @@ function RumoABarra(){
   return h("section",{className:"bloco"},h("h2",null,"Rumo à barra fixa"),
     h(Segmentado,{rotulo:"Pegada",opcoes:COACH.bonus.map((x,k)=>[k,x.nome]),valor:i,mudar:setI}),
     h("button",{className:"card barra-fixa",onClick:()=>ir(["treino","Bônus"])},
-      h("div",{className:"barra-fixa__foto"},h(Boneco,{key:b.id,ex:EX.find(x=>x.id===b.id),vivo:true})),
+      h("div",{className:"barra-fixa__foto"},h(Cena,{key:b.id,ex:EX.find(x=>x.id===b.id),vivo:true})),
       h("ol",{className:"degraus"},b.passos.map((p,k)=>h("li",{key:p[0]},h("b",null,k+1),h("div",null,h("h3",null,p[0]),h("p",{className:"peq sec"},p[1]))))),
       h("p",{className:"peq sec"},b.obs)));
 }
@@ -62,5 +62,5 @@ function AbaPlano({programa,bloco,log,agora}){
         !i&&h("div",{className:"regra__vezes","aria-hidden":true},[1,2].map(x=>h("i",{key:x},h(Icone,{nome:"certo",t:20})))),
         h("div",{className:"num"},r.marca),h("p",{className:"peq"},r.texto))))),
     h(Descansos,{bloco:k}),
-    h(RumoABarra,null));
+    !perfilPessoal()&&h(RumoABarra,null));
 }
