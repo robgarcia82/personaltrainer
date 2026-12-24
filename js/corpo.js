@@ -56,22 +56,29 @@ function matriz(a,b,out,i){
 }
 
 
-const VERT=n=>`attribute vec4 p,n,j,w;attribute vec2 u;uniform vec4 O[${n*3}];uniform mat4 PV,LV;uniform float modo;uniform vec3 A,B,fx,fy,fz;uniform vec2 rr;
+const VERT=n=>`attribute vec4 p,n,j,w;attribute vec2 u;uniform vec4 O[${n*3}];uniform mat4 PV,LV;uniform float modo,gordo;uniform vec3 A,B,fx,fy,fz;uniform vec2 rr;
 varying vec3 vp,vn;varying vec2 vu;varying vec4 vl;varying float vz,vb;
+float monte(float y,float c,float l){y=(y-c)/l;return exp(-y*y);}
+// Percentual de gordura (gordo, 0 a 1): afasta a pele do corpo em repouso, mais na barriga e no quadril, e alisa o desenho dos músculos
+void engorda(inout vec3 p,inout vec3 n){vec3 m=p*2.;float a=abs(m.x),t=1.-smoothstep(.2,.29,a),g=max(gordo,0.),b=monte(m.y,1.1,.17)*t,q=monte(m.y,.92,.1)*t,s=monte(m.y,1.29,.075)*t;
+  vec3 d=normalize(vec3(m.x,0.,(m.z+.03)*1.35)+1e-4);float f=max(d.z,0.),l=1.-abs(d.z);
+  float k=b*(.034+.115*f*f+.036*l)+q*(.014+.004*l+.02*f*f+.026*max(-d.z,0.))+s*(.006+.022*f)+monte(m.y,.74,.15)*.022*(1.-smoothstep(.26,.32,a))*(1.-q);
+  k+=(1.-t)*smoothstep(1.1,1.24,m.y)*.018+monte(m.y,1.5,.06)*t*.016+monte(m.y,1.58,.05)*f*.012;
+  float liso=clamp(b*1.2+q+s*.75,0.,1.)*(1.-(1.-g)*(1.-g))*.94;float x=sign(m.x);vec3 e=normalize(vec3((a-.1)*x,0.,m.z+.02)+1e-4),o=mix(e,d,smoothstep(.8,.94,m.y));p+=mix(n,o,max(t,1.-smoothstep(.86,.95,m.y)))*k*g*.5;n=normalize(mix(n,normalize(d+vec3(0.,(m.y-1.05)*2.2*b,0.)),liso));}
 vec4 osso(float i,vec4 q){int k=int(i+.5)*3;return vec4(dot(O[k],q),dot(O[k+1],q),dot(O[k+2],q),1.);}
 void main(){vec3 P,N;
-  if(modo<.5){vec4 q=vec4(p.xyz,1.),m=vec4(n.xyz,0.);P=(osso(j.x,q)*w.x+osso(j.y,q)*w.y+osso(j.z,q)*w.z+osso(j.w,q)*w.w).xyz;N=(osso(j.x,m)*w.x+osso(j.y,m)*w.y+osso(j.z,m)*w.z+osso(j.w,m)*w.w).xyz;}
+  if(modo<.5){vec3 pp=p.xyz,nn=n.xyz;if(gordo>0.)engorda(pp,nn);vec4 q=vec4(pp,1.),m=vec4(nn,0.);P=(osso(j.x,q)*w.x+osso(j.y,q)*w.y+osso(j.z,q)*w.z+osso(j.w,q)*w.w).xyz;N=(osso(j.x,m)*w.x+osso(j.y,m)*w.y+osso(j.z,m)*w.z+osso(j.w,m)*w.w).xyz;}
   else if(modo<1.5){float e=p.z;N=fx*n.x+fy*n.z+fz*n.y;P=mix(A,B,e)+(fx*n.x+fz*n.y)*mix(rr.x,rr.y,e)+fy*n.z*mix(rr.x,rr.y,e)*j.x;}
   else{P=A+fx*p.x+fy*p.y+fz*p.z;N=normalize(fx)*n.x+normalize(fy)*n.y+normalize(fz)*n.z;}
   vz=p.w;vb=n.w;vp=P;vn=N;vu=u;vl=LV*vec4(P+normalize(N)*.014,1.);gl_Position=PV*vec4(P,1.);}`;
 const SOMBRA=`uniform sampler2D sombra;float fundura(vec2 u){return dot(texture2D(sombra,u),vec4(1.,1./255.,1./65025.,1./16581375.));}`;
 // A pele e os equipamentos. `mapa` traz o brilho do músculo (r) e o relevo (g): metade frente, metade costas
-const FRAG=`precision highp float;varying vec3 vp,vn;varying vec2 vu;varying vec4 vl;varying float vz,vb;uniform sampler2D mapa;uniform vec3 olho,w,r,v,cor;uniform float modo,clima,forca;${SOMBRA}
+const FRAG=`precision highp float;varying vec3 vp,vn;varying vec2 vu;varying vec4 vl;varying float vz,vb;uniform sampler2D mapa;uniform vec3 olho,w,r,v,cor;uniform float modo,clima,forca,gordo;${SOMBRA}
 float claro(){vec3 q=vl.xyz/vl.w*.5+.5;if(q.x<.01||q.x>.99||q.y<.01||q.y>.99)return 1.;float s=0.;for(int i=-1;i<=1;i++)for(int k=-1;k<=1;k++)s+=step(q.z-.0015,fundura(q.xy+vec2(float(i),float(k))*1.3/1024.));return s/9.;}
 void main(){vec3 n=normalize(vn),rd=normalize(vp-olho),L1=normalize(-w*.42+v*.95-r*.75),L2=normalize(w*.35+v*.25+r*.9);
   float dif=clamp((dot(n,L1)+.3)/1.3,0.,1.),con=max(dot(n,L2),0.),ceu=.5+.5*n.y,bor=pow(1.-max(dot(n,-rd),0.),3.5),ao=1.,aceso=0.,pele=modo<.5?1.:0.;vec3 base=cor;
   if(modo<.5){vec4 m=mix(texture2D(mapa,vec2(.5+vu.x*.5,vu.y)),texture2D(mapa,vec2(vu.x*.5,vu.y)),smoothstep(-.48,.48,vz));
-    aceso=m.r*(.85+.15*forca);base=mix(mix(vec3(.97,.97,.98),vec3(.17,.18,.17),smoothstep(-.02,.02,vb)),vec3(.68,1.05,0.),aceso);ao=mix(1.,clamp(m.g*2.,0.,1.15),.8);}
+    aceso=m.r*(.85+.15*forca);base=mix(mix(vec3(.97,.97,.98),vec3(.17,.18,.17),smoothstep(-.02,.02,vb)),vec3(.68,1.05,0.),aceso);ao=mix(1.,clamp(m.g*2.,0.,1.15),.8-.7*(1.-(1.-max(gordo,0.))*(1.-max(gordo,0.)))-.5*min(gordo,0.));}
   dif*=mix(.45,1.,claro());
   vec3 k=base*((mix(.15,.2,pele)+mix(.24,.26,pele)*ceu)*ao+.74*dif*(.55+.45*ao)+.2*con*ao)+vec3(1.)*bor*mix(.12,.16,pele)*ao+vec3(.7,.72,.66)*clima*(bor*.4+con*.06)*ao;
   k=mix(k,vec3(.72,1.05,.02)*mix(1.,ao,.55),aceso*.42);k=k*1.12/(1.+k*.2);gl_FragColor=vec4(pow(k,vec3(.92)),1.);}`;
@@ -150,7 +157,7 @@ function desenha(mov,k,giro,alto,w,h,forca,clima,livre){
   }
   const tudo=(P,sombra)=>{
     const v3=(n,a)=>gl.uniform3f(P.u(n),a[0],a[1],a[2]),byte=gl.UNSIGNED_BYTE;
-    if(!mov.peca){gl.uniform1f(P.u("modo"),0);gl.uniform4fv(P.u("O"),O);at(0,G.corpo.p,4,gl.SHORT,true);at(1,G.corpo.n,4,gl.BYTE,true);at(2,G.corpo.j,4,byte);at(3,G.corpo.w,4,byte,true);at(4,G.corpo.u,2,gl.UNSIGNED_SHORT,true);
+    if(!mov.peca){gl.uniform1f(P.u("modo"),0);gl.uniform1f(P.u("gordo"),mov.gordo||0);gl.uniform4fv(P.u("O"),O);at(0,G.corpo.p,4,gl.SHORT,true);at(1,G.corpo.n,4,gl.BYTE,true);at(2,G.corpo.j,4,byte);at(3,G.corpo.w,4,byte,true);at(4,G.corpo.u,2,gl.UNSIGNED_SHORT,true);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,G.corpo.i);gl.drawElements(gl.TRIANGLES,G.corpo.t,gl.UNSIGNED_SHORT,0);}
     const metal=mov.peca?[.4,.4,.42]:METAL;
     solta(2,3,4);gl.uniform1f(P.u("modo"),1);at(0,G.capsula.p,3,gl.FLOAT);at(1,G.capsula.n,3,gl.FLOAT);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,G.capsula.i);

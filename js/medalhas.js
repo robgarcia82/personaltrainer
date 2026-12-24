@@ -120,6 +120,7 @@ function CenaDaMedalha({item,posicao,acao,segue,fechar}){
     return()=>{document.removeEventListener("keydown",tecla,true);document.body.style.overflow=rolagem;if(antes&&antes.focus)antes.focus();};
   },[]);
   // O app de baixo para e some: sobra o aparelho inteiro para a festa
+  useLayoutEffect(()=>{const e=raiz.current;return()=>saiDeCena(e,"sai--some",240);},[]);
   useEffect(()=>{_emFesta=true;document.body.classList.add("em-festa");return()=>{_emFesta=false;document.body.classList.remove("em-festa");};},[]);
   useEffect(()=>{
     if(calmo)return;

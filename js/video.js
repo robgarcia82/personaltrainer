@@ -1,7 +1,7 @@
 // Demonstração em vídeo, com uma pessoa. Quem aparece vem do perfil (homem ou mulher).
 // Aqui ficam os exercícios que já têm vídeo, com a versão do arquivo: videos/homem/9-1.mp4 e o
 // primeiro quadro em videos/homem/9-1.jpg. O que não está na lista continua com o boneco 3D.
-const VIDEOS={homem:{1:1,2:2,3:1,4:2,5:1,6:1,7:1,8:1,9:1,10:2,11:1,12:1,13:1,14:1,15:1,16:1,17:1,18:1,19:2,20:1,21:1,22:1,23:1,24:1,25:1,26:1,27:1,36:1,42:1,44:1,51:2,52:1,53:1,54:1,76:2,77:1,78:1,79:1,80:1,81:1,82:1,83:1,84:1,85:1,86:1,87:1,88:1,89:1,90:1,91:1,92:1,93:1,94:1,95:1,96:1,97:1,98:1,99:1,100:1,101:1,102:1,103:1,104:1,105:1,106:1,107:1,108:1,109:1,110:1,111:1,112:1,113:1,114:1,115:1,116:1,117:1,118:1,119:1,120:1},mulher:{}};
+const VIDEOS={homem:{1:1,2:2,3:1,4:2,5:1,6:1,7:1,8:1,9:1,10:2,11:1,12:1,13:1,14:1,15:1,16:1,17:1,18:1,19:2,20:1,21:1,22:1,23:1,24:1,25:1,26:1,27:1,36:1,42:1,44:1,51:2,52:1,53:1,54:1,76:2,77:1,78:1,79:2,80:1,81:1,82:1,83:1,84:1,85:1,86:1,87:1,88:1,89:1,90:1,91:1,92:1,93:1,94:1,95:1,96:1,97:1,98:1,99:1,100:1,101:1,102:1,103:1,104:1,105:1,106:1,107:1,108:1,109:1,110:1,111:1,112:1,113:1,114:1,115:1,116:1,117:1,118:1,119:1,120:1},mulher:{}};
 // Enquanto não há vídeo com a mulher, o homem mostra para todos e o app nem pergunta. O primeiro vídeo dela
 // na lista traz de volta a pergunta do começo e a troca no Perfil; o que faltar para ela continua com ele.
 const escolhePessoa=()=>Object.keys(VIDEOS.mulher).length>0;
@@ -18,26 +18,40 @@ async function adiantaVideos(exs){
   if(navigator.connection&&navigator.connection.saveData)return;
   for(const x of exs){const u=videoDe(x);if(u)try{await abreVideo(u);}catch(e){return;}}
 }
-function VideoEx({ex,url,controles,parado,falhou}){
-  const ref=useRef(null),[src,setSrc]=useState(null),[pausa,setPausa]=useState(_calmo);
-  useEffect(()=>{let vivo=true;setSrc(null);abreVideo(url).then(s=>{if(vivo)setSrc(s);},()=>{if(vivo)falhou();});return()=>{vivo=false;};},[url]);
+// A foto do primeiro quadro, com um esqueleto enquanto não chega. Ela fica sempre embaixo do vídeo:
+// o vídeo só aparece quando já está tocando, e a troca não pisca
+const _capas=new Set();
+function Capa({url,falhou}){
+  const[ok,setOk]=useState(()=>_capas.has(url));
+  return h(Fragment,null,!ok&&h("i",{className:"esqueleto","aria-hidden":true}),
+    h("img",{src:url+".jpg",alt:"",className:"capa"+(ok?" on":""),onLoad:()=>{_capas.add(url);setOk(true);},onError:falhou}));
+}
+const adiantaCapas=exs=>exs.forEach(x=>{const u=videoDe(x);if(u&&!_capas.has(u)){const i=new Image();i.onload=()=>_capas.add(u);i.src=u+".jpg";}});
+// `some` apaga o vídeo aos poucos e deixa a foto; ele fica pronto para voltar do começo
+function VideoEx({ex,url,controles,parado,some,falhou}){
+  const ref=useRef(null),[src,setSrc]=useState(null),[pausa,setPausa]=useState(_calmo),[tocou,setTocou]=useState(false);
+  useEffect(()=>{let vivo=true;abreVideo(url).then(s=>{if(vivo)setSrc(s);},()=>{if(vivo)falhou();});return()=>{vivo=false;};},[url]);
   useEffect(()=>{
     const v=ref.current;if(!v||!src)return;
     v.muted=true;// o React não escreve este atributo, e sem ele o iPhone não toca sozinho
+    if(some){v.pause();const t=setTimeout(()=>{setTocou(false);v.currentTime=0;},260);return()=>clearTimeout(t);}
     if(pausa||parado){v.pause();return;}
     const toca=()=>{if(!document.hidden){const p=v.play();if(p)p.catch(e=>{if(e.name==="NotAllowedError")setPausa(true);});}};// economia de bateria: espera o toque
     toca();document.addEventListener("visibilitychange",toca);return()=>document.removeEventListener("visibilitychange",toca);
-  },[src,pausa,parado]);
+  },[src,pausa,parado,some]);
+  // `timeupdate` com o tempo andando: já há um quadro na tela
+  const andou=e=>{if(!tocou&&!some&&e.currentTarget.currentTime>0)setTocou(true);};
   return h(Fragment,null,
-    h("video",{ref,src:src||undefined,poster:url+".jpg",loop:true,muted:true,playsInline:true,preload:"auto",disablePictureInPicture:true,onError:()=>{if(src)falhou();},
+    h("video",{ref,src:src||undefined,className:tocou&&!some?"on":"",loop:true,muted:true,playsInline:true,preload:"auto",disablePictureInPicture:true,onTimeUpdate:andou,onError:()=>{if(src)falhou();},
       role:controles?"img":null,"aria-label":controles?"Demonstração em vídeo de "+ex.n:null,"aria-hidden":controles?null:true}),
     controles&&h("button",{className:"btn-ic boneco__pausa","aria-label":pausa?"Tocar a demonstração":"Pausar a demonstração",onClick:()=>setPausa(!pausa)},h(Icone,{nome:pausa?"tocar":"pausa",t:20})));
 }
 // O exercício em miniatura, nas listas e nos cartões: a foto da pessoa, que se mexe quando está em destaque
 function Cena({ex,vivo}){
-  const[erro,setErro]=useState(false),url=erro?null:videoDe(ex);
+  const[erro,setErro]=useState(false),[foi,setFoi]=useState(false),url=erro?null:videoDe(ex),falhou=()=>setErro(true);
+  useEffect(()=>{if(vivo)setFoi(true);},[vivo]);
   if(!url)return h(Boneco,{ex,vivo});
-  return vivo?h(VideoEx,{ex,url,falhou:()=>setErro(true)}):h("img",{src:url+".jpg",alt:"",decoding:"async",onError:()=>setErro(true)});
+  return h(Fragment,null,h(Capa,{key:url,url,falhou}),(vivo||foi)&&h(VideoEx,{key:"v"+url,ex,url,some:!vivo,falhou}));
 }
 // O vídeo, quando existe, ou o boneco. Na tela do exercício dá para trocar de um para o outro:
 // o 3D gira e acende o músculo, e a escolha vale para os próximos
@@ -46,5 +60,5 @@ function Demonstracao({ex,controles,parado}){
   const url=erro?null:videoDe(ex),video=url&&!(controles&&modo==="3d");
   return h(Fragment,null,
     url&&controles&&h("button",{className:"demo-troca peq",onClick:()=>{vibra(10);setModo(video?"3d":"video");}},video?"Ver em 3D":"Ver vídeo"),
-    video?h(VideoEx,{ex,url,controles,parado,falhou:()=>setErro(true)}):h(Boneco,{ex,vivo:true,clima:true,controles,parado}));
+    video?h(Fragment,{key:url},h(Capa,{url,falhou:()=>setErro(true)}),h(VideoEx,{ex,url,controles,parado,falhou:()=>setErro(true)})):h(Boneco,{ex,vivo:true,clima:true,controles,parado}));
 }
