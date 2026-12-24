@@ -204,8 +204,10 @@ function valeComprar(p){
 // Primeira carga, pelo peso da pessoa. É baixa de propósito: o app sobe a partir do esforço anotado.
 const PARTIDA={halter:{Peito:.1,Costas:.14,Ombro:.07,"Braços":.06,Pernas:.14},mc1000:{Peito:.08,Costas:.35,Ombro:.05,"Braços":.15,Core:.2},maquina:{Peito:.3,Costas:.35,Ombro:.2,Pernas:.5},kettlebell:{Costas:.14,Ombro:.09,Pernas:.16}};
 // Quem tem mais gordura não levanta mais por pesar mais: a conta usa o peso que a pessoa teria com a gordura média
-const GORDURA_MEDIA={homem:18,mulher:26};
-const pesoParaCarga=p=>p.gordura?p.peso*Math.max(.75,Math.min(1.12,(100-p.gordura)/(100-GORDURA_MEDIA[p.sexo==="mulher"?"mulher":"homem"]))):p.peso;
+const GORDURA_MEDIA={homem:18,mulher:26,neutro:22};
+// Números que mudam com o sexo. Quem prefere não dizer fica com o meio dos dois
+const porSexo=(s,homem,mulher)=>s==="mulher"?mulher:s==="neutro"?(homem+mulher)/2:homem;
+const pesoParaCarga=p=>p.gordura?p.peso*Math.max(.75,Math.min(1.12,(100-p.gordura)/(100-(GORDURA_MEDIA[p.sexo]||GORDURA_MEDIA.homem)))):p.peso;
 // A meta de peso: quanto falta, em quanto tempo e, para quem perde só gordura, o percentual de chegada
 function metaDePeso(p){
   if(!p||!p.peso||!p.meta||p.meta===p.peso)return null;
@@ -213,10 +215,21 @@ function metaDePeso(p){
   const faixa=(x,y,um,varios)=>{x=Math.max(1,Math.round(x));y=Math.max(x,Math.round(y));return x===y?x+" "+(x===1?um:varios):x+" a "+y+" "+varios;};
   return{falta,perde,tempo:b<=8?faixa(a,b,"semana","semanas"):faixa(a/4.35,b/4.35,"mês","meses"),gordura:perde&&p.gordura?Math.round(100-p.peso*(100-p.gordura)/p.meta):null};
 }
+// IMC pelas faixas da OMS para adultos. Ele não separa músculo de gordura: sabendo o percentual, é ele quem decide.
+const IMC_FAIXAS=[[18.5,"baixo"],[25,"bom"],[30,"alto"],[99,"muitoAlto"]];
+function imcDe(p){
+  if(!p||!p.peso||!p.altura)return null;
+  const m2=(p.altura/100)**2,de=kg=>Math.round(kg/m2*10)/10,valor=de(p.peso),min=Math.ceil(18.5*m2),max=Math.floor(24.9*m2),g=p.gordura;
+  const faixa=IMC_FAIXAS.find(([ate])=>valor<ate)[1],ideal="Para a sua altura, o ideal fica entre "+min+" e "+max+" kg.";
+  let nivel=faixa,[titulo,texto]={baixo:["Abaixo do ideal",ideal+" Se perdeu peso sem querer, fale com um médico."],bom:["Está bom",ideal],alto:["Um pouco alto",ideal],muitoAlto:["Alto",ideal+" Vale treinar com acompanhamento médico."]}[faixa];
+  if(faixa==="alto"&&g&&g<=porSexo(p.sexo,18,26)){nivel="bom";titulo="Está bom";texto="O IMC conta músculo como peso a mais. Com "+g+"% de gordura, o seu é músculo.";}
+  if(faixa==="bom"&&g&&g>porSexo(p.sexo,27,35)){nivel="alto";titulo="Peso bom, gordura alta";texto="O IMC não vê isso. Ganhar músculo resolve mais que perder peso.";}
+  return{valor,faixa,nivel,titulo,texto,min,max,meta:p.meta&&p.meta!==p.peso?de(p.meta):null};
+}
 // Até onde a meta pode ir: abaixo disso o corpo perde mais que gordura
 function limitesDaMeta(p){
-  const chao=p.gordura?p.peso*(100-p.gordura)/(100-(p.sexo==="mulher"?18:10)):0;
-  return[Math.min(p.peso,Math.ceil(Math.max(p.peso*.7,chao))),Math.floor(p.peso*1.2)];
+  const chao=p.gordura?p.peso*(100-p.gordura)/(100-porSexo(p.sexo,10,18)):0,imc=p.altura?18.5*(p.altura/100)**2:0;
+  return[Math.min(p.peso,Math.ceil(Math.max(p.peso*.7,chao,imc))),Math.floor(p.peso*1.2)];
 }
 function cargaDePartida(ex){
   const p=lePerfil();if(!p||p.original||!p.peso||!PARTIDA[ex.eq])return 0;
