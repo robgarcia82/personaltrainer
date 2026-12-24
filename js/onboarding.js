@@ -1,38 +1,27 @@
 // Primeiros passos: uma pergunta por tela, quase tudo no toque. No fim sai a ficha de perfil.js.
 // As respostas ficam em `r` e num rascunho no aparelho: fechar o app no meio não perde nada.
 const RASCUNHO_KEY="onboarding";
-const _R0={sexo:null,objetivo:null,prioridade:[],locais:[],itens:{},halterMax:{},dias:3,minutos:45,nivel:null,dores:[],peso:70,flexoes:8,barras:0,naoSei:{peso:true,flexoes:true,barras:true}};
+const _R0={sexo:null,objetivo:null,prioridade:[],locais:[],itens:{},halterMax:{},dias:3,minutos:45,nivel:null,dores:[],peso:70,gordura:18,meta:70,naoSei:{peso:true,gordura:true,meta:true}};
 let _refazendo=false;
 function refazPerfil(){_refazendo=true;_guarda.tira(RASCUNHO_KEY);avisaLogMudou();}
 const querRefazer=()=>_refazendo;
 // O perfil salvo de volta em respostas, para refazer sem começar do zero
-const _respostas=p=>p&&p.plano?Object.assign({},_R0,p,{plano:undefined,pendente:undefined,peso:p.peso||70,flexoes:p.flexoes==null?8:p.flexoes,barras:p.barras||0,naoSei:{peso:!p.peso,flexoes:p.flexoes==null,barras:p.barras==null}}):Object.assign({},_R0);
+const _respostas=p=>p&&p.plano?Object.assign({},_R0,p,{plano:undefined,pendente:undefined,peso:p.peso||70,gordura:p.gordura||18,meta:p.meta||p.peso||70,naoSei:{peso:!p.peso,gordura:!p.gordura,meta:!p.meta}}):Object.assign({},_R0);
 const _perfilDe=r=>{
   const p={sexo:r.sexo,objetivo:r.objetivo,prioridade:r.prioridade,locais:Object.keys(LOCAIS).filter(l=>r.locais.includes(l)),itens:{},halterMax:{},dias:r.dias,minutos:r.minutos,nivel:r.nivel,dores:r.dores,
-    peso:r.naoSei.peso?null:r.peso,flexoes:r.naoSei.flexoes?null:r.flexoes,barras:r.naoSei.barras?null:r.barras};
+    peso:r.naoSei.peso?null:r.peso,gordura:r.naoSei.gordura?null:r.gordura,meta:r.naoSei.peso||r.naoSei.meta?null:r.meta};
   p.locais.forEach(l=>{if(l==="academia")return;p.itens[l]=r.itens[l]||[];if(p.itens[l].includes("halter"))p.halterMax[l]=r.halterMax[l]||10;});
   return p;
 };
 
 // ── Peças ─────────────────────────────────────────────────────────
-// Um equipamento em 3D. Parado é uma imagem; escolhido, dá uma volta e para
-function Peca3D({nome,on}){
-  const ref=useRef(null),antes=useRef(on);
-  useEffect(()=>{
-    const c=ref.current,m=Motor3D.PECAS[nome],escala=Math.min(2,window.devicePixelRatio||1);let q=0,t0=0;
-    const pinta=g=>_pinta(c,m,0,m.camera[0]+g,escala,1,false,0),volta=on&&!antes.current&&!_calmo();antes.current=on;
-    const passo=t=>{if(!t0)t0=t;const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);pinta(e*2*Math.PI);if(k<1)q=requestAnimationFrame(passo);};
-    const tira=volta?(q=requestAnimationFrame(passo),()=>{}):_naVez(()=>pinta(0));
-    return()=>{tira();cancelAnimationFrame(q);};
-  },[nome,on]);
+// Um equipamento em 3D, sempre parado: escolher só muda a cor do cartão e a marca
+function Peca3D({nome}){
+  const ref=useRef(null);
+  useEffect(()=>{const m=Motor3D.PECAS[nome];return _naVez(()=>_pinta(ref.current,m,0,m.camera[0],Math.min(2,window.devicePixelRatio||1),1,false,0));},[nome]);
   return h("canvas",{ref,className:"boneco","aria-hidden":true});
 }
 const Marca=({on})=>h("span",{className:"ob-marca"+(on?" on":""),"aria-hidden":true},h(Icone,{nome:"certo",t:16}));
-// Barra de arrastar com um número grande. É um campo de faixa comum: funciona com teclado e leitor de tela
-function Deslizador({rotulo,valor,min,max,passo,mudar,texto}){
-  return h("input",{type:"range",className:"ob-fio",min,max,step:passo||1,value:valor,"aria-label":rotulo,"aria-valuetext":texto,style:{"--p":(valor-min)/(max-min)},
-    onChange:e=>{const v=Number(e.target.value);if(v!==valor){vibra(8);mudar(v);}}});
-}
 // Mostrador redondo: arraste em volta para escolher os minutos
 function Mostrador({valor,min,max,passo,mudar}){
   const n=(max-min)/passo,arco=280,ini=-140,k=(valor-min)/(max-min),ponto=(a,r)=>[120+r*Math.sin(a*Math.PI/180),120-r*Math.cos(a*Math.PI/180)];
@@ -53,32 +42,34 @@ function Mostrador({valor,min,max,passo,mudar}){
     h("div",{className:"ob-relogio__n"},h("span",{className:"num"},valor),h("span",{className:"sec"},"minutos")));
 }
 // Uma medida da pessoa: número grande, régua e a saída "Não sei"
-function Medida({rotulo,ajuda,unidade,valor,sem,min,max,mudar,setSem}){
+function Medida({rotulo,ajuda,unidade,valor,sem,min,max,mudar,setSem,naoSei,children}){
   const pega=useRef(null);
   return h("div",{className:"card ob-medida"+(sem?" sem":"")},
     h("div",{className:"entre"},h("div",null,h("h3",null,rotulo),h("p",{className:"peq sec"},ajuda)),
       h("div",{className:"num"},sem?"?":valor,!sem&&h("small",null,unidade))),
     h(Regua,{pega,rotulo,unidade,valor,passo:1,min,max,mudar:v=>{mudar(v);}}),
-    h("button",{className:"ob-naosei","aria-pressed":sem,onClick:()=>setSem(!sem)},h(Marca,{on:sem}),"Não sei"));
+    h("button",{className:"ob-naosei","aria-pressed":sem,onClick:()=>setSem(!sem)},h(Marca,{on:sem}),naoSei||"Não sei"),children);
 }
 // Onde fica cada parte no personagem de pé: serve para o toque e para os pinos. [grupo, ponto, para onde a pele aponta]
 const _PARTES=[["Peito",[-.1,1.33,.1],[0,0,1]],["Peito",[.1,1.33,.1],[0,0,1]],["Abdômen",[0,1.13,.1],[0,0,1]],["Costas",[-.1,1.26,-.1],[0,0,-1]],["Costas",[.1,1.26,-.1],[0,0,-1]],["Glúteos",[-.09,.92,-.12],[0,0,-1]],["Glúteos",[.09,.92,-.12],[0,0,-1]],
   ["Ombro",[-.2,1.42,0]],["Ombro",[.2,1.42,0]],["Braços",[-.27,1.2,0]],["Braços",[.27,1.2,0]],["Braços",[-.32,1,.03]],["Braços",[.32,1,.03]],["Pernas",[-.12,.66,0]],["Pernas",[.12,.66,0]],["Pernas",[-.14,.3,0]],["Pernas",[.14,.3,0]]];
 const _LUZ_FOCO={Peito:["peito","peitoSuperior"],Costas:["dorsal"],Ombro:["ombroFrente","ombroLateral","ombroTras"],"Braços":["biceps","triceps"],"Abdômen":["abdomen"],"Glúteos":["gluteo"],Pernas:["quadriceps","posterior","panturrilha"]};
-Object.assign(VISTAS,{ObFrente:[{x:0,giro:.32,y:.9,D:3.5}],ObCostas:[{x:0,giro:2.85,y:.9,D:3.5}],ObAbre:[{x:.16,giro:.45,y:.98,D:3.1},{x:.16,giro:2.75,y:.98,D:3.1}],ObDor:[{x:.1,giro:2.7,y:.9,D:3.5}]});
+Object.assign(VISTAS,{ObFrente:[{x:0,giro:.32,y:.9,D:3.5}],ObCostas:[{x:0,giro:2.85,y:.9,D:3.5}],ObDor:[{x:.1,giro:2.7,y:.9,D:3.5}]});
 const _luzDe=l=>{const o={};l.forEach(g=>_LUZ_FOCO[g].forEach(m=>{o[m]=1;}));return o;};
 
 // Um jeito de espalhar os treinos em sete dias, só para mostrar
 const _SETE={2:[1,0,0,1,0,0,0],3:[1,0,1,0,1,0,0],4:[1,1,0,1,1,0,0],5:[1,1,0,1,1,1,0],6:[1,1,1,1,1,1,0]};
 
+// Uma semana de exemplo: treino em lima, descanso com a lua
+function SemanaTipo({dias,fim}){
+  return h("div",{className:"ob-semana"+(fim?" ob-semana--fim":""),"aria-hidden":true},_SETE[dias].map((m,i)=>h("div",{key:i},h("i",{className:m?"on":"",style:fim?{animationDelay:i*70+"ms"}:null},h(Icone,{nome:m?"treino":"lua",t:m?18:16})),h("span",null,["seg","ter","qua","qui","sex","sáb","dom"][i]))));
+}
 // ── As telas ──────────────────────────────────────────────────────
 function ObAbertura(){
-  const[i,setI]=useState(0),ordem=["Peito","Ombro","Costas","Braços","Abdômen","Pernas"];
-  useEffect(()=>{if(_calmo())return;const t=setInterval(()=>setI(x=>x+1),2300);return()=>clearInterval(t);},[]);
-  const g=ordem[i%ordem.length],luz=useMemo(()=>_luzDe([g]),[g]);
-  return h("div",{className:"ob-abre"},h(Corpo,{grupo:"ObAbre",luz,rotulo:"os músculos"}));
+  useEffect(()=>{adiantaCapas(Object.keys(_CENAS).map(_cena));},[]);
+  return h("div",{className:"ob-abre"},h(Cena,{ex:_cena("abertura"),vivo:true}));
 }
-const _CENAS={massa:116,forca:85,definir:112,voltar:93,casa:91,predio:1,academia:79,parque:25};
+const _CENAS={abertura:53,massa:116,forca:85,definir:112,voltar:93,casa:91,predio:1,academia:79,parque:25};
 const _cena=k=>EX.find(x=>x.id===_CENAS[k]);
 function ObPessoa({r,muda}){
   return h("div",{className:"ob-dupla",role:"radiogroup","aria-label":"Homem ou mulher"},[["homem","Homem"],["mulher","Mulher"]].map(([k,nome])=>{const on=r.sexo===k;
@@ -92,7 +83,7 @@ function ObObjetivo({r,muda}){
       h("div",{className:"ob-op__cena"},h(Cena,{ex:_cena(k),vivo:on})),h(Marca,{on}),
       h("div",{className:"ob-op__pe"},h("h3",null,OBJETIVOS[k].nome),h("p",{className:"peq sec"},OBJETIVOS[k].texto)));}));
 }
-function ObFoco({r,muda}){
+function ObFoco({r,muda,cabeca}){
   const[lado,setLado]=useState("ObFrente"),[cheio,setCheio]=useState(0),luz=useMemo(()=>_luzDe(r.prioridade),[r.prioridade.join()]);
   const toca=g=>{
     const tem=r.prioridade.includes(g);if(!tem&&r.prioridade.length>1){setCheio(x=>x+1);vibra([20,40,20]);return;}
@@ -100,7 +91,7 @@ function ObFoco({r,muda}){
     if(!tem){if(["Costas","Glúteos"].includes(g))setLado("ObCostas");if(["Peito","Abdômen"].includes(g))setLado("ObFrente");}
   };
   return h(Fragment,null,
-    h("div",{className:"ob-corpo"},h(Corpo,{grupo:lado,luz,rotulo:r.prioridade.join(" e ")||"nenhum músculo",toca:(px,py,proj)=>{
+    h("div",{className:"ob-corpo"},cabeca,h(Corpo,{grupo:lado,luz,rotulo:r.prioridade.join(" e ")||"nenhum músculo",toca:(px,py,proj)=>{
       let m=null,d0=.13;_PARTES.forEach(([g,p,n])=>{const q=proj(p,n);if(!q)return;const d=Math.hypot(q[0]-px,q[1]-py);if(d<d0){d0=d;m=g;}});if(m)toca(m);}}),
       h("button",{className:"vidro vidro--texto ob-vira",onClick:()=>setLado(lado==="ObFrente"?"ObCostas":"ObFrente")},lado==="ObFrente"?"Ver costas":"Ver frente")),
     h("div",{className:"ob-fichas",role:"group","aria-label":"Músculos"},GRUPOS_FOCO.map(g=>h("button",{key:g,"aria-pressed":r.prioridade.includes(g),onClick:()=>toca(g)},g))),
@@ -122,53 +113,87 @@ function ObItens({r,muda,local}){
   const toca=i=>{vibra(10);muda({itens:Object.assign({},r.itens,{[local]:l.includes(i)?l.filter(x=>x!==i):l.concat(i)})});};
   return h("div",{className:"ob-itens",role:"group","aria-label":"Equipamentos"},ITENS_DO_LUGAR[local].map(i=>{const on=l.includes(i);
       return h(Fragment,{key:i},h("button",{"aria-pressed":on,className:"ob-item"+(on?" on":""),onClick:()=>toca(i)},
-          h("div",{className:"ob-item__cena"},h(Peca3D,{nome:i,on})),h(Marca,{on}),h("h3",null,ITENS[i])),
+          h("div",{className:"ob-item__cena"},h(Peca3D,{nome:i})),h(Marca,{on}),h("h3",null,ITENS[i])),
         i==="halter"&&on&&h("div",{className:"card ob-medida ob-peso"},h("div",{className:"entre"},h("div",null,h("h3",null,"O halter mais pesado"),h("p",{className:"peq sec"},"O app nunca pede mais que isso.")),h("div",{className:"num"},max,h("small",null,"kg"))),
           h(Regua,{pega,rotulo:"Halter mais pesado",unidade:"kg",valor:max,passo:1,min:1,max:50,mudar:v=>muda({halterMax:Object.assign({},r.halterMax,{[local]:v})})})));}));
 }
 function ObRotina({r,muda}){
-  const semana=_SETE[r.dias],p=_perfilDe(Object.assign({},r,{nivel:r.nivel||"voltando"})),n=useMemo(()=>{const l=montaFicha(treinosDe(p.dias)[0],p,p.locais[0],{});return l.length;},[r.dias,r.minutos]);
+  const p=_perfilDe(Object.assign({},r,{nivel:r.nivel||"voltando"})),n=useMemo(()=>{const l=montaFicha(treinosDe(p.dias)[0],p,p.locais[0],{});return l.length;},[r.dias,r.minutos]);
   return h(Fragment,null,
     h("div",{className:"card ob-dias"},
-      h("div",{className:"entre"},h("h3",null,"Dias por semana"),h("div",{className:"num"},r.dias)),
-      h("div",{className:"ob-semana","aria-hidden":true},semana.map((m,i)=>h("i",{key:i,className:m?"on":""},m?h(Icone,{nome:"treino",t:18}):null))),
-      h(Deslizador,{rotulo:"Dias por semana",valor:r.dias,min:2,max:6,mudar:v=>muda({dias:v}),texto:r.dias+" dias por semana"}),
-      h("div",{className:"entre peq ter","aria-hidden":true},[2,3,4,5,6].map(x=>h("span",{key:x},x)))),
+      h("h3",{id:"ob-dias"},"Quantos dias por semana?"),
+      h("div",{className:"ob-numeros",role:"radiogroup","aria-labelledby":"ob-dias"},[2,3,4,5,6].map(x=>h("button",{key:x,role:"radio","aria-checked":r.dias===x,"aria-label":x+" dias",onClick:()=>{vibra(10);muda({dias:x});}},x))),
+      h(SemanaTipo,{dias:r.dias}),
+      h("p",{className:"peq sec",role:"status"},divisaoDe(r.dias))),
     h("div",{className:"card ob-tempo"},h(Mostrador,{valor:r.minutos,min:20,max:90,passo:5,mudar:v=>muda({minutos:v})}),
       h("p",{className:"sec",role:"status"},r.dias+" treinos por semana, com cerca de "+n+" exercícios cada.")));
 }
 function ObNivel({r,muda}){
   return h("div",{className:"pilha ob-lugares",role:"radiogroup","aria-label":"Experiência"},Object.keys(NIVEIS).map((k,i)=>{const on=r.nivel===k;
     return h("button",{key:k,role:"radio","aria-checked":on,className:"ob-lugar"+(on?" on":""),onClick:()=>{vibra(10);muda({nivel:k});}},
-      h("div",{className:"ob-lugar__cena"},h(Peca3D,{nome:"nivel"+(i+1),on})),
+      h("div",{className:"ob-lugar__cena"},h(Peca3D,{nome:"nivel"+(i+1)})),
       h("div",{className:"ob-lugar__texto"},h("h3",null,NIVEIS[k].nome),h("p",{className:"peq sec"},NIVEIS[k].texto)),h(Marca,{on}));}));
 }
 const _PINOS={ombro:[.2,1.42,-.04],lombar:[0,1.06,-.12],joelho:[.13,.49,-.03]},_SEM_LUZ={};
-function ObDores({r,muda}){
+function ObDores({r,muda,cabeca}){
   const pinos=useRef({}),toca=k=>{vibra(10);muda({dores:r.dores.includes(k)?r.dores.filter(x=>x!==k):r.dores.concat(k)});};
   const pintou=useCallback(proj=>{for(const k in _PINOS){const b=pinos.current[k],q=proj(_PINOS[k]);if(b&&q){b.style.left=q[0]*100+"%";b.style.top=q[1]*100+"%";b.style.opacity=1;}}},[]);
   return h(Fragment,null,
-    h("div",{className:"ob-corpo ob-corpo--dor"},h(Corpo,{grupo:"ObDor",luz:_SEM_LUZ,rotulo:"as costas do corpo",pintou}),
+    h("div",{className:"ob-corpo ob-corpo--dor"},cabeca,h(Corpo,{grupo:"ObDor",luz:_SEM_LUZ,rotulo:"as costas do corpo",pintou}),
       Object.keys(_PINOS).map(k=>h("button",{key:k,ref:e=>{pinos.current[k]=e;},className:"ob-pino"+(r.dores.includes(k)?" on":""),"aria-pressed":r.dores.includes(k),onClick:()=>toca(k)},h("i",{"aria-hidden":true}),h("span",null,DORES[k])))),
     h("button",{className:"ob-linha"+(r.dores.length?"":" on"),"aria-pressed":!r.dores.length,onClick:()=>{vibra(10);muda({dores:[]});}},h("h3",null,"Nenhuma dor"),h(Marca,{on:!r.dores.length})),
     h("p",{className:"peq ter"},"Dor forte, recente ou que não passa: fale com um médico antes de treinar."));
 }
-function ObPartida({r,muda}){
-  const um=(k,o)=>h(Medida,Object.assign({key:k,valor:r[k],sem:r.naoSei[k],mudar:v=>muda({[k]:v,naoSei:Object.assign({},r.naoSei,{[k]:false})}),setSem:v=>muda({naoSei:Object.assign({},r.naoSei,{[k]:v})})},o));
-  return h("div",{className:"pilha"},
-    um("peso",{rotulo:"Seu peso",ajuda:"Para sugerir a primeira carga",unidade:"kg",min:35,max:160}),
-    um("flexoes",{rotulo:"Flexões seguidas",ajuda:"Sem apoiar os joelhos",unidade:"",min:0,max:60}),
-    um("barras",{rotulo:"Barras seguidas",ajuda:"Queixo acima da barra",unidade:"",min:0,max:30}),
-    h("p",{className:"peq ter"},"Arraste a régua. As respostas ficam só no seu app e na sua conta."));
+// O corpo em 3D com o percentual de gordura escolhido. Muda junto com a régua; parado, é uma imagem
+const _FAIXAS=[[9,"Abdômen bem marcado"],[14,"Abdômen aparecendo"],[19,"Barriga reta"],[24,"Barriga começando a aparecer"],[30,"Barriga mais cheia"],[99,"Cintura mais larga"]];
+const _faixaDe=(v,sexo)=>_FAIXAS.find(([ate])=>v-(sexo==="mulher"?8:0)<=ate)[1];
+function CorpoGordura({valor,sexo}){
+  const ref=useRef(null),agora=useRef(null),gordo=Math.max(-.2,Math.min(1,(valor-(sexo==="mulher"?20:12))/26));
+  useEffect(()=>{
+    const c=ref.current,escala=Math.min(2,window.devicePixelRatio||1);let q=0,antes=0;
+    const pinta=g=>{agora.current=g;return _pinta(c,{pose:CORPO.pose,musculos:[],gordo:g,foco:{x:0,y:1.13,D:2.5},camera:[.62,.05]},0,.62,escala,1,true,0);};
+    const anda=t=>{const d=antes?Math.min(50,t-antes):16,g=agora.current+(gordo-agora.current)*(1-Math.exp(-d/70)),fim=Math.abs(g-gordo)<.004;antes=t;pinta(fim?gordo:g);if(!fim)q=requestAnimationFrame(anda);};
+    const tira=agora.current==null||_calmo()?_naVez(()=>pinta(gordo)):(q=requestAnimationFrame(anda),()=>{});
+    return()=>{tira();cancelAnimationFrame(q);};
+  },[gordo]);
+  return h("canvas",{ref,className:"boneco","aria-hidden":true});
 }
+// Hoje e na meta, lado a lado, com quanto falta e em quanto tempo
+function Meta({p}){
+  const m=metaDePeso(p);if(!m)return null;
+  const lado=(t,kg,g)=>h("div",{className:"ob-meta__lado"},g!=null&&h("div",{className:"ob-meta__cena"},h(CorpoGordura,{valor:g,sexo:p.sexo})),
+    h("p",{className:"peq sec"},t),h("div",{className:"num"},fmtNum(kg),h("small",null,"kg")),g!=null&&h("p",{className:"peq sec"},(t==="Meta"?"uns ":"")+g+"% de gordura"));
+  return h("div",{className:"ob-meta"},
+    h("div",{className:"ob-meta__par"},lado("Hoje",p.peso,m.gordura!=null?p.gordura:null),h("span",{className:"ob-meta__seta","aria-hidden":true},h(Icone,{nome:"voltar",t:18})),lado("Meta",p.meta,m.gordura)),
+    h("p",{className:"ob-meta__texto"},h("b",null,fmtNum(m.falta)+" kg "+(m.perde?"a menos":"a mais"))," em "+m.tempo+", num ritmo seguro."));
+}
+function ObPartida({r,muda}){
+  const sabe=(k,v)=>Object.assign({[k]:v},{naoSei:Object.assign({},r.naoSei,{[k]:false})}),mulher=r.sexo==="mulher",q=_perfilDe(r);
+  const[min,max]=limitesDaMeta({peso:r.peso,gordura:q.gordura,sexo:r.sexo}),prende=(m,[a,b])=>Math.max(a,Math.min(b,m));
+  // Mudar o peso ou a gordura muda até onde a meta pode ir; sem meta marcada, ela acompanha o peso
+  const comMeta=n=>{const t=Object.assign({},r,n),u=_perfilDe(t);return Object.assign(n,{meta:t.naoSei.meta?t.peso:prende(t.meta,limitesDaMeta({peso:t.peso,gordura:u.gordura,sexo:t.sexo}))});};
+  const nao=k=>v=>muda(comMeta({naoSei:Object.assign({},r.naoSei,{[k]:v})}));
+  return h("div",{className:"pilha"},
+    h(Medida,{rotulo:"Seu peso",ajuda:"Para sugerir a primeira carga",unidade:"kg",valor:r.peso,sem:r.naoSei.peso,min:35,max:160,mudar:v=>muda(comMeta(sabe("peso",v))),setSem:nao("peso")}),
+    h("div",{className:"card ob-gordura"+(r.naoSei.gordura?" sem":"")},
+      h("div",{className:"ob-gordura__cena"},h(CorpoGordura,{valor:r.gordura,sexo:r.sexo})),
+      h("div",{className:"ob-gordura__texto"},h("h3",null,"Percentual de gordura"),h("p",{className:"peq sec"},"Arraste até parecer com você"),
+        h("div",{className:"num"},r.naoSei.gordura?"?":r.gordura,!r.naoSei.gordura&&h("small",null,"%")),h("p",{className:"ob-gordura__faixa","aria-live":"polite"},r.naoSei.gordura?"":_faixaDe(r.gordura,r.sexo))),
+      h(ReguaSolta,{rotulo:"Percentual de gordura",unidade:"%",valor:r.gordura,passo:1,min:mulher?14:6,max:mulher?48:40,mudar:v=>muda(comMeta(sabe("gordura",v)))}),
+      h("button",{className:"ob-naosei","aria-pressed":r.naoSei.gordura,onClick:()=>nao("gordura")(!r.naoSei.gordura)},h(Marca,{on:r.naoSei.gordura}),"Não sei")),
+    !r.naoSei.peso&&h(Medida,{rotulo:"Peso que você quer",ajuda:"Sua meta aparece no Perfil",unidade:"kg",valor:r.meta,sem:r.naoSei.meta,min,max,mudar:v=>muda(sabe("meta",v)),setSem:nao("meta"),naoSei:"Sem meta de peso"},h(Meta,{p:q})),
+    h("p",{className:"peq ter"},"As respostas ficam só no seu app e na sua conta."));
+}
+function ReguaSolta(p){const pega=useRef(null);return h(Regua,Object.assign({pega},p));}
 function ObFinal({p}){
   const[local,setLocal]=useState(p.locais[0]),mods=treinosDe(p.dias),compra=valeComprar(p),motivos=motivosDoPlano(p);
   return h(Fragment,null,
     p.locais.length>1&&h("div",{style:{marginBottom:14}},h(Segmentado,{rotulo:"Lugar",opcoes:p.locais.map(l=>[l,LOCAIS[l].curto]),valor:local,mudar:setLocal})),
-    h("div",{className:"ob-semana ob-semana--fim","aria-hidden":true},_SETE[p.dias].map((m,i)=>h("i",{key:i,className:m?"on":"",style:{animationDelay:i*70+"ms"}},m?h(Icone,{nome:"treino",t:18}):null))),
+    h(SemanaTipo,{dias:p.dias,fim:true}),
     h("ol",{className:"ob-treinos",key:local,tabIndex:0,"aria-label":"Seus treinos"},p.plano[local].map((ids,i)=>h("li",{key:i,className:"card",style:{animationDelay:260+i*110+"ms"}},
       h("div",{className:"ob-treinos__cena"},h(Cena,{ex:EX.find(x=>x.id===ids[0]),vivo:i===0})),
       h("h3",null,MODELOS[mods[i]].nome),h("ul",{className:"peq sec"},ids.map(id=>h("li",{key:id},nomeCurto(nomeDe(id)))))))),
+    metaDePeso(p)&&h("section",{className:"card ob-medida",style:{marginTop:12}},h("h3",null,"Sua meta"),h(Meta,{p})),
     h("section",{className:"bloco"},h("h2",null,"Por que ficou assim"),
       h("div",{className:"ob-porque"},
         motivos.prioridade&&h("div",{className:"card ob-porque__foco"},
@@ -177,7 +202,7 @@ function ObFinal({p}){
         motivos.blocos.map(b=>h("div",{key:b.rotulo,className:"card"},h("p",{className:"peq sec"},b.rotulo),h("div",{className:"num"},b.valor),h("p",{className:"peq sec"},b.texto))),
         motivos.dor&&h("div",{className:"card ob-porque__dor"},h("span",{className:"ob-icone"},h(Icone,{nome:"certo",t:20})),
           h("div",null,h("h3",null,motivos.dor),h("p",{className:"peq sec"},"Os exercícios que mais forçam essa região ficaram de fora."))))),
-    compra&&h("section",{className:"card ob-compra"},h("div",{className:"ob-compra__cena"},h(Peca3D,{nome:compra.item,on:false})),
+    compra&&h("section",{className:"card ob-compra"},h("div",{className:"ob-compra__cena"},h(Peca3D,{nome:compra.item})),
       h("div",null,h("h3",null,"Um elástico muda muito"),h("p",{className:"peq sec"},"Com ele entram mais "+compra.quantos+" exercícios. Quando tiver um, refaça as perguntas no Perfil."))),
     h("section",{className:"card ob-compra"},h("div",{className:"ob-compra__cena ob-compra__cena--medalha"},h(Medalha,{m:{fam:"estrada",nivel:4,alvo:1,num:"1"},tam:84})),
       h("div",null,h("h3",null,"Sua primeira medalha"),h("p",{className:"peq sec"},"Sai no fim do primeiro treino."))));
@@ -193,17 +218,18 @@ const _PASSOS_OB={
   rotina:{titulo:"Quanto tempo você tem?",texto:"Melhor pouco e sempre do que muito e parar.",Tela:ObRotina},
   nivel:{titulo:"Você já treina?",texto:"Para começar no ponto certo.",Tela:ObNivel,pronto:r=>!!r.nivel},
   dores:{titulo:"Alguma dor?",texto:"Os exercícios que forçam essa região ficam de fora.",Tela:ObDores},
-  partida:{titulo:"Seu ponto de partida",texto:"Tudo aqui é opcional.",Tela:ObPartida,acao:"Montar minha ficha"},
+  partida:{titulo:"Seu ponto de partida",texto:"Arraste as réguas. Tudo aqui é opcional.",Tela:ObPartida,acao:"Montar minha ficha"},
   final:{titulo:"Sua ficha está pronta",texto:"",Tela:ObFinal,acao:"Começar a treinar"}
 };
 const _TITULO_ITENS={casa:["O que você tem em casa?","Toque em tudo que der para usar."],predio:["O que tem no prédio?","Já marquei o mais comum. Tire o que não tiver."],parque:["O que tem por lá?","E o que você leva com você."]};
 const _sequencia=r=>["abertura",...(escolhePessoa()?["pessoa"]:[]),"objetivo","foco","lugar",...Object.keys(ITENS_DO_LUGAR).filter(l=>r.locais.includes(l)).map(l=>"itens:"+l),"rotina","nivel","dores","partida","final"];
 function Onboarding({refaz,pronto,fechar}){
   const salvo=useMemo(()=>leJSON(RASCUNHO_KEY,null),[]);
-  const[r,setR]=useState(()=>salvo&&salvo.r?Object.assign({},_R0,salvo.r):_respostas(lePerfil())),seq=_sequencia(r);
+  const[r,setR]=useState(()=>salvo&&salvo.r?Object.assign({},_R0,salvo.r,{naoSei:Object.assign({},_R0.naoSei,salvo.r.naoSei)}):_respostas(lePerfil())),seq=_sequencia(r);
   const[passo,setPasso]=useState(()=>salvo&&seq.includes(salvo.passo)&&salvo.passo!=="final"?salvo.passo:refaz?seq[1]:"abertura"),[dir,setDir]=useState("vai"),corpo=useRef(null);
   const i=Math.max(0,seq.indexOf(passo)),local=passo.indexOf("itens:")===0?passo.slice(6):null;
   const d=local?{titulo:_TITULO_ITENS[local][0],texto:_TITULO_ITENS[local][1],Tela:ObItens,acao:x=>(x.itens[local]||[]).length?"Continuar":"Só o peso do corpo"}:_PASSOS_OB[passo];
+  const saida=useSaida("sai--some",240);
   useEffect(()=>{gravaJSON(RASCUNHO_KEY,{passo,r});},[passo,r]);
   useLayoutEffect(()=>{if(corpo.current)corpo.current.scrollTop=0;const t=corpo.current&&corpo.current.querySelector("h1");if(t)t.focus({preventScroll:true});},[passo]);
   const p=useMemo(()=>{if(passo!=="final")return null;const x=_perfilDe(r);x.plano=montaPlano(x);return x;},[passo,r]);
@@ -215,17 +241,18 @@ function Onboarding({refaz,pronto,fechar}){
     _guarda.tira(RASCUNHO_KEY);_guarda.tira("trocas");_refazendo=false;vibra([30,50,60]);pronto();
   };
   const cabem=local?podeFazer(_perfilDe(Object.assign({},r,{nivel:r.nivel||"voltando"})),local).size:0;
-  const primeira=passo==="abertura",acao=typeof d.acao==="function"?d.acao(r):d.acao||"Continuar";
-  return h("main",{className:"ob"+(primeira?" ob--abre":"")+(passo==="final"?" ob--fim":"")},
+  const primeira=passo==="abertura",fluido=passo==="foco"||passo==="dores",acao=typeof d.acao==="function"?d.acao(r):d.acao||"Continuar";
+  const cabeca=h("div",{className:"ob__titulo"},h("h1",{tabIndex:-1},d.titulo),d.texto&&h("p",{className:"sec"},d.texto));
+  return h("main",{ref:saida,className:"ob"+(primeira?" ob--abre":"")+(fluido?" ob--fluido":"")+(passo==="final"?" ob--fim":"")},
     passo==="final"&&h(Ondas,null),
     h("div",{className:"ob__topo"},
       primeira?h("p",{className:"entrada__marca",style:{position:"static"}},"Guia Treino"):h(Fragment,null,
         h("button",{className:"vidro","aria-label":refaz&&i<=1?"Desistir":"Voltar",onClick:()=>refaz&&i<=1?fechar():anda(-1)},h(Icone,{nome:refaz&&i<=1?"fechar":"voltar"})),
         h("div",{className:"ob__fio",role:"progressbar","aria-label":"Andamento","aria-valuemin":0,"aria-valuemax":seq.length-1,"aria-valuenow":i},h("i",{style:{transform:"scaleX("+i/(seq.length-1)+")"}})))),
-    h("div",{className:"ob__meio",ref:corpo},h("div",{key:passo,className:"ob__tela ob__tela--"+dir},
+    h("div",{className:"ob__meio",ref:corpo,onScroll:e=>e.currentTarget.parentNode.classList.toggle("ob--rolou",e.currentTarget.scrollTop>6)},h("div",{key:passo,className:"ob__tela ob__tela--"+dir},
       primeira&&h(d.Tela,null),
-      h("div",{className:"ob__titulo"},h("h1",{tabIndex:-1},d.titulo),d.texto&&h("p",{className:"sec"},d.texto)),
-      !primeira&&h(d.Tela,{r,muda,local,p}))),
+      !fluido&&cabeca,
+      !primeira&&h(d.Tela,{r,muda,local,p,cabeca:fluido?cabeca:null}))),
     h("div",{className:"ob__pe"},
       local&&h("p",{className:"ob-conta",role:"status"},h("span",{key:cabem,className:"num"},cabem),h("span",{className:"sec"},"exercícios liberados")),
       h("button",{className:"btn btn--acao",disabled:d.pronto?!d.pronto(r):false,onClick:segue},acao),

@@ -136,6 +136,9 @@ Todo exercício é demonstrado por um boneco 3D desenhado na hora (WebGL, sem bi
 - **Pose** (`js/boneco.js`): calcula as articulações e as mãos a partir de `movimentos.js`. A mão segue a linha do antebraço. Nos exercícios de empurrar (`empurra`, no fim de `movimentos.js`) o peso fica na base da palma, em cima do antebraço; nos de puxar, no gancho dos dedos. Alças e elásticos (`gira`) se ajeitam na mão. Um teste limita o ângulo do punho em todos os exercícios.
 - **Corpo** (`js/corpo.js`): uma malha com esqueleto, em `modelos/corpo-1.bin` (380 KB, baixada uma vez e guardada no aparelho). `ossos` transforma a pose na posição de cada osso, então exercício novo já sai com o corpo certo. Quanto mais o quadril dobra, mais a bacia fica para trás do tronco (`BACIA`): é o que mantém a lombar neutra nos exercícios inclinados.
 - **Músculos**: cada ponto do corpo tem um número de músculo no arquivo; `MUSCULOS` liga o nome ao número e a placa de vídeo acende só os que o exercício pede.
+- **Vídeos e fotos**: `Capa` (js/video.js) fica embaixo com o esqueleto até a foto chegar, e o vídeo só aparece quando já está tocando; é o que evita a piscada. Refazer um vídeo pede número novo em `VIDEOS`.
+- **Animação de saída**: tudo que entra animado sai animado. `useSaida(classe, ms)` ou `saiDeCena(e, classe, ms)`, em js/ui.js.
+- **Gordura no corpo 3D**: `gordo` no movimento (0 = 12% no homem, 1 = 38%) afasta e alisa a pele no próprio desenho (`engorda`, em js/corpo.js). Usado em "Seu ponto de partida".
 - **Mudar o corpo**: os originais e o conversor estão em `ferramentas/corpo`. Rode `python3 ferramentas/corpo/converte.py modelos/corpo-2.bin` (precisa de numpy, scipy e Pillow) e troque o número em `js/corpo.js` e `sw.js`: o aparelho guarda o arquivo pelo nome.
 
 **Exercício novo só entra com boneco.** Os testes falham se faltar um em `js/movimentos.js`. Para criar:

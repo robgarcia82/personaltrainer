@@ -195,7 +195,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
               h("button",{className:"btn btn--acao",onClick:depois?()=>vai(depois.ex.id):resumo},depois?"Próximo: "+nomeCurto(depois.ex.n):"Ver resumo do treino"),
               h("button",{className:"btn btn--texto",onClick:comeca},"Fazer série extra"))
           :h("button",{className:"btn btn--acao",onClick:comeca},"Começar série "+n)))),
-    etapa&&h("div",{className:"fluxo",role:"dialog","aria-modal":true,"aria-label":ex.n},
+    etapa&&h(Camada,{rotulo:ex.n},
       etapa==="contagem"&&h(Contagem,{ex,sug,alvoReps,pronto:()=>setEtapa("serie"),cancela:()=>setEtapa(null)}),
       etapa==="serie"&&h(EmSerie,{ex,n,planejadas:linha.planejadas,sug,terminou:s=>{setDur(s);setEtapa("registro");}}),
       etapa==="registro"&&h(Registro,{ex,n,dur,sug,log,salva,descarta:()=>setEtapa(null)}),

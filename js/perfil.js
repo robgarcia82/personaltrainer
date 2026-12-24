@@ -73,18 +73,17 @@ const MODELOS={
 const SEMANAS={2:["A",null,"B",null],3:["A",null,"B",null,"C",null],4:["cimaA","baixoA",null,"cimaB","baixoB",null],
   5:["peito","costas",null,"baixoA","ombros","A",null],6:["peito","costas","baixoA","empurrar","puxar","baixoB",null]};
 const treinosDe=dias=>SEMANAS[dias].filter(Boolean);
+const divisaoDe=n=>n<=3?"Corpo inteiro em cada treino, com folga no meio.":n===4?"Parte de cima e pernas, duas vezes cada.":"Um grupo por dia, para dar tempo de recuperar.";
 
 // ── A escolha dos exercícios ──────────────────────────────────────
 const itensDe=(p,local)=>local==="academia"?Object.keys(ITENS).filter(i=>i!=="elastico"&&i!=="sandbag"):((p.itens||{})[local]||[]);
 const foraPelaDor=p=>new Set((p.dores||[]).flatMap(d=>EVITA[d]||[]));
 function podeFazer(p,local){
-  const tem=new Set(itensDe(p,local)),fora=foraPelaDor(p),novato=p.nivel==="comecando",flex=p.flexoes,barras=p.barras;
+  const tem=new Set(itensDe(p,local)),fora=foraPelaDor(p),novato=p.nivel==="comecando",firme=p.nivel==="treina";
   const cabe=id=>{
     if(novato&&TECNICOS.includes(id)&&!(id===25&&!tem.has("polia")&&!tem.has("elastico")))return false;// só com barra fixa, a descida lenta é o caminho
-    if(id===91)return flex==null?!novato:flex>=8;
-    if(id===100||id===99)return flex==null?p.nivel==="treina":flex>=12;
-    if(id===4)return flex==null?p.nivel==="treina":flex>=15;
-    if(id===26)return barras!=null&&barras>=1;
+    if(id===91)return !novato;// flexão
+    if([100,99,4,26].includes(id))return firme;// flexões difíceis, paralelas e barra fixa pedem mais de um ano de treino
     return true;
   };
   return new Set(EX.map(x=>x.id).filter(id=>(PRECISA[id]||[]).every(t=>tem.has(t))&&!fora.has(id)&&cabe(id)));
@@ -93,7 +92,6 @@ const segundosDe=(x,descanso)=>seriesPlanejadas(x,"b1")*((/\/(perna|braço)/.tes
 function ordemDe(padrao,p,local){
   const ids=PADROES[padrao].ids.slice(),max=(p.halterMax||{})[local];
   const antes=id=>{const i=ids.indexOf(id);if(i>=0){ids.splice(i,1);ids.unshift(id);}};
-  if(padrao==="puxada"&&p.barras>=6)antes(25);
   if(p.nivel==="comecando"){if(padrao==="peito")antes(83);if(padrao==="remada")antes(84);if(padrao==="ombro")antes(88);}
   // Com halter leve, uma perna de cada vez rende mais que as duas juntas
   if(padrao==="agacha"&&local!=="academia"&&max&&max<=12&&p.nivel==="treina")antes(44);
@@ -153,7 +151,7 @@ function motivosDoPlano(p){
   return{
     prioridade:foco.length?{nome:_junta(foco),series:foco.map(g=>({grupo:g,n:series[g]||0}))}:null,
     blocos:[
-      {rotulo:"Dias por semana",valor:p.dias,texto:n<=3?"Corpo inteiro em cada treino, com folga no meio.":n===4?"Parte de cima e pernas, duas vezes cada.":"Um grupo por dia, para dar tempo de recuperar."},
+      {rotulo:"Dias por semana",valor:p.dias,texto:divisaoDe(n)},
       {rotulo:"Exercícios",valor:todos.size,texto:p.locais.length>1?"Cada lugar tem a sua versão do mesmo treino.":!meus.length?"Máquinas, polias e pesos livres.":itens.length?"Todos cabem no que você tem.":"Todos usam só o peso do corpo."},
       {rotulo:"Descanso",valor:fmtRelogio(OBJETIVOS[p.objetivo].descanso),texto:forca?"Carga alta pede mais tempo entre as séries.":p.objetivo==="definir"?"Curto, para manter o ritmo.":"Para repetir a série com a mesma qualidade."},
       {rotulo:"Primeira semana",valor:"2 a 3",texto:"Repetições que devem sobrar no fim da série."}],
@@ -168,10 +166,25 @@ function valeComprar(p){
 }
 // Primeira carga, pelo peso da pessoa. É baixa de propósito: o app sobe a partir do esforço anotado.
 const PARTIDA={halter:{Peito:.1,Costas:.14,Ombro:.07,"Braços":.06,Pernas:.14},mc1000:{Peito:.08,Costas:.35,Ombro:.05,"Braços":.15,Core:.2},maquina:{Peito:.3,Costas:.35,Ombro:.2,Pernas:.5},kettlebell:{Costas:.14,Ombro:.09,Pernas:.16}};
+// Quem tem mais gordura não levanta mais por pesar mais: a conta usa o peso que a pessoa teria com a gordura média
+const GORDURA_MEDIA={homem:18,mulher:26};
+const pesoParaCarga=p=>p.gordura?p.peso*Math.max(.75,Math.min(1.12,(100-p.gordura)/(100-GORDURA_MEDIA[p.sexo==="mulher"?"mulher":"homem"]))):p.peso;
+// A meta de peso: quanto falta, em quanto tempo e, para quem perde só gordura, o percentual de chegada
+function metaDePeso(p){
+  if(!p||!p.peso||!p.meta||p.meta===p.peso)return null;
+  const falta=num1(Math.abs(p.meta-p.peso)),perde=p.meta<p.peso,[lento,rapido]=perde?[.005,.01]:[.0025,.005],a=falta/p.peso/rapido,b=falta/p.peso/lento;
+  const faixa=(x,y,um,varios)=>{x=Math.max(1,Math.round(x));y=Math.max(x,Math.round(y));return x===y?x+" "+(x===1?um:varios):x+" a "+y+" "+varios;};
+  return{falta,perde,tempo:b<=8?faixa(a,b,"semana","semanas"):faixa(a/4.35,b/4.35,"mês","meses"),gordura:perde&&p.gordura?Math.round(100-p.peso*(100-p.gordura)/p.meta):null};
+}
+// Até onde a meta pode ir: abaixo disso o corpo perde mais que gordura
+function limitesDaMeta(p){
+  const chao=p.gordura?p.peso*(100-p.gordura)/(100-(p.sexo==="mulher"?18:10)):0;
+  return[Math.min(p.peso,Math.ceil(Math.max(p.peso*.7,chao))),Math.floor(p.peso*1.2)];
+}
 function cargaDePartida(ex){
   const p=lePerfil();if(!p||p.original||!p.peso||!PARTIDA[ex.eq])return 0;
   let f=PARTIDA[ex.eq][ex.f]||0;if([54,107].includes(ex.id))f=.04;
-  const passo=Math.max(1,getLoadStep(ex)),bruto=p.peso*f*({comecando:.8,voltando:1,treina:1.3})[p.nivel],lim=limiteDe(ex.eq);
+  const passo=Math.max(1,getLoadStep(ex)),bruto=pesoParaCarga(p)*f*({comecando:.8,voltando:1,treina:1.3})[p.nivel],lim=limiteDe(ex.eq);
   return Math.min(lim||1e9,Math.max(passo,Math.round(bruto/passo)*passo));
 }
 

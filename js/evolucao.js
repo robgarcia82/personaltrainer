@@ -29,7 +29,7 @@ function Corpo({grupo,luz,rotulo,toca,pintou}){
     const de=est.current||{giro:vs[0].giro-1.6,y:vs[0].y,D:vs[0].D,luz:{}},nomes=Array.from(new Set(Object.keys(de.luz).concat(Object.keys(luz))));
     const entre=(a,b,t,la)=>{const l={};nomes.forEach(m=>{const v=mix(la[m]||0,luz[m]||0,t);if(v>.01)l[m]=v;});return{giro:mix(a.giro,b.giro,t),y:mix(a.y,b.y,t),D:mix(a.D,b.D,t),luz:l};};
     let quadro=0,visivel=true,antes=0,etapa="chega",k=calmo?1:0,vez=0,filme=[],livre=0,escala=1;
-    const mede=()=>{const L=c.clientWidth,A=c.clientHeight;escala=Math.min(2,window.devicePixelRatio||1,Math.sqrt(340000/Math.max(1,L*A)));livre=Math.min(.45,parseFloat(getComputedStyle(c.parentNode).paddingTop)/Math.max(1,A)||0);filme=[];};mede();
+    const mede=()=>{const L=c.clientWidth,A=c.clientHeight;escala=Math.min(2,window.devicePixelRatio||1,Math.sqrt(340000/Math.max(1,L*A)));const cab=c.closest(".ob-corpo")&&c.closest(".ob-corpo").querySelector(".ob__titulo");livre=Math.min(.55,(cab?cab.offsetHeight:parseFloat(getComputedStyle(c.parentNode).paddingTop))/Math.max(1,A)||0);filme=[];};mede();
     const pinta=e=>{
       est.current=e;
       const ok=_pinta(c,{pose:CORPO.pose,musculos:Object.keys(e.luz),luz:e.luz,foco:{x:lado,y:e.y,D:e.D},camera:[e.giro,.07]},0,e.giro,escala,1,true,livre);

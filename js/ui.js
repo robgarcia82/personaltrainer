@@ -130,7 +130,7 @@ function Anfitriao(){
   useEffect(()=>{if(!aviso)return;const id=setTimeout(()=>setAviso(null),aviso.tipo==="erro"?6000:3200);return()=>clearTimeout(id);},[aviso]);
   const fecha=r=>{conf.ok(r);setConf(null);};
   return h(Fragment,null,
-    h("div",{className:"avisos",role:"status","aria-live":"polite"},aviso&&h("div",{key:aviso.id,className:"aviso"+(aviso.tipo==="erro"?" aviso--erro":"")},aviso.msg)),
+    h("div",{className:"avisos",role:"status","aria-live":"polite"},aviso&&h(Aviso,{key:aviso.id,aviso})),
     conf&&h(Folha,{titulo:conf.titulo,fechar:()=>fecha(false)},
       h("p",{className:"sec",style:{margin:"6px 0 16px"}},conf.texto),
       conf.digite&&h("label",{className:"campo",style:{display:"block",marginBottom:12}},
@@ -139,8 +139,23 @@ function Anfitriao(){
       h("button",{className:"btn"+(conf.perigo?" btn--perigo":""),disabled:!!conf.digite&&texto.trim().toUpperCase()!==conf.digite,onClick:()=>fecha(true)},conf.acao),
       h("button",{className:"btn btn--texto",onClick:()=>fecha(false)},"Cancelar")));
 }
+// Tudo o que entra com animação também sai com uma. Quando a peça deixa a tela, uma cópia parada dela
+// faz a saída e some: quem fecha não precisa esperar, e vale para qualquer jeito de fechar
+function saiDeCena(e,classe,ms){
+  if(_calmo()||!e.isConnected)return;
+  const c=e.cloneNode(true),r=e.getBoundingClientRect(),de=e.querySelectorAll("canvas"),para=c.querySelectorAll("canvas");
+  de.forEach((x,i)=>{try{para[i].getContext("2d").drawImage(x,0,0);}catch(err){}});
+  c.querySelectorAll("video").forEach(x=>x.remove());
+  c.removeAttribute("role");c.removeAttribute("aria-modal");c.setAttribute("aria-hidden","true");c.inert=true;c.classList.add("sai",classe);
+  if(getComputedStyle(e).position!=="fixed")Object.assign(c.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",margin:0,zIndex:90});
+  const rola=[e,...e.querySelectorAll(".folha,.fluxo,.ob__meio")],rolaC=[c,...c.querySelectorAll(".folha,.fluxo,.ob__meio")];
+  document.body.appendChild(c);rola.forEach((x,i)=>{if(x.scrollTop)rolaC[i].scrollTop=x.scrollTop;});
+  setTimeout(()=>c.remove(),ms);
+}
+function useSaida(classe,ms){const ref=useRef(null);useLayoutEffect(()=>{const e=ref.current;return()=>{if(e)saiDeCena(e,classe,ms);};},[]);return ref;}
+function Aviso({aviso}){return h("div",{ref:useSaida("sai--desce",180),className:"aviso"+(aviso.tipo==="erro"?" aviso--erro":"")},aviso.msg);}
 function Folha({titulo,fechar,children}){
-  const ref=useRef(null),fecharRef=useRef(fechar);fecharRef.current=fechar;
+  const veu=useSaida("sai--folha",220),ref=useRef(null),fecharRef=useRef(fechar);fecharRef.current=fechar;
   useEffect(()=>{
     const antes=document.activeElement;
     ref.current.focus();
@@ -156,12 +171,14 @@ function Folha({titulo,fechar,children}){
     const rolagem=document.body.style.overflow;document.body.style.overflow="hidden";
     return()=>{document.removeEventListener("keydown",tecla,true);document.body.style.overflow=rolagem;if(antes&&antes.focus)antes.focus();};
   },[]);
-  return h("div",{className:"veu",onClick:e=>{if(e.target===e.currentTarget)fechar();}},
+  return h("div",{ref:veu,className:"veu",onClick:e=>{if(e.target===e.currentTarget)fechar();}},
     h("div",{className:"folha",role:"dialog","aria-modal":true,"aria-label":titulo,tabIndex:-1,ref,style:{outline:"none"}},
       h("div",{className:"entre"},h("h2",null,titulo),
         h("button",{className:"btn-ic","aria-label":"Fechar",onClick:fechar,style:{marginRight:-10}},h(Icone,{nome:"fechar"}))),
       children));
 }
+
+function Camada({rotulo,children}){return h("div",{ref:useSaida("sai--desce",200),className:"fluxo",role:"dialog","aria-modal":true,"aria-label":rotulo},children);}
 
 // ── Peças ─────────────────────────────────────────────────────────
 // Na Poppins cada algarismo tem uma largura: cada um ganha uma casa fixa para o relógio não tremer
@@ -190,9 +207,9 @@ function Segmentado({rotulo,opcoes,valor,mudar}){
 }
 function Dobra({titulo,aberta,children}){
   const[ab,setAb]=useState(!!aberta);
-  return h("div",{className:"dobra"},
+  return h("div",{className:"dobra"+(ab?" aberta":"")},
     h("button",{"aria-expanded":ab,onClick:()=>setAb(!ab)},h("span",null,titulo),h(Icone,{nome:"baixo",t:18})),
-    ab&&h("div",null,children));
+    h("div",{className:"dobra__corpo"},h("div",null,h("div",{className:"dobra__dentro"},children))));
 }
 // ── Boneco 3D ─────────────────────────────────────────────────────
 // Um desenho por quadro, para abrir uma lista inteira sem travar a tela. A fila espera o corpo chegar
