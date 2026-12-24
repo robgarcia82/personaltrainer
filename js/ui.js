@@ -68,10 +68,12 @@ function montaTela(tela,sentido,troca){
 // ── Rolagem elástica ──────────────────────────────────────────────
 // Os blocos atrasam um pouco em relação ao dedo e voltam como mola; quanto mais longe do toque,
 // maior o atraso. Usa `translate`, separado do `transform` da montagem, e limpa tudo ao parar.
+let _rolou=-1e9;// hora da última rolagem
+const _rolando=()=>performance.now()-_rolou<140;
 const _ELASTICO=22;// px, no bloco mais distante do dedo
 (function(){
   let itens=[],m={o:0,v:0},y=0,antes=0,rodando=false,dedo=null;
-  const solta=()=>{itens.forEach(i=>{i.e.style.translate="";});itens=[];m={o:0,v:0};rodando=false;};
+  const solta=()=>{itens.forEach(i=>{i.e.style.translate=i.e.style.willChange="";});itens=[];m={o:0,v:0};rodando=false;};
   const quadro=agora=>{
     if(!rodando)return;
     const ms=Math.max(1,agora-antes),dy=scrollY-y;antes=agora;y=scrollY;
@@ -84,10 +86,12 @@ const _ELASTICO=22;// px, no bloco mais distante do dedo
   };
   window.addEventListener("touchstart",e=>{dedo=e.touches[0].clientY;},{passive:true});
   window.addEventListener("scroll",()=>{
+    _rolou=performance.now();
     if(rodando||_calmo())return;
     const tela=document.querySelector("main.tela");if(!tela)return;
     itens=_blocos(tela).filter(e=>!e.matches(".rodape,.papo__campo,.papo__fim,.veu"))
       .map(e=>{const r=e.getBoundingClientRect();return{e,meio:r.top+r.height/2+scrollY};});
+    itens.forEach(i=>{i.e.style.willChange="translate";});// camada própria: mover não redesenha o conteúdo
     rodando=true;y=scrollY;antes=performance.now();requestAnimationFrame(quadro);
   },{passive:true});
 })();
@@ -199,6 +203,23 @@ function _pinta(c,mov,k,giro,escala,forca,clima,livre){
   if(r)c.getContext("2d").drawImage(r.tela,r.x,r.y,w,alt,0,0,w,alt);
   return!!r;
 }
+// O movimento se repete, e calcular o boneco é caro: cada quadro é calculado uma vez, guardado e
+// repetido. Guarda só o do boneco em cena; mudou o ângulo ou o tamanho, começa de novo.
+const _QUADROS=40;
+function _filme(){
+  let quadros=[],chave="";
+  const limpa=()=>{quadros.forEach(q=>{q.width=q.height=0;});quadros=[];};// zerar devolve a memória no iOS
+  return{limpa,
+    tem:(k,ch)=>ch===chave&&!!quadros[Math.round(k*_QUADROS)],
+    pinta(c,k,ch,calcula){
+      if(ch!==chave){limpa();chave=ch;}
+      const i=Math.round(k*_QUADROS),q=quadros[i];
+      if(q){c.getContext("2d").drawImage(q,0,0);return true;}
+      if(!calcula(i/_QUADROS))return false;
+      if(c.width){const n=document.createElement("canvas");n.width=c.width;n.height=c.height;n.getContext("2d",{alpha:false}).drawImage(c,0,0);quadros[i]=n;}
+      return true;
+    }};
+}
 const _calmo=()=>!!window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
 // `vivo` anima (com `controles`, dá para girar e pausar); sem ele é a imagem parada das listas.
 function Boneco({ex,vivo,controles,parado,clima}){
@@ -209,16 +230,20 @@ function Boneco({ex,vivo,controles,parado,clima}){
   useEffect(()=>{
     const c=ref.current;if(!c||!mov||semGl)return;
     const anima=vivo&&!pausa&&!parado,capa=mov.capa==null?1:mov.capa;
-    let quadro=0,visivel=true,antes=0,lentos=0,livre=0,escala=Math.min(2,window.devicePixelRatio||1);
+    let quadro=0,visivel=true,antes=0,lentos=0,livre=0,larg=0,alt=0,escala=Math.min(2,window.devicePixelRatio||1);
     // Tela cheia não precisa de nitidez de foto: limita os pontos desenhados
     escala=Math.min(escala,Math.sqrt((vivo?360000:260000)/Math.max(1,c.clientWidth*c.clientHeight)));
     // No palco, o respiro no alto da cena (CSS) é a faixa do relógio e do menu: o personagem começa abaixo
-    const mede=()=>{if(clima)livre=Math.min(.4,parseFloat(getComputedStyle(c.parentNode).paddingTop)/Math.max(1,c.clientHeight)||0);};mede();
-    const desenha=()=>{const k=vivo?Motor3D.fase(tempo.current):capa;if(!_pinta(c,mov,k,mov.camera[0]+giro.current,escala,vivo?null:1,clima,livre))setSemGl(true);};
+    const mede=()=>{larg=c.clientWidth;alt=c.clientHeight;if(clima)livre=Math.min(.4,parseFloat(getComputedStyle(c.parentNode).paddingTop)/Math.max(1,c.clientHeight)||0);};mede();
+    const guarda=_filme(),chave=()=>[giro.current,escala,livre,larg,alt].join();
+    const calcula=k=>_pinta(c,mov,k,mov.camera[0]+giro.current,escala,vivo?null:1,clima,livre);
+    const desenha=()=>{const k=vivo?Motor3D.fase(tempo.current):capa;if(!(anima?guarda.pinta(c,k,chave(),calcula):calcula(k)))setSemGl(true);};
     const passo=t=>{
       quadro=requestAnimationFrame(passo);
       if(!visivel||document.hidden){antes=0;return;}
       const d=antes?t-antes:33;if(d<30)return;antes=t;
+      // Rolando a tela, só repete quadro pronto; se falta, o boneco espera parado
+      if(_rolando()&&!guarda.tem(Motor3D.fase(tempo.current+Math.min(d,100)/1000),chave()))return;
       // Aparelho lento: menos pontos em vez de movimento aos saltos
       lentos=d>55&&d<400?lentos+1:0;if(lentos>4&&escala>.7){escala*=.8;lentos=0;}
       tempo.current+=Math.min(d,100)/1000;desenha();
@@ -227,7 +252,7 @@ function Boneco({ex,vivo,controles,parado,clima}){
     const tira=_naVez(()=>{desenha();if(anima)quadro=requestAnimationFrame(passo);});
     const olho=window.IntersectionObserver&&new IntersectionObserver(l=>{visivel=l[l.length-1].isIntersecting;});if(olho)olho.observe(c);
     const medida=window.ResizeObserver&&new ResizeObserver(()=>{mede();if(c.width&&!anima&&Math.abs(c.clientWidth*escala-c.width)>1)desenha();});if(medida)medida.observe(c);
-    return()=>{tira();cancelAnimationFrame(quadro);if(olho)olho.disconnect();if(medida)medida.disconnect();};
+    return()=>{tira();cancelAnimationFrame(quadro);guarda.limpa();if(olho)olho.disconnect();if(medida)medida.disconnect();};
   },[ex.id,vivo,pausa,parado,semGl]);
   if(!mov||semGl)return h(Foto,{ex,movimento:vivo});
   const gira=d=>{giro.current+=d;if(refaz.current)refaz.current();if(dica){setDica(false);gravaJSON("boneco_girado",true);}};
