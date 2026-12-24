@@ -9,7 +9,7 @@ const V={
   x:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
   mix:(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t),perp:(a,e)=>V.d(a,V.m(e,V.p(a,e)))};
 const OSSO={braco:.29,ante:.27,coxa:.44,canela:.43},PIVO=.17;// PIVO: onde a coluna enrola
-const N={mao:17,liga:18,parte:13,musc:6,barra:16,caixa:6};
+const N={mao:17,liga:18,parte:13,musc:34,barra:16,caixa:6};
 
 // Articulação do meio (cotovelo ou joelho), dobrando para o lado de `polo`.
 // `falta` diz quanto o alvo ficou fora do alcance: os testes exigem zero.
@@ -49,6 +49,11 @@ const MUSCULOS={
   gluteo:(m,s,T)=>[[T(s*.082,.0,-.08),T(s*.098,-.08,-.068),.09]],
   panturrilha:m=>[[V.s(V.mix(m.joelho,m.pe,.13),V.m(m.frente,-.036)),V.s(V.mix(m.joelho,m.pe,.5),V.m(m.frente,-.036)),.052]],
   abdomen:(m,s,T)=>[[T(s*.035,.0,.085),T(s*.035,.16,.085),.056],[T(s*.035,.18,.085),T(s*.035,.26,.1),.056]]
+};
+// De pé e de perto, no mapa do corpo (`luz`): a dorsal abre em asa e o abdome para no cós da bermuda
+const MAPA={
+  dorsal:(m,s,T)=>[[T(s*.125,.34,-.05),T(s*.055,.14,-.07),.06],[T(s*.115,.35,-.07),T(s*.035,.17,-.085),.048],[T(s*.13,.34,-.02),T(s*.1,.2,-.03),.056]],
+  abdomen:(m,s,T)=>[[T(s*.034,.125,.085),T(s*.035,.26,.1),.05]]
 };
 const no=(m,k,x)=>V.s(V.mix(m.ombro,m.cotovelo,k),V.m(m.biceps,x));
 
@@ -100,7 +105,8 @@ function monta(mov,k){
     const sl=V.n(V.perp(sola,dir));seg[s<0?9:10]=quadro(j.fim,sl,V.n(dir),-s);
     m[s]={ombro:o,cotovelo:b.meio,punho:b.fim,mao:g,pol,biceps:fr,quadril:q,joelho:j.meio,pe:j.fim,ponta:pt(.052,.15),frente};
   });
-  [-1,1].forEach(s=>{if(!mov.lado||mov.lado===s)mov.musculos.forEach(x=>musc.push(...MUSCULOS[x](m[s],s,T,B.f).map(c=>[c[0],c[1],c[2],c[2]])));});
+  // o quarto valor é o brilho do músculo, de 0 a 1 (`luz`, no mapa do corpo da Evolução)
+  [-1,1].forEach(s=>{if(!mov.lado||mov.lado===s)mov.musculos.forEach(x=>musc.push(...((mov.luz&&MAPA[x])||MUSCULOS[x])(m[s],s,T,B.f).map(c=>[c[0],c[1],c[2],mov.luz?mov.luz[x]:1])));});
   const barras=[],caixas=[];(P.aparelho?P.aparelho(m):[]).forEach(x=>(x.caixa?caixas:barras).push(x));
   return{seg,partes,liga,cap,musc,dedos,centros,cab,A,B,barras,caixas,falta,m};
 }
@@ -244,7 +250,7 @@ void main(){
     float ao=clamp(cena(p+n*.022)/.022,0.,1.)*.45+clamp(cena(p+n*.08)/.08,0.,1.)*.55;
     vec3 base=eCorpo?(ePano?vec3(.17,.18,.17)*costura(p):vec3(.97,.97,.98)):vec3(.2,.2,.22);
     float aceso=0.;// o músculo do exercício, em verde com luz própria
-    if(eCorpo){float m=9.;for(int i=0;i<${N.musc};i++){if(i>=nMusc)break;m=min(m,cap(p,MA[i],MB[i]));}aceso=smoothstep(.013,-.007,m)*(.85+.15*forca);base=mix(base,vec3(.68,1.05,0.),aceso);}
+    if(eCorpo){for(int i=0;i<${N.musc};i++){if(i>=nMusc)break;aceso=max(aceso,smoothstep(.013,-.007,cap(p,MA[i],vec4(MB[i].xyz,MA[i].w)))*MB[i].w);}aceso*=.85+.15*forca;base=mix(base,vec3(.68,1.05,0.),aceso);}
     if(eCorpo&&dif>.05){float s=1.,h=.02;marca(p,L1,.07);for(int i=0;i<9;i++){float a=cena(p+n*.012+L1*h);s=min(s,a/h*3.5+.12);h+=clamp(a,.018,.07);}s=clamp(s,0.,1.);dif*=mix(.5,1.,s*s*(3.-2.*s));}
     cor=base*((eCorpo?.2+.26*ceu:.15+.24*ceu)*ao+.74*dif*(.55+.45*ao)+.2*con*ao)+vec3(1.)*bor*(eCorpo?.16:.12)*ao+vec3(.7,.72,.66)*clima*(bor*.4+con*.06)*ao;cor=mix(cor,vec3(.72,1.05,.02),aceso*.42);
   }else if(tc<9.&&length(olho+rd*tc-vec3(uCentro.x,0.,uCentro.z))<uRaio+.3){
@@ -279,7 +285,10 @@ function pontos(mov){
   return _pontos.get(mov);
 }
 function camera(mov,giro,alto,asp){
-  const w=[-Math.sin(giro)*Math.cos(alto),-Math.sin(alto),-Math.cos(giro)*Math.cos(alto)],r=V.n(V.x(w,[0,1,0])),v=V.x(r,w),l=pontos(mov);
+  const w=[-Math.sin(giro)*Math.cos(alto),-Math.sin(alto),-Math.cos(giro)*Math.cos(alto)],r=V.n(V.x(w,[0,1,0])),v=V.x(r,w);
+  // `foco`: câmera na altura `y`, à distância `D`, com o personagem `x` para o lado do centro
+  if(mov.foco){const{x,y,D}=mov.foco,alvo=V.s([0,y,0],V.m(r,-x*D/3.4));return{alvo,olho:V.d(alvo,V.m(w,D))};}
+  const l=pontos(mov);
   const lim=e=>{let a=9,b=-9;l.forEach(([p,q])=>{const x=V.p(p,e);a=Math.min(a,x-q);b=Math.max(b,x+q);});return(a+b)/2;};
   const alvo=V.s(V.s(V.m(r,lim(r)),V.m(v,lim(v))),V.m(w,lim(w)));let D=1.6;
   l.forEach(([p,q])=>{const e=V.d(p,alvo),z=V.p(e,w);D=Math.max(D,(Math.abs(V.p(e,r))+q)*3.4/(asp*.92)-z,(Math.abs(V.p(e,v))+q)*3.4/.92-z);});

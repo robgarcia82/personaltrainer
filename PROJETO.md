@@ -29,6 +29,7 @@ sem nuvem configurada, para dar para trabalhar nela.
 | `js/conta.js` | Login com Google (Supabase Auth, PKCE), token, sair |
 | `js/sync.js` | Concilia o aparelho com a conta |
 | `js/entrada.js` | Tela de entrada |
+| `js/bichinho.js` | O Coach em desenho: kettlebell com olhos, humores e o balão de fala |
 | `js/conversa.js` | Conversa com o Coach: o que ele recebe, o envio e o cartão de troca |
 | `supabase/functions/coach/index.ts` | Função do servidor que fala com o Claude |
 | `supabase/esquema.sql` | Tabela e regras de acesso (RLS) |
@@ -37,6 +38,9 @@ sem nuvem configurada, para dar para trabalhar nela.
 | `js/movimentos.js` | O movimento de cada exercício para o boneco |
 | `js/ui.js` | Ícones, rotas, diálogos, campos, gráfico, alarme |
 | `js/home.js`, `treino.js`, `coach.js`, `dia.js`, `dieta.js`, `ajustes.js` | Uma área do app em cada |
+| `js/evolucao.js` | Aba Evolução do Coach: mapa do corpo em 3D, curva, pódio e lista |
+| `js/calendario.js` | Aba Treinos do Coach: calendário do mês e placar de cada treino |
+| `js/plano.js` | Aba Plano do Coach: 12 semanas, ciclo, regras de carga e descanso |
 | `js/app.js` | Liga rota, tela e preferências |
 | `css/app.css` | Tokens e componentes |
 | `sw.js` | Uso offline |

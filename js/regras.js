@@ -442,6 +442,53 @@ function listaMovimentos(log){
     return{id,nome:ex?ex.n:(h.dias[0].series[0].exerciseName||"Exercício"),grupo:ex?ex.f:"Outros",ts:h.dias[0].fim,h};
   }).filter(Boolean).sort((a,b)=>b.ts-a.ts);
 }
+// Até `n` itens da lista, espalhados do primeiro ao último
+function amostra(l,n){return l.length>n?Array.from({length:n},(_,i)=>l[Math.round(i*(l.length-1)/(n-1))]):l;}
+// Quanto um movimento subiu do primeiro treino ao mais recente; null com um treino só
+function ganhoDo(m){const p=m.h.pontos;return p.length>1?num1(p[p.length-1].valor-p[0].valor):null;}
+// A aba Evolução: o corpo todo e cada grupo, com a curva do ganho médio por exercício. Exercício
+// feito uma vez só não tem com o que comparar e fica fora da média.
+function evolucaoPorGrupo(movs,log){
+  const de=(nome,l)=>{
+    const r=progressaoDaFicha(l.filter(m=>m.h.pontos.length>1).map(m=>({id:m.id})),log),p=r.pontos;
+    const ord=l.slice().sort((a,b)=>(b.h.comCarga-a.h.comCarga)||(ganhoDo(b)||0)-(ganhoDo(a)||0)||b.ts-a.ts);
+    return{nome,movs:ord,pontos:p,comCarga:r.comCarga,ganho:p.length?num1(p[p.length-1].valor):null};
+  };
+  const tem=Array.from(new Set(movs.map(m=>m.grupo))),ordem=["Costas","Peito","Ombro","Braços","Pernas","Core"];
+  return[de("Todos",movs)].concat(ordem.filter(g=>tem.includes(g)).concat(tem.filter(g=>!ordem.includes(g))).map(g=>de(g,movs.filter(m=>m.grupo===g))));
+}
+// Brilho de cada músculo no mapa do corpo: o que mais subiu em kg vale 1; treinado sem ganho em kg, .2
+function calorDosMusculos(movs,musculosDe){
+  const g={};
+  movs.forEach(m=>(musculosDe(m.id)||[]).forEach(x=>{(g[x]=g[x]||[]).push(m.h.comCarga?Math.max(0,ganhoDo(m)||0):0);}));
+  const ks=Object.keys(g),v={};ks.forEach(k=>{v[k]=media(g[k]);});
+  const mx=Math.max(0,...ks.map(k=>v[k])),r={};ks.forEach(k=>{r[k]=mx?.2+.8*v[k]/mx:.5;});
+  return r;
+}
+// Os músculos de um treino: 1 para o mais trabalhado, .5 ou mais para os outros
+function luzDoTreino(t,musculosDe){
+  const n={};t.movimentos.forEach(m=>(musculosDe(m.id)||[]).forEach(x=>{n[x]=(n[x]||0)+1;}));
+  const mx=Math.max(1,...Object.values(n)),r={};Object.keys(n).forEach(k=>{r[k]=.4+.6*n[k]/mx;});
+  return r;
+}
+// Como cada exercício foi contra a última vez dele, treino a treino, na régua de analisaTreino
+function placarDosTreinos(treinos){
+  const ultimo={},r={};
+  treinos.slice().reverse().forEach(t=>{
+    const leve=t.bloco==="dl",status=t.movimentos.map(m=>!ultimo[m.id]?"novo":leve?"leve":comparaMovimento(m,ultimo[m.id]).status);
+    r[t.key]={status,subiu:status.filter(s=>s==="subiu").length,comparados:status.filter(s=>s!=="novo"&&s!=="leve").length};
+    if(!leve)t.movimentos.forEach(m=>{ultimo[m.id]=m;});
+  });
+  return r;
+}
+// Meses contados em sequência, para andar de um ano a outro só somando
+function mesDe(ts){const d=new Date(ts);return d.getFullYear()*12+d.getMonth();}
+function calendarioDoMes(n,treinos,agora){
+  const ano=Math.floor(n/12),mes=n%12,ini=new Date(ano,mes,1),hoje=diaKey(agora),doMes=treinos.filter(t=>mesDe(t.ini)===n);
+  return{ano,mes,treinos:doMes,vazios:(ini.getDay()+6)%7,// casas antes do dia 1, com a semana na segunda
+    dias:Array.from({length:new Date(ano,mes+1,0).getDate()},(_,i)=>{const key=diaKey(new Date(ano,mes,i+1));
+      return{num:i+1,key,hoje:key===hoje,futuro:key>hoje,treinos:doMes.filter(t=>diaKey(t.ini)===key)};})};
+}
 // Marcas superadas num treino, contra tudo que veio antes dele
 function recordesDo(treino,log){
   return treino.movimentos.map(m=>{

@@ -492,23 +492,25 @@ const COACH={
     {nome:"Bloco 3 — Carga",semanas:"9–11",series:"3",reps:"6-8 / 10-12",pse:"8-9",cor:"#7c3aed",foco:"Máxima intensidade — pesos pesados, foco em força"},
     {nome:"Deload",semanas:"12",series:"2",reps:"10-12 / 12-15",pse:"5-6",cor:"#16a34a",foco:"Recuperação — uma série a menos, peso do Bloco 2"}
   ],
+  // A primeira é a regra principal
   progressao:[
-    "Atingiu o topo das reps no PSE alvo por 2 sessões consecutivas → +2,5 kg",
-    "Acessórios: suba as reps primeiro, depois o peso",
-    "Chegou a 24 kg no halter: passe do topo das repetições e desça em 3 segundos",
-    "Estagnação 2+ semanas: troque a variação do exercício ou ajuste volume",
-    "Nunca pule o Deload — é onde o músculo consolida os ganhos",
-    "Semana 1 = calibração — todos os pesos são estimativas iniciais"
+    {marca:"+2,5 kg",texto:"Quando você chega ao topo das repetições em 2 treinos seguidos, com o PSE no alvo."},
+    {marca:"Reps",texto:"Nos acessórios, suba as repetições primeiro e o peso depois."},
+    {marca:"24 kg",texto:"No limite do halter, passe do topo das repetições e desça em 3 segundos."},
+    {marca:"2 semanas",texto:"Parado por mais que isso? Troque a variação do exercício ou ajuste o volume."},
+    {marca:"Semana 1",texto:"É calibração: todos os pesos são estimativas iniciais."},
+    {marca:"Semana 12",texto:"Não pule o deload. É nele que o músculo consolida os ganhos."}
   ],
+  // Em segundos. Sem `blocos`, vale para o plano todo
   descanso:[
-    {tipo:"Compostos — Bloco 1",tempo:"90–120s"},
-    {tipo:"Compostos — Blocos 2 e 3",tempo:"120–180s"},
-    {tipo:"Acessórios",tempo:"60–90s"},
-    {tipo:"Core",tempo:"60s"}
+    {tipo:"Compostos, bloco 1",de:90,ate:120,blocos:["b1"]},
+    {tipo:"Compostos, blocos 2 e 3",de:120,ate:180,blocos:["b2","b3"]},
+    {tipo:"Acessórios",de:60,ate:90},
+    {tipo:"Core",de:60,ate:60}
   ],
   bonus:[
-    {nome:"Pull-Up Pronada",passos:["Negativas: suba na caixa, desça em 5s","Assistido: band elástica ou polia","Completo: 3×5 limpos","Avançado: +peso no cinto"],obs:"Substitui Lat Pulldown quando conseguir 3×8"},
-    {nome:"Chin-Up Supinada",passos:["Geralmente mais fácil que pull-up","Envolve mais bíceps — ótima transição","Alterne: semana par = pull-up, ímpar = chin-up"],obs:"Completa cobertura de costas + bíceps"}
+    {id:25,nome:"Pull-up pronada",passos:[["Negativas","Suba na caixa e desça em 5 segundos"],["Assistido","Com band elástica ou polia"],["Completo","3 séries de 5 limpas"],["Avançado","Com peso no cinto"]],obs:"Substitui o Lat Pulldown quando você conseguir 3 séries de 8."},
+    {id:26,nome:"Chin-up supinada",passos:[["Comece por ela","Geralmente é mais fácil que o pull-up"],["Mais bíceps","Uma ótima transição para a pronada"],["Alterne","Semana par, pull-up. Semana ímpar, chin-up"]],obs:"Completa a cobertura de costas e bíceps."}
   ]
 };
 
