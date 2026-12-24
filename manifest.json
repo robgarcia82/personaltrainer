@@ -1,6 +1,6 @@
 {
-  "name": "Guia Treino",
-  "short_name": "Guia Treino",
+  "name": "Meu Personal",
+  "short_name": "Meu Personal",
   "description": "Ficha de treino, evolução de carga e dieta.",
   "start_url": "./index.html",
   "display": "standalone",

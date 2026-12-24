@@ -117,11 +117,11 @@ function CruzaBracos({quem,on}){
 }
 function ObPessoa({r,muda}){
   const escolhe=k=>({role:"radio","aria-checked":r.sexo===k,onClick:()=>{vibra(10);muda({sexo:k});}});
-  return h("div",{className:"ob-pessoa",role:"radiogroup","aria-label":"Homem ou mulher"},
+  return h("div",{className:"ob-pessoa",role:"radiogroup","aria-label":"Corpo de referência"},
     h("div",{className:"ob-dupla"},[["homem","Homem"],["mulher","Mulher"]].map(([k,nome])=>h("button",Object.assign(escolhe(k),{key:k,className:"ob-op"+(r.sexo===k?" on":"")}),
       h("div",{className:"ob-op__cena"},h(CruzaBracos,{quem:k,on:r.sexo===k||r.sexo==="neutro"})),h(Marca,{on:r.sexo===k}),
       h("div",{className:"ob-op__pe"},h("h3",null,nome))))),
-    h("button",Object.assign(escolhe("neutro"),{className:"ob-linha"+(r.sexo==="neutro"?" on":"")}),h("h3",null,"Outro ou prefiro não dizer"),h(Marca,{on:r.sexo==="neutro"})));
+    h("button",Object.assign(escolhe("neutro"),{className:"ob-linha"+(r.sexo==="neutro"?" on":"")}),h("h3",null,"Prefiro não dizer"),h(Marca,{on:r.sexo==="neutro"})));
 }
 function ObObjetivo({r,muda}){
   return h("div",{className:"ob-quatro",role:"radiogroup","aria-label":"Objetivo"},Object.keys(OBJETIVOS).filter(k=>!OBJETIVOS[k].antigo).map(k=>{const on=r.objetivo===k;
@@ -304,7 +304,7 @@ function ObLendo({p,aoFim}){
 // ── A sequência ───────────────────────────────────────────────────
 const _PASSOS_OB={
   abertura:{titulo:"Vamos montar o seu treino",texto:"Algumas perguntas rápidas e sai uma ficha feita para você, com o que você tem.",acao:"Começar",Tela:ObAbertura},
-  pessoa:{titulo:"Primeiro, você é homem ou mulher?",texto:"",Tela:ObPessoa,pronto:r=>!!r.sexo},
+  pessoa:{titulo:"Qual corpo usamos como referência?",texto:"",Tela:ObPessoa,pronto:r=>!!r.sexo},
   objetivo:{titulo:"Vamos mapear seus objetivos",texto:"O que você quer? Isso define a sua ficha.",Tela:ObObjetivo,pronto:r=>!!r.objetivo&&!OBJETIVOS[r.objetivo].antigo},
   corpo:{titulo:"Qual resultado você quer atingir?",texto:"O treino se ajusta a ele.",Tela:ObCorpo,pronto:r=>!!corpoDe(r)},
   foco:{titulo:"Alguma prioridade?",texto:"Toque no corpo. Esses músculos têm prioridade na ficha.",Tela:ObFoco,acao:r=>r.prioridade.length?"Continuar":"Corpo todo por igual"},
@@ -348,7 +348,7 @@ function Onboarding({refaz,pronto,fechar}){
   return h("main",{ref:saida,className:"ob"+(primeira?" ob--abre":"")+(fluido?" ob--fluido":"")+(passo==="final"?" ob--fim":"")},
     passo==="final"&&ondas,
     h("div",{key:"topo",className:"ob__topo"},
-      primeira?h("p",{className:"entrada__marca",style:{position:"static"}},"Guia Treino"):h(Fragment,null,
+      primeira?h("p",{className:"entrada__marca",style:{position:"static"}},"Meu Personal"):h(Fragment,null,
         h("button",{className:"vidro","aria-label":refaz&&i<=1?"Desistir":"Voltar",onClick:()=>refaz&&i<=1?fechar():anda(-1)},h(Icone,{nome:refaz&&i<=1?"fechar":"voltar"})),
         h("div",{className:"ob__fio",role:"progressbar","aria-label":"Andamento","aria-valuemin":0,"aria-valuemax":seq.length-1,"aria-valuenow":i},h("i",{style:{transform:"scaleX("+i/(seq.length-1)+")"}})))),
     h("div",{key:"meio",className:"ob__meio",ref:corpo,onScroll:e=>e.currentTarget.parentNode.classList.toggle("ob--rolou",e.currentTarget.scrollTop>6)},h("div",{key:passo,className:"ob__tela ob__tela--"+dir},

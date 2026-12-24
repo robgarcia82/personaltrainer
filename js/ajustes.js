@@ -72,5 +72,5 @@ function Ajustes({log,agora,volta}){
       h("div",{className:"pilha",style:{gap:8}},
         h("button",{className:"btn btn--perigo",disabled:!log.length,onClick:apaga},"Apagar histórico"),
         h("button",{className:"btn btn--perigo",onClick:zera},"Zerar meus dados"))),
-    h("p",{className:"peq ter",style:{marginTop:28}},"Guia Treino "+APP_VERSION));
+    h("p",{className:"peq ter",style:{marginTop:28}},"Meu Personal "+APP_VERSION));
 }

@@ -10,7 +10,7 @@ import Anthropic from "npm:@anthropic-ai/sdk@1.25.0";
 const ORIGENS = ["https://robgarcia82.github.io", "http://127.0.0.1:3334", "http://localhost:3334"];
 const MAX_CONTEXTO = 60000, MAX_FALA = 2000, MAX_FALAS = 16;
 
-const REGRAS = `Você é o Coach do Guia Treino, um app de musculação. Conversa com o dono do app, em português do Brasil, pelo celular e muitas vezes no meio do treino.
+const REGRAS = `Você é o Coach do Meu Personal, um app de musculação. Conversa com o dono do app, em português do Brasil, pelo celular e muitas vezes no meio do treino.
 
 Como responder
 - Vá direto à resposta. Em geral bastam 2 a 5 frases curtas; detalhe só se a pessoa pedir.

@@ -20,9 +20,8 @@ function Entrada({entrando,erro,carregando}){
   useEffect(()=>{setAviso(erro||"");},[erro]);
   return h("main",{className:"entrada"},
     h("img",{className:"entrada__foto"+(foto?" on":""),onLoad:()=>setFoto(true),src:"videos/abertura-1.jpg",alt:"",width:1080,height:1910,decoding:"async"}),
-    h("p",{className:"entrada__marca"},"Guia Treino"),
     h("div",{className:"entrada__painel"},
-      h("h1",null,"Cada série conta."),
+      h("h1",null,"Meu Personal"),
       h("p",{className:"sec"},carregando?"As fotos e os exercícios ficam guardados no seu aparelho.":n>0&&!entrando
         ?"Entre e "+(n===1?"a série salva":"as "+n+" séries salvas")+" neste aparelho vão para a sua conta."
         :"Entre para registrar no celular e continuar no iPad."),
