@@ -78,9 +78,9 @@ Revisão de dezembro de 2026. Objetivo: hipertrofia, com prioridade para os dors
 **Equipamento:** MC-1000 (polia ajustável, barra fixa, paralelas), halteres até 24 kg, banco
 regulável, sandbag de 10 e 20 kg. Não há extensora nem flexora.
 
-**Palco** (`Palco`, em `js/ui.js`): o boneco com luz verde no alto da Home, da ficha e do exercício, com a barra por cima. O movimento é calculado uma vez, quadro a quadro, guardado (`_filme`) e repetido; durante a rolagem nada novo é calculado. Não use máscara nem desfoque por cima dele: o celular refaz esses efeitos a cada quadro.
+**Palco** (`Palco`, em `js/ui.js`): o boneco com luz verde no alto da Home, da ficha, do exercício e do cronômetro da série, com a barra por cima. No exercício e no cronômetro, arrastar gira o boneco. O movimento é calculado uma vez, quadro a quadro, guardado (`_filme`) e repetido; durante a rolagem nada novo é calculado. Não use máscara nem desfoque por cima dele: o celular refaz esses efeitos a cada quadro.
 
-**Descanso** (`Descanso` e `Ondas`, em `js/treino.js`): sem boneco. Ondas de luz verde passam devagar atrás do anel e sobem e descem numa respiração de 10 s, com "Inspire" e "Expire" no mesmo compasso (CSS). Cada onda é uma imagem pequena, calculada uma vez.
+**Descanso** (`Descanso` e `Ondas`, em `js/treino.js`): sem boneco. Ondas de luz verde passam devagar atrás do anel e sobem e descem numa respiração de 10 s, com "Inspire" e "Expire" no mesmo compasso (CSS). Cada onda é uma imagem pequena, calculada uma vez. No play ou no fim do tempo, volta para a tela do exercício da vez, sem começar a série; no fim o alarme toca até o próximo toque na tela.
 
 **Séries** (`TabelaSeries`, em `js/treino.js`): uma linha por série, com carga, repetições e PSE. Tocar numa feita abre a correção; na da vez, anota sem o cronômetro. Na ficha, um traço por série (`Riscos`).
 

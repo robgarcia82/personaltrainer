@@ -84,9 +84,14 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
     if(fechouFicha){setEtapa(null);_travaRota=null;resumo();}
     else setEtapa("descanso");
   };
+  // Fim do descanso: abre a tela do exercício da vez. Quem começa a série é sempre a pessoa
   const seguir=()=>{
     setEtapa(null);_travaRota=null;
-    if(!linha.completo)comeca();else if(depois)vai(depois.ex.id);
+    if(linha.completo&&depois)vai(depois.ex.id);
+  };
+  const fimDoDescanso=()=>{
+    tocaAlarme();seguir();
+    toast("Descanso acabou."+(!linha.completo?" Hora da série "+n+".":depois?" Agora, "+nomeCurto(depois.ex.n)+".":""));
   };
   // Peso do corpo não tem coluna de carga, a não ser que já tenha sido feito com peso
   const comPeso=ex.eq!=="corporal"||sug.carga>0||linha.feitas.concat(antes).some(e=>Number(e.carga)>0);
@@ -127,8 +132,8 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
       etapa==="contagem"&&h(Contagem,{ex,sug,alvoReps,pronto:()=>setEtapa("serie"),cancela:()=>setEtapa(null)}),
       etapa==="serie"&&h(EmSerie,{ex,n,planejadas:linha.planejadas,sug,terminou:s=>{setDur(s);setEtapa("registro");}}),
       etapa==="registro"&&h(Registro,{ex,n,dur,sug,log,salva,descarta:()=>setEtapa(null)}),
-      etapa==="descanso"&&h(Descanso,{segundos:descanso,linha,depois,posicao:(i+1)+" de "+p.linhas.length,seguir,fechar:()=>setEtapa(null)})),
-    editando&&h(EditorSerie,{serie:editando,fechar:()=>setEditando(null)}));
+      etapa==="descanso"&&h(Descanso,{segundos:descanso,destino:linha.completo&&depois?"Ir para "+nomeCurto(depois.ex.n):"Voltar ao exercício",posicao:(i+1)+" de "+p.linhas.length,seguir,acabou:fimDoDescanso,fechar:()=>setEtapa(null)})),
+    editando&&h(EditorSerie,{serie:editando,alvo:[sug.pMin,sug.pMax],fechar:()=>setEditando(null)}));
 }
 
 // Uma linha por série. Feita: toque para corrigir. A da vez: toque para anotar sem o cronômetro.
@@ -142,7 +147,7 @@ function TabelaSeries({linha,antes,sug,comPeso,novaId,editar,anota}){
       return h("button",{key:k,className:"serie-l "+tab+(f?f.id===novaId?" nova":"":vez?" vez":" depois"),disabled:!f&&!vez,onClick:()=>f?editar(f):anota(),
           "aria-label":"Série "+(k+1)+(f?" feita: "+textoSerie(f)+", PSE "+f.pse+". Corrigir":", meta: "+(carga?fmtKg(carga)+", ":"")+reps+" repetições, PSE "+pse+(vez?". Anotar sem cronômetro":""))},
         h("b",null,k+1),comPeso&&h("span",{className:"pilula"},carga?peso(carga):f?"–":"Livre"),h("span",{className:"pilula"},f?f.reps:reps),
-        h("span",{className:"pilula pilula--pse"},f?f.pse:pse),h("span",{className:"marca"},(f||vez)&&h(Icone,{nome:"certo",t:20})));
+        h("span",{className:"pilula pilula--pse "+(f?"pilula--"+nivelPse(Number(f.pse),[sug.pMin,sug.pMax]):"")},f?f.pse:pse),h("span",{className:"marca"},(f||vez)&&h(Icone,{nome:"certo",t:20})));
     }));
 }
 
@@ -163,8 +168,8 @@ function EmSerie({ex,n,planejadas,sug,terminou}){
   // Conta pelo relógio, não por ticks: bloquear a tela não atrasa o tempo
   useEffect(()=>{const id=setInterval(()=>setS((Date.now()-ini.current)/1000),250);return()=>clearInterval(id);},[]);
   return h("div",{className:"fluxo__in"},
-    h("div",null,h("h1",null,ex.n),h("p",{className:"sec",style:{marginTop:6}},n<=planejadas?"Série "+n+" de "+planejadas:"Série extra")),
-    h("div",{className:"serie__boneco"},h(Boneco,{ex,vivo:true})),
+    h(Palco,{ex,classe:"palco--serie",controles:true}),
+    h("h1",null,ex.n),h("p",{className:"sec",style:{marginTop:6}},n<=planejadas?"Série "+n+" de "+planejadas:"Série extra"),
     h("div",{className:"serie__tempo"},
       h(Relogio,{s,classe:"gigante"}),
       sug.pMin>0&&h("span",{className:"chip"},"PSE "+faixa(sug.pMin,sug.pMax))),
@@ -209,37 +214,26 @@ const Ondas=React.memo(()=>{
     _ONDAS.map((o,i)=>h("div",{key:i,className:"onda",style:{"--i":i}},
       h("canvas",{className:"onda__anda",style:{animationDuration:o[4]+"s",animationDirection:o[5]<0?"reverse":"normal"}}))));
 });
-// O anel verde esvazia até a próxima série; no fim ele enche e o alarme toca
-function Descanso({segundos,linha,depois,posicao,seguir,fechar}){
+// O anel verde esvazia; no fim o alarme toca e o app volta sozinho para o exercício
+function Descanso({segundos,destino,posicao,seguir,acabou,fechar}){
   const[fim,setFim]=useState(()=>Date.now()+segundos*1000),[total,setTotal]=useState(segundos),[agora,setAgora]=useState(Date.now);
-  const tocou=useRef(false);
   useEffect(()=>{const f=()=>setAgora(Date.now()),id=setInterval(f,250);document.addEventListener("visibilitychange",f);
     return()=>{clearInterval(id);document.removeEventListener("visibilitychange",f);};},[]);
-  const resta=(fim-agora)/1000,acabou=resta<=0;
-  useEffect(()=>{
-    if(!acabou||tocou.current)return;
-    tocou.current=true;
-    return tocaAlarme();// começar a série, pedir mais tempo ou fechar cala
-  },[acabou]);
-  const muda=s=>{
-    const agr=Date.now(),b=Math.max(fim,agr);
-    if(s>0)tocou.current=false;
-    setFim(Math.max(agr,b+s*1000));setTotal(x=>acabou?s:Math.max(15,x+s));setAgora(agr);
-  };
-  const mesma=!linha.completo,C=2*Math.PI*45;
-  const acao=mesma?"Começar série "+(linha.feitas.length+1):depois?"Ir para "+nomeCurto(depois.ex.n):"Fechar descanso";
+  const resta=Math.max(0,(fim-agora)/1000),C=2*Math.PI*45;
+  useEffect(()=>{if(!resta)acabou();},[!resta]);
+  const muda=s=>{const agr=Date.now();if(fim+s*1000<=agr)return seguir();setFim(fim+s*1000);setTotal(x=>Math.max(15,x+s));setAgora(agr);};
   return h("div",{className:"fluxo__in"},h(Ondas),
     h("div",{className:"pausa__barra"},
       h("button",{className:"vidro","aria-label":"Fechar descanso",onClick:fechar},h(Icone,{nome:"fechar",t:20})),
       h("span",{className:"vidro vidro--texto","aria-label":"Exercício "+posicao},posicao)),
     h("div",{className:"roda"},
       h("svg",{viewBox:"0 0 100 100","aria-hidden":true},h("circle",{cx:50,cy:50,r:45}),
-        h("circle",{className:"cheia",cx:50,cy:50,r:45,strokeDasharray:C,strokeDashoffset:acabou?0:C*(1-Math.min(1,resta/total))})),
-      h(Relogio,{s:acabou?-resta:Math.ceil(resta),mais:resta<=-1}),
-      acabou?h("p",{className:"sec"},"Hora da próxima"):h("p",{className:"respira"},h("span",null,"Inspire"),h("span",null,"Expire"))),
+        h("circle",{className:"cheia",cx:50,cy:50,r:45,strokeDasharray:C,strokeDashoffset:C*(1-Math.min(1,resta/total))})),
+      h(Relogio,{s:Math.ceil(resta)}),
+      h("p",{className:"respira"},h("span",null,"Inspire"),h("span",null,"Expire"))),
     h("div",{className:"comandos"},
-      h("button",{className:"vidro vidro--g","aria-label":"Menos 15 segundos",disabled:acabou,onClick:()=>muda(-15)},"−15"),
-      h("button",{className:"redondo redondo--g","aria-label":acao,onClick:seguir},h(Icone,{nome:"tocar",t:34})),
+      h("button",{className:"vidro vidro--g","aria-label":"Menos 15 segundos",onClick:()=>muda(-15)},"−15"),
+      h("button",{className:"redondo redondo--g","aria-label":destino,onClick:seguir},h(Icone,{nome:"tocar",t:34})),
       h("button",{className:"vidro vidro--g","aria-label":"Mais 15 segundos",onClick:()=>muda(15)},"+15")));
 }
 

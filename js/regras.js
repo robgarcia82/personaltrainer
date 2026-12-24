@@ -555,4 +555,6 @@ function analisaTreino(t,treinos,bloco,emAndamento){
     dMinutos:anterior&&!emAndamento&&anterior.minutos&&t.minutos?t.minutos-anterior.minutos:null};
 }
 
+// Esforço contra a faixa da ficha: "baixo", "dentro", "alto", ou "" quando não há faixa
+function nivelPse(valor,alvo){return!valor||!alvo||!(alvo[1]>0)?"":valor<alvo[0]?"baixo":valor>alvo[1]?"alto":"dentro";}
 const PSE_TEXTO={1:"Muito leve",2:"Muito leve",3:"Leve",4:"Leve",5:"Sobravam 5 ou mais repetições",6:"Sobravam 4 repetições",7:"Sobravam 3 repetições",8:"Sobravam 2 repetições",9:"Sobrava 1 repetição",10:"Falha: não saía mais nenhuma"};

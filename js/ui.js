@@ -163,8 +163,8 @@ function Folha({titulo,fechar,children}){
 // ── Peças ─────────────────────────────────────────────────────────
 // Na Poppins cada algarismo tem uma largura: cada um ganha uma casa fixa para o relógio não tremer
 const casas=t=>[...t].map((c,i)=>h("span",{key:i,className:/\d/.test(c)?"casa":null,"aria-hidden":true},c));
-function Relogio({s,mais,classe}){
-  const t=(mais?"+":"")+fmtRelogio(s);
+function Relogio({s,classe}){
+  const t=fmtRelogio(s);
   return h("div",{className:"num "+(classe||""),role:"timer","aria-label":t},casas(t));
 }
 // O exercício em cena, com luz verde, no alto da tela. A barra e o título ficam por cima.
@@ -367,12 +367,13 @@ function CampoNumero({rotulo,unidade,valor,mudar,passo,min,max,ate}){
     h(Regua,{pega:regua,rotulo,unidade,valor,mudar,passo,min,max:ate}));
 }
 function CampoPse({valor,mudar,alvo}){
+  const nivel=nivelPse(valor,alvo);
   return h("div",{className:"campo"},
     h("div",{className:"entre"},h("span",{className:"sec",id:"rot-pse"},"Esforço (PSE)"),alvo&&alvo[1]>0&&h("span",{className:"chip"},"Alvo "+faixa(alvo[0],alvo[1]))),
     h("div",{className:"pse",role:"radiogroup","aria-labelledby":"rot-pse"},[1,2,3,4,5,6,7,8,9,10].map(n=>
       h("button",{key:n,type:"button",role:"radio","aria-checked":valor===n,"aria-label":n+": "+PSE_TEXTO[n],
-        className:alvo&&n>=alvo[0]&&n<=alvo[1]?"alvo-pse":"",onClick:()=>mudar(n)},n))),
-    h("p",{className:"peq sec",style:{marginTop:10,minHeight:19},"aria-live":"polite"},valor?PSE_TEXTO[valor]:"Quantas repetições ainda sairiam?"));
+        className:(nivelPse(n,alvo)==="dentro"?"alvo-pse ":"")+(valor===n&&nivel?"pse--"+nivel:""),onClick:()=>mudar(n)},n))),
+    h("p",{className:"peq sec",style:{marginTop:10,minHeight:19},"aria-live":"polite"},valor?PSE_TEXTO[valor]+(nivel==="baixo"?". Abaixo do alvo":nivel==="alto"?". Acima do alvo":""):"Quantas repetições ainda sairiam?"));
 }
 // Fim da régua. Digitando passa disso, porque há fichas de 12 a 15 repetições
 const REGUA_CARGA=120,REGUA_REPS=12,CARGA_MAX=300,REPS_MAX=100;
@@ -383,7 +384,7 @@ function CamposSerie({v,mudar,alvo}){
     h(CampoPse,{valor:v.pse,mudar:x=>mudar({pse:x}),alvo}));
 }
 // Corrigir ou apagar uma série já salva
-function EditorSerie({serie,fechar}){
+function EditorSerie({serie,fechar,alvo}){
   const[v,setV]=useState({carga:Number(serie.carga)||0,reps:Number(serie.reps)||1,pse:Number(serie.pse)||null});
   const salva=()=>{
     if(updateSet(serie.id,v)){toast("Série atualizada.");fechar();}
@@ -397,7 +398,7 @@ function EditorSerie({serie,fechar}){
   };
   return h(Folha,{titulo:"Corrigir série",fechar},
     h("p",{className:"sec",style:{marginBottom:14}},serie.exerciseName+", "+fmtDiaAno(serie.ts)),
-    h(CamposSerie,{v,mudar:p=>setV(a=>Object.assign({},a,p))}),
+    h(CamposSerie,{v,mudar:p=>setV(a=>Object.assign({},a,p)),alvo}),
     h("button",{className:"btn btn--acao",style:{marginTop:16},disabled:!v.pse,onClick:salva},"Salvar correção"),
     h("button",{className:"btn btn--texto btn--perigo",onClick:apaga},"Apagar série"));
 }
@@ -451,7 +452,7 @@ function _bipes(a,saida){
     g.gain.setValueAtTime(0,q);g.gain.linearRampToValueAtTime(.55,q+.005);g.gain.setValueAtTime(.55,q+.08);g.gain.linearRampToValueAtTime(0,q+.095);
     o.start(q);o.stop(q+.1);});
 }
-// Toca por uns 20 s ou até calar. Devolve a função que cala.
+// Toca por uns 20 s ou até o próximo toque na tela, em qualquer lugar
 function tocaAlarme(){
   calaAlarme();
   const este=_alarme={n:0};
@@ -467,8 +468,8 @@ function tocaAlarme(){
     }catch(e){}
   };
   este.id=setInterval(toca,1000);toca();
-  return()=>{if(_alarme===este)calaAlarme();};
 }
+["pointerdown","keydown"].forEach(e=>window.addEventListener(e,()=>calaAlarme(),true));
 function calaAlarme(){if(!_alarme)return;clearInterval(_alarme.id);_alarme=null;vibra(0);_sessaoDeAudio("auto");}
 function useTelaAcesa(ligada){
   useEffect(()=>{
