@@ -402,6 +402,10 @@ function EditorSerie({serie,fechar,alvo}){
     h("button",{className:"btn btn--acao",style:{marginTop:16},disabled:!v.pse,onClick:salva},"Salvar correção"),
     h("button",{className:"btn btn--texto btn--perigo",onClick:apaga},"Apagar série"));
 }
+// Uma série no histórico: três por linha, e o toque corrige
+function ChipSerie({e,editar}){
+  return h("button",{className:"serie","aria-label":"Corrigir "+textoSerie(e)+", PSE "+e.pse,onClick:()=>editar(e)},textoSerie(e),h("small",null,"PSE "+e.pse));
+}
 // Linha de progressão: uma medida, uma linha. Toque ou arraste para ler cada ponto;
 // a lista de treinos logo abaixo traz os mesmos números em texto.
 function GraficoLinha({pontos,formato,rotulo}){
@@ -419,8 +423,8 @@ function GraficoLinha({pontos,formato,rotulo}){
     h("svg",{viewBox:"0 0 "+L+" "+A,"aria-hidden":true},
       h("line",{x1:0,x2:L,y1:A-base,y2:A-base,stroke:"#383838"}),
       h("line",{x1:X(p),x2:X(p),y1:topo-6,y2:A-base,stroke:"#5A5A5A"}),
-      pontos.length>1&&h("path",{d:"M"+pontos.map(q=>X(q).toFixed(1)+" "+Y(q.valor).toFixed(1)).join("L"),fill:"none",stroke:"#F5F5F5",strokeWidth:2,strokeLinejoin:"round",strokeLinecap:"round"}),
-      h("circle",{cx:X(p),cy:Y(p.valor),r:5,fill:"#F5F5F5",stroke:"var(--card)",strokeWidth:2}),
+      pontos.length>1&&h("path",{d:"M"+pontos.map(q=>X(q).toFixed(1)+" "+Y(q.valor).toFixed(1)).join("L"),fill:"none",stroke:"var(--lima)",strokeWidth:2,strokeLinejoin:"round",strokeLinecap:"round"}),
+      h("circle",{cx:X(p),cy:Y(p.valor),r:5,fill:"var(--lima)",stroke:"var(--card)",strokeWidth:2}),
       h("text",{className:"rotulo",x:X(p),y:14,textAnchor:lado},formato(p.valor)+", "+fmtDia(p.ts)),
       h("text",{x:0,y:A-6},fmtDiaAno(t0)),
       t1!==t0&&h("text",{x:L,y:A-6,textAnchor:"end"},fmtDiaAno(t1))));
@@ -430,8 +434,8 @@ function Faisca({valores,larg,alt}){
   const mn=Math.min.apply(null,v),mx=Math.max.apply(null,v),r=(mx-mn)||1;
   const pts=v.map((y,i)=>[3+i*(larg-6)/(v.length-1),mx===mn?alt/2:alt-3-(y-mn)/r*(alt-6)]);
   return h("svg",{width:larg,height:alt,viewBox:"0 0 "+larg+" "+alt,"aria-hidden":true},
-    h("path",{d:"M"+pts.map(q=>q.map(n=>n.toFixed(1)).join(" ")).join("L"),fill:"none",stroke:"#B8B8B8",strokeWidth:2,strokeLinejoin:"round",strokeLinecap:"round"}),
-    h("circle",{cx:pts[pts.length-1][0],cy:pts[pts.length-1][1],r:3,fill:"#F5F5F5"}));
+    h("path",{d:"M"+pts.map(q=>q.map(n=>n.toFixed(1)).join(" ")).join("L"),fill:"none",stroke:"var(--lima)",strokeWidth:2,strokeLinejoin:"round",strokeLinecap:"round"}),
+    h("circle",{cx:pts[pts.length-1][0],cy:pts[pts.length-1][1],r:3,fill:"var(--lima)"}));
 }
 
 // ── Som e tela acesa ──────────────────────────────────────────────

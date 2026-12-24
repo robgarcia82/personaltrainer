@@ -12,7 +12,7 @@ function abre(nuvem,conta){
     setTimeout,clearTimeout,AbortController,URLSearchParams,TextEncoder,crypto:globalThis.crypto,btoa,APP_VERSION:"t",toast(){},
     fetch:async(u,o)=>nuvem(u,Object.assign({method:"GET"},o))};
   vm.createContext(ctx);
-  const nomes="nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtVariacao,FICHAS,CLONE_TO_BASE,COACH";
+  const nomes="nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
   const js=["data","config","log","conta","sync","regras","conversa"].map(f=>ler("js/"+f+".js")).join("\n")
     .replace(/NUVEM_URL="[^"]*"/,'NUVEM_URL="'+(nuvem?"https://n":"")+'"').replace(/NUVEM_CHAVE="[^"]*"/,'NUVEM_CHAVE="'+(nuvem?"pub":"")+'"');
   vm.runInContext(js+"\nthis.A={"+nomes+"}",ctx);
@@ -243,9 +243,15 @@ test("aviso de bloco conta semanas e zera depois de uma parada",()=>{
   assert.equal(semanasNoBloco([serie(d(80),"S",1)].concat(log),"b1",T(22)),5);
   assert.equal(avisoDeBloco(log,"b2",T(22)),null);
 });
-test("volume compara janelas de 7 dias terminando hoje",()=>{
-  const{metricasHome}=abre(),m=metricasHome("split",[serie(T(14),"Superiores 1",1,{carga:10}),serie(T(21),"Superiores 1",1)],T(22));
-  assert.equal(m.volumes[7],200);assert.equal(m.volumes[6],100);assert.equal(m.variacaoVolume,100);assert.equal(m.treinos28,2);
+test("a carga da semana compara cada exercício com a última vez dele antes dela",()=>{
+  const{metricasHome}=abre(),S="Superiores 1",carga=(l,dia)=>J(metricasHome("split",l,T(dia)).carga);// 21/12/2026 é segunda
+  const l=[serie(T(14),S,1,{carga:10}),serie(T(14),S,2,{carga:30,reps:12}),serie(T(21),S,1,{carga:14}),serie(T(21),S,2,{carga:30,reps:6}),serie(T(21),S,3)];
+  assert.deepEqual(carga(l,22),{passada:false,delta:2},"menos repetições não derrubam a carga, e exercício novo não entra");
+  assert.deepEqual(carga(l,28),{passada:true,delta:2},"semana ainda sem treino mostra a passada");
+  assert.deepEqual(carga(l.slice(0,2),15),{passada:false,delta:null});assert.equal(carga([],22),null);
+  assert.deepEqual(carga(l.concat(serie(T(22),S,1,{carga:6,block:"dl"})),22),{passada:false,delta:2},"semana leve não entra");
+  assert.deepEqual(carga([serie(T(15),"Full Body A",1,{carga:18}),serie(T(21),S,1)],22),{passada:false,delta:2},"a régua é o movimento, não o programa");
+  assert.equal(metricasHome("split",l,T(22)).treinos28,2);
 });
 test("o dia compara cada exercício com a última vez dele",()=>{
   const{agrupaTreinos,analisaTreino}=abre(),S="Superiores 1",d=(n,id,x,m)=>serie(T(n)+(m||0)*6e4,S,id,Object.assign({block:"b1"},x));
@@ -257,6 +263,7 @@ test("o dia compara cada exercício com a última vez dele",()=>{
   const ts=agrupaTreinos(log),a=analisaTreino(ts[0],ts,"b1",false);
   assert.deepEqual(J(a.movimentos.map(m=>[m.status,m.texto])),[["subiu","+2 kg"],["subiu","+2 reps"],["desceu","−2 kg"],["subiu","Mais fácil"],["novo","Primeira vez"]]);
   assert.equal(a.veredito,"3 de 4 exercícios evoluíram.");assert.equal(a.anterior.ini,ts[3].ini);
+  assert.equal(a.dCarga,0,"+2, 0, −2 e 0 kg");assert.equal(analisaTreino(ts[1],ts,"b1",false).dCarga,null,"semana leve não se compara");
   assert.ok(a.movimentos[0].proxima.reps);assert.equal(analisaTreino(ts[3],ts,"b1",false).movimentos[0].proxima,null,"sem sugestão para treino já superado");
   assert.match(analisaTreino(ts[1],ts,"b1",false).veredito,/^Semana leve/);
 });
@@ -272,10 +279,10 @@ test("o dia mede descanso, cansaço e o que faltou",()=>{
   assert.equal(a.faltou.length,exerciciosDa(S).length-1);
   assert.equal(analisaTreino(ts[0],ts,"b1",true).faltou.length,0,"no meio do treino nada faltou ainda");
   const dois=agrupaTreinos(log.concat(log.map(e=>Object.assign({},e,{id:e.id+"b",ts:e.ts-7*864e5}))));
-  assert.equal(analisaTreino(dois[0],dois,"b1",false).dVolume,0);assert.equal(analisaTreino(dois[0],dois,"b1",true).dVolume,null,"treino pela metade não se compara");
+  assert.equal(analisaTreino(dois[0],dois,"b1",false).dCarga,0);assert.equal(analisaTreino(ts[0],ts,"b1",false).dCarga,null,"primeira vez não tem régua");
 });
 test("o app nunca mostra a soma da carga em toneladas",()=>{
-  const{fmtVariacao}=abre();assert.deepEqual([6.2,-3.6,.3].map(fmtVariacao),["+6%","−4%","Igual"]);
+  const{fmtGanho}=abre();assert.deepEqual([6.25,-3.6,.01].map(v=>fmtGanho(v,true)),["+6,3 kg","−3,6 kg","Igual"]);assert.equal(fmtGanho(2,false),"+2 reps");
   fs.readdirSync(path.join(raiz,"js")).forEach(f=>assert.doesNotMatch(ler("js/"+f),/fmtVolume|\+" t"/,f));
 });
 test("a semana marca treino de qualquer programa",()=>{

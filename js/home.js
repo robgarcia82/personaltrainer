@@ -49,7 +49,7 @@ function Home({log,agora,programa,setPrograma,bloco,setBloco,descanso,encerrados
   const s=ativo?ativo.sessao:rec.sessao,prog=PROGRAMS[programa],ordem=prog.cycle.filter(i=>i.type==="workout").map(i=>i.session);
   const outros=ordem.concat(prog.sessions.filter(s=>!ordem.includes(s))).filter(x=>x!==s);
   const ultimaVez=useMemo(()=>{const u={};log.forEach(e=>{u[e.session]=Math.max(u[e.session]||0,e.ts);});return u;},[log]);
-  const v=m.volumes[7],tem=m.treinos28>0,historico=()=>ir(["coach","treinos"]);
+  const c=m.carga,tem=m.treinos28>0,historico=()=>ir(["coach","treinos"]);
   const tela=useRef(null),antes=useRef(programa);
   useLayoutEffect(()=>{
     if(antes.current===programa)return;// a abertura da tela já é montada pela casca
@@ -82,9 +82,9 @@ function Home({log,agora,programa,setPrograma,bloco,setBloco,descanso,encerrados
           h("div",{className:"dias28",role:"img","aria-label":m.treinos28+" de 28 dias com treino"},m.dias28.map(d=>
             h("span",{key:d.ts,className:(d.feito?"feito ":"")+(d.hoje?"hoje":"")})))),
         tem&&h("div",{className:"dupla"},
-          h("button",{className:"card",onClick:historico},h("p",{className:"peq sec"},"Carga em 7 dias"),
-            h("div",{className:"num valor"},v>0&&m.variacaoVolume!==null?fmtVariacao(m.variacaoVolume):"–"),
-            h("p",{className:"peq ter"},v<=0?"sem treino com peso":m.variacaoVolume===null?"compara na próxima semana":Math.round(m.variacaoVolume)?"sobre os 7 dias anteriores":"aos 7 dias anteriores")),
+          h("button",{className:"card",onClick:historico},h("p",{className:"peq sec"},c&&c.passada?"Carga na semana passada":"Carga na semana"),
+            h("div",{className:"num valor"},c&&c.delta!==null?fmtGanho(c.delta,true):"–"),
+            h("p",{className:"peq ter"},!c?"sem treino com peso":c.delta===null?"compara na próxima semana":c.delta?"em média, por exercício":"à última vez")),
           h("button",{className:"card",onClick:historico},h("p",{className:"peq sec"},"Esforço no mês"),
             h("div",{className:"num valor"},m.pseMedio?fmtNum(m.pseMedio):"–"),
             h("p",{className:"peq ter"},"PSE médio, de 10"))),

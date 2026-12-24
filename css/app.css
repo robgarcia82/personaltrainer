@@ -197,6 +197,25 @@ button.card{width:100%;transition:transform .12s ease}
 .dias28 .feito{background:var(--lima)}
 .dias28 .hoje:not(.feito){box-shadow:inset 0 0 0 1.5px var(--texto-3)}
 .dupla{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dupla>button,.dupla>.graf{display:flex;flex-direction:column;align-items:flex-start}
+/* Última vez no exercício: barras de carga e colunas de repetições. A mais recente acende */
+.graf{min-height:216px}
+.graf .num{font-size:34px;margin:8px 0 3px}
+.graf .num small{font-size:16px;font-weight:500;color:var(--texto-2)}
+.graf__ganho{color:var(--lima)}
+/* A área do toque passa das barras: sobe até o texto e vai até as bordas do cartão */
+.barras{position:relative;z-index:1;display:flex;align-items:flex-end;width:calc(100% + 20px);height:106px;margin:auto -10px -18px;padding:16px 7.5px 18px;touch-action:pan-y;border-radius:12px}
+.graf .toca__alvo{text-align:left;width:100%}
+.barras i{flex:1;margin:0 2.5px;border-radius:5px;background:linear-gradient(#5B5E53,#33362D)}
+.barras .vazia{height:5px;background:var(--card-2)}
+.barras .atual{background:var(--lima);box-shadow:0 0 14px rgba(198,255,0,.4)}
+.colunas{display:flex;gap:8px;width:100%;flex:1;margin:12px 0 8px}
+.colunas>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.colunas b{font-weight:600;font-size:17px;line-height:1.2;font-variant-numeric:tabular-nums}
+.colunas span{flex:1;width:100%;min-height:84px;display:flex;flex-direction:column-reverse;gap:2px}
+.colunas i{flex:1;border-radius:2px;background:#33362D}
+.colunas .feita{background:var(--lima)}
+.colunas small{font-size:12px;color:var(--texto-3)}
 .valor{font-size:32px;margin:6px 0 4px}
 
 @keyframes carimba{from{transform:scale(.7);opacity:0}}
@@ -323,9 +342,9 @@ button.card{width:100%;transition:transform .12s ease}
 .lista{background:var(--card);border-radius:20px;overflow:hidden}
 .lista>*+*{border-top:1px solid var(--card-2)}
 .item{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:12px 16px}
-.series{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.serie{min-height:44px;padding:0 10px;border-radius:12px;background:var(--card-2);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums}
-.serie small{color:var(--texto-3);font-size:12px;margin-left:6px}
+.series{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.serie{min-height:52px;padding:7px 2px;border-radius:12px;background:var(--card-2);text-align:center;white-space:nowrap;font-weight:500;font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}
+.serie small{display:block;color:var(--texto-3);font-size:12px}
 .grafico{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .grafico svg{display:block;width:100%;height:auto;overflow:visible}
 .grafico text{font:500 11px var(--fonte);fill:var(--texto-3);font-variant-numeric:tabular-nums}

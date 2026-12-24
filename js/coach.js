@@ -4,7 +4,7 @@ function DetalheTreino({t}){
   return h(Fragment,null,
     h("div",{className:"lista"},t.movimentos.map(m=>h("div",{key:m.id,className:"item toca",style:{display:"block"}},
       h("button",{className:"entre toca__alvo",style:{width:"100%",minHeight:44},onClick:()=>ir(["coach","movimento",String(m.id)])},h("h3",null,m.nome),h("span",{className:"ter"},h(Icone,{nome:"avancar",t:18}))),
-      h("div",{className:"series",style:{marginTop:2}},m.series.map(e=>h("button",{key:e.id,className:"serie","aria-label":"Corrigir "+textoSerie(e)+", PSE "+e.pse,onClick:()=>setEd(e)},textoSerie(e),h("small",null,"PSE "+e.pse))))))),
+      h("div",{className:"series",style:{marginTop:2}},m.series.map(e=>h(ChipSerie,{key:e.id,e,editar:setEd})))))),
     ed&&h(EditorSerie,{serie:ed,fechar:()=>setEd(null)}));
 }
 function CartaoTreino({t,treinos,aberto,agora}){
@@ -59,7 +59,7 @@ function Movimento({id,log,agora}){
     d.dias.length>0&&h("section",{className:"bloco"},h("h2",null,"Todos os treinos"),
       h("div",{className:"lista"},d.dias.map(t=>h("div",{key:t.key,className:"item toca",style:{display:"block"}},
         h("button",{className:"entre toca__alvo",style:{width:"100%",minHeight:32},onClick:()=>ir(["dia",diaKey(t.ini)])},h("strong",{className:"cresce",style:{fontWeight:600}},fmtDiaAno(t.fim,agora)),h("span",{className:"peq sec"},t.sessao),h("span",{className:"ter"},h(Icone,{nome:"avancar",t:18}))),
-        h("div",{className:"series"},t.series.map(e=>h("button",{key:e.id,className:"serie","aria-label":"Corrigir "+textoSerie(e)+", PSE "+e.pse,onClick:()=>setEd(e)},textoSerie(e),h("small",null,"PSE "+e.pse)))))))),
+        h("div",{className:"series"},t.series.map(e=>h(ChipSerie,{key:e.id,e,editar:setEd}))))))),
     ed&&h(EditorSerie,{serie:ed,fechar:()=>setEd(null)}));
 }
 function AbaGuia({programa,bloco}){
