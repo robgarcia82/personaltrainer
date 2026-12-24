@@ -167,7 +167,7 @@ function Relogio({s,classe}){
   const t=fmtRelogio(s);
   return h("div",{className:"num "+(classe||""),role:"timer","aria-label":t},casas(t));
 }
-// O exercício em cena, com luz verde, no alto da tela. A barra e o título ficam por cima.
+// O exercício em cena, com luz cinza, no alto da tela. A barra e o título ficam por cima.
 function Palco({ex,barra,classe,controles,parado,children}){
   return h("div",{className:"palco "+(classe||"")},
     h("div",{className:"palco__cena"},ex&&h(Boneco,{key:ex.id,ex,vivo:true,clima:true,controles,parado})),

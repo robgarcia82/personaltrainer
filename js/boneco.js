@@ -230,7 +230,7 @@ void main(){
   vec2 uv=(gl_FragCoord.xy*2.-tela)/tela.y;
   vec2 q=(uv+vec2(0.,livre))/(1.-livre);// a cena desce para baixo da faixa livre; a luz do fundo fica onde está
   vec3 w=normalize(alvo-olho),r=normalize(cross(w,vec3(0.,1.,0.))),v=cross(r,w),rd=normalize(q.x*r+q.y*v+3.4*w);
-  vec3 fundo=mix(vec3(.2,.2,.21),vec3(.1),smoothstep(.1,1.6,length(uv*vec2(.8,1.)-vec2(-.2,.25))));fundo=mix(fundo,vec3(.02)+vec3(.27,.4,.03)*pow(smoothstep(1.55,0.,length((uv-vec2(.62,.12))*vec2(1.,.85))),1.5),clima);vec3 cor=fundo;
+  vec3 fundo=mix(vec3(.2,.2,.21),vec3(.1),smoothstep(.1,1.6,length(uv*vec2(.8,1.)-vec2(-.2,.25))));fundo=mix(fundo,vec3(.02)+vec3(.29,.29,.3)*pow(smoothstep(1.55,0.,length((uv-vec2(.62,.12))*vec2(1.,.85))),1.5),clima);vec3 cor=fundo;
   float tc=rd.y<0.?-olho.y/rd.y:99.,fim=length(uCentro-olho)+uRaio;
   float t=max(.05,length(uCentro-olho)-uRaio),d=1.,perto=9.;
   bool bate=false;float px=2./(tela.y*(1.-livre)*3.4);
@@ -242,10 +242,11 @@ void main(){
     float dif=clamp((dot(n,L1)+.3)/1.3,0.,1.),con=max(dot(n,L2),0.),ceu=.5+.5*n.y,bor=pow(1.-max(dot(n,-rd),0.),3.5);
     // vincos entre os músculos e a sombra larga de uma parte sobre a outra
     float ao=clamp(cena(p+n*.022)/.022,0.,1.)*.45+clamp(cena(p+n*.08)/.08,0.,1.)*.55;
-    vec3 base=eCorpo?(ePano?vec3(.86,.87,.89)*costura(p):vec3(1.,.985,.96)):vec3(.2,.2,.22);
-    if(eCorpo){float m=9.;for(int i=0;i<${N.musc};i++){if(i>=nMusc)break;m=min(m,cap(p,MA[i],MB[i]));}base=mix(base,vec3(1.,.33,.2),smoothstep(.014,-.016,m)*(.5+.5*forca));}
+    vec3 base=eCorpo?(ePano?vec3(.17,.18,.17)*costura(p):vec3(.97,.97,.98)):vec3(.2,.2,.22);
+    float aceso=0.;// o músculo do exercício, em verde com luz própria
+    if(eCorpo){float m=9.;for(int i=0;i<${N.musc};i++){if(i>=nMusc)break;m=min(m,cap(p,MA[i],MB[i]));}aceso=smoothstep(.013,-.007,m)*(.85+.15*forca);base=mix(base,vec3(.68,1.05,0.),aceso);}
     if(eCorpo&&dif>.05){float s=1.,h=.02;marca(p,L1,.07);for(int i=0;i<9;i++){float a=cena(p+n*.012+L1*h);s=min(s,a/h*3.5+.12);h+=clamp(a,.018,.07);}s=clamp(s,0.,1.);dif*=mix(.5,1.,s*s*(3.-2.*s));}
-    cor=base*((.15+.24*ceu)*ao+.74*dif*(.55+.45*ao)+.2*con*ao)+vec3(1.)*bor*(eCorpo?.16:.12)*ao+vec3(.6,.85,.1)*clima*(bor*.5+con*.1)*ao;
+    cor=base*((eCorpo?.2+.26*ceu:.15+.24*ceu)*ao+.74*dif*(.55+.45*ao)+.2*con*ao)+vec3(1.)*bor*(eCorpo?.16:.12)*ao+vec3(.7,.72,.66)*clima*(bor*.4+con*.06)*ao;cor=mix(cor,vec3(.72,1.05,.02),aceso*.42);
   }else if(tc<9.&&length(olho+rd*tc-vec3(uCentro.x,0.,uCentro.z))<uRaio+.3){
     vec3 p=olho+rd*tc;marca(p,vec3(0.),.25);float s=clamp(cena(p+vec3(0.,.03,0.))/.28,0.,1.);cor=mix(fundo*.35,fundo,smoothstep(0.,1.,s));}
   if(!bate)cor=mix(mix(vec3(.4),fundo*1.5,clima),cor,smoothstep(0.,1.3,perto)*.75+.25);
@@ -286,7 +287,7 @@ function camera(mov,giro,alto,asp){
 }
 
 // Desenha no canvas do motor e devolve a área usada (canto de baixo, à esquerda)
-// `clima` acende a luz verde do palco; sem ele o fundo é o cinza das listas. `livre` é a parte
+// `clima` acende a luz cinza do palco; sem ele o fundo é o cinza das listas. `livre` é a parte
 // do alto do quadro (0 a 1) onde o personagem não entra, porque ali fica o menu
 function desenha(mov,k,giro,alto,w,h,forca,clima,livre){
   livre=livre||0;
