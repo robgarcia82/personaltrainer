@@ -133,8 +133,22 @@ puxada unilateral como superior: ela entrou por variar o estímulo e trabalhar u
 - IMC (`imcDe`): faixas da OMS para adultos. Com o percentual de gordura, músculo não vira aviso. A meta de peso não desce de 18,5.
 - Exercício novo entra em três listas de `perfil.js`: `PRECISA` (equipamento), `PADROES` (movimento, do
   melhor ao mais simples) e `EVITA` (região que ele força).
-- O perfil fica no aparelho e em `user_metadata.perfil` do login. A conversa do Coach não aparece para
-  quem tem ficha própria: a função só atende a conta do dono da chave.
+- O perfil fica no aparelho e em `user_metadata.perfil` do login. A conversa do Coach aparece para
+  todos e recebe o perfil da pessoa, mas a função só responde aos e-mails de `COACH_EMAILS`.
+- O nome que a pessoa lê vem de `tituloDoTreino` ("Costas e bíceps"): só entram músculos que a ficha dela treina mesmo. O `nome`
+  de `MODELOS` ("Parte de cima A") é a chave do histórico e não pode mudar. No cartão da ficha, a figura parada (`Retrato` com `lado`)
+  acende os músculos do título, e o tempo vem de `faixaDeTempo`.
+- `previsaoDoDia` (regras.js) diz o que está programado de hoje em diante: com dias marcados segue esses dias, sem eles segue o ciclo.
+  `agendaDaSemana` corrige os dias pelo histórico: treinou num dia livre, o próximo marcado (ou um perdido antes) sai da agenda. As bolinhas saem daí.
+  Em `js/dia.js`, treino previsto mostra a ficha; descanso mostra o Coach dormindo (`humor:"dorme"`), e um toque acorda.
+- `PORQUES` e `motivosDoPlano` (perfil.js) ligam cada frase de "Por que ficou assim" a uma resposta. Mudou `DOSES`, confira as frases.
+- `js/carga.js` baixa fotos, corpo 3D e vídeos do começo antes de abrir (só na primeira vez, ou quando entra foto nova) e guarda em
+  `guia-treino-imagens`. Foto numerada nova precisa caber em `fotosDaCarga`; o teste confere. Os vídeos dos exercícios vêm depois, em silêncio.
+  Com 30% aparece "Entrar sem esperar" (`entraSemEsperar`): abre o treino de quem já tem ficha, ou a primeira tela das perguntas.
+- `semana` são os dias de treino (0 é segunda), na ordem das fichas. A pessoa arrasta os dias na tela da ficha (`SemanaTipo`) e
+  a Home diz treino ou descanso por eles (`prog.dias`). Perfil sem `semana` segue o ciclo, como antes.
+- Homem e mulher cruzam os braços ao serem escolhidos (`CruzaBracos`, `videos/pessoas`): o arquivo tem a ida e a volta, em
+  partes iguais, com a pose de braços cruzados exatamente no meio.
 
 ## Boneco 3D
 

@@ -44,6 +44,7 @@ function App(){
 function Raiz(){
   // Aparelho vazio e sem respostas: antes de perguntar, confere se a conta já tem treinos
   const[fase,setFase]=useState(()=>voltandoDoLogin()?"entrando":!reconheceQuemJaUsa()&&!mostraEntrada()?"buscando":"pronto"),[erro,setErro]=useState(""),[,muda]=useState(0);
+  const carga=useCarga();if(!carga.comecou)comecaCarga();
   useEffect(()=>onLogChange(()=>muda(x=>x+1)),[]);
   useEffect(()=>{
     if(fase==="entrando")concluiLogin()
@@ -57,7 +58,7 @@ function Raiz(){
     else Promise.resolve(autoRestoreAndSync()).catch(()=>{}).then(()=>{reconheceQuemJaUsa();setFase(f=>f==="buscando"?"pronto":f);});
     sincronizaAoVoltar();
   },[]);
-  if(fase==="entrando"||mostraEntrada())return h(Fragment,null,h(Entrada,{entrando:fase==="entrando",erro}),h(Anfitriao,null));
+  if(!carga.pronta||fase==="entrando"||mostraEntrada())return h(Fragment,null,h(Entrada,{entrando:fase==="entrando",erro,carregando:!carga.pronta}),h(Anfitriao,null));
   if(fase==="buscando")return h("main",{className:"entrada"});
   if(fase==="semRede")return h(Fragment,null,h("main",{className:"entrada"},h("div",{className:"entrada__painel",style:{marginTop:"auto"}},h("h1",null,"Sem resposta da nuvem"),
     h("p",{className:"sec",style:{marginBottom:20}},"Você entrou, mas não deu para buscar os treinos da sua conta. Confira a internet."),

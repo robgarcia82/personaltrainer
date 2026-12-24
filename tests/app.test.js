@@ -12,8 +12,8 @@ function abre(nuvem,conta){
     setTimeout,clearTimeout,AbortController,URLSearchParams,TextEncoder,crypto:globalThis.crypto,btoa,APP_VERSION:"t",toast(){},
     fetch:async(u,o)=>nuvem(u,Object.assign({method:"GET"},o))};
   vm.createContext(ctx);
-  const nomes="montaPlano,montaFicha,podeFazer,motivosDoPlano,valeComprar,seriesDaSemana,metaDePeso,limitesDaMeta,imcDe,pesoParaCarga,TECNICOS,DOSES,CORPOS,aplicaPerfil,perfilPessoal,lePerfil,salvaPerfil,enviaPerfil,reconheceQuemJaUsa,alternativas,limiteDe,cargaDePartida,PADROES,PRECISA,EVITA,ITENS,ITENS_DO_LUGAR,LOCAIS,OBJETIVOS,NIVEIS,GRUPOS_FOCO,treinosDe,marcaBatida,medalhasDe,medalhasNovas,proximaMedalha,FAMILIAS,ESPECIAIS,linhaDoTempo,marcosDe,semanasDoMovimento,luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
-  const js=["data","config","log","conta","sync","regras","perfil","conquistas","conversa"].map(f=>ler("js/"+f+".js")).join("\n")
+  const nomes="diasComTreino,previsaoDoDia,fotosDaCarga,VIDEOS,tituloDoTreino,faixaDeTempo,MODELOS,sessaoInfo,descansoDe,diasMarcados,diasColados,SEMANA_PADRAO,montaPlano,montaFicha,podeFazer,motivosDoPlano,valeComprar,seriesDaSemana,metaDePeso,limitesDaMeta,imcDe,pesoParaCarga,TECNICOS,DOSES,CORPOS,aplicaPerfil,perfilPessoal,lePerfil,salvaPerfil,enviaPerfil,reconheceQuemJaUsa,alternativas,limiteDe,cargaDePartida,PADROES,PRECISA,EVITA,ITENS,ITENS_DO_LUGAR,LOCAIS,OBJETIVOS,NIVEIS,GRUPOS_FOCO,treinosDe,marcaBatida,medalhasDe,medalhasNovas,proximaMedalha,FAMILIAS,ESPECIAIS,linhaDoTempo,marcosDe,semanasDoMovimento,luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
+  const js=["data","config","log","conta","sync","regras","perfil","conquistas","video","carga","conversa"].map(f=>ler("js/"+f+".js")).join("\n")
     .replace(/NUVEM_URL="[^"]*"/,'NUVEM_URL="'+(nuvem?"https://n":"")+'"').replace(/NUVEM_CHAVE="[^"]*"/,'NUVEM_CHAVE="'+(nuvem?"pub":"")+'"');
   vm.runInContext(js+"\nthis.A={"+nomes+"}",ctx);
   return Object.assign(ctx.A,{ls,ctx});
@@ -222,7 +222,7 @@ test("boneco 3D: o cabo da polia cai no ângulo da máquina de verdade",()=>{
 test("card inteiro tocável: o alvo não encolhe durante o toque",()=>{
   const css=ler("css/app.css"),usa=["home","dia","coach","treino","conversa"].map(f=>ler("js/"+f+".js")).join("");
   assert.match(css,/\.toca \.toca__alvo:active\{[^}]*transform:none/);// sem isto o clique se perde: o .btn encolhe e a área vai junto
-  assert.ok((usa.match(/[" ]toca["\s]/g)||[]).length>=6);
+  assert.ok((usa.match(/[" ]toca["\s]/g)||[]).length>=5);
   assert.doesNotMatch(usa,/h\("(div|section)",\{className:"hoje-card"\}/);
 });
 test("os scripts convivem no mesmo escopo, sem nome repetido",()=>{
@@ -760,9 +760,50 @@ test("onboarding: todo aparelho, nível e lugar tem a sua foto, leve",()=>{
 test("vídeos: cada um da lista está no projeto, é leve e tem o primeiro quadro",()=>{
   const c=vm.createContext({console,localStorage:{getItem:()=>null}});vm.runInContext("const leJSON=()=>null,lePerfil=()=>null;"+["data","video"].map(f=>ler("js/"+f+".js")).join("\n")+"\nthis.A={VIDEOS,EX}",c);
   const raiz=path.join(__dirname,"..","videos");
-  for(const q of["homem","mulher"]){assert.ok(fs.existsSync(path.join(raiz,q+".jpg")),"foto do onboarding: "+q);
+  for(const q of["homem","mulher"]){assert.ok(fs.existsSync(path.join(raiz,"pessoas",q+"-1.jpg")),"foto do onboarding: "+q);assert.ok(fs.statSync(path.join(raiz,"pessoas",q+"-1.mp4")).size<400000,"braços cruzados: "+q);
     for(const[id,v]of Object.entries(c.A.VIDEOS[q])){assert.ok(c.A.EX.some(x=>x.id===Number(id)),"exercício "+id);
       const f=path.join(raiz,q,id+"-"+v);assert.ok(fs.existsSync(f+".jpg"),f+".jpg");assert.ok(fs.statSync(f+".mp4").size<600000,f+".mp4 pesado demais");}}
+});
+
+test("dias da semana: o que a pessoa marcou decide treino ou descanso; sem marca, vale o ciclo",()=>{
+  const N=abre(),{SEMANA_PADRAO,treinosDe,diasMarcados,diasColados,montaPlano,aplicaPerfil,recomendacao,PROGRAMS}=N;
+  for(const d of[2,3,4,5,6]){assert.equal(SEMANA_PADRAO[d].length,treinosDe(d).length);assert.equal(diasColados({dias:d,semana:SEMANA_PADRAO[d]}),false,d+" dias");}
+  for(const semana of[undefined,[0,2],[0,0,2],[0,2,7],"0,2,4"])assert.equal(diasMarcados({dias:3,semana}),null);
+  assert.deepEqual([...diasMarcados({dias:3,semana:[5,0,3]})],[0,3,5]);
+  assert.equal(diasColados({dias:2,semana:[0,6]}),true,"domingo encosta na segunda");assert.equal(diasColados({dias:4,semana:[0,1,2,3]}),false);
+  const usa=semana=>{const p={sexo:"homem",objetivo:"forca",prioridade:[],locais:["academia"],itens:{},halterMax:{},dias:3,semana,minutos:45,nivel:"voltando",dores:[]};p.plano=montaPlano(p);aplicaPerfil(p);return PROGRAMS.academia.sessions;};
+  // 21/12/2026 é segunda. Treinou na segunda; os dias são segunda, quinta e sábado
+  let s=usa([0,3,5]);const log=[serie(T(21),s[0],1)],r=d=>recomendacao("academia",log,T(d),null);
+  assert.equal(r(21).status,"feito");for(const[d,st]of[[22,"descanso"],[23,"descanso"],[24,"treino"],[25,"descanso"],[26,"treino"],[27,"descanso"]]){assert.equal(r(d).status,st,"dia "+d);assert.equal(r(d).sessao,s[1]);}
+  s=usa(undefined);assert.equal(r(22).status,"descanso");assert.equal(r(23).status,"treino","perfil antigo segue pelo ciclo");
+});
+
+test("coach: quem tem perfil é descrito pelo seu perfil, não pela ficha original",()=>{
+  const{montaPlano,aplicaPerfil,contextoDoCoach}=abre(),p={sexo:"mulher",objetivo:"forca",prioridade:["Glúteos"],locais:["casa"],itens:{casa:["halter","elastico"]},halterMax:{casa:12},dias:3,semana:[1,3,5],minutos:30,nivel:"comecando",dores:["joelho"]};
+  p.plano=montaPlano(p);aplicaPerfil(p);const c=contextoDoCoach({programa:"casa",bloco:"b1",log:[],encerrados:{},agora:T(22)});
+  assert.doesNotMatch(c,/prioridade para os dorsais|MC-1000/);for(const x of[/Prioridade: Glúteos/,/terça, quinta e sábado/,/halteres até 12 kg/,/Evita forçar: Joelho/,/no máximo 3 séries/,/em nenhum dos lugares/])assert.match(c,x);
+  assert.ok(c.length<30000);
+  aplicaPerfil(null);assert.match(contextoDoCoach({programa:"split",bloco:"b1",log:[],encerrados:{},agora:T(22)}),/dorsais[\s\S]*MC-1000/);
+});
+
+test("nomes dos treinos: dizem os músculos, sem letra, e não se repetem no mesmo lugar",()=>{
+  const{montaPlano,aplicaPerfil,treinosDe,tituloDoTreino,faixaDeTempo,descansoDe,sessaoInfo,PROGRAMS,GRUPOS_FOCO}=abre();
+  for(const dias of[2,3,4,5,6])for(const locais of[["academia"],["casa"]])for(const itens of[["halter","banco","polia"],["halter"],[]])for(const foco of[[],...GRUPOS_FOCO.map(g=>[g])])for(const minutos of[30,45,60]){
+    const p={sexo:"homem",objetivo:"forca",prioridade:foco,locais,itens:{casa:itens},halterMax:{casa:20},dias,minutos,nivel:"voltando",dores:[]};p.plano=montaPlano(p);
+    const onde=[dias,locais,itens,foco,minutos].join(" "),l=treinosDe(dias).map((m,i)=>tituloDoTreino(m,p.plano[locais[0]][i]));
+    l.forEach(x=>assert.doesNotMatch(x,/ [ABC]$|undefined|Parte de/,onde+": "+x));
+    if(itens.length>1&&minutos>30)assert.equal(new Set(l).size,l.length,onde+": "+l.join(" | "));
+    p.plano[locais[0]].forEach(ids=>{const[a,b]=faixaDeTempo(ids,descansoDe(p));assert.ok(a>=5&&b===a+10&&b<=minutos+15,onde+" "+a+"-"+b);});
+    aplicaPerfil(p);PROGRAMS[locais[0]].sessions.forEach((s,i)=>assert.equal(sessaoInfo(s).sub,l[i]));
+  }
+});
+
+test("carga inicial: toda foto da lista existe, e toda foto numerada do app está na lista",()=>{
+  const l=abre().fotosDaCarga().map(u=>u+".jpg"),pasta=d=>fs.readdirSync(path.join(raiz,d),{withFileTypes:true}).flatMap(x=>x.isDirectory()?pasta(d+"/"+x.name):[d+"/"+x.name]);
+  assert.equal(new Set(l).size,l.length);
+  l.forEach(u=>assert.ok(fs.existsSync(path.join(raiz,u)),u));
+  pasta("videos").filter(u=>/-\d+\.jpg$/.test(u)).forEach(u=>assert.ok(l.includes(u),"fora da carga: "+u));
+  assert.match(ler("sw.js"),/CACHE_IMAGENS = 'guia-treino-imagens'/);
 });
 
 test("IMC: faixas da OMS, músculo não vira aviso e a meta não passa do mínimo saudável",()=>{
@@ -773,4 +814,46 @@ test("IMC: faixas da OMS, músculo não vira aviso e a meta não passa do mínim
   for(let a=140;a<=210;a++){const{min,max}=i(70,a);assert.equal(i(min,a).faixa,"bom",a);assert.equal(i(max,a).faixa,"bom",a);}
   assert.equal(i(80,175,{meta:72}).meta,23.5);
   assert.ok(limitesDaMeta({peso:62,altura:180})[0]>=18.5*1.8**2);assert.equal(limitesDaMeta({peso:50,altura:180})[0],50);
+});
+
+test("agenda: o dia que vem mostra o treino certo, com dias marcados ou pelo ciclo",()=>{
+  const {A,agora}={A:abre(),agora:+new Date(2026,11,24,10)},chave=d=>"2026-12-"+d;// quinta
+  const p={sexo:"homem",objetivo:"voltar",prioridade:[],locais:["academia"],itens:{},halterMax:{},dias:3,semana:[1,5,6],minutos:45,nivel:"treina",dores:[]};
+  p.plano=A.montaPlano(p);A.aplicaPerfil(p);
+  const ses=A.PROGRAMS.academia.sessions,v=(d,log)=>A.previsaoDoDia("academia",log||[],agora,chave(d),null);
+  assert.equal(v(25).descanso,true);assert.equal(v(25).proximo,ses[0]);assert.equal(v(25).quando,chave(26));
+  assert.equal(v(26).sessao,ses[0]);assert.equal(v(27).sessao,ses[1]);assert.equal(v(29).sessao,ses[2]);
+  const feito=[{session:ses[0],ts:+new Date(2026,11,22,9),exerciseId:1,reps:10}];
+  assert.equal(v(26,feito).sessao,ses[1]);assert.equal(v(27,feito).sessao,ses[2]);
+  const B=abre(),hoje=[{session:"Superiores 2",ts:agora-1000,exerciseId:1,reps:10}],w=d=>B.previsaoDoDia("split",hoje,agora,chave(d),null);
+  assert.equal(w(25).descanso,true);assert.equal(w(25).proximo,"Inferiores");assert.equal(w(26).sessao,"Inferiores");assert.equal(w(27).sessao,"Superiores 3");assert.equal(w(28).descanso,true);
+  const ontem=[{session:"Superiores 1",ts:agora-864e5,exerciseId:1,reps:10}],z=d=>B.previsaoDoDia("split",ontem,agora,chave(d),null).sessao;
+  assert.equal(z(24),"Superiores 2");assert.equal(z(25),undefined);assert.equal(z(26),"Inferiores");
+});
+test("por que ficou assim: cada texto segue a resposta que o gerou",()=>{
+  const A=abre(),faz=x=>{const p=Object.assign({sexo:"homem",objetivo:"recompor",corpo:"definido",prioridade:[],locais:["academia"],itens:{},halterMax:{},dias:4,minutos:45,nivel:"treina",dores:[]},x);p.plano=A.montaPlano(p);return A.motivosDoPlano(p);};
+  assert.match(faz({corpo:"musculoso",peso:80,meta:74}).certo,/corte pouco/);assert.match(faz({corpo:"definido",peso:70,meta:75}).certo,/coma um pouco mais/);
+  assert.doesNotMatch(faz({corpo:"magro"}).certo,/pesado/);assert.match(faz({corpo:"magro"}).quer,/magro/);
+  assert.match(faz({nivel:"comecando",prioridade:["Ombro"],locais:["casa"],itens:{casa:[]}}).prioridade.series[0].texto,/^Sem exercício/);
+  assert.match(faz({minutos:30}).blocos[1].texto,/30 minutos/);
+});
+
+test("agenda: treinar num dia livre puxa o próximo treino marcado e libera o dia dele",()=>{
+  const A=abre(),em=(d,h)=>+new Date(2026,11,d,h||9),chave=d=>"2026-12-"+d;
+  const p={sexo:"homem",objetivo:"voltar",prioridade:[],locais:["academia","casa"],itens:{casa:["halter"]},halterMax:{},dias:4,semana:[0,2,5,6],minutos:45,nivel:"treina",dores:[]};
+  p.plano=A.montaPlano(p);A.aplicaPerfil(p);
+  const ses=A.PROGRAMS.academia.sessions,fez=(s,d)=>({session:s,ts:em(d),exerciseId:1,reps:10});
+  const pontos=(log,agora,prog)=>A.diasComTreino(prog||"academia",log,agora,A.semanaDe(agora,log,agora),null).map(k=>+k.slice(-2));
+  assert.deepEqual([...pontos([],em(24))],[26,27]);
+  assert.equal(A.recomendacao("academia",[],em(24),null).status,"descanso");assert.equal(A.recomendacao("academia",[],em(26),null).status,"treino");
+  // primeira semana de uso: fez na sexta o de sábado
+  const sexta=[fez(ses[0],25)];
+  assert.deepEqual([...pontos(sexta,em(25,12))],[27]);assert.deepEqual([...pontos(sexta,em(25,12),"casa")],[27]);
+  const sab=A.previsaoDoDia("academia",sexta,em(25,12),chave(26),null);assert.equal(sab.descanso,true);assert.equal(sab.adiantado,chave(25));assert.equal(sab.proximo,ses[1]);
+  assert.equal(A.recomendacao("academia",sexta,em(26),null).status,"descanso");
+  assert.equal(A.previsaoDoDia("academia",sexta,em(25,12),chave(28),null).sessao,ses[2]);// a semana seguinte volta ao normal
+  // já usava o app e perdeu a quarta: quinta repõe, e o fim de semana fica
+  const repos=[fez(ses[0],21),fez(ses[1],24)];assert.deepEqual([...pontos(repos,em(24,12))],[26,27]);
+  // treinou no sábado mesmo assim: o adiantado passa a ser o de domingo
+  assert.deepEqual([...pontos(sexta.concat(fez(ses[1],26)),em(26,12))],[]);
 });

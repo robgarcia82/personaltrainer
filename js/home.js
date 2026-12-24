@@ -1,20 +1,20 @@
 // Home: o treino do dia primeiro, a constância e a evolução depois.
-const DIAS_CURTOS=["seg","ter","qua","qui","sex","sáb","dom"];
-const DIAS_LONGOS=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
 
 function nomeSessao(s){
   const i=sessaoInfo(s),sub=i.sub||s;
+  if(i.area!==undefined)return{titulo:sub,detalhe:i.area};// ficha montada pelo app
   if(sub.indexOf(" · ")>=0)return{titulo:s,detalhe:sub.split(" · ").pop()};
   if(s.toLowerCase().indexOf(sub.toLowerCase())>=0)return{titulo:sub,detalhe:""};
   return{titulo:sub,detalhe:s};
 }
 
-// A faixa da semana. Cada dia que já chegou abre o que foi feito nele.
-function Semana({dias,sel,abre}){
+// A faixa da semana. O dia que passou abre o que foi feito nele; o que vem, o que está programado.
+function Semana({dias,sel,abre,marcados}){
+  const marca=d=>marcados.includes(d.key),ponto=d=>marca(d)||(sel&&d.feito);// na tela do dia, o que já foi treinado também leva a bolinha
   return h("ul",{className:"semana"+(sel?" semana--dia":""),"aria-label":"Dias da semana"},dias.map((d,i)=>
-    h("li",{key:d.key},h("button",{disabled:d.futuro,"aria-current":sel===d.key?"date":undefined,onClick:()=>abre(d.key),
-        className:(d.feito?"feito ":"")+(d.hoje?"hoje ":"")+(!d.feito&&!d.hoje&&!d.futuro?"passou":""),
-        "aria-label":DIAS_LONGOS[i]+", dia "+d.num+(d.hoje?", hoje":"")+(d.feito?", treino feito":"")},
+    h("li",{key:d.key},h("button",{"aria-current":sel===d.key?"date":undefined,onClick:()=>abre(d.key),
+        className:(d.feito?"feito ":"")+(d.hoje?"hoje ":"")+(!d.feito&&!d.hoje&&!d.futuro?"passou":"")+(ponto(d)?" marcado":""),
+        "aria-label":DIAS_LONGOS[i]+", dia "+d.num+(d.hoje?", hoje":"")+(d.feito?", treino feito":marca(d)?", dia de treino":"")},
       h("small",null,DIAS_CURTOS[i]),h("span",null,d.feito&&!sel?h(Icone,{nome:"certo",t:20}):d.num)))));
 }
 function rotuloDoDia(rec,ativo,agora){
@@ -45,6 +45,7 @@ function Home({log,agora,programa,setPrograma,bloco,setBloco,descanso,encerrados
   const rec=recomendacao(programa,log,agora,emCurso);
   const hoje=diaKey(agora);
   const m=useMemo(()=>metricasHome(programa,log,agora),[programa,log,hoje]);
+  const marcados=useMemo(()=>diasComTreino(programa,log,agora,m.semana,emCurso),[m,!!emCurso]);
   const aviso=avisoDeBloco(log,bloco,agora);
   const s=ativo?ativo.sessao:rec.sessao,prog=PROGRAMS[programa],ordem=prog.cycle.filter(i=>i.type==="workout").map(i=>i.session);
   const outros=ordem.concat(prog.sessions.filter(s=>!ordem.includes(s))).filter(x=>x!==s);
@@ -58,7 +59,7 @@ function Home({log,agora,programa,setPrograma,bloco,setBloco,descanso,encerrados
   },[programa]);
   return h("main",{className:"tela",ref:tela},
     h(Palco,{ex:capaDa(s),classe:"palco--menu",barra:Object.keys(PROGRAMS).length>1&&h(Segmentado,{rotulo:perfilPessoal()?"Lugar":"Programa",opcoes:Object.keys(PROGRAMS).map(k=>[k,PROGRAMS[k].label]),valor:programa,mudar:setPrograma})}),
-    h(Semana,{dias:m.semana,abre:k=>ir(["dia",k])}),
+    h(Semana,{dias:m.semana,marcados,abre:k=>ir(["dia",k])}),
     h("div",{key:"titulo-"+programa,className:"chamada"},h("p",null,rotuloDoDia(rec,ativo,agora)),h("h1",null,nomeSessao(s).titulo)),
     h(CartaoHoje,{key:"hoje-"+programa,s,ativo,bloco,descanso}),
     emCurso&&!ativo&&h(OutroEmAndamento,{ativo:emCurso}),

@@ -4,9 +4,9 @@ function Vazio(){
     h("button",{className:"btn toca__alvo",onClick:()=>ir(["treino"])},"Escolher treino"));
 }
 function Coach(p){
-  const{aba,log,agora,programa,bloco}=p,pessoal=!!perfilPessoal(),a=["treinos","movimentos","guia"].includes(aba)?aba:pessoal?"treinos":"conversa";// a conversa só atende a conta do dono da chave
+  const{aba,log,agora,programa,bloco}=p,a=["treinos","movimentos","guia"].includes(aba)?aba:"conversa";
   return h("main",{className:"tela"+(a==="conversa"?" tela--papo":a==="movimentos"&&log.length?" tela--evo":" tela--luz")},
-    h("h1",{style:{marginBottom:16}},"Coach"),
-    h("div",{style:{marginBottom:16}},h(Segmentado,{rotulo:"Seção",opcoes:[...(pessoal?[]:[["conversa","Conversa"]]),["treinos","Treinos"],["movimentos","Evolução"],["guia","Plano"]],valor:a,mudar:x=>ir(["coach",x],true)})),
+    h("h1",{style:{marginBottom:16}},a==="conversa"?"Fale com seu treinador":"Coach"),
+    h("div",{style:{marginBottom:16}},h(Segmentado,{rotulo:"Seção",opcoes:[["conversa","Conversa"],["treinos","Treinos"],["movimentos","Evolução"],["guia","Plano"]],valor:a,mudar:x=>ir(["coach",x],true)})),
     a==="conversa"?h(Conversa,p):a==="treinos"?h(AbaTreinos,{log,agora}):a==="movimentos"?h(AbaMovimentos,{log,agora}):h(AbaPlano,{programa,bloco,log,agora}));
 }
