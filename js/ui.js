@@ -46,7 +46,7 @@ function useRota(){
 // cima da tela pronta: tudo já pode ser tocado, e nada fica escondido se ela não rodar.
 const _ABRE=".pecas,.ex,.ex>*,.papo,.papo__inicio,.pilha,.bloco,.fluxo__centro";
 function _blocos(el){return[...el.children].flatMap(f=>f.matches(_ABRE)&&!f.matches(".card")?_blocos(f):[f]);}
-// `troca` é a de programa na tela inicial: o palco fica parado e os cards vêm de mais longe, um a um.
+// `troca` é a de programa na tela inicial: o palco e a semana ficam parados e os cards vêm de mais longe, um a um.
 function montaTela(tela,sentido,troca){
   if(!tela||!tela.animate||_calmo())return;
   const volta=sentido==="volta",longe=troca?56:28,x=sentido==="dir"?longe:sentido==="esq"?-longe:0,y=x||volta?0:18;
@@ -56,7 +56,7 @@ function montaTela(tela,sentido,troca){
     setTimeout(()=>q.finish(),atraso+dura+250);// app em segundo plano congela a animação: o bloco não pode ficar escondido
   }catch(_){}};
   let n=0;
-  _blocos(tela).slice(troca?1:sentido==="aba"?2:0).forEach(e=>{
+  _blocos(tela).slice(troca||sentido==="aba"?2:0).forEach(e=>{
     if(e.matches(".rodape,.papo__campo"))return chega(e,{opacity:0,transform:"translateY(28px)"},volta?0:90,240);
     if(e.matches(".veu,.papo__fim"))return;
     const r=e.getBoundingClientRect();if(r.top>alto||r.left>innerWidth+longe||!r.height)return;

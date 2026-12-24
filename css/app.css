@@ -90,6 +90,7 @@ button.card{width:100%;transition:transform .12s ease}
 /* ── Semana ── */
 .semana{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .semana{margin-bottom:20px}
+.palco+.semana{margin-bottom:32px}
 .semana button{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;color:var(--texto-3);border-radius:12px}
 .semana small{font-size:12px}
 .semana span{display:flex;align-items:center;justify-content:center;width:100%;height:44px;border-radius:12px;background:var(--card);font-weight:600;font-size:17px;color:var(--texto-2);font-variant-numeric:tabular-nums;transition:transform .12s ease}
@@ -126,7 +127,8 @@ button.card{width:100%;transition:transform .12s ease}
 .palco{position:relative;margin:calc(var(--topo)*-1) calc(var(--margem)*-1) 0;height:calc(440px + var(--topo));overflow:hidden}
 /* O respiro do alto é lido pelo Boneco: o personagem é desenhado abaixo dele, e a luz ocupa tudo */
 .palco__cena{position:absolute;inset:0 0 76px;padding-top:var(--topo)}
-.palco--menu .palco__cena{padding-top:calc(var(--topo) + 56px)}
+.palco--menu{height:calc(364px + var(--topo))}
+.palco--menu .palco__cena{bottom:0;padding-top:calc(var(--topo) + 56px)}
 .palco__cena .boneco,.palco__cena img,.palco__cena video{position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
 .palco__cena img,.palco__cena video{object-fit:cover}
 .palco__cena .fim{opacity:0;animation:movimento 3.2s ease-in-out infinite}
@@ -150,6 +152,9 @@ button.card{width:100%;transition:transform .12s ease}
 .redondo--g{width:88px;height:88px}
 
 /* ── Treino do dia ── */
+.chamada{margin-bottom:16px}
+.chamada h1{font-weight:600}
+.chamada p{margin-bottom:4px;color:#D6D6D6}
 .meta{padding:20px;border-radius:26px;margin-bottom:12px}
 .meta h2{font-size:22px;font-weight:600;line-height:1.2}
 .tubo{height:26px;border-radius:13px;background:var(--card-2);padding:3px;margin-top:18px}

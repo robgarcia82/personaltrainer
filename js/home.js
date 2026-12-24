@@ -57,11 +57,11 @@ function Home({log,agora,programa,setPrograma,bloco,setBloco,descanso,encerrados
     montaTela(tela.current,dir?"dir":"esq",true);
   },[programa]);
   return h("main",{className:"tela",ref:tela},
-    h(Palco,{ex:capaDa(s),classe:"palco--menu",barra:h(Segmentado,{rotulo:"Programa",opcoes:Object.keys(PROGRAMS).map(k=>[k,PROGRAMS[k].label]),valor:programa,mudar:setPrograma})},
-      h("p",null,rotuloDoDia(rec,ativo,agora)),h("h1",null,nomeSessao(s).titulo)),
+    h(Palco,{ex:capaDa(s),classe:"palco--menu",barra:h(Segmentado,{rotulo:"Programa",opcoes:Object.keys(PROGRAMS).map(k=>[k,PROGRAMS[k].label]),valor:programa,mudar:setPrograma})}),
+    h(Semana,{dias:m.semana,abre:k=>ir(["dia",k])}),
+    h("div",{key:"titulo-"+programa,className:"chamada"},h("p",null,rotuloDoDia(rec,ativo,agora)),h("h1",null,nomeSessao(s).titulo)),
     h(CartaoHoje,{key:"hoje-"+programa,s,ativo,bloco,descanso}),
     emCurso&&!ativo&&h(OutroEmAndamento,{ativo:emCurso}),
-    h(Semana,{dias:m.semana,abre:k=>ir(["dia",k])}),
     h(AvisoBackup,{agora}),
     aviso&&h("div",{className:"nota",style:{marginTop:12}},
       h("p",null,"Você está na "+aviso.semanas+"ª semana do "+BLOCO_NOME[bloco]+", planejado para "+aviso.max+". Hora de passar para o "+BLOCO_NOME[aviso.proximo]+" ("+BLOCO_CURTO[aviso.proximo].toLowerCase()+")."),
