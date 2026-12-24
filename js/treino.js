@@ -183,6 +183,32 @@ function Registro({ex,n,dur,sug,log,salva,descarta}){
       h("button",{className:"btn btn--acao",disabled:!v.pse,onClick:()=>salva(v)},v.pse?"Salvar série":"Escolha o esforço para salvar"),
       h("button",{className:"btn btn--texto",onClick:sai},"Descartar")));
 }
+// Ondas do descanso: faixas de luz que passam devagar atrás de tudo e sobem e descem como a respiração
+// (4 s puxando o ar, 6 s soltando). Cada onda é calculada uma vez, numa imagem pequena que se repete dos
+// lados; depois o CSS só desliza e a placa de vídeo amplia: nada é redesenhado e a memória fica pequena.
+// Cada onda: cor, força, altura da crista, onde ela é nítida (0 a 1), segundos por volta, sentido.
+const _ONDAS=[[[96,140,20],.5,.13,.1,70,1],[[132,184,16],.55,.1,.6,52,-1],[[176,226,20],.55,.15,.35,42,1],[[205,255,70],.42,.08,.85,34,-1]];
+function _pintaOnda(c,[cor,forca,crista,nitida]){
+  const L=400,A=260,t=document.createElement("canvas"),g=t.getContext("2d");t.width=L;t.height=A;c.width=L*2;c.height=A;
+  const im=g.createImageData(L,A),volta=2*Math.PI/L;
+  const suave=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+  for(let x=0;x<L;x++){
+    const a=x*volta,topo=.24+crista*(Math.sin(a)*.8+Math.sin(2*a+nitida*7)*.28);
+    const nevoa=.012+.17*suave(.5+.5*Math.cos(a-nitida*2*Math.PI)),queda=.2+.1*Math.sin(a+nitida*4);
+    for(let y=0;y<A;y++){
+      const d=y/A-topo,p=(y*L+x)*4,luz=suave(d/nevoa+.5)*Math.exp(-Math.max(0,d)/queda)*suave((1-y/A)*4);
+      im.data[p]=cor[0];im.data[p+1]=cor[1];im.data[p+2]=cor[2];im.data[p+3]=luz*forca*255+Math.random();// o grão evita degraus no degradê
+    }
+  }
+  g.putImageData(im,0,0);const v=c.getContext("2d");v.drawImage(t,0,0);v.drawImage(t,L,0);
+}
+const Ondas=React.memo(()=>{
+  const ref=useRef(null);
+  useEffect(()=>{ref.current.querySelectorAll(".onda__anda").forEach((c,i)=>_pintaOnda(c,_ONDAS[i]));},[]);
+  return h("div",{ref,className:"ondas","aria-hidden":true},h("i",{className:"ondas__luz"}),
+    _ONDAS.map((o,i)=>h("div",{key:i,className:"onda",style:{"--i":i}},
+      h("canvas",{className:"onda__anda",style:{animationDuration:o[4]+"s",animationDirection:o[5]<0?"reverse":"normal"}}))));
+});
 // O anel verde esvazia até a próxima série; no fim ele enche e o alarme toca
 function Descanso({segundos,linha,depois,posicao,seguir,fechar}){
   const[fim,setFim]=useState(()=>Date.now()+segundos*1000),[total,setTotal]=useState(segundos),[agora,setAgora]=useState(Date.now);
@@ -200,24 +226,21 @@ function Descanso({segundos,linha,depois,posicao,seguir,fechar}){
     if(s>0)tocou.current=false;
     setFim(Math.max(agr,b+s*1000));setTotal(x=>acabou?s:Math.max(15,x+s));setAgora(agr);
   };
-  const mesma=!linha.completo,ex=mesma?linha.ex:depois&&depois.ex,C=2*Math.PI*45;
+  const mesma=!linha.completo,C=2*Math.PI*45;
   const acao=mesma?"Começar série "+(linha.feitas.length+1):depois?"Ir para "+nomeCurto(depois.ex.n):"Fechar descanso";
-  return h("div",{className:"fluxo__in"},
-    h(Palco,{ex:ex||linha.ex,classe:"palco--pausa",barra:h(Fragment,null,
+  return h("div",{className:"fluxo__in"},h(Ondas),
+    h("div",{className:"pausa__barra"},
       h("button",{className:"vidro","aria-label":"Fechar descanso",onClick:fechar},h(Icone,{nome:"fechar",t:20})),
-      h("span",{className:"vidro vidro--texto","aria-label":"Exercício "+posicao},posicao))}),
+      h("span",{className:"vidro vidro--texto","aria-label":"Exercício "+posicao},posicao)),
     h("div",{className:"roda"},
       h("svg",{viewBox:"0 0 100 100","aria-hidden":true},h("circle",{cx:50,cy:50,r:45}),
         h("circle",{className:"cheia",cx:50,cy:50,r:45,strokeDasharray:C,strokeDashoffset:acabou?0:C*(1-Math.min(1,resta/total))})),
       h(Relogio,{s:acabou?-resta:Math.ceil(resta),mais:resta<=-1}),
-      h("p",{className:"peq sec"},acabou?"hora da próxima":mesma?"para a próxima série":depois?"para o próximo":"de descanso")),
+      acabou?h("p",{className:"sec"},"Hora da próxima"):h("p",{className:"respira"},h("span",null,"Inspire"),h("span",null,"Expire"))),
     h("div",{className:"comandos"},
       h("button",{className:"vidro vidro--g","aria-label":"Menos 15 segundos",disabled:acabou,onClick:()=>muda(-15)},"−15"),
       h("button",{className:"redondo redondo--g","aria-label":acao,onClick:seguir},h(Icone,{nome:"tocar",t:34})),
-      h("button",{className:"vidro vidro--g","aria-label":"Mais 15 segundos",onClick:()=>muda(15)},"+15")),
-    ex&&h("button",{className:"peca",onClick:seguir},h("div",{className:"peca__foto peca__foto--p"},h(Boneco,{ex})),
-      h("div",{className:"cresce"},h("p",{className:"peq sec"},mesma?"A seguir, série "+(linha.feitas.length+1)+" de "+linha.planejadas:"A seguir"),h("h3",null,ex.n)),
-      h("span",{className:"ter",style:{marginRight:6}},h(Icone,{nome:"avancar",t:20}))));
+      h("button",{className:"vidro vidro--g","aria-label":"Mais 15 segundos",onClick:()=>muda(15)},"+15")));
 }
 
 // ── Resumo ────────────────────────────────────────────────────────

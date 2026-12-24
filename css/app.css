@@ -167,7 +167,6 @@ button.card{width:100%;transition:transform .12s ease}
 .peca{display:flex;align-items:center;gap:14px;width:100%;padding:10px;border-radius:24px;background:var(--card);flex-shrink:0;transition:transform .12s ease}
 .peca h3{text-wrap:wrap}
 .peca__foto{position:relative;width:92px;height:92px;border-radius:17px;overflow:hidden;flex-shrink:0;background:var(--card-2)}
-.peca__foto--p{width:58px;height:58px;border-radius:14px}
 .peca__foto img{width:100%;height:100%;object-fit:cover}
 .peca__pe{display:flex;align-items:center;gap:10px;margin-top:8px}
 .peca .vidro{width:44px;height:44px;margin-right:4px;color:var(--lima)}
@@ -279,16 +278,27 @@ button.card{width:100%;transition:transform .12s ease}
 .pse button{height:50px;border-radius:14px;background:var(--card-2);text-align:center;font-weight:600;font-size:18px;color:var(--texto-2)}
 .pse .alvo-pse{box-shadow:inset 0 0 0 1.5px var(--texto-3);color:var(--texto)}
 .pse button[aria-checked=true]{background:var(--texto);color:#050505;box-shadow:none}
-/* Descanso: o palco cede altura ao anel em tela baixa */
-.palco--pausa{flex:1 1 0;height:auto;min-height:150px;max-height:max(350px + var(--topo),46vh);margin-top:calc((var(--topo) + 8px)*-1)}
-.palco--pausa .palco__cena{inset:0}
-.roda{position:relative;flex-shrink:0;width:min(224px,30vh);aspect-ratio:1;margin:14px auto 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+/* Descanso: ondas ao fundo, no compasso de uma respiração de 10 s (4 puxando o ar, 6 soltando) */
+.pausa__barra{display:flex;align-items:center;justify-content:space-between}
+.ondas{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.ondas__luz{position:absolute;inset:-10% -30% 20%;background:radial-gradient(closest-side,rgba(90,130,12,.3),transparent);animation:luz 10s ease-in-out infinite}
+.onda{position:absolute;left:0;right:0;top:calc(14% + var(--i)*13%);height:66%;animation:onda 10s ease-in-out infinite}
+.onda__anda{display:block;width:max(400%,2400px);height:100%;animation:anda 40s linear infinite;will-change:transform}
+@keyframes anda{to{transform:translateX(-50%)}}
+@keyframes onda{0%,100%{transform:translateY(calc(3% + var(--i)*1%))}40%{transform:translateY(calc(-9% - var(--i)*2%))}}
+@keyframes luz{0%,100%{opacity:.35;transform:scale(.85)}40%{opacity:1;transform:scale(1.1)}}
+.respira{display:grid;font-size:17px;color:var(--texto)}
+.respira span{grid-area:1/1;text-align:center;opacity:0;animation:inspire 10s linear infinite}
+.respira span+span{animation-name:expire}
+@keyframes inspire{0%,39%,100%{opacity:0}6%,34%{opacity:1}}
+@keyframes expire{0%,40%,99%,100%{opacity:0}46%,93%{opacity:1}}
+.roda{position:relative;flex-shrink:0;width:min(290px,38vh);aspect-ratio:1;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .roda svg{position:absolute;inset:0;transform:rotate(-90deg)}
-.roda circle{fill:none;stroke:var(--card-2);stroke-width:7}
+.roda circle{fill:none;stroke:rgba(255,255,255,.1);stroke-width:5}
 .roda .cheia{stroke:var(--lima);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
-.roda .num{font-size:min(52px,7vh);letter-spacing:-.05em;white-space:nowrap}
+.roda .num{font-size:min(68px,9vh);letter-spacing:-.05em;white-space:nowrap}
 .roda .casa{width:.63em}
-.comandos{display:flex;align-items:center;justify-content:center;gap:22px;margin:20px 0;flex-shrink:0}
+.comandos{display:flex;align-items:center;justify-content:center;gap:22px;margin:20px 0 28px;flex-shrink:0}
 .entra{animation:entra .2s ease-out}
 @keyframes entra{from{opacity:0;transform:translateY(8px)}}
 
