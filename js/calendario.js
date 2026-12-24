@@ -3,24 +3,24 @@ const _retratos=new Map();
 const _DE_COSTAS=["dorsal","triceps","posterior","gluteo","panturrilha","ombroTras"];
 const _DE_PERNA=["quadriceps","posterior","gluteo","panturrilha"];
 // O corpo parado com os músculos do treino acesos; `perto` mostra só a metade treinada, se for uma só.
-// Treinos iguais usam o mesmo desenho.
-function Retrato({luz,perto}){
+// `lado` ("frente" ou "costas") fixa a vista; sem ele, vale onde há mais músculo aceso. Treinos iguais usam o mesmo desenho.
+function Retrato({luz,perto,lado}){
   const ref=useRef(null),chave=Object.keys(luz).sort().map(m=>m+luz[m].toFixed(2)).join();
   useEffect(()=>{
     const c=ref.current;if(!c)return;
     return _naVez(()=>{
       const L=c.clientWidth,A=c.clientHeight;if(!L||!A)return;
-      const escala=Math.min(2,window.devicePixelRatio||1),k=[chave,L,A,escala,!!perto].join("|"),pronto=_retratos.get(k);
+      const escala=Math.min(2,window.devicePixelRatio||1),k=[chave,L,A,escala,!!perto,lado].join("|"),pronto=_retratos.get(k);
       if(pronto){c.width=pronto.width;c.height=pronto.height;c.getContext("2d").drawImage(pronto,0,0);return;}
-      const soma=l=>l.reduce((a,m)=>a+(luz[m]||0),0),ms=Object.keys(luz),costas=soma(_DE_COSTAS)>soma(ms)/2;
+      const soma=l=>l.reduce((a,m)=>a+(luz[m]||0),0),ms=Object.keys(luz),costas=lado?lado==="costas":soma(_DE_COSTAS)>soma(ms)/2;
       const pernas=ms.some(m=>_DE_PERNA.includes(m)),tronco=ms.some(m=>m!=="abdomen"&&!_DE_PERNA.includes(m));
-      const foco=!perto?{x:0,y:.92,D:3.7}:!pernas?{x:.05,y:1.2,D:2.45}:!tronco?{x:.13,y:.58,D:2.7}:{x:0,y:.92,D:3.9};
-      if(!_pinta(c,{pose:CORPO.pose,musculos:ms,luz,foco,camera:[0,.05]},0,costas?2.75:.4,escala,1,false,perto?.16:0))return;
+      const foco=lado?(!pernas?{x:0,y:1.3,D:1.75}:!tronco?{x:0,y:.6,D:2.15}:{x:0,y:.92,D:3.3}):!perto?{x:0,y:.92,D:3.7}:!pernas?{x:.05,y:1.2,D:2.45}:!tronco?{x:.13,y:.58,D:2.7}:{x:0,y:.92,D:3.9};
+      if(!_pinta(c,{pose:CORPO.pose,musculos:ms,luz,foco,camera:[0,.05]},0,costas?2.75:.4,escala,1,false,perto&&!lado?.16:0))return;
       const q=document.createElement("canvas");q.width=c.width;q.height=c.height;q.getContext("2d",{alpha:false}).drawImage(c,0,0);
       if(_retratos.size>60)_retratos.clear();
       _retratos.set(k,q);
     });
-  },[chave]);
+  },[chave,lado]);
   return h("canvas",{ref,className:"boneco","aria-hidden":true});
 }
 const _musculosDe=id=>(MOVIMENTOS[id]||{}).musculos;

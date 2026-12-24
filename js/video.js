@@ -10,7 +10,7 @@ const videoDe=ex=>{if(!ex)return null;const q=VIDEOS[demonstrador()][ex.id]?demo
 // O arquivo inteiro vem de uma vez: o iPhone pede vídeo em pedaços, e pedaço não fica guardado para usar sem internet
 const _videos=new Map();
 function abreVideo(url){
-  if(!_videos.has(url))_videos.set(url,fetch(url+".mp4").then(r=>{if(!r.ok)throw new Error("vídeo "+r.status);return r.blob();}).then(b=>URL.createObjectURL(b.type?b:new Blob([b],{type:"video/mp4"}))).catch(e=>{_videos.delete(url);throw e;}));
+  if(!_videos.has(url))_videos.set(url,pega(url+".mp4").then(r=>r.blob()).then(b=>URL.createObjectURL(b.type?b:new Blob([b],{type:"video/mp4"}))).catch(e=>{_videos.delete(url);throw e;}));
   return _videos.get(url);
 }
 // Deixa os vídeos do treino no aparelho antes de precisar deles, um por vez

@@ -1,6 +1,6 @@
 // Conversa com o Coach: monta o que ele precisa saber, fala com a função do
 // servidor (supabase/functions/coach) e aplica as trocas que a pessoa aceitar.
-const CONVERSA_KEY="coach_conversa";
+const CONVERSA_KEY="coach_conversa",RASCUNHO_COACH="coach_rascunho";
 const CASA="Polia MC-1000 regulável com barra fixa, paralelas, apoio de joelhos e de pés; halteres de 2,5 a 24 kg; banco regulável; sandbags de 10 e 20 kg. Sem extensora, flexora nem barra com anilhas.";
 const EQUIPAMENTO={mc1000:"Polia MC-1000",halter:"Halteres",sandbag:"Sandbag",corporal:"Peso do corpo",elastico:"Elástico",kettlebell:"Kettlebell",maquina:"Máquina de academia",barra:"Barra"};
 // Fora da MC-1000, polia, barra fixa e paralelas são iguais às de qualquer academia
@@ -11,19 +11,29 @@ function contextoDoCoach({programa,bloco,log,encerrados,agora}){
   const ativo=treinoAtivo(log,bloco,encerrados,agora),r=recomendacao(programa,log,agora,ativo),l=[],diz=t=>l.push(t);
   const nome=id=>(EX.find(x=>x.id===id)||{}).n;
   diz("Hoje: "+new Date(agora).toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+".");
-  diz("Objetivo: hipertrofia, com prioridade para os dorsais.");
+  // Quem respondeu as perguntas do começo tem o seu perfil; sem ele, é a ficha original, de casa
+  const eu=perfilPessoal(),da=eu&&eu.locais.map(k=>[LOCAIS[k].curto,podeFazer(eu,k)]);
+  if(eu){
+    diz("Objetivo: "+OBJETIVOS[eu.objetivo].nome+(corpoDe(eu)?", corpo "+CORPOS[eu.corpo].nome.toLowerCase():"")+". Prioridade: "+(_junta(eu.prioridade)||"corpo todo por igual")+".");
+    diz("Experiência: "+NIVEIS[eu.nivel].nome+". Rotina: "+eu.dias+" treinos por semana"+(diasMarcados(eu)?" ("+_junta(diasMarcados(eu).map(d=>DIAS_LONGOS[d].toLowerCase()))+")":"")+", "+eu.minutos+" minutos cada.");
+    if((eu.dores||[]).length)diz("Evita forçar: "+_junta(eu.dores.map(d=>DORES[d]))+".");
+    eu.locais.forEach(k=>diz("Onde treina: "+LOCAIS[k].curto+(k==="academia"?", com os aparelhos comuns":", com "+(_junta(itensDe(eu,k).map(i=>ITENS[i].toLowerCase()))||"só o peso do corpo")+((eu.halterMax||{})[k]?"; halteres até "+eu.halterMax[k]+" kg":""))+"."));
+  }else{
+    diz("Objetivo: hipertrofia, com prioridade para os dorsais.");
+    diz("Onde treina: em casa, salvo quando disser que está em outro lugar.");
+    diz("Equipamento de casa: "+CASA);
+  }
   diz("Limite: no máximo 3 séries por exercício. Não sugira mais que isso.");
-  diz("Onde treina: em casa, salvo quando disser que está em outro lugar.");
-  diz("Equipamento de casa: "+CASA);
-  diz("Programa: "+PROGRAMS[programa].label+". Bloco: "+BLOCO_NOME[bloco]+" ("+BLOCO_CURTO[bloco]+"), semana "+Math.max(1,semanasNoBloco(log,bloco,agora))+" de "+BLOCO_SEMANAS[bloco]+".");
+  diz((eu?"Lugar escolhido agora: ":"Programa: ")+PROGRAMS[programa].label+". Bloco: "+BLOCO_NOME[bloco]+" ("+BLOCO_CURTO[bloco]+"), semana "+Math.max(1,semanasNoBloco(log,bloco,agora))+" de "+BLOCO_SEMANAS[bloco]+".");
   diz(ativo?"Treino em andamento: "+ativo.sessao+", "+ativo.feitas+" de "+ativo.total+" séries feitas.":"Próximo treino: "+r.sessao+(r.status==="descanso"?" (hoje é descanso no ciclo)":r.status==="feito"?" (o de hoje, "+r.feito+", já foi feito)":"")+".");
+  if(eu)diz("O app mostra à pessoa o nome entre parênteses de cada ficha. Use esse nome na resposta e o nome entre aspas só em \"sessao\".");
   diz("\nFichas do programa (id, exercício, séries × repetições e PSE no bloco atual):");
   PROGRAMS[programa].sessions.forEach(s=>{
     diz("Ficha \""+s+"\" ("+sessaoInfo(s).sub+"):");
     fichaDoDia(s,log,agora).forEach(x=>{const p=fmtPrescricao(x,bloco);diz("  "+x.id+" "+x.n+", "+p.series+(p.pse?", "+p.pse:"")+(x.trocaDe?" (no lugar de "+nome(x.trocaDe)+")":""));});
   });
   diz("\nCatálogo para trocas (id, exercício, músculo, equipamento, onde dá para fazer):");
-  EX.forEach(x=>diz("  "+x.id+" "+x.n+", "+x.m.replace(/ — /g,", ")+", "+equipamentoGeral(x)+(soNaAcademia(x)?", só em academia":", em casa ou academia")));
+  EX.forEach(x=>diz("  "+x.id+" "+x.n+", "+x.m.replace(/ — /g,", ")+", "+equipamentoGeral(x)+(da?", "+(da.filter(d=>d[1].has(x.id)).map(d=>d[0]).join(" ou ")||"em nenhum dos lugares da pessoa"):soNaAcademia(x)?", só em academia":", em casa ou academia")));
   const mov=listaMovimentos(log);
   diz(mov.length?"\nÚltima vez de cada exercício:":"\nAinda não há nenhum treino registrado.");
   mov.slice(0,40).forEach(m=>{const d=m.h.dias[0],pse=media(d.series.map(e=>Number(e.pse)||0).filter(Boolean));
@@ -51,7 +61,7 @@ function trocasValidas(l,log,agora,bloco,encerrados){
 const ERROS_COACH={
   offline:"Você está sem internet. A pergunta fica aqui para quando ela voltar.",
   login:"Sua entrada venceu. Entre de novo na conta e repita a pergunta.",
-  acesso:"Esta conta não tem acesso ao Coach.",
+  acesso:"O Coach ainda não foi liberado para a sua conta.",
   desligado:"O Coach ainda não foi ligado no servidor.",
   chave:"O servidor não conseguiu entrar no Claude. Confira a chave no Supabase.",
   creditos:"Os créditos do Claude acabaram. Eles voltam no próximo ciclo da assinatura.",
@@ -107,10 +117,10 @@ function CartaoTroca({t,log,agora,bloco,encerrados,atual}){
   const de=EX.find(x=>x.id===t.de),para=EX.find(x=>x.id===t.para);
   const item=fichaDoDia(t.sessao,log,agora).find(x=>x.id===t.para),feita=!!item;
   const recusa=feita?"":recusaTroca(t.sessao,t.de,t.para,log,agora,bloco,encerrados);
-  const troca=()=>{if(trocaExercicio(t.sessao,t.de,t.para,log,agora))toast(para.n+" entrou no próximo "+t.sessao+".");else toast("A troca não foi salva: o aparelho está sem espaço.","erro");};
+  const troca=()=>{if(trocaExercicio(t.sessao,t.de,t.para,log,agora))toast(para.n+" entrou no próximo treino de "+nomeSessao(t.sessao).titulo.toLowerCase()+".");else toast("A troca não foi salva: o aparelho está sem espaço.","erro");};
   return h("div",{className:"troca"},
     h("div",{className:"linha"},h("div",{className:"ficha__foto"},h(Cena,{ex:para})),
-      h("div",{className:"cresce"},h("p",{className:"peq ter"},"No lugar de "+de.n),h("h3",{style:{marginTop:2}},para.n),h("p",{className:"peq sec",style:{marginTop:3}},t.sessao))),
+      h("div",{className:"cresce"},h("p",{className:"peq ter"},"No lugar de "+de.n),h("h3",{style:{marginTop:2}},para.n),h("p",{className:"peq sec",style:{marginTop:3}},nomeSessao(t.sessao).titulo))),
     t.motivo&&h("p",{className:"peq sec",style:{marginTop:10}},t.motivo),
     feita?h("div",{className:"entre",style:{marginTop:8}},h("span",{className:"linha",style:{gap:6,fontWeight:600}},h(Icone,{nome:"certo",t:18}),"Trocado"),
         item.trocaDe&&!seriesHoje(item,t.sessao,log,agora).length&&h("button",{className:"btn btn--texto",style:{width:"auto",padding:"0 4px"},onClick:()=>trocaExercicio(t.sessao,t.para,item.trocaDe,log,agora)},"Desfazer"))
@@ -128,7 +138,7 @@ const IDEIAS=["Hoje vou treinar em outra academia","Tenho só 30 minutos. O que 
 function Conversa(p){
   const{log,agora,bloco,programa,encerrados}=p,[,muda]=useState(0);
   useEffect(()=>{const f=()=>muda(x=>x+1);window.addEventListener("guia:papo",f);return()=>window.removeEventListener("guia:papo",f);},[]);
-  const[texto,setTexto]=useState(""),campo=useRef(null),fim=useRef(null),chegou=useRef(false);
+  const[texto,setTexto]=useState(()=>_guarda.le(RASCUNHO_COACH)||""),campo=useRef(null),fim=useRef(null),chegou=useRef(false);
   const msgs=_papoMsgs(),{pensando,erro}=_papo,dados={programa,bloco,encerrados};
   const ajusta=()=>{const c=campo.current;if(c){c.style.height="auto";c.style.height=Math.min(140,c.scrollHeight)+"px";}};
   useEffect(ajusta,[texto]);
@@ -141,9 +151,19 @@ function Conversa(p){
     chegou.current=true;
   },[msgs.length,pensando,erro]);
   const conta=getConta();
-  if(!conta||conta.expirada)return h("div",{className:"toca"},h(Apresenta,{titulo:"Oi! Eu sou o seu Coach.",texto:"Tiro dúvidas de treino e troco exercícios quando falta um aparelho. Entre na sua conta para a gente conversar."}),
-    h("button",{className:"btn btn--acao toca__alvo",onClick:()=>{ir(["treino"],true);abreEntrada();entrarComGoogle().catch(e=>toast(e.message,"erro"));}},"Entrar com Google"));
-  const manda=t=>{t=t.trim();if(!t||pensando)return;setTexto("");mandaAoCoach(t,dados);};
+  // Sem conta também dá para escrever. A pergunta fica guardada enquanto a pessoa entra
+  const fora=!conta||conta.expirada;
+  useEffect(()=>{if(!fora)_guarda.tira(RASCUNHO_COACH);},[fora]);
+  const manda=async t=>{
+    t=t.trim();if(!t||pensando)return;
+    if(fora){
+      setTexto(t);
+      if(!await confirmar({titulo:"Entre para receber a resposta",texto:"Sua pergunta fica guardada enquanto você entra com o Google.",acao:"Entrar com Google"}))return;
+      try{localStorage.setItem(RASCUNHO_COACH,t);}catch(e){}
+      ir(["treino"],true);abreEntrada();entrarComGoogle().catch(e=>toast(e.message,"erro"));return;
+    }
+    setTexto("");mandaAoCoach(t,dados);
+  };
   const apaga=async()=>{if(await confirmar({titulo:"Apagar a conversa?",texto:"As trocas que você já fez continuam valendo.",acao:"Apagar conversa",perigo:true}))limpaConversa();};
   return h("section",{className:"papo","aria-label":"Conversa com o Coach"},
     msgs.length?h("div",{className:"papo__falas",role:"log","aria-live":"polite"},
@@ -153,7 +173,7 @@ function Conversa(p){
           m.barradas>0&&h("p",{className:"peq ter",style:{marginTop:10}},m.barradas===1?"Uma troca sugerida não cabe na sua ficha agora. Peça outra opção.":m.barradas+" trocas sugeridas não cabem na sua ficha agora. Peça outras opções."))),
         pensando&&h("div",{className:"fala fala--coach"},h(Bichinho,{humor:"pensa",tam:46}),h("div",{className:"balao pensa"},h("span",{className:"oculto"},"Pensando"),[0,1,2].map(i=>h("i",{key:i})))),
         erro&&h("div",{className:"fala fala--coach"},h(Bichinho,{humor:"triste",tam:46}),h("div",{className:"balao"},h("p",null,ERROS_COACH[erro]||ERROS_COACH.falhou),h("button",{className:"btn",style:{marginTop:10,minHeight:44},onClick:()=>mandaAoCoach("",dados)},"Tentar de novo"))))
-      :h("div",{className:"papo__inicio"},h(Apresenta,{titulo:"Oi"+(conta.nome?", "+conta.nome.split(" ")[0]:"")+"! Como posso ajudar?",texto:"Conheço sua ficha e suas cargas. Se faltar um aparelho, sugiro outro exercício.",
+      :h("div",{className:"papo__inicio"},h(Apresenta,{titulo:"Oi"+(conta&&conta.nome?", "+conta.nome.split(" ")[0]:"")+"! Como posso ajudar?",texto:"Conheço sua ficha e suas cargas. Se faltar um aparelho, sugiro outro exercício.",
           humor:texto?"ouve":"calmo",olha:texto?(texto.length%32)/16-1:0}),
         h("div",{className:"pilha",style:{gap:8}},IDEIAS.map(t=>h("button",{key:t,className:"ideia",onClick:()=>manda(t)},h("span",{className:"cresce"},t),h(Icone,{nome:"avancar",t:18}))))),
     h("div",{ref:fim,className:"papo__fim"}),

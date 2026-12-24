@@ -37,8 +37,8 @@ function ColunasSeries({series,teto,editar}){
 function TreinoDoMovimento({t,comCarga,teto,recorde,agora,editar}){
   const m=t.movimentos[0];
   return h("div",{className:"card sessao toca"+(recorde?" sessao--nova":"")},
-    h("button",{className:"toca__alvo sessao__topo",onClick:()=>ir(["dia",diaKey(t.ini)]),"aria-label":fmtDiaAno(t.ini,agora)+", "+t.sessao+", "+fmtMarca(comCarga?m.carga:m.reps,comCarga)+(recorde?", nova marca":"")+". Ver o treino"},
-      h("strong",null,fmtDiaAno(t.ini,agora)),h("span",{className:"peq sec cresce"},t.sessao),h("span",{className:"ter"},h(Icone,{nome:"avancar",t:18}))),
+    h("button",{className:"toca__alvo sessao__topo",onClick:()=>ir(["dia",diaKey(t.ini)]),"aria-label":fmtDiaAno(t.ini,agora)+", "+nomeSessao(t.sessao).titulo+", "+fmtMarca(comCarga?m.carga:m.reps,comCarga)+(recorde?", nova marca":"")+". Ver o treino"},
+      h("strong",null,fmtDiaAno(t.ini,agora)),h("span",{className:"peq sec cresce"},nomeSessao(t.sessao).titulo),h("span",{className:"ter"},h(Icone,{nome:"avancar",t:18}))),
     h("div",{className:"sessao__corpo"},
       h("div",{className:"sessao__marca"},h("div",{className:"num"},fmtNum(comCarga?m.carga:m.reps),h("small",null,comCarga?" kg":" reps")),
         recorde&&h("span",{className:"chip"},"Nova marca")),

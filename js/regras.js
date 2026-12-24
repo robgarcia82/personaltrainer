@@ -286,6 +286,25 @@ function gruposFeitos(log,agora,ativo){
     return semana.filter(e=>eh(musculo.get(e.exerciseId))).length>=plano/2;
   }));
 }
+// Os dias marcados, corrigidos pelo que a pessoa fez na semana. Devolve uma função: dia → {treina,adiantado}.
+// Treinou num dia livre: repõe um dia marcado que ela perdeu antes ou, se não perdeu nenhum, adianta o próximo,
+// e o dia dele vira descanso. Nada é guardado: sai do histórico, então apagar as séries desfaz a troca.
+function agendaDaSemana(prog,log){
+  const feitos=new Set(),semanas={};let primeiro=Infinity;
+  log.forEach(e=>{if(e&&e.ts&&prog.cycle.some(c=>c.session===e.session)){feitos.add(diaKey(e.ts));primeiro=Math.min(primeiro,e.ts);}});
+  return d=>{
+    const i=(new Date(d).getDay()+6)%7,seg=addDias(d,-i),k=diaKey(seg);
+    if(!semanas[k]){
+      const fez=[0,1,2,3,4,5,6].filter(x=>feitos.has(diaKey(addDias(seg,x)))),pend=new Set(prog.dias.filter(x=>!fez.includes(x))),adiantado={};
+      fez.filter(x=>!prog.dias.includes(x)).forEach(x=>{
+        const l=[...pend].sort(),perdido=l.find(m=>m<x&&+addDias(seg,m)>primeiro),m=perdido!==undefined?perdido:l.find(m=>m>x);
+        if(m!==undefined){pend.delete(m);if(m>x)adiantado[m]=diaKey(addDias(seg,x));}
+      });
+      semanas[k]={treina:x=>pend.has(x)||fez.includes(x),adiantado};
+    }
+    return{treina:semanas[k].treina(i),adiantado:semanas[k].adiantado[i]};
+  };
+}
 function recomendacao(programa,log,agora,ativo){
   const prog=PROGRAMS[programa]||PROGRAMS[programaInicial()],ciclo=prog.cycle;
   // Quem treina em mais de um lugar tem o mesmo treino em cada um: feito no prédio, conta em casa
@@ -315,15 +334,44 @@ function recomendacao(programa,log,agora,ativo){
       const s=PRIMEIRO_USO_SPLIT[dow];
       return s?{status:"treino",sessao:s}:{status:"descanso",sessao:DEPOIS_DO_DESCANSO[dow]};
     }
-    const p=depoisDe(null);return{status:"treino",sessao:p.sessao,pulou:p.pulou};
+    const p=depoisDe(null);return{status:prog.dias&&!agendaDaSemana(prog,log)(agora).treina?"descanso":"treino",sessao:p.sessao,pulou:p.pulou};
   }
   const prox=depoisDe(ultimo.session);
   if(diaKey(ultimo.ts)===hoje)return{status:"feito",sessao:prox.sessao,feito:ultimo.session,descanso:prox.descanso};
   // O descanso do ciclo vale para o dia seguinte. Depois disso, o treino está liberado:
   // antes a Home repetia "Descanso" até alguém treinar, mesmo semanas depois.
   const diasParado=Math.round((addDias(agora,0)-addDias(ultimo.ts,0))/DIA);
+  if(prog.dias){// com dia marcado, vale o calendário da pessoa
+    const livre=!agendaDaSemana(prog,log)(agora).treina;
+    return{status:livre?"descanso":"treino",sessao:prox.sessao,ultimo:ultimo.ts,diasParado,pulou:prox.pulou};
+  }
   if(prox.descanso&&diasParado<=1)return{status:"descanso",sessao:prox.sessao,ultimo:ultimo.ts};
   return{status:"treino",sessao:prox.sessao,ultimo:ultimo.ts,diasParado,pulou:prox.pulou};
+}
+// O que está programado para um dia, de hoje em diante: {sessao} ou {descanso:true,proximo,quando}.
+// Com dias marcados, os treinos seguem na ordem por esses dias; sem eles, seguem o ciclo do programa dia a dia.
+function previsaoDoDia(programa,log,agora,chave,ativo){
+  const prog=PROGRAMS[programa]||PROGRAMS[programaInicial()],ciclo=prog.cycle,rec=recomendacao(programa,log,agora,ativo),n=ciclo.length;
+  const pos=s=>Math.max(0,ciclo.findIndex(x=>x.type==="workout"&&x.session===s)),treinoDe=i=>{while(ciclo[i%n].type!=="workout")i++;return i%n;};
+  const iguais=prog.iguais||{},agenda=prog.dias&&agendaDaSemana(prog,log.map(e=>iguais[e.session]?Object.assign({},e,{session:iguais[e.session]}):e));
+  const marcado=d=>agenda(d).treina,em=ativo&&ciclo.some(x=>x.session===ativo.sessao)?ativo.sessao:null;
+  let i=pos(em||rec.sessao),folga=!em&&rec.status==="feito"&&!!rec.descanso,achou=null,troca;
+  for(let k=0;k<=60;k++){
+    const d=addDias(agora,k),key=diaKey(d);let s=null;
+    if(!k){// hoje: só gasta um treino da fila quando ainda é dia de treinar
+      if(em||rec.status==="treino"&&(!prog.dias||marcado(d))){s=ciclo[i].session;i++;}
+      else if(rec.status==="feito"&&key===chave)s=rec.feito;
+    }else if(prog.dias){if(marcado(d)){i=treinoDe(i);s=ciclo[i].session;i++;}}
+    else if(folga)folga=false;
+    else{const it=ciclo[i%n];i++;if(it.type==="workout")s=it.session;}
+    if(achou&&s)return{descanso:true,proximo:s,quando:key,adiantado:troca};
+    if(key===chave){if(s)return{sessao:s};achou=key;troca=agenda&&agenda(d).adiantado;}
+  }
+  return{descanso:true};
+}
+// Os dias com bolinha na faixa da semana: de hoje em diante, onde há treino programado
+function diasComTreino(programa,log,agora,semana,ativo){
+  return semana.filter(d=>(d.hoje||d.futuro)&&!d.feito&&previsaoDoDia(programa,log,agora,d.key,ativo).sessao).map(d=>d.key);
 }
 function duracaoEstimada(sessao,bloco,descanso){
   // 40s por série (80s quando é um lado de cada vez), o descanso escolhido e 1 min de troca de aparelho
@@ -347,6 +395,8 @@ function avisoDeBloco(log,bloco,agora){
   return{semanas:n,max,proximo:BLOCOS[(BLOCOS.indexOf(bloco)+1)%4]};
 }
 
+const DIAS_CURTOS=["seg","ter","qua","qui","sex","sáb","dom"];
+const DIAS_LONGOS=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
 // Segunda a domingo da semana de `ts`. Conta treino de qualquer programa.
 function semanaDe(ts,log,agora){
   const d0=addDias(ts,0),seg=addDias(d0,-((d0.getDay()+6)%7)),hoje=addDias(agora,0);

@@ -5,6 +5,7 @@ const h=React.createElement,{useState,useEffect,useLayoutEffect,useRef,useMemo,u
 const TRACOS={
   pausa:["M9 6v12M15 6v12"],tocar:["M8 5l11 7-11 7z"],voltar:["M15 5l-7 7 7 7"],avancar:["M9 5l7 7-7 7"],baixo:["M6 9l6 6 6-6"],fechar:["M6 6l12 12M18 6L6 18"],
   lua:["M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"],
+  relogio:["M12 4a8 8 0 100 16 8 8 0 000-16z","M12 8v4.500l3 1.800"],
   certo:["M5 12.5l4.5 4.5L19 7.5"],lapis:["M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z","M13.5 7l3.5 3.5"],mais:["M12 5v14M5 12h14"],menos:["M5 12h14"],
   ajustes:["M4 7h9M19 7h1M4 17h1M11 17h9","M16 4.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z","M8 14.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z"],
   pessoa:["M12 4.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z","M5 19.5c.8-3.200 3.500-5 7-5s6.200 1.800 7 5"],
@@ -147,7 +148,7 @@ function saiDeCena(e,classe,ms){
   de.forEach((x,i)=>{try{para[i].getContext("2d").drawImage(x,0,0);}catch(err){}});
   c.querySelectorAll("video").forEach(x=>x.remove());
   c.removeAttribute("role");c.removeAttribute("aria-modal");c.setAttribute("aria-hidden","true");c.inert=true;c.classList.add("sai",classe);
-  if(getComputedStyle(e).position!=="fixed")Object.assign(c.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",margin:0,zIndex:90});
+  if(getComputedStyle(e).position!=="fixed")Object.assign(c.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",margin:0,zIndex:90});
   const rola=[e,...e.querySelectorAll(".folha,.fluxo,.ob__meio")],rolaC=[c,...c.querySelectorAll(".folha,.fluxo,.ob__meio")];
   document.body.appendChild(c);rola.forEach((x,i)=>{if(x.scrollTop)rolaC[i].scrollTop=x.scrollTop;});
   setTimeout(()=>c.remove(),ms);

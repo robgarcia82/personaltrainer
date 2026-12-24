@@ -66,26 +66,32 @@ const PADROES={
 };
 const REFORCO={Peito:"peitoIso",Costas:"dorsal",Ombro:"lateral","Braços":"biceps",Pernas:"umaPerna","Glúteos":"gluteo","Abdômen":"abdome"};
 const DE_BAIXO=["Pernas","Glúteos","Abdômen"];
+// `nome` é a chave do histórico e não muda; o que a pessoa lê é `tituloDoTreino`
 const MODELOS={
-  A:{nome:"Corpo inteiro A",p:["agacha","peito","remada","coxaTras","lateral","triceps","abdome","panturrilha"]},
-  B:{nome:"Corpo inteiro B",p:["puxada","umaPerna","ombro","gluteo","biceps","peitoAlto","abdome","ombroTras"]},
-  C:{nome:"Corpo inteiro C",p:["agacha","peitoAlto","dorsal","flexora","ombroTras","triceps","biceps","abdome"]},
-  cimaA:{nome:"Parte de cima A",p:["peito","puxada","ombro","remada","triceps","biceps","lateral","ombroTras"]},
-  baixoA:{nome:"Pernas A",p:["agacha","coxaTras","umaPerna","gluteo","panturrilha","abdome"]},
-  cimaB:{nome:"Parte de cima B",p:["remada","peitoAlto","dorsal","lateral","ombroTras","biceps","triceps","peitoIso"]},
-  baixoB:{nome:"Pernas B",p:["gluteo","umaPerna","flexora","agacha","panturrilha","abdome"]},
-  peito:{nome:"Peito e tríceps",p:["peito","peitoAlto","triceps","peitoIso","lateral","abdome"]},
-  costas:{nome:"Costas e bíceps",p:["puxada","remada","biceps","dorsal","ombroTras","abdome"]},
-  pernas:{nome:"Pernas",p:["agacha","coxaTras","umaPerna","gluteo","panturrilha","abdome"]},
-  ombros:{nome:"Ombros e braços",p:["ombro","lateral","biceps","triceps","ombroTras","abdome"]},
-  empurrar:{nome:"Empurrar",p:["ombro","peitoAlto","triceps","lateral","peitoIso","abdome"]},
-  puxar:{nome:"Puxar",p:["remada","dorsal","biceps","ombroTras","puxada","abdome"]}
+  A:{nome:"Corpo inteiro A",area:"",musculos:["Pernas","Peito"],p:["agacha","peito","remada","coxaTras","lateral","triceps","abdome","panturrilha"]},
+  B:{nome:"Corpo inteiro B",area:"",musculos:["Costas","Ombros"],p:["puxada","umaPerna","ombro","gluteo","biceps","peitoAlto","abdome","ombroTras"]},
+  C:{nome:"Corpo inteiro C",area:"",musculos:["Peito","Costas"],p:["agacha","peitoAlto","dorsal","flexora","ombroTras","triceps","biceps","abdome"]},
+  cimaA:{nome:"Parte de cima A",area:"Superiores",musculos:["Peito","Costas"],p:["peito","puxada","ombro","remada","triceps","biceps","lateral","ombroTras"]},
+  baixoA:{nome:"Pernas A",area:"Inferiores",musculos:["Pernas"],p:["agacha","coxaTras","umaPerna","gluteo","panturrilha","abdome"]},
+  cimaB:{nome:"Parte de cima B",area:"Superiores",musculos:["Costas","Ombros"],p:["remada","peitoAlto","dorsal","lateral","ombroTras","biceps","triceps","peitoIso"]},
+  baixoB:{nome:"Pernas B",area:"Inferiores",musculos:["Glúteos","Pernas"],p:["gluteo","umaPerna","flexora","agacha","panturrilha","abdome"]},
+  peito:{nome:"Peito e tríceps",area:"Superiores",musculos:["Peito","Tríceps"],p:["peito","peitoAlto","triceps","peitoIso","lateral","abdome"]},
+  costas:{nome:"Costas e bíceps",area:"Superiores",musculos:["Costas","Bíceps"],p:["puxada","remada","biceps","dorsal","ombroTras","abdome"]},
+  pernas:{nome:"Pernas",area:"Inferiores",musculos:["Pernas"],p:["agacha","coxaTras","umaPerna","gluteo","panturrilha","abdome"]},
+  ombros:{nome:"Ombros e braços",area:"Superiores",musculos:["Ombros","Braços"],p:["ombro","lateral","biceps","triceps","ombroTras","abdome"]},
+  empurrar:{nome:"Empurrar",area:"Superiores",musculos:["Ombros","Peito","Tríceps"],p:["ombro","peitoAlto","triceps","lateral","peitoIso","abdome"]},
+  puxar:{nome:"Puxar",area:"Superiores",musculos:["Costas","Ombros","Bíceps"],p:["remada","dorsal","biceps","ombroTras","puxada","abdome"]}
 };
 // Quais treinos e em que ordem; null é descanso. Um dia de folga separa os que usam os mesmos músculos
 const SEMANAS={2:["A",null,"B",null],3:["A",null,"B",null,"C",null],4:["cimaA","baixoA",null,"cimaB","baixoB",null],
   5:["peito","costas",null,"baixoA","ombros","A",null],6:["peito","costas","baixoA","empurrar","puxar","baixoB",null]};
+// Em que dias da semana (0 é segunda). A pessoa pode mudar; quem fez a ficha antes disso não tem dia marcado
+const SEMANA_PADRAO={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,3,4,5],6:[0,1,2,3,4,5]};
+const diasMarcados=p=>p&&Array.isArray(p.semana)&&p.semana.length===p.dias&&new Set(p.semana).size===p.dias&&p.semana.every(d=>Number.isInteger(d)&&d>=0&&d<7)?p.semana.slice().sort():null;
+// Corpo inteiro em dois dias seguidos não deixa o músculo recuperar
+const diasColados=p=>{const d=diasMarcados(p);return!!d&&p.dias<=3&&d.some(x=>d.includes((x+1)%7));};
 const treinosDe=dias=>SEMANAS[dias].filter(Boolean);
-const divisaoDe=n=>n<=3?"Corpo inteiro em cada treino, com folga no meio.":n===4?"Parte de cima e pernas, duas vezes cada.":"Um grupo por dia, para dar tempo de recuperar.";
+const divisaoDe=n=>n<=3?"Corpo inteiro em cada treino, com folga no meio.":n===4?"Superiores e inferiores, duas vezes cada.":"Um grupo por dia, para dar tempo de recuperar.";
 
 // ── A escolha dos exercícios ──────────────────────────────────────
 const itensDe=(p,local)=>local==="academia"?Object.keys(ITENS).filter(i=>i!=="elastico"&&i!=="sandbag"):((p.itens||{})[local]||[]);
@@ -151,6 +157,18 @@ function montaPlano(p){
   return plano;
 }
 const grupoDe=id=>PADROES.gluteo.ids.includes(id)?"Glúteos":(Object.values(PADROES).find(d=>d.ids.includes(id))||{g:EX.find(x=>x.id===id).f}).g;
+// O nome que a pessoa lê: só os músculos que a ficha dela treina mesmo ("Costas e bíceps")
+const _musculoDe=id=>PADROES.triceps.ids.includes(id)?"Tríceps":PADROES.biceps.ids.includes(id)?"Bíceps":PADROES.gluteo.ids.includes(id)?"Glúteos":({Ombro:"Ombros"})[EX.find(x=>x.id===id).f]||EX.find(x=>x.id===id).f;
+function tituloDoTreino(modelo,ids){
+  const em=ids.map(_musculoDe).map(m=>MODELOS[modelo].musculos.includes("Braços")&&/ceps$/.test(m)?"Braços":m),l=[...new Set(em)].filter(m=>MODELOS[modelo].musculos.includes(m)),t=_junta(l).toLowerCase();
+  return MODELOS[modelo].area?t.replace(/^./,c=>c.toUpperCase())||MODELOS[modelo].nome:"Corpo inteiro"+(t?": "+t:"");
+}
+// Os exercícios que dão nome ao treino: são os músculos deles que acendem na figura
+const doTitulo=(modelo,ids)=>{const M=MODELOS[modelo],l=M.area?ids.filter(id=>{const m=_musculoDe(id);return M.musculos.includes(m)||/ceps$/.test(m)&&M.musculos.includes("Braços");}):ids;return l.length?l:ids;};
+// Quanto dura, em minutos, com folga de 10: ninguém troca de aparelho sempre no mesmo tempo
+function faixaDeTempo(ids,descanso){
+  const m=ids.reduce((a,id)=>a+segundosDe(EX.find(x=>x.id===id),descanso),0)/60,de=Math.max(5,Math.round((m-5)/5)*5);return[de,de+10];
+}
 const contaGrupo=(fichas,g)=>fichas.flat().filter(id=>grupoDe(id)===g).reduce((a,id)=>a+seriesPlanejadas(EX.find(x=>x.id===id),"b1"),0);
 // Prioridade que não ganhou séries troca de lugar com o grupo que mais tem, desde que haja exercício possível
 function garantePrioridade(p,local,fichas,sem){
@@ -182,17 +200,43 @@ function seriesDaSemana(p){
 }
 const _junta=l=>l.length<2?l.join(""):l.slice(0,-1).join(", ")+" e "+l[l.length-1];
 // Por que a ficha ficou assim: a prioridade, quatro números e o que ficou de fora
+// O porquê de cada número, sempre a partir de uma resposta. As frases seguem as doses de DOSES: mudou lá, confira aqui
+const PORQUES={
+  magro:{quer:"Você quer ganhar músculos, perder gordura e ter um corpo magro.",descanso:"Curto, para um treino mais corrido.",reps:"Séries longas com carga média, para o corpo magro.",certo:"Treine sem faltar e mantenha as pausas curtas."},
+  definido:{quer:"Você quer ganhar músculos, perder gordura e ter um corpo definido.",descanso:"Curto, para manter o ritmo sem perder carga.",reps:"Carga que segura o músculo enquanto a gordura sai.",certo:"Suba a carga aos poucos e mantenha as pausas curtas."},
+  atletico:{quer:"Você quer ganhar músculos, perder gordura e ter um corpo atlético.",descanso:"Para repetir a série com a mesma força.",reps:"Junta carga e volume, para força e forma.",certo:"Suba a carga sempre que fechar as repetições."},
+  musculoso:{quer:"Você quer ganhar músculos, perder gordura e ter um corpo musculoso.",descanso:"Tempo para voltar à carga alta.",reps:"Carga alta e bastante volume, para crescer.",certo:"Treine pesado e durma bem. Tamanho leva meses, não semanas."},
+  forca:{quer:"Você quer ter mais força.",descanso:"Carga alta pede mais tempo entre as séries.",reps:"Poucas e pesadas nos exercícios principais.",certo:"Suba a carga aos poucos, respeite o descanso e durma bem."},
+  resistencia:{quer:"Você quer ter mais resistência.",descanso:"Curto, para acostumar a trabalhar cansado.",reps:"Séries longas, para aguentar mais tempo.",certo:"Some repetições antes de somar carga e não alongue o descanso."},
+  voltar:{quer:"Você quer ter mais disposição.",descanso:"Com calma, para fazer cada série bem.",reps:"Longe do limite, para terminar com energia.",certo:"Vir sempre vale mais que treinar pesado. Termine cada treino com sobra."}
+};
+const _porqueDe=p=>PORQUES[corpoDe(p)||p.objetivo]||PORQUES[p.objetivo==="definir"?"definido":"atletico"];
+// A comida segue a meta de peso, e só na falta dela o corpo escolhido
+function _comidaDe(p){
+  const m=metaDePeso(p),i=imcDe(p),vai=m&&"Para ir de "+fmtNum(p.peso)+" para "+fmtNum(p.meta)+" kg, ";
+  if(m)return m.perde?vai+"corte pouco das calorias e coma bastante proteína.":vai+"coma um pouco mais, com bastante proteína.";
+  if(p.objetivo!=="recompor")return"";
+  return corpoDe(p)==="musculoso"||(i&&i.valor<18.5)?"Coma um pouco mais, com bastante proteína.":"Coma bastante proteína e corte pouco das calorias.";
+}
 function motivosDoPlano(p){
-  const n=treinosDe(p.dias).length,todos=new Set(Object.values(p.plano).flat(2)),series=seriesDaSemana(p),foco=p.prioridade||[],dores=p.dores||[];
-  const meus=p.locais.filter(x=>x!=="academia"),itens=meus.flatMap(x=>itensDe(p,x)),forca=p.objetivo==="forca";
+  const n=treinosDe(p.dias).length,todos=new Set(Object.values(p.plano).flat(2)),series=seriesDaSemana(p),foco=p.prioridade||[],dores=p.dores||[],q=_porqueDe(p);
+  const meus=p.locais.filter(x=>x!=="academia"),itens=meus.flatMap(x=>itensDe(p,x)),cabe="Cabem nos seus "+p.minutos+" minutos";
+  // Quanto a prioridade mudou de verdade: a mesma ficha, montada sem ela
+  const sem=foco.length?seriesDaSemana(Object.assign({},p,{plano:montaPlano(Object.assign({},p,{prioridade:[]}))})):{};
+  const sobra=corpoDe(p)==="musculoso"&&!comCuidado(p)?"só der para fazer mais 1 ou 2":"ainda der para fazer mais "+(p.objetivo==="voltar"?"3 ou 4":"2 ou 3");
   return{
-    prioridade:foco.length?{nome:_junta(foco),series:foco.map(g=>({grupo:g,n:series[g]||0}))}:null,
+    quer:q.quer,
+    prioridade:foco.length?{nome:_junta(foco.map((g,i)=>i?g.toLowerCase():g)),series:foco.map(g=>{const s=series[g]||0,mais=s-(sem[g]||0);
+      return{grupo:g,n:s,texto:!s?"Sem exercício só para "+g.toLowerCase()+" com o que você tem.":"séries de "+g.toLowerCase()+" por semana"+(mais>0?", "+mais+" a mais por ser prioridade":"")};})}:null,
     blocos:[
       {rotulo:"Dias por semana",valor:p.dias,texto:divisaoDe(n)},
-      {rotulo:"Exercícios",valor:todos.size,texto:p.locais.length>1?"Cada lugar tem a sua versão do mesmo treino.":!meus.length?"Máquinas, polias e pesos livres.":itens.length?"Todos cabem no que você tem.":"Todos usam só o peso do corpo."},
-      {rotulo:"Descanso",valor:fmtRelogio(descansoDe(p)),texto:forca?"Carga alta pede mais tempo entre as séries.":["definir","resistencia"].includes(p.objetivo)||["magro","definido"].includes(corpoDe(p))?"Curto, para manter o ritmo.":p.objetivo==="voltar"?"Com calma, para fazer cada série bem.":"Para repetir a série com a mesma qualidade."},
-      {rotulo:"Repetições",valor:forca&&comCuidado(p)?"8 a 10":(doseDe(p)||{resumo:"10 a 15"}).resumo,texto:p.objetivo==="voltar"?"Pare quando ainda der para fazer mais 3 ou 4.":corpoDe(p)==="musculoso"&&!comCuidado(p)?"Pare quando só der para fazer mais 1 ou 2.":"Pare quando ainda der para fazer mais 2 ou 3."}],
-    dor:dores.length?_junta(dores.map(d=>DORES[d]))+(dores.length>1?" protegidos":dores[0]==="lombar"?" protegida":" protegido"):null
+      {rotulo:"Exercícios",valor:todos.size,texto:cabe+(p.locais.length>1?", com uma versão para cada lugar.":!meus.length?", com o que há na academia.":itens.length?" e no que você tem.":", só com o peso do corpo.")},
+      {rotulo:"Descanso",valor:fmtRelogio(descansoDe(p)),texto:q.descanso},
+      {rotulo:"Repetições",valor:p.objetivo==="forca"&&comCuidado(p)?"8 a 10":(doseDe(p)||{resumo:"10 a 15"}).resumo,texto:p.objetivo==="forca"&&comCuidado(p)?"Nos exercícios principais. Ficam mais pesadas com as semanas.":q.reps}],
+    nivel:{nome:{comecando:"Para quem está começando",voltando:"Para quem está voltando",treina:"Para quem já treina"}[p.nivel]||"O seu ritmo",
+      texto:"Pare cada série quando "+sobra+"."+(p.nivel==="comecando"?" Os exercícios que pedem prática ficaram de fora.":"")},
+    certo:[q.certo,_comidaDe(p)].filter(Boolean).join(" "),
+    dor:dores.length?_junta(dores.map((d,i)=>i?DORES[d].toLowerCase():DORES[d]))+(dores.length>1?" protegidos":dores[0]==="lombar"?" protegida":" protegido"):null
   };
 }
 // O equipamento barato que mais abre a ficha de quem treina em casa sem nada para puxar
@@ -308,10 +352,10 @@ function aplicaPerfil(p){
     p.locais.forEach(local=>{
       const nomes=modelos.map(m=>nomeNoLugar(m,local,p)),iguais={};
       modelos.forEach((m,i)=>{
-        fichas[nomes[i]]=p.plano[local][i];sessoes.push({s:nomes[i],sub:MODELOS[m].nome,capa:p.plano[local][i][0]});
+        fichas[nomes[i]]=p.plano[local][i];sessoes.push({s:nomes[i],sub:tituloDoTreino(m,p.plano[local][i]),titulares:doTitulo(m,p.plano[local][i]),area:MODELOS[m].area,capa:p.plano[local][i][0]});
         p.locais.forEach(l=>{iguais[nomeNoLugar(m,l,p)]=nomes[i];});
       });
-      let k=0;programas[local]={id:local,label:LOCAIS[local].curto,sessions:nomes,iguais,cycle:semana.map(m=>m?{type:"workout",session:nomes[k++]}:{type:"rest"})};
+      let k=0;programas[local]={id:local,dias:diasMarcados(p),label:LOCAIS[local].curto,sessions:nomes,iguais,cycle:semana.map(m=>m?{type:"workout",session:nomes[k++]}:{type:"rest"})};
     });
     troca(PROGRAMS,programas);troca(FICHAS,fichas);FICHAS_DESDE=p.desde||p.ts||0;
     SESSIONS.splice(0,SESSIONS.length,...sessoes,..._DE_FABRICA.sessoes);// os nomes antigos continuam legíveis no histórico
