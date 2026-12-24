@@ -9,6 +9,7 @@ const TRACOS={
   ajustes:["M4 7h9M19 7h1M4 17h1M11 17h9","M16 4.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z","M8 14.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z"],
   pessoa:["M12 4.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z","M5 19.5c.8-3.200 3.500-5 7-5s6.200 1.800 7 5"],
   treino:["M4 9.5v5M7.5 6.5v11M16.5 6.5v11M20 9.5v5M7.5 12h9"],
+  medalhas:["M12 3.500a5.750 5.750 0 100 11.500 5.750 5.750 0 000-11.500z","M8.500 14.200L7 20.500l5-2.500 5 2.500-1.500-6.300"],
   coach:["M4 19V5M4 19h16","M7.5 14.5l4-4.5 3 3L20 7"],
   sair:["M14 4.5H7a2 2 0 00-2 2v11a2 2 0 002 2h7","M10.5 12H20M16.500 8.500L20 12l-3.500 3.500"],
   enviar:["M12 19V5M5.5 11.5L12 5l6.500 6.500"],
@@ -70,7 +71,8 @@ function montaTela(tela,sentido,troca){
 // Os blocos atrasam um pouco em relação ao dedo e voltam como mola; quanto mais longe do toque,
 // maior o atraso. Usa `translate`, separado do `transform` da montagem, e limpa tudo ao parar.
 let _rolou=-1e9;// hora da última rolagem
-const _rolando=()=>performance.now()-_rolou<140;
+let _emFesta=false;// a tela da medalha cobre tudo: os bonecos de baixo param
+const _rolando=()=>_emFesta||performance.now()-_rolou<140;
 const _ELASTICO=22;// px, no bloco mais distante do dedo
 (function(){
   let itens=[],m={o:0,v:0},y=0,antes=0,rodando=false,dedo=null;
@@ -171,7 +173,7 @@ function Relogio({s,classe}){
 // O exercício em cena, com luz cinza, no alto da tela. A barra e o título ficam por cima.
 function Palco({ex,barra,classe,controles,parado,children}){
   return h("div",{className:"palco "+(classe||"")},
-    h("div",{className:"palco__cena"},ex&&h(Boneco,{key:ex.id,ex,vivo:true,clima:true,controles,parado})),
+    h("div",{className:"palco__cena"},ex&&h(Demonstracao,{key:ex.id,ex,controles,parado})),
     h("div",{className:"palco__barra"},barra),children&&h("div",{className:"palco__texto"},children));
 }
 // Um traço por série, aceso quando ela é feita
@@ -193,33 +195,16 @@ function Dobra({titulo,aberta,children}){
     ab&&h("div",null,children));
 }
 // ── Boneco 3D ─────────────────────────────────────────────────────
-// Um desenho por quadro, para abrir uma lista inteira sem travar a tela
+// Um desenho por quadro, para abrir uma lista inteira sem travar a tela. A fila espera o corpo chegar
 const _aPintar=[];let _pintando=false;
 function _pintaProximo(){const f=_aPintar.shift();if(!f){_pintando=false;return;}f();requestAnimationFrame(_pintaProximo);}
-function _naVez(f){_aPintar.push(f);if(!_pintando){_pintando=true;requestAnimationFrame(_pintaProximo);}return()=>{const i=_aPintar.indexOf(f);if(i>=0)_aPintar.splice(i,1);};}
+function _naVez(f){_aPintar.push(f);if(!_pintando){_pintando=true;Motor3D.abre().then(()=>requestAnimationFrame(_pintaProximo));}return()=>{const i=_aPintar.indexOf(f);if(i>=0)_aPintar.splice(i,1);};}
 function _pinta(c,mov,k,giro,escala,forca,clima,livre){
   const L=c.clientWidth,A=c.clientHeight;if(!L||!A)return true;
   const w=Math.round(L*escala),alt=Math.round(A*escala);if(c.width!==w||c.height!==alt){c.width=w;c.height=alt;}
   let r=null;try{r=Motor3D.desenha(mov,k,giro,mov.camera[1],w,alt,forca,clima,livre);}catch(e){console.warn(e);}
   if(r)c.getContext("2d").drawImage(r.tela,r.x,r.y,w,alt,0,0,w,alt);
   return!!r;
-}
-// O movimento se repete, e calcular o boneco é caro: cada quadro é calculado uma vez, guardado e
-// repetido. Guarda só o do boneco em cena; mudou o ângulo ou o tamanho, começa de novo.
-const _QUADROS=40;
-function _filme(){
-  let quadros=[],chave="";
-  const limpa=()=>{quadros.forEach(q=>{q.width=q.height=0;});quadros=[];};// zerar devolve a memória no iOS
-  return{limpa,
-    tem:(k,ch)=>ch===chave&&!!quadros[Math.round(k*_QUADROS)],
-    pinta(c,k,ch,calcula){
-      if(ch!==chave){limpa();chave=ch;}
-      const i=Math.round(k*_QUADROS),q=quadros[i];
-      if(q){c.getContext("2d").drawImage(q,0,0);return true;}
-      if(!calcula(i/_QUADROS))return false;
-      if(c.width){const n=document.createElement("canvas");n.width=c.width;n.height=c.height;n.getContext("2d",{alpha:false}).drawImage(c,0,0);quadros[i]=n;}
-      return true;
-    }};
 }
 const _calmo=()=>!!window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
 // `vivo` anima (com `controles`, dá para girar e pausar); sem ele é a imagem parada das listas.
@@ -231,20 +216,17 @@ function Boneco({ex,vivo,controles,parado,clima}){
   useEffect(()=>{
     const c=ref.current;if(!c||!mov||semGl)return;
     const anima=vivo&&!pausa&&!parado,capa=mov.capa==null?1:mov.capa;
-    let quadro=0,visivel=true,antes=0,lentos=0,livre=0,larg=0,alt=0,escala=Math.min(2,window.devicePixelRatio||1);
+    let quadro=0,visivel=true,antes=0,lentos=0,livre=0,escala=Math.min(2,window.devicePixelRatio||1);
     // Tela cheia não precisa de nitidez de foto: limita os pontos desenhados
-    escala=Math.min(escala,Math.sqrt((vivo?360000:260000)/Math.max(1,c.clientWidth*c.clientHeight)));
+    escala=Math.min(escala,Math.sqrt((vivo?700000:400000)/Math.max(1,c.clientWidth*c.clientHeight)));
     // No palco, o respiro no alto da cena (CSS) é a faixa do relógio e do menu: o personagem começa abaixo
-    const mede=()=>{larg=c.clientWidth;alt=c.clientHeight;if(clima)livre=Math.min(.4,parseFloat(getComputedStyle(c.parentNode).paddingTop)/Math.max(1,c.clientHeight)||0);};mede();
-    const guarda=_filme(),chave=()=>[giro.current,escala,livre,larg,alt].join();
-    const calcula=k=>_pinta(c,mov,k,mov.camera[0]+giro.current,escala,vivo?null:1,clima,livre);
-    const desenha=()=>{const k=vivo?Motor3D.fase(tempo.current):capa;if(!(anima?guarda.pinta(c,k,chave(),calcula):calcula(k)))setSemGl(true);};
+    const mede=()=>{if(clima)livre=Math.min(.4,parseFloat(getComputedStyle(c.parentNode).paddingTop)/Math.max(1,c.clientHeight)||0);};mede();
+    const desenha=()=>{if(!_pinta(c,mov,vivo?Motor3D.fase(tempo.current):capa,mov.camera[0]+giro.current,escala,vivo?null:1,clima,livre))setSemGl(true);};
     const passo=t=>{
       quadro=requestAnimationFrame(passo);
       if(!visivel||document.hidden){antes=0;return;}
       const d=antes?t-antes:33;if(d<30)return;antes=t;
-      // Rolando a tela, só repete quadro pronto; se falta, o boneco espera parado
-      if(_rolando()&&!guarda.tem(Motor3D.fase(tempo.current+Math.min(d,100)/1000),chave()))return;
+      if(_emFesta)return;// a festa da medalha fica com o aparelho só para ela
       // Aparelho lento: menos pontos em vez de movimento aos saltos
       lentos=d>55&&d<400?lentos+1:0;if(lentos>4&&escala>.7){escala*=.8;lentos=0;}
       tempo.current+=Math.min(d,100)/1000;desenha();
@@ -253,7 +235,7 @@ function Boneco({ex,vivo,controles,parado,clima}){
     const tira=_naVez(()=>{desenha();if(anima)quadro=requestAnimationFrame(passo);});
     const olho=window.IntersectionObserver&&new IntersectionObserver(l=>{visivel=l[l.length-1].isIntersecting;});if(olho)olho.observe(c);
     const medida=window.ResizeObserver&&new ResizeObserver(()=>{mede();if(c.width&&!anima&&Math.abs(c.clientWidth*escala-c.width)>1)desenha();});if(medida)medida.observe(c);
-    return()=>{tira();cancelAnimationFrame(quadro);guarda.limpa();if(olho)olho.disconnect();if(medida)medida.disconnect();};
+    return()=>{tira();cancelAnimationFrame(quadro);if(olho)olho.disconnect();if(medida)medida.disconnect();};
   },[ex.id,vivo,pausa,parado,semGl]);
   if(!mov||semGl)return h(Foto,{ex,movimento:vivo});
   const gira=d=>{giro.current+=d;if(refaz.current)refaz.current();if(dica){setDica(false);gravaJSON("boneco_girado",true);}};
@@ -402,33 +384,6 @@ function EditorSerie({serie,fechar,alvo}){
     h(CamposSerie,{v,mudar:p=>setV(a=>Object.assign({},a,p)),alvo}),
     h("button",{className:"btn btn--acao",style:{marginTop:16},disabled:!v.pse,onClick:salva},"Salvar correção"),
     h("button",{className:"btn btn--texto btn--perigo",onClick:apaga},"Apagar série"));
-}
-// Uma série no histórico: três por linha, e o toque corrige
-function ChipSerie({e,editar}){
-  return h("button",{className:"serie","aria-label":"Corrigir "+textoSerie(e)+", PSE "+e.pse,onClick:()=>editar(e)},textoSerie(e),h("small",null,"PSE "+e.pse));
-}
-// Linha de progressão: uma medida, uma linha. Toque ou arraste para ler cada ponto;
-// a lista de treinos logo abaixo traz os mesmos números em texto.
-function GraficoLinha({pontos,formato,rotulo}){
-  const[sel,setSel]=useState(null),ref=useRef(null);
-  const L=335,A=170,esq=6,dir=6,topo=30,base=24;
-  const vs=pontos.map(p=>p.valor),mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs),folga=(mx-mn)*.15||Math.max(1,mx*.1);
-  const lo=mn-folga,hi=mx+folga,t0=pontos[0].ts,t1=pontos[pontos.length-1].ts;
-  const X=p=>t1===t0?L/2:esq+(p.ts-t0)/(t1-t0)*(L-esq-dir),Y=v=>topo+(hi-v)/(hi-lo)*(A-topo-base);
-  const i=sel===null||sel>=pontos.length?pontos.length-1:sel,p=pontos[i];
-  const acha=e=>{const r=ref.current.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*L;let m=0;pontos.forEach((q,j)=>{if(Math.abs(X(q)-x)<Math.abs(X(pontos[m])-x))m=j;});setSel(m);};
-  const lado=X(p)<60?"start":X(p)>L-60?"end":"middle";
-  return h("div",{className:"grafico",ref,tabIndex:0,role:"img","aria-label":rotulo+", de "+formato(vs[0])+" a "+formato(vs[vs.length-1])+" em "+pontos.length+" treinos",
-    onPointerDown:acha,onPointerMove:acha,onPointerLeave:()=>setSel(null),
-    onKeyDown:e=>{if(e.key==="ArrowLeft")setSel(Math.max(0,i-1));if(e.key==="ArrowRight")setSel(Math.min(pontos.length-1,i+1));}},
-    h("svg",{viewBox:"0 0 "+L+" "+A,"aria-hidden":true},
-      h("line",{x1:0,x2:L,y1:A-base,y2:A-base,stroke:"#383838"}),
-      h("line",{x1:X(p),x2:X(p),y1:topo-6,y2:A-base,stroke:"#5A5A5A"}),
-      pontos.length>1&&h("path",{d:"M"+pontos.map(q=>X(q).toFixed(1)+" "+Y(q.valor).toFixed(1)).join("L"),fill:"none",stroke:"var(--lima)",strokeWidth:2,strokeLinejoin:"round",strokeLinecap:"round"}),
-      h("circle",{cx:X(p),cy:Y(p.valor),r:5,fill:"var(--lima)",stroke:"var(--card)",strokeWidth:2}),
-      h("text",{className:"rotulo",x:X(p),y:14,textAnchor:lado},formato(p.valor)+", "+fmtDia(p.ts)),
-      h("text",{x:0,y:A-6},fmtDiaAno(t0)),
-      t1!==t0&&h("text",{x:L,y:A-6,textAnchor:"end"},fmtDiaAno(t1))));
 }
 
 // ── Som e tela acesa ──────────────────────────────────────────────

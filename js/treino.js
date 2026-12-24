@@ -23,7 +23,8 @@ function CartaoCarga({exs,log}){
         h("circle",{cx:X(u),cy:Y(u.valor),r:4.5}))));
 }
 function Ficha({sessao,log,agora,bloco,setBloco,descanso,encerrar}){
-  const p=progressoSessao(sessao,bloco,log,agora),n=nomeSessao(sessao);
+  const p=progressoSessao(sessao,bloco,log,agora),n=nomeSessao(sessao),naFicha=p.linhas.map(l=>l.ex.id).join();
+  useEffect(()=>{adiantaVideos(p.linhas.map(l=>l.ex));},[naFicha]);
   useTelaAcesa(p.comecou&&!p.completo);
   const finaliza=async()=>{
     if(!p.completo&&!await confirmar({titulo:"Encerrar o treino?",texto:"Faltam "+plural(p.total-p.feitas,"série","séries")+". O que você já fez continua salvo.",acao:"Encerrar treino"}))return;
@@ -44,7 +45,7 @@ function Ficha({sessao,log,agora,bloco,setBloco,descanso,encerrar}){
     h("div",{className:"pecas"},p.linhas.map(l=>{
       const pr=fmtPrescricao(l.ex,bloco),total=Math.max(l.planejadas,l.feitas.length);
       return h("button",{key:l.ex.id,className:"peca",onClick:()=>ir(["treino",sessao,String(l.ex.id)])},
-        h("div",{className:"peca__foto"},h(Boneco,{ex:l.ex})),
+        h("div",{className:"peca__foto"},h(Cena,{ex:l.ex})),
         h("div",{className:"cresce"},h("h3",null,l.ex.n),h("p",{className:"peq sec",style:{marginTop:3}},pr.texto),
           l.ex.trocaDe&&h("p",{className:"peq ter",style:{marginTop:2}},"No lugar de "+nomeDe(l.ex.trocaDe)),
           h("span",{className:"oculto"},", "+l.feitas.length+" de "+total+" séries feitas"),
@@ -93,27 +94,62 @@ function UltimaVez({antes,hist,alvo,agora}){
       h("p",{className:"peq ter"},mesma?"repetições":"repetições e kg")));
 }
 // ── Exercício ─────────────────────────────────────────────────────
+// Os textos citam a polia do dono do app; para os outros, é "a máquina"
+const _semMarca=t=>perfilPessoal()?t.replace("Polia MC-1000","Polia").replace(/MC-1000/g,"máquina"):t;
+// O Coach mostra as trocas aqui mesmo, sem sair do treino. As opções são regras do app
+// (`alternativas`): aparecem na hora, sem internet nem conta.
+function TrocaAqui({ex,sessao,log,agora,fechar,vai}){
+  const meu=useMemo(()=>lugarDa(sessao),[sessao]),[local,setLocal]=useState(meu),[falando,setFalando]=useState(true);
+  const l=useMemo(()=>alternativas(ex,sessao,local,fichaDoDia(sessao,log,agora).map(x=>x.id)),[ex.id,sessao,local,log]);
+  useEffect(()=>{setFalando(true);const t=setTimeout(()=>setFalando(false),1400);return()=>clearTimeout(t);},[local]);
+  const cheia=!l.length&&alternativas(ex,sessao,local,[]).length>0;// os outros já estão nesta ficha
+  const troca=x=>{
+    if(!trocaExercicio(sessao,ex.id,x.id,log,agora)){toast("A troca não foi salva: o aparelho está sem espaço.","erro");return;}
+    vibra(12);fechar();vai(x.id);
+  };
+  return h(Folha,{titulo:"Trocar exercício",fechar},
+    h("div",{className:"fala fala--coach troca-fala"},h(Bichinho,{humor:falando?"fala":"calmo",tam:56}),
+      h("div",{className:"balao",role:"status"},h("p",null,cheia?"Os outros exercícios para este músculo já estão nesta ficha. Eu ficaria com este.":!l.length?"Não achei outro exercício para este músculo com o que você tem."+(local!=="academia"?" Veja as opções de academia.":"")
+        :l.length===1?"Esta trabalha o mesmo músculo.":"Estas trabalham o mesmo músculo. Eu iria na primeira."))),
+    meu!=="academia"&&h("div",{className:"seg",role:"group","aria-label":"Onde você está"},[meu,"academia"].map(k=>h("button",{key:k,"aria-pressed":local===k,onClick:()=>setLocal(k)},LOCAIS[k].nome))),
+    h("div",{className:"pilha troca-lista",key:local},l.map((x,i)=>{
+      const u=ultimaSerie(x,log),kg=u&&Number(u.carga)>0;
+      return h("button",{key:x.id,className:"card troca-op",style:{"--i":i},onClick:()=>troca(x)},
+        h("div",{className:"troca-op__cena"},h(Cena,{ex:x})),
+        h("div",{className:"cresce"},h("h3",null,x.n),h("p",{className:"peq sec"},_semMarca(EQUIPAMENTO[x.eq]||"")),kg&&h("p",{className:"peq ter"},"Você já fez com "+fmtKg(u.carga))),
+        h(Icone,{nome:"avancar",t:18}));
+    })),
+    l.length>0&&h("p",{className:"peq ter",style:{marginTop:16}},"A troca vale para um treino. Depois a ficha volta ao normal."));
+}
 function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
-  const[etapa,setEtapa]=useState(null),[dur,setDur]=useState(0),[editando,setEditando]=useState(null),[novaId,setNovaId]=useState(null);
+  const[etapa,setEtapa]=useState(null),[dur,setDur]=useState(0),[editando,setEditando]=useState(null),[trocando,setTrocando]=useState(false),[novaId,setNovaId]=useState(null);
   const relogio=Math.max(agora,Date.now());
   const p=progressoSessao(sessao,bloco,log,relogio),i=p.linhas.findIndex(l=>l.ex.id===ex.id),linha=p.linhas[i];
   const ultima=ultimaSerie(ex,log),antes=seriesAnteriores(ex,log,relogio),sug=getSugestao(ex,referencia(ex,log,relogio),bloco,relogio);
-  const hist=useMemo(()=>historicoMovimento(trackId(ex),log),[ex.id,log]);
+  const hist=useMemo(()=>historicoMovimento(trackId(ex),log),[ex.id,log]),marcos=marcosDe(hist.pontos);
   const n=linha.feitas.length+1;
   useTelaAcesa(true);
   useLayoutEffect(()=>{if(etapa)montaTela(document.querySelector(".fluxo__in"),"entra");},[etapa]);
   useEffect(()=>{_travaRota=etapa;return()=>{_travaRota=null;};},[etapa]);
   const vai=id=>ir(["treino",sessao,String(id)],true);
+  // Com o exercício pela metade, nenhuma festa: ela espera a última série
+  const noMeio=linha.feitas.length>0&&!linha.completo;
+  useEffect(()=>{_noMeio=noMeio;return()=>{_noMeio=false;};},[noMeio]);
   // Depois deste: o próximo aberto da ficha, dando a volta (cobre exercício pulado)
   const depois=p.linhas.slice(i+1).concat(p.linhas.slice(0,i)).find(l=>!l.completo);
   const resumo=()=>{encerrar(sessao);ir(["treino",sessao,"resumo"],true);};
   const comeca=()=>{preparaAudio();setEtapa("contagem");};
   const salva=v=>{
     const id=Date.now()+"-"+(++_entrySeq);
-    const ok=addSet({id,ts:Date.now(),date:new Date().toLocaleDateString("pt-BR"),session:sessao,exerciseId:trackId(ex),exerciseName:ex.n,
-      duration:dur,reps:v.reps,pse:v.pse,carga:v.carga,block:bloco,setNumber:n,restSeconds:descanso,...(ex.trocaDe?{trocaDe:ex.trocaDe}:{})});
-    if(!ok){toast("A série não foi salva: o aparelho está sem espaço. Libere espaço e toque em Salvar de novo.","erro");return;}
+    const nova={id,ts:Date.now(),date:new Date().toLocaleDateString("pt-BR"),session:sessao,exerciseId:trackId(ex),exerciseName:ex.n,
+      duration:dur,reps:v.reps,pse:v.pse,carga:v.carga,block:bloco,setNumber:n,restSeconds:descanso,...(ex.trocaDe?{trocaDe:ex.trocaDe}:{})};
+    if(!addSet(nova)){toast("A série não foi salva: o aparelho está sem espaço. Libere espaço e toque em Salvar de novo.","erro");return;}
     setNovaId(id);
+    // Última série do exercício: se saiu marca nova, é a hora da festa. Série extra só festeja se passou das outras
+    if(n>=linha.planejadas){
+      const m=marcaBatida(trackId(ex),linha.feitas.concat(nova),log),ja=n>linha.planejadas&&marcaBatida(trackId(ex),linha.feitas,log);
+      if(m&&!(ja&&ja.para>=m.para))festejaMarca(ex,m);
+    }
     const fechouFicha=p.feitas+1>=p.total&&(!depois)&&n>=linha.planejadas;
     if(fechouFicha){setEtapa(null);_travaRota=null;resumo();}
     else setEtapa("descanso");
@@ -128,7 +164,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
     toast("Descanso acabou."+(!linha.completo?" Hora da série "+n+".":depois?" Agora, "+nomeCurto(depois.ex.n)+".":""));
   };
   // Peso do corpo não tem coluna de carga, a não ser que já tenha sido feito com peso
-  const comPeso=ex.eq!=="corporal"||sug.carga>0||linha.feitas.concat(antes).some(e=>Number(e.carga)>0);
+  const comPeso=!["corporal","elastico"].includes(ex.eq)||sug.carga>0||linha.feitas.concat(antes).some(e=>Number(e.carga)>0);
   const anota=()=>{preparaAudio();setDur(0);setEtapa("registro");};
   const alvoReps=sug.rMin?faixa(sug.rMin,sug.rMax)+" reps":"máximo de reps";
   return h(Fragment,null,
@@ -143,15 +179,16 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
         h("p",{className:"sec",style:{margin:"6px 0 22px"}},linha.feitas.length+" de "+linha.planejadas+" séries feitas")),
       h("div",null,h(TabelaSeries,{linha,antes,sug,comPeso,novaId:etapa?null:novaId,editar:setEditando,anota}),
       antes.length>0&&h(UltimaVez,{antes,hist,alvo:sug.rMax,agora:relogio}),
+      marcos.length>1&&h(Marcas,{marcos,comCarga:hist.comCarga}),
       h("section",{style:{marginTop:20}},h("h2",{style:{marginBottom:10}},"Descanso entre séries"),
         h("div",{className:"fichas-op",role:"group","aria-label":"Descanso entre séries"},DESCANSOS.map(s=>h("button",{key:s,"aria-pressed":descanso===s,onClick:()=>setDescanso(s)},s<60?s+" s":fmtRelogio(s))))),
       h("section",{className:"pilha",style:{marginTop:24,gap:8}},
         h("div",{className:"nota"},h("h3",{style:{marginBottom:6}},"Dica"),h("p",{className:"sec"},ex.t)),
-        h(Dobra,{titulo:"Como executar",aberta:!ultima},h("p",{style:{marginBottom:12}},ex.m.replace(/ — /g,", ")+". "+(EQUIPAMENTO[ex.eq]||"")),h("ol",{className:"passos"},ex.st.map((s,k)=>h("li",{key:k},h("span",null,s))))),
+        h(Dobra,{titulo:"Como executar",aberta:!ultima},h("p",{style:{marginBottom:12}},ex.m.replace(/ — /g,", ")+". "+_semMarca(EQUIPAMENTO[ex.eq]||"")),h("ol",{className:"passos"},ex.st.map((s,k)=>h("li",{key:k},h("span",null,_semMarca(s)))))),
         ex.e&&h(Dobra,{titulo:"Erros comuns"},h("p",{className:"sec"},ex.e)),
         !linha.feitas.length&&(ex.trocaDe
           ?h("button",{className:"btn",onClick:()=>{if(trocaExercicio(sessao,ex.id,ex.trocaDe,log,relogio))vai(ex.trocaDe);}},"Voltar para "+nomeDe(ex.trocaDe))
-          :h("button",{className:"btn btn--texto btn--link",onClick:()=>ir(["coach","conversa",String(ex.id)])},"Trocar este exercício"))))),
+          :h("button",{className:"btn btn--texto btn--link",onClick:()=>setTrocando(true)},"Trocar este exercício"))))),
       !etapa&&h("div",{className:"rodape"},h("div",null,
         linha.completo
           ?h(Fragment,null,
@@ -163,6 +200,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
       etapa==="serie"&&h(EmSerie,{ex,n,planejadas:linha.planejadas,sug,terminou:s=>{setDur(s);setEtapa("registro");}}),
       etapa==="registro"&&h(Registro,{ex,n,dur,sug,log,salva,descarta:()=>setEtapa(null)}),
       etapa==="descanso"&&h(Descanso,{segundos:descanso,destino:linha.completo&&depois?"Ir para "+nomeCurto(depois.ex.n):"Voltar ao exercício",posicao:(i+1)+" de "+p.linhas.length,seguir,acabou:fimDoDescanso,fechar:()=>setEtapa(null)})),
+    trocando&&h(TrocaAqui,{ex,sessao,log,agora:relogio,fechar:()=>setTrocando(false),vai}),
     editando&&h(EditorSerie,{serie:editando,alvo:[sug.pMin,sug.pMax],fechar:()=>setEditando(null)}));
 }
 
@@ -221,10 +259,14 @@ function Registro({ex,n,dur,sug,log,salva,descarta}){
 // Ondas do descanso: faixas de luz que passam devagar atrás de tudo e sobem e descem como a respiração
 // (4 s puxando o ar, 6 s soltando). Cada onda é calculada uma vez, numa imagem pequena que se repete dos
 // lados; depois o CSS só desliza e a placa de vídeo amplia: nada é redesenhado e a memória fica pequena.
-// Cada onda: cor, força, altura da crista, onde ela é nítida (0 a 1), segundos por volta, sentido.
-const _ONDAS=[[[96,140,20],.5,.13,.1,70,1],[[132,184,16],.55,.1,.6,52,-1],[[176,226,20],.55,.15,.35,42,1],[[205,255,70],.42,.08,.85,34,-1]];
-function _pintaOnda(c,[cor,forca,crista,nitida]){
-  const L=400,A=260,t=document.createElement("canvas"),g=t.getContext("2d");t.width=L;t.height=A;c.width=L*2;c.height=A;
+// Cada onda: força, altura da crista, onde ela é nítida (0 a 1), segundos por volta, sentido.
+const _ONDAS=[[.5,.13,.1,70,1],[.55,.1,.6,52,-1],[.55,.15,.35,42,1],[.42,.08,.85,34,-1]];
+// O verde é o do descanso; os cinzas são os das medalhas de ferro e de aço
+const _TONS={lima:[[96,140,20],[132,184,16],[176,226,20],[205,255,70]],aco:[[92,96,90],[136,141,133],[190,194,186],[232,235,228]],ferro:[[52,55,49],[78,82,74],[108,112,103],[140,145,134]]};
+const _ondasProntas={};// o desenho de cada onda fica guardado: só a primeira vez custa
+function _ondaPronta(i,tom){
+  if(_ondasProntas[tom+i])return _ondasProntas[tom+i];
+  const cor=_TONS[tom][i],[forca,crista,nitida]=_ONDAS[i],L=400,A=260,t=_ondasProntas[tom+i]=document.createElement("canvas"),g=t.getContext("2d");t.width=L;t.height=A;
   const im=g.createImageData(L,A),volta=2*Math.PI/L;
   const suave=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
   for(let x=0;x<L;x++){
@@ -235,14 +277,15 @@ function _pintaOnda(c,[cor,forca,crista,nitida]){
       im.data[p]=cor[0];im.data[p+1]=cor[1];im.data[p+2]=cor[2];im.data[p+3]=luz*forca*255+Math.random();// o grão evita degraus no degradê
     }
   }
-  g.putImageData(im,0,0);const v=c.getContext("2d");v.drawImage(t,0,0);v.drawImage(t,L,0);
+  g.putImageData(im,0,0);return t;
 }
-const Ondas=React.memo(()=>{
+function _pintaOnda(c,i,tom){const t=_ondaPronta(i,tom),v=c.getContext("2d");c.width=t.width*2;c.height=t.height;v.drawImage(t,0,0);v.drawImage(t,t.width,0);}
+const Ondas=React.memo(({tom})=>{
   const ref=useRef(null);
-  useEffect(()=>{ref.current.querySelectorAll(".onda__anda").forEach((c,i)=>_pintaOnda(c,_ONDAS[i]));},[]);
+  useEffect(()=>{ref.current.querySelectorAll(".onda__anda").forEach((c,i)=>_pintaOnda(c,i,tom||"lima"));},[tom]);
   return h("div",{ref,className:"ondas","aria-hidden":true},h("i",{className:"ondas__luz"}),
     _ONDAS.map((o,i)=>h("div",{key:i,className:"onda",style:{"--i":i}},
-      h("canvas",{className:"onda__anda",style:{animationDuration:o[4]+"s",animationDirection:o[5]<0?"reverse":"normal"}}))));
+      h("canvas",{className:"onda__anda",style:{animationDuration:o[3]+"s",animationDirection:o[4]<0?"reverse":"normal"}}))));
 });
 // O anel verde esvazia; no fim o alarme toca e o app volta sozinho para o exercício
 function Descanso({segundos,destino,posicao,seguir,acabou,fechar}){
@@ -269,23 +312,22 @@ function Descanso({segundos,destino,posicao,seguir,acabou,fechar}){
 
 // ── Resumo ────────────────────────────────────────────────────────
 function Resumo({sessao,log,agora}){
+  const[ed,setEd]=useState(null);
   const treinos=useMemo(()=>agrupaTreinos(log),[log]);
   const t=treinos.find(x=>x.key===diaKey(agora)+"|"+sessao),n=nomeSessao(sessao);
   if(!t)return h("main",{className:"tela"},h(Topo,{pai:["treino"]}),h("h1",null,"Nenhuma série hoje"),
     h("p",{className:"sec",style:{margin:"10px 0 20px"}},"Quando você treinar "+n.titulo+", o resumo aparece aqui."),
     h("button",{className:"btn btn--acao",onClick:()=>ir(["treino",sessao],true)},"Abrir ficha"));
-  const rec=recordesDo(t,log),com=comentariosDo(t,treinos);
-  const dc=analisaTreino(t,treinos,t.bloco||"b1",false).dCarga;
-  return h("main",{className:"tela tela--sem-nav"},
+  const a=analisaTreino(t,treinos,t.bloco||"b1",false),com=comentariosDo(t,treinos),[num,un,nota]=resumoDoDia(t,a);
+  return h("main",{className:"tela tela--sem-nav tela--dia"},
     h(Topo,{pai:["treino"],titulo:n.titulo}),
-    h("h1",{style:{fontSize:44,margin:"12px 0 20px"}},"Treino feito"),
-    h("div",{className:"card fato"},
-      [[t.series.length,"séries"],[t.minutos?t.minutos+" min":"–","de treino"],[t.reps,"repetições"]].map(([v,l],i)=>
-        h("div",{key:i},h("div",{className:"num"},v),h("p",{className:"peq sec"},l)))),
-    dc!==null&&h("p",{className:"sec",style:{marginTop:12}},dc?"Carga: "+fmtGanho(dc,true)+" por exercício, em média, sobre a última vez.":"Mesma carga da última vez."),
-    rec.length>0&&h("section",{className:"bloco"},h("h2",null,rec.length===1?"Recorde novo":"Recordes novos"),
-      h("div",{className:"lista"},rec.map(r=>h("button",{key:r.id,className:"item",onClick:()=>ir(["coach","movimento",String(r.id)])},h("div",{className:"cresce"},h("h3",null,r.nome),h("p",{className:"peq sec"},"antes, "+fmtMarca(r.de,r.comCarga))),h("div",{className:"num",style:{fontSize:22}},fmtMarca(r.para,r.comCarga)))))),
-    h("section",{className:"bloco"},h("h2",null,"O que você fez"),h(DetalheTreino,{t})),
+    h(CorpoDoTreino,{t,titulo:"Treino feito",num,un,nota,classe:"corpo--fim"}),
+    h(Placar,{a}),
+    a.recordes.length>0&&h(MarcasNovas,{recordes:a.recordes}),
+    h("div",{style:{marginTop:32}},h(Duracao,{t,emSerie:a.emSerie}),h(SeriesEsforco,{t,a})),
+    h("section",{className:"bloco"},h("h2",null,"O que você fez"),
+      h("div",{className:"sessoes"},a.movimentos.map(m=>h(MovimentoDoDia,{key:m.id,m,agora,editar:setEd})))),
     com.length>0&&h("section",{className:"bloco"},h("h2",null,"Para a próxima"),h("div",{className:"card pilha"},com.map((c,i)=>h("p",{key:i},c)))),
-    h("div",{className:"rodape"},h("div",null,h("button",{className:"btn btn--acao",onClick:()=>ir(["treino"],true)},"Concluir"))));
+    h("div",{className:"rodape"},h("div",null,h("button",{className:"btn btn--acao",onClick:()=>ir(["treino"],true)},"Concluir"))),
+    ed&&h(EditorSerie,{serie:ed,fechar:()=>setEd(null)}));
 }

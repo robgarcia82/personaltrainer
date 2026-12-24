@@ -2,7 +2,7 @@
 // servidor (supabase/functions/coach) e aplica as trocas que a pessoa aceitar.
 const CONVERSA_KEY="coach_conversa";
 const CASA="Polia MC-1000 regulável com barra fixa, paralelas, apoio de joelhos e de pés; halteres de 2,5 a 24 kg; banco regulável; sandbags de 10 e 20 kg. Sem extensora, flexora nem barra com anilhas.";
-const EQUIPAMENTO={mc1000:"Polia MC-1000",halter:"Halteres",sandbag:"Sandbag",corporal:"Peso do corpo",maquina:"Máquina de academia",barra:"Barra"};
+const EQUIPAMENTO={mc1000:"Polia MC-1000",halter:"Halteres",sandbag:"Sandbag",corporal:"Peso do corpo",elastico:"Elástico",kettlebell:"Kettlebell",maquina:"Máquina de academia",barra:"Barra"};
 // Fora da MC-1000, polia, barra fixa e paralelas são iguais às de qualquer academia
 const soNaAcademia=ex=>ex.eq==="maquina"||ex.eq==="barra";
 const equipamentoGeral=ex=>ex.eq==="mc1000"?"polia, barra fixa ou paralelas":(EQUIPAMENTO[ex.eq]||"").toLowerCase();
@@ -109,7 +109,7 @@ function CartaoTroca({t,log,agora,bloco,encerrados,atual}){
   const recusa=feita?"":recusaTroca(t.sessao,t.de,t.para,log,agora,bloco,encerrados);
   const troca=()=>{if(trocaExercicio(t.sessao,t.de,t.para,log,agora))toast(para.n+" entrou no próximo "+t.sessao+".");else toast("A troca não foi salva: o aparelho está sem espaço.","erro");};
   return h("div",{className:"troca"},
-    h("div",{className:"linha"},h("div",{className:"ficha__foto"},h(Boneco,{ex:para})),
+    h("div",{className:"linha"},h("div",{className:"ficha__foto"},h(Cena,{ex:para})),
       h("div",{className:"cresce"},h("p",{className:"peq ter"},"No lugar de "+de.n),h("h3",{style:{marginTop:2}},para.n),h("p",{className:"peq sec",style:{marginTop:3}},t.sessao))),
     t.motivo&&h("p",{className:"peq sec",style:{marginTop:10}},t.motivo),
     feita?h("div",{className:"entre",style:{marginTop:8}},h("span",{className:"linha",style:{gap:6,fontWeight:600}},h(Icone,{nome:"certo",t:18}),"Trocado"),
@@ -126,14 +126,12 @@ function Apresenta({titulo,texto,humor,olha}){
 }
 const IDEIAS=["Hoje vou treinar em outra academia","Tenho só 30 minutos. O que eu priorizo?","Minha carga parou de subir. O que eu mudo?"];
 function Conversa(p){
-  const{log,agora,bloco,programa,encerrados,sobre}=p,[,muda]=useState(0);
+  const{log,agora,bloco,programa,encerrados}=p,[,muda]=useState(0);
   useEffect(()=>{const f=()=>muda(x=>x+1);window.addEventListener("guia:papo",f);return()=>window.removeEventListener("guia:papo",f);},[]);
-  const alvo=sobre&&EX.find(x=>String(x.id)===sobre);
-  const[texto,setTexto]=useState(alvo?"Quero trocar "+alvo.n+". Aqui tem ":""),campo=useRef(null),fim=useRef(null),chegou=useRef(false);
+  const[texto,setTexto]=useState(""),campo=useRef(null),fim=useRef(null),chegou=useRef(false);
   const msgs=_papoMsgs(),{pensando,erro}=_papo,dados={programa,bloco,encerrados};
   const ajusta=()=>{const c=campo.current;if(c){c.style.height="auto";c.style.height=Math.min(140,c.scrollHeight)+"px";}};
   useEffect(ajusta,[texto]);
-  useEffect(()=>{if(alvo&&campo.current){campo.current.focus();campo.current.setSelectionRange(texto.length,texto.length);}},[]);
   useEffect(()=>{
     if((msgs.length||pensando)&&fim.current){
       // Resposta maior que a tela: começa pelo começo dela

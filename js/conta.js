@@ -31,7 +31,7 @@ function _pedeToken(tipo,corpo){
 }
 function _daResposta(j){
   const m=j.user.user_metadata||{};
-  return{uid:j.user.id,email:j.user.email||"",nome:m.full_name||m.name||"",acesso:j.access_token,renova:j.refresh_token,expira:Date.now()+(Number(j.expires_in)||3600)*1000};
+  return{comPerfil:true,uid:j.user.id,email:j.user.email||"",nome:m.full_name||m.name||"",acesso:j.access_token,renova:j.refresh_token,expira:Date.now()+(Number(j.expires_in)||3600)*1000};
 }
 // Volta do Google? (?code=… ou ?error=…)
 function voltandoDoLogin(){const q=new URLSearchParams(location.search);return q.has("code")||q.has("error");}
@@ -45,14 +45,15 @@ async function concluiLogin(){
   try{r=await _pedeToken("pkce",{auth_code:code,code_verifier:verificador});}
   catch(e){throw new Error("A internet caiu durante a entrada. Tente de novo.");}
   if(!r.ok)throw new Error("O servidor não aceitou a entrada. Tente de novo.");
-  const nova=_daResposta(await r.json()),dono=getDono();
+  const j=await r.json(),nova=_daResposta(j),perfil=(j.user.user_metadata||{}).perfil,dono=getDono();
   // Os treinos de uma pessoa nunca sobem para a conta de outra
   if(dono&&dono.uid!==nova.uid&&getWorkoutLog().length)
     throw new Error("Este aparelho guarda treinos de "+dono.email+". Entre com essa conta.");
   if(!dono||dono.uid!==nova.uid)_assumeDono(nova);
   _guarda.tira(SEM_CONTA_KEY);
+  const veio=recebePerfil(perfil,true);
   _gravaConta(nova);
-  return nova;
+  return Object.assign({perfilDaConta:veio},nova);
 }
 // Primeira entrada neste aparelho: as marcas de exclusão antigas valiam só
 // aqui e não podem apagar o que outro aparelho já guardou na conta.
@@ -82,7 +83,8 @@ async function _renova(){
     _gravaConta(Object.assign({},c,{expirada:true}));return null;
   }
   if(!r.ok)throw new Error("http_"+r.status);
-  const nova=_daResposta(await r.json());
+  const j=await r.json(),nova=_daResposta(j);
+  if(lePerfil())recebePerfil((j.user.user_metadata||{}).perfil,false);// refez as perguntas em outro aparelho
   _gravaConta(nova);
   return nova.acesso;
 }
@@ -91,12 +93,12 @@ function abreEntrada(){_guarda.tira(SEM_CONTA_KEY);avisaLogMudou();}
 // Sair limpa o aparelho, mas só depois de a nuvem confirmar que tem tudo.
 async function sairDaConta(){
   const r=await sincroniza();
-  if(!r.ok||temPendencias())return{ok:false,reason:r.reason||"network"};
+  if(!r.ok||temPendencias()||perfilPendente())return{ok:false,reason:r.reason||"network"};
   const c=getConta();
   if(c)cloudFetch(NUVEM_URL+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:NUVEM_CHAVE,Authorization:"Bearer "+c.acesso}}).catch(()=>{});
   await clearIDBBackups();
   [STORAGE_KEY,"workout_sessions","workout_finished",SYNCED_IDS_KEY,DELETED_IDS_KEY,WORKOUT_LOG_DELETED_AT_KEY,LAST_CLOUD_OK_KEY,DONO_KEY,SEM_CONTA_KEY,"trocas"].forEach(_guarda.tira);
-  limpaConversa();
+  limpaConversa();tiraPerfil();
   _gravaConta(null);
   return{ok:true};
 }
