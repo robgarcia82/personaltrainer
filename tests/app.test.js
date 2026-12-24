@@ -528,6 +528,24 @@ test("o Coach recebe ficha, catálogo e cargas, sem nome nem e-mail",()=>{
   assert.ok(a.contextoDoCoach({programa:"split",bloco:"b1",log:cheio,encerrados:{},agora:T(10,20)}).length<30000,"cabe no limite do servidor");
   const l=J(a.falasParaEnviar(Array.from({length:40},(_,i)=>({p:i%2?"coach":"eu",t:"m"+i,ts:i}))));assert.equal(l[0].p,"eu");assert.ok(l.length<=16);
 });
+test("voz: envia uma vez só, e avisa quando o microfone não responde",()=>{
+  const roda=(acoes)=>{
+    let rec,t=0,fila=[];const saida=[];
+    const ctx=vm.createContext({navigator:{onLine:true},window:{webkitSpeechRecognition:function(){rec=this;this.start=()=>{};this.stop=()=>{};this.abort=()=>{};}},
+      setTimeout:(f,ms)=>{fila.push({f,em:t+ms});return fila[fila.length-1];},clearTimeout:x=>{fila=fila.filter(y=>y!==x);}});
+    vm.runInContext(ler("js/voz.js")+"\nthis.A={escutaVoz};",ctx);
+    const v=ctx.A.escutaVoz({aoOuvir:x=>saida.push("ouve:"+x),aoFim:x=>saida.push("fim:"+x),aoErro:x=>saida.push("erro:"+x)});
+    const passa=ms=>{const ate=t+ms;for(;;){const p=fila.filter(x=>x.em<=ate).sort((a,b)=>a.em-b.em)[0];if(!p)break;fila=fila.filter(x=>x!==p);t=p.em;p.f();}t=ate;};
+    const diz=(...p)=>rec.onresult({results:p.map(x=>[{transcript:x}])});
+    acoes({rec,v,passa,diz});passa(60000);return saida;
+  };
+  assert.deepEqual(roda(({rec,diz})=>{rec.onstart();rec.onaudiostart();diz("quanto");diz("quanto peso"," uso");rec.onend();}),["ouve:","ouve:quanto","ouve:quanto peso uso","fim:quanto peso uso"]);
+  assert.deepEqual(roda(({rec,diz})=>{rec.onstart();diz("oi");}),["ouve:","ouve:oi","fim:oi"],"navegador que não avisa o fim");
+  assert.deepEqual(roda(()=>{}),["erro:mudo"],"iPhone instalado que não responde");
+  assert.deepEqual(roda(({rec})=>{rec.onerror({error:"not-allowed"});rec.onend();}),["erro:bloqueado"]);
+  assert.deepEqual(roda(({rec})=>{rec.onstart();rec.onerror({error:"no-speech"});rec.onend();}),["ouve:","erro:silencio"]);
+  assert.deepEqual(roda(({rec,diz,v})=>{rec.onstart();diz("oi");v.cancela();rec.onend();}),["ouve:","ouve:oi"],"cancelar não envia");
+});
 test("Coach: função que falta não se passa por queda de rede",async()=>{
   const pede=async f=>{const a=abre(f,CONTA);try{await a.perguntaAoCoach([],"c");return"ok";}catch(e){return e.message;}},cai=()=>{const e=new Error("Failed to fetch");e.name="TypeError";throw e;};
   assert.equal(await pede(async(u,o)=>o.method==="POST"?cai():{}),"desligado");

@@ -31,6 +31,7 @@ sem nuvem configurada, para dar para trabalhar nela.
 | `js/entrada.js` | Tela de entrada |
 | `js/onboarding.js` | As perguntas do começo, uma por tela |
 | `js/bichinho.js` | O Coach em desenho: kettlebell com olhos, humores e o balão de fala |
+| `js/voz.js` | Fala com o Coach: transcrição do próprio navegador, com aviso quando o microfone não abre |
 | `js/conversa.js` | Conversa com o Coach: o que ele recebe, o envio e o cartão de troca |
 | `supabase/functions/coach/index.ts` | Função do servidor que fala com o Claude |
 | `supabase/esquema.sql` | Tabela e regras de acesso (RLS) |

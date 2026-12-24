@@ -164,6 +164,19 @@ function Conversa(p){
     }
     setTexto("");mandaAoCoach(t,dados);
   };
+  // Voz: {t} enquanto ouve (t é null até o microfone abrir). Quando a pessoa para de falar, a pergunta segue sozinha
+  const[voz,setVoz]=useState(null),[avisoVoz,setAvisoVoz]=useState(""),escuta=useRef(null),mandaRef=useRef(manda);mandaRef.current=manda;
+  const calaVoz=()=>{if(escuta.current)escuta.current.cancela();escuta.current=null;setVoz(null);};
+  const fala=()=>{
+    if(escuta.current||pensando)return;vibra(12);setAvisoVoz("");setVoz({t:null});
+    escuta.current=escutaVoz({aoOuvir:t=>setVoz({t}),
+      aoFim:t=>{escuta.current=null;setVoz(null);vibra(12);mandaRef.current(t.charAt(0).toUpperCase()+t.slice(1,2000));},
+      aoErro:e=>{escuta.current=null;setVoz(null);setAvisoVoz(ERROS_VOZ[e]);}});
+  };
+  useEffect(()=>{
+    const some=()=>{if(document.hidden&&escuta.current)calaVoz();};document.addEventListener("visibilitychange",some);
+    return()=>{document.removeEventListener("visibilitychange",some);if(escuta.current)escuta.current.cancela();};
+  },[]);
   const apaga=async()=>{if(await confirmar({titulo:"Apagar a conversa?",texto:"As trocas que você já fez continuam valendo.",acao:"Apagar conversa",perigo:true}))limpaConversa();};
   return h("section",{className:"papo","aria-label":"Conversa com o Coach"},
     msgs.length?h("div",{className:"papo__falas",role:"log","aria-live":"polite"},
@@ -174,11 +187,17 @@ function Conversa(p){
         pensando&&h("div",{className:"fala fala--coach"},h(Bichinho,{humor:"pensa",tam:46}),h("div",{className:"balao pensa"},h("span",{className:"oculto"},"Pensando"),[0,1,2].map(i=>h("i",{key:i})))),
         erro&&h("div",{className:"fala fala--coach"},h(Bichinho,{humor:"triste",tam:46}),h("div",{className:"balao"},h("p",null,ERROS_COACH[erro]||ERROS_COACH.falhou),h("button",{className:"btn",style:{marginTop:10,minHeight:44},onClick:()=>mandaAoCoach("",dados)},"Tentar de novo"))))
       :h("div",{className:"papo__inicio"},h(Apresenta,{titulo:"Oi"+(conta&&conta.nome?", "+conta.nome.split(" ")[0]:"")+"! Como posso ajudar?",texto:"Conheço sua ficha e suas cargas. Se faltar um aparelho, sugiro outro exercício.",
-          humor:texto?"ouve":"calmo",olha:texto?(texto.length%32)/16-1:0}),
+          humor:texto||voz?"ouve":"calmo",olha:texto?(texto.length%32)/16-1:0}),
         h("div",{className:"pilha",style:{gap:8}},IDEIAS.map(t=>h("button",{key:t,className:"ideia",onClick:()=>manda(t)},h("span",{className:"cresce"},t),h(Icone,{nome:"avancar",t:18}))))),
     h("div",{ref:fim,className:"papo__fim"}),
-    h("form",{className:"papo__campo",onSubmit:e=>{e.preventDefault();manda(texto);}},
-      h("textarea",{ref:campo,rows:1,value:texto,maxLength:2000,placeholder:"Escreva sua pergunta","aria-label":"Pergunta para o Coach",enterKeyHint:"send",
-        onChange:e=>setTexto(e.target.value),onKeyDown:e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();manda(texto);}}}),
-      h("button",{type:"submit",className:"papo__manda","aria-label":"Enviar pergunta",disabled:!texto.trim()||pensando},h(Icone,{nome:"enviar",t:22}))));
+    voz?h("div",{className:"papo__campo papo__campo--voz"},
+      h("button",{type:"button",className:"papo__manda papo__manda--cinza","aria-label":"Cancelar a gravação",onClick:calaVoz},h(Icone,{nome:"fechar",t:20})),
+      h("div",{className:"papo__ouve",role:"status"},h("p",{className:voz.t?"":"sec"},voz.t||(voz.t===null?"Abrindo o microfone…":"Pode falar"))),
+      h("button",{type:"button",className:"papo__manda"+(voz.t===null?"":" papo__manda--ouve"),"aria-label":"Enviar o que falei",disabled:!voz.t,onClick:()=>escuta.current&&escuta.current.para()},h(Icone,{nome:voz.t?"enviar":"microfone",t:22})))
+    :h("form",{className:"papo__campo",onSubmit:e=>{e.preventDefault();manda(texto);}},
+      avisoVoz&&h("p",{className:"papo__aviso",role:"alert"},avisoVoz),
+      h("textarea",{ref:campo,rows:1,value:texto,maxLength:2000,placeholder:temVoz()?"Escreva ou fale":"Escreva sua pergunta","aria-label":"Pergunta para o Coach",enterKeyHint:"send",
+        onChange:e=>{setTexto(e.target.value);if(avisoVoz)setAvisoVoz("");},onKeyDown:e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();manda(texto);}}}),
+      !texto.trim()&&temVoz()?h("button",{key:"voz",type:"button",className:"papo__manda papo__manda--voz","aria-label":"Falar com o Coach",disabled:pensando,onClick:fala},h(Icone,{nome:"microfone",t:22}))
+        :h("button",{key:"envia",type:"submit",className:"papo__manda","aria-label":"Enviar pergunta",disabled:!texto.trim()||pensando},h(Icone,{nome:"enviar",t:22}))));
 }
