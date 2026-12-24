@@ -129,7 +129,9 @@ button.card{width:100%;transition:transform .12s ease}
 .palco__cena{position:absolute;inset:0 0 76px;padding-top:var(--topo)}
 .palco--menu{height:calc(364px + var(--topo))}
 .palco--menu .palco__cena{bottom:0;padding-top:calc(var(--topo) + 56px)}
-.palco__cena .boneco,.palco__cena img,.palco__cena video{position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+.palco__cena .boneco,.palco__cena img,.palco__cena video{position:absolute;inset:0;width:100%;height:100%}
+/* A borda some por uma camada por cima, e não por máscara: máscara refaz a conta a cada quadro */
+.palco__cena::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 62%,var(--fundo))}
 .palco__cena img,.palco__cena video{object-fit:cover}
 .palco__cena .fim{opacity:0;animation:movimento 3.2s ease-in-out infinite}
 @keyframes movimento{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
@@ -137,13 +139,13 @@ button.card{width:100%;transition:transform .12s ease}
 .palco__texto{position:absolute;z-index:1;left:var(--margem);right:var(--margem);bottom:22px;text-shadow:0 1px 16px rgba(5,5,5,.8);pointer-events:none}
 .palco__texto h1{font-weight:600}
 .palco__texto p{margin-bottom:4px;color:#D6D6D6}
-.palco .seg{flex:1;border-radius:24px;background:var(--vidro);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.palco .seg{flex:1;border-radius:24px;background:var(--vidro)}
 .palco .seg button{min-height:40px;border-radius:20px;color:#DADADA}
 .palco .seg button[aria-pressed=true]{color:#050505}
 .palco--ex{height:calc(320px + var(--topo))}
 .palco--ex .palco__cena{inset:0 0 14px}
 /* Botões redondos: de vidro sobre o palco, cinza nas listas e verde na ação principal */
-.vidro{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:48px;height:48px;border-radius:50%;background:var(--vidro);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.vidro{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:48px;height:48px;border-radius:50%;background:var(--vidro)}
 .vidro:disabled{opacity:.35}
 .vidro--g{width:68px;height:68px;background:var(--card);font-weight:600;font-size:17px}
 .vidro--texto{width:auto;height:40px;border-radius:20px;padding:0 16px;font-size:14px;font-weight:500}
@@ -168,7 +170,7 @@ button.card{width:100%;transition:transform .12s ease}
 .peca__foto--p{width:58px;height:58px;border-radius:14px}
 .peca__foto img{width:100%;height:100%;object-fit:cover}
 .peca__pe{display:flex;align-items:center;gap:10px;margin-top:8px}
-.peca .vidro{width:44px;height:44px;margin-right:4px;color:var(--lima);-webkit-backdrop-filter:none;backdrop-filter:none}
+.peca .vidro{width:44px;height:44px;margin-right:4px;color:var(--lima)}
 .peca .vidro.feito{background:var(--lima);color:#050505}
 /* Um traço por série */
 .riscos{display:flex;gap:4px;flex:1}
@@ -216,9 +218,9 @@ button.card{width:100%;transition:transform .12s ease}
 .boneco--gira{touch-action:pan-y;cursor:grab}
 .boneco--gira:active{cursor:grabbing}
 .boneco--gira:focus-visible{outline-offset:-3px}
-.boneco__pausa{position:absolute;right:12px;bottom:0;color:var(--texto-2)}
+.boneco__pausa{position:absolute;z-index:1;right:12px;bottom:0;color:var(--texto-2)}
 .boneco__pausa[aria-label^="Tocar"]{color:var(--lima)}
-.boneco__dica{position:absolute;left:var(--margem);bottom:12px;color:var(--texto-2);pointer-events:none}
+.boneco__dica{position:absolute;z-index:1;left:var(--margem);bottom:12px;color:var(--texto-2);pointer-events:none}
 /* Uma linha por série: a da vez mais clara, as próximas apagadas */
 .tab{display:grid;grid-template-columns:32px 1.25fr 1fr .9fr 44px;gap:6px;align-items:center}
 .tab--corpo{grid-template-columns:32px 1.2fr 1fr 44px}
@@ -324,7 +326,7 @@ button.card{width:100%;transition:transform .12s ease}
 .dias-sel button[aria-pressed=true]{background:var(--texto);color:#050505}
 
 /* ── Navegação ── */
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;padding-bottom:var(--base);background:rgba(18,18,18,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;padding-bottom:var(--base);background:#121212}
 .nav button{flex:1;max-width:160px;height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:600;color:var(--texto-3)}
 .nav button{transition:color .15s ease}
 .nav button[aria-current=page]{color:var(--lima)}
@@ -392,7 +394,7 @@ button.card{width:100%;transition:transform .12s ease}
   .tela{max-width:960px}
   h1{font-size:40px}
   /* Mais largo que o boneco: as bordas do palco somem no fundo */
-  .palco__cena{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+  .palco__cena::after{background:linear-gradient(transparent 62%,var(--fundo)),linear-gradient(90deg,var(--fundo),transparent 22%,transparent 78%,var(--fundo))}
   .pecas{display:grid;grid-template-columns:1fr 1fr}
   .carga svg{width:260px;margin-left:auto}
   .ex{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start}
