@@ -1,7 +1,7 @@
 // Offline: o app abre e registra treino sem internet.
-const V = '143';
+const V = '144';
 const CACHE_NAME = 'guia-treino-v' + V;
-const CACHE_IMAGENS = 'guia-treino-imagens';// sobrevive a versões: as fotos não mudam
+const CACHE_IMAGENS = 'guia-treino-imagens';// sobrevive a versões: fotos e fonte não mudam
 const JS = ['data', 'config', 'log', 'conta', 'sync', 'regras', 'boneco', 'movimentos', 'ui', 'home', 'treino', 'conversa', 'coach', 'dia', 'dieta', 'ajustes', 'entrada', 'app'];
 const LOCAIS = ['./index.html', './manifest.json', './icons/halter-192.png', './css/app.css?v=' + V].concat(JS.map(n => './js/' + n + '.js?v=' + V));
 const REACT = 'https://cdnjs.cloudflare.com/ajax/libs/';
@@ -42,6 +42,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.mode === 'navigate') return e.respondWith(pagina(e.request));
   if (url.origin === self.location.origin || url.hostname === 'cdnjs.cloudflare.com') return e.respondWith(cachePrimeiro(e.request, CACHE_NAME));
-  if (url.hostname === 'raw.githubusercontent.com' || url.hostname.endsWith('.gstatic.com') || url.hostname === 'fonts.googleapis.com') return e.respondWith(cachePrimeiro(e.request, CACHE_IMAGENS));
+  if (url.hostname === 'raw.githubusercontent.com') return e.respondWith(cachePrimeiro(e.request, CACHE_IMAGENS));
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') return e.respondWith(cachePrimeiro(e.request, CACHE_IMAGENS));
   // O resto (nuvem) segue direto para a rede
 });

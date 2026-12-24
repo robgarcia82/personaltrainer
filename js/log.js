@@ -154,7 +154,7 @@ async function clearWorkoutHistory(){
   //    só backups e flags antigas.
   LEGACY_BACKUP_KEYS.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
   clearSyncedIds();
-  try{localStorage.removeItem("workout_finished");}catch(e){}
+  ["workout_finished","ultimo_digitado"].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
   // 4. Limpa backups do IndexedDB (defesa contra restore via getLastBackupIDB)
   try{await clearIDBBackups();console.log("[GuiaTreino] IndexedDB backups limpos");}catch(e){console.warn("clearIDBBackups",e);}
   // 5. Apaga na conta. Sem internet, a marca d'água vira exclusão no próximo contato.
@@ -178,7 +178,7 @@ async function resetAppData(){
     "currentBlock","training_cycle","activeProgram","guia_treino_settings",
     "guia_user_id","guia_user_id_override","workout_synced_ids","workout_deleted_ids",
     "workout_finished","restSeconds","diet_checks","backup_exported_at","backup_notice_until",
-    "workout_last_cloud_ok","trocas","coach_conversa"
+    "workout_last_cloud_ok","trocas","coach_conversa","ultimo_digitado"
   ];
   APP_KEYS.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
   if(!getConta())try{localStorage.removeItem("conta_dono");}catch(e){}// aparelho vazio e sem conta não é mais de ninguém

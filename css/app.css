@@ -1,23 +1,20 @@
 /* Guia Treino
-   Regra da cor: lima é ação, série feita e a aba aberta no menu. Nada mais usa lima.
-   Exceção: a escada da Entrada, que é uma ficha de séries feitas. */
+   Regra da cor: lima é ação, o que já foi feito, a escolha atual e o esforço (PSE).
+   Regra da forma: nenhum card tem contorno. O que está na vez se destaca pelo fundo mais claro. */
 :root{
   --fundo:#050505;
-  --card:#202020;
-  --card-2:#2C2C2C;
-  --linha:#383838;
+  --card:#191A17;
+  --card-2:#262822;
+  --linha:#3A3C35;
   --texto:#F5F5F5;
   --texto-2:#B8B8B8;
   --texto-3:#969696;
   --lima:#C6FF00;
   --ambar:#FFB020;
   --vermelho:#FF6B61;
-  /* Letras: Avenir Next (display) nos títulos, San Francisco (corpo) no resto. As duas já vêm
-     nos aparelhos da Apple; nos outros entra a fonte do sistema. Números: sempre Big Shoulders, que é
-     carregada só com os algarismos; por isso vem primeiro e não pega nenhuma letra. */
-  --display:'Big Shoulders Display','Avenir Next',-apple-system,system-ui,sans-serif;
-  --sistema:-apple-system,system-ui,'Helvetica Neue',Arial,sans-serif;
-  --corpo:'Big Shoulders Text',var(--sistema);
+  /* Uma fonte só, em letras e números. Vem do Google Fonts; sem internet na primeira vez, entra a do sistema */
+  --fonte:'Poppins',-apple-system,system-ui,'Helvetica Neue',Arial,sans-serif;
+  --vidro:rgba(255,255,255,.1);
   --margem:20px;
   --topo:max(20px,calc(env(safe-area-inset-top,0px) + 8px));
   --base:env(safe-area-inset-bottom,0px);
@@ -30,22 +27,20 @@ html,body{min-height:100%;background:var(--fundo)}
 /* App instalado no iPhone: numa tela com pouco conteúdo, 100% não conta a faixa do relógio e o
    menu fixo para acima do fim da tela. A página precisa ter ao menos a altura da tela inteira. */
 @media (display-mode:standalone){html{min-height:max(100vh,calc(100% + env(safe-area-inset-top,0px)))}}
-body{color:var(--texto);font:400 15px/1.45 var(--corpo);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{color:var(--texto);font:400 15px/1.45 var(--fonte);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 button,input,textarea{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-align:inherit}
 button:disabled{cursor:not-allowed}
 :focus-visible{outline:2px solid var(--lima);outline-offset:2px}
 h1,h2,h3{text-wrap:balance}
-h1,h2,h3{font-family:var(--display)}
-h1,h2{font-weight:700;letter-spacing:-.025em;line-height:1.1}
+h1,h2{font-weight:700;letter-spacing:-.035em;line-height:1.1}
 h1{font-size:32px}
-h2{font-size:20px;letter-spacing:-.015em}
-h3{font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
+h2{font-size:20px}
+h3{font-size:17px;font-weight:600;letter-spacing:-.02em;line-height:1.25}
 ul,ol{list-style:none}
 img{display:block}
-.num{font-family:var(--display);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.005em;line-height:1}
-/* O 1 da Big Shoulders é estreito: no relógio os segundos ocupam sempre a mesma largura */
-.alg{display:inline-block;width:.485em;text-align:center}
+.num{font-weight:600;letter-spacing:-.02em;line-height:1}
+.casa{display:inline-block;width:.66em;text-align:center}
 .sec{color:var(--texto-2)}
 .ter{color:var(--texto-3)}
 .peq{font-size:13px}
@@ -67,7 +62,7 @@ img{display:block}
 .toca .toca__alvo,.toca .toca__alvo:active{position:static;transform:none}
 .toca__alvo::after{content:"";position:absolute;inset:0;border-radius:inherit}
 .toca button:not(.toca__alvo){position:relative;z-index:1}
-.toca:has(.toca__alvo:active),button.card:active,.trilho>button:active{transform:scale(.985)}
+.toca:has(.toca__alvo:active),button.card:active,.peca:active{transform:scale(.985)}
 button.card{width:100%;transition:transform .12s ease}
 .lista>.toca:has(.toca__alvo:active),.lista>button:active{transform:none;background:var(--card-2)}
 
@@ -81,10 +76,6 @@ button.card{width:100%;transition:transform .12s ease}
 .btn-ic{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:14px;flex-shrink:0;color:var(--texto)}
 .btn-ic:active{background:var(--card-2)}
 .btn-ic:disabled{color:var(--linha)}
-.acoes-topo{display:flex;flex-shrink:0;margin-right:-10px}
-.acoes-topo .btn-ic+.btn-ic{margin-left:-4px}
-.avatar{position:relative;width:34px;height:34px;border-radius:50%;background:var(--texto);color:#050505;display:flex;align-items:center;justify-content:center;font-size:16px}
-.avatar--alerta::after{content:"";position:absolute;top:-1px;right:-1px;width:11px;height:11px;border-radius:50%;background:var(--ambar);border:2px solid #050505}
 
 /* ── Barra do topo ── */
 .topo{display:flex;align-items:center;gap:4px;min-height:44px;margin:0 -10px 12px}
@@ -93,7 +84,7 @@ button.card{width:100%;transition:transform .12s ease}
 
 /* ── Seletor segmentado ── */
 .seg{display:flex;gap:4px;padding:4px;background:var(--card);border-radius:16px}
-.seg button{flex:1 1 auto;min-width:0;min-height:44px;padding:6px 4px;border-radius:12px;text-align:center;font-size:14px;font-weight:600;color:var(--texto-2);white-space:nowrap;transition:background-color .15s ease,color .15s ease}
+.seg button{flex:1 1 auto;min-width:0;min-height:44px;padding:6px 4px;border-radius:12px;text-align:center;font-size:13px;font-weight:600;letter-spacing:-.01em;color:var(--texto-2);white-space:nowrap;transition:background-color .15s ease,color .15s ease}
 .seg button[aria-pressed=true]{background:var(--texto);color:#050505}
 
 /* ── Semana ── */
@@ -104,11 +95,13 @@ button.card{width:100%;transition:transform .12s ease}
 .semana span{display:flex;align-items:center;justify-content:center;width:100%;height:44px;border-radius:12px;background:var(--card);font-weight:600;font-size:17px;color:var(--texto-2);font-variant-numeric:tabular-nums;transition:transform .12s ease}
 .semana button:active span{transform:scale(.94)}
 .semana .hoje{color:var(--texto)}
-.semana .hoje span{box-shadow:inset 0 0 0 2px var(--texto);color:var(--texto)}
+.semana .hoje span{box-shadow:inset 0 0 0 2px var(--lima);color:var(--lima)}
 .semana .passou span{background:none;color:var(--texto-3)}
+.semana .feito span{color:var(--lima)}
+/* Na tela do dia, o contorno marca o dia aberto, não o de hoje */
 .semana--dia .hoje span{box-shadow:none}
-.semana .feito span{background:var(--lima);color:#050505;box-shadow:none}
-.semana [aria-current] span{box-shadow:0 0 0 2px var(--fundo),0 0 0 4px var(--texto)}
+.semana--dia .hoje:not(.feito) span{color:var(--texto)}
+.semana [aria-current] span{box-shadow:0 0 0 2px var(--fundo),0 0 0 4px var(--lima)}
 
 /* ── O dia: um segmento por exercício conta como foi ── */
 .placar{display:flex;gap:4px;margin:14px 0 10px}
@@ -129,21 +122,66 @@ button.card{width:100%;transition:transform .12s ease}
 .mov__marca.desceu{color:var(--ambar)}
 .mov__prox{margin-top:12px;padding-top:12px;border-top:1px solid var(--linha)}
 
-/* ── Treino do dia ── */
-.hoje-card{background:var(--card);border-radius:24px;overflow:hidden}
-.hoje-card__foto{position:relative;height:200px;background:var(--card-2)}
-.hoje-card__foto img{width:100%;height:100%;object-fit:cover;object-position:center 8%}
-.hoje-card__corpo{padding:18px}
-.hoje-card h1{margin:2px 0 4px}
-.hoje-card .btn{margin-top:16px}
+/* ── Palco: o exercício em cena no alto da tela, com a barra e o título por cima ── */
+.palco{position:relative;margin:calc(var(--topo)*-1) calc(var(--margem)*-1) 0;height:430px;overflow:hidden}
+.palco__cena{position:absolute;inset:0 0 60px}
+.palco__cena .boneco,.palco__cena img,.palco__cena video{position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+.palco__cena img,.palco__cena video{object-fit:cover}
+.palco__cena .fim{opacity:0;animation:movimento 3.2s ease-in-out infinite}
+@keyframes movimento{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
+.palco__barra{position:absolute;z-index:2;top:var(--topo);left:var(--margem);right:var(--margem);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.palco__texto{position:absolute;z-index:1;left:var(--margem);right:var(--margem);bottom:22px;text-shadow:0 1px 16px rgba(5,5,5,.8);pointer-events:none}
+.palco__texto h1{font-weight:600}
+.palco__texto p{margin-bottom:4px;color:#D6D6D6}
+.palco .seg{flex:1;border-radius:24px;background:var(--vidro);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.palco .seg button{min-height:40px;border-radius:20px;color:#DADADA}
+.palco .seg button[aria-pressed=true]{color:#050505}
+.palco--ex{height:330px}
+.palco--ex .palco__cena{inset:0 0 14px}
+/* Botões redondos: de vidro sobre o palco, cinza nas listas e verde na ação principal */
+.vidro{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:48px;height:48px;border-radius:50%;background:var(--vidro);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.vidro:disabled{opacity:.35}
+.vidro--g{width:68px;height:68px;background:var(--card);font-weight:600;font-size:17px}
+.vidro--texto{width:auto;height:40px;border-radius:20px;padding:0 16px;font-size:14px;font-weight:500}
+.redondo{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:60px;height:60px;border-radius:50%;background:var(--lima);color:#050505}
+.redondo svg{fill:currentColor;margin-left:2px}
+.redondo--g{width:88px;height:88px}
 
-/* ── Outros treinos ── */
-.trilho{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 calc(var(--margem)*-1);padding:0 var(--margem);scroll-padding-left:var(--margem);scrollbar-width:none}
-.trilho::-webkit-scrollbar{display:none}
-.trilho>button{flex:0 0 148px;scroll-snap-align:start;background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
-.trilho__capa{height:104px;background:var(--card-2)}
-.trilho img{width:100%;height:100%;object-fit:cover;object-position:center 8%}
-.trilho__capa+div{padding:12px}
+/* ── Treino do dia ── */
+.meta{padding:20px;border-radius:26px;margin-bottom:12px}
+.meta h2{font-size:22px;font-weight:600;line-height:1.2}
+.tubo{height:26px;border-radius:13px;background:var(--card-2);padding:3px;margin-top:18px}
+.tubo i{display:block;height:100%;min-width:20px;border-radius:10px;background:var(--lima);box-shadow:0 0 18px rgba(198,255,0,.35);transition:width .4s var(--curva)}
+
+/* ── Lista de treinos e de exercícios ── */
+.pecas{display:flex;flex-direction:column;gap:10px}
+.peca{display:flex;align-items:center;gap:14px;width:100%;padding:10px;border-radius:24px;background:var(--card);flex-shrink:0;transition:transform .12s ease}
+.peca h3{text-wrap:wrap}
+.peca__foto{position:relative;width:92px;height:92px;border-radius:17px;overflow:hidden;flex-shrink:0;background:var(--card-2)}
+.peca__foto--p{width:58px;height:58px;border-radius:14px}
+.peca__foto img{width:100%;height:100%;object-fit:cover}
+.peca__pe{display:flex;align-items:center;gap:10px;margin-top:8px}
+.peca .vidro{width:44px;height:44px;margin-right:4px;color:var(--lima);-webkit-backdrop-filter:none;backdrop-filter:none}
+.peca .vidro.feito{background:var(--lima);color:#050505}
+/* Um traço por série */
+.riscos{display:flex;gap:4px;flex:1}
+.riscos i{flex:1;height:5px;border-radius:3px;background:var(--linha)}
+.riscos .on{background:var(--lima)}
+/* Números da ficha */
+.painel{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}
+.painel .card{border-radius:26px;padding:16px}
+.painel .num{white-space:nowrap}
+.painel small{font-size:17px;font-weight:500;color:var(--texto-2);letter-spacing:0}
+.painel__lado{display:grid;gap:10px}
+.painel__lado .num{font-size:28px;margin-top:8px}
+.carga{display:flex;flex-direction:column}
+.carga .num{font-size:34px;margin:8px 0 3px}
+.carga svg{display:block;width:100%;margin-top:auto;padding-top:8px;overflow:visible}
+.carga path{fill:none}
+.carga .carga__zero{stroke:var(--linha);stroke-width:1.5}
+.carga .carga__area{fill:rgba(198,255,0,.1)}
+.carga .carga__linha{stroke:var(--lima);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.carga circle{fill:var(--lima);stroke:var(--card);stroke-width:2}
 
 /* ── Painel ── */
 .dias28{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;width:132px;flex-shrink:0}
@@ -153,29 +191,9 @@ button.card{width:100%;transition:transform .12s ease}
 .dupla{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .valor{font-size:32px;margin:6px 0 4px}
 
-/* ── Ficha: a peça central ──
-   Um espaço por série. Vazio mostra a carga da última vez; feito, a de hoje. */
-/* Cada série numa linha só. Sem largura para isso (muitas séries), as últimas descem */
-.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(66px,1fr));gap:6px}
-.slot{min-width:0;min-height:48px;border-radius:12px;display:grid;grid-auto-flow:column;align-items:baseline;align-content:center;justify-content:center;gap:4px;white-space:nowrap;border:1.5px dashed #4A4A4A;color:var(--texto-3);text-align:center;font-size:13px;line-height:1.1;font-variant-numeric:tabular-nums}
-.slot b{font-size:17px;font-weight:600;letter-spacing:-.02em;line-height:1}
-.slot--vez{border:2px solid var(--texto);color:var(--texto-2)}
-.slot--feito{background:var(--lima);border:0;color:#2A3600}
-.slot--feito b{color:#050505}
-.slot--novo{animation:carimba .32s cubic-bezier(.2,1.4,.4,1)}
 @keyframes carimba{from{transform:scale(.7);opacity:0}}
-.slots--grande{grid-template-columns:repeat(auto-fit,minmax(78px,1fr))}
-.slots--grande .slot{min-height:64px;border-radius:14px;font-size:15px}
-.slots--grande .slot b{font-size:22px}
-
-.ficha{display:flex;flex-direction:column;gap:10px}
-.ficha__item{background:var(--card);border-radius:20px;padding:14px}
-/* Séries e PSE da ficha: San Francisco também nos números, a exceção à regra do Big Shoulders */
-.so-letra,.chip{font-family:var(--sistema)}
-/* Esforço pedido (PSE): âmbar bem apagado, porque a lima é só de ação */
-.chip,.alvo .chip{display:inline-block;padding:3px 8px;border-radius:8px;background:rgba(255,176,32,.12);color:#E3C48F;font-size:12px;font-weight:600;line-height:16px;white-space:nowrap}
-.alvo .chip{align-self:center;font-size:14px;padding:4px 10px}
-.ficha__abre{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:12px;border-radius:12px}
+/* Esforço (PSE) */
+.chip{display:inline-block;padding:3px 8px;border-radius:8px;background:rgba(198,255,0,.13);color:var(--lima);font-size:12px;font-weight:600;line-height:16px;white-space:nowrap}
 .ficha__foto{width:72px;height:72px;border-radius:12px;overflow:hidden;background:var(--card-2);flex-shrink:0}
 .ficha__foto img{width:100%;height:100%;object-fit:cover}
 .progresso{height:6px;border-radius:3px;background:var(--card-2);overflow:hidden}
@@ -183,25 +201,39 @@ button.card{width:100%;transition:transform .12s ease}
 
 .rodape{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:24px var(--margem) calc(var(--base) + 16px);background:linear-gradient(transparent,var(--fundo) 24px)}
 .rodape>div{max-width:600px;margin:0 auto}
+.rodape .btn--acao{border-radius:30px}
 .rodape .btn--texto{margin-top:4px;margin-bottom:-8px}
 
 /* ── Exercício ── */
-.foto-ex{position:relative;height:220px;border-radius:24px;overflow:hidden;background:var(--card);margin-bottom:18px}
-.foto-ex img,.foto-ex video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .boneco{display:block;width:100%;height:100%}
 .boneco--gira{touch-action:pan-y;cursor:grab}
 .boneco--gira:active{cursor:grabbing}
-.boneco--gira:focus-visible{outline-offset:-3px;border-radius:24px}
-.boneco__pausa{position:absolute;right:6px;bottom:6px;color:var(--texto-2)}
-.boneco__dica{position:absolute;left:16px;bottom:18px;color:var(--texto-2);pointer-events:none}
-.foto-ex .fim{opacity:0;animation:movimento 3.2s ease-in-out infinite}
-@keyframes movimento{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
-.alvo{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.alvo .num{font-size:44px}
-.alvo span{font-size:18px;font-weight:600}
+.boneco--gira:focus-visible{outline-offset:-3px}
+.boneco__pausa{position:absolute;right:12px;bottom:0;color:var(--texto-2)}
+.boneco__pausa[aria-label^="Tocar"]{color:var(--lima)}
+.boneco__dica{position:absolute;left:var(--margem);bottom:12px;color:var(--texto-2);pointer-events:none}
+/* Uma linha por série: a da vez mais clara, as próximas apagadas */
+.tab{display:grid;grid-template-columns:32px 1.25fr 1fr .9fr 44px;gap:6px;align-items:center}
+.tab--corpo{grid-template-columns:32px 1.2fr 1fr 44px}
+.tab--cab{padding:0 10px 8px;font-size:12px;color:var(--texto-3);text-align:center}
+.serie-l{width:100%;padding:9px 10px;border-radius:26px;background:var(--card);margin-bottom:8px;text-align:center}
+.serie-l>b{font-weight:600;font-size:15px;color:var(--texto-2)}
+.pilula{min-width:0;height:44px;border-radius:22px;background:var(--card-2);font-weight:600;font-size:17px;letter-spacing:-.02em;line-height:44px;white-space:nowrap}
+.pilula small{font-size:12px;font-weight:500;color:var(--texto-3);margin-left:3px;letter-spacing:0}
+.marca{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--lima);color:#050505}
+.nova .marca{animation:carimba .38s cubic-bezier(.2,1.4,.4,1)}
+.vez{background:#2A2C26}
+.vez>b{color:var(--texto)}
+.vez .pilula{background:#3A3D34}
+.vez .pilula small{color:var(--texto-2)}
+.vez .pilula--pse{color:var(--lima)}
+.vez .marca{background:none;box-shadow:inset 0 0 0 2px var(--lima);color:var(--lima)}
+.depois{background:#111210}
+.depois .pilula{background:#1A1B18;color:var(--texto-3)}
+.depois .marca{background:#1A1B18}
 .fichas-op{display:flex;gap:6px;flex-wrap:wrap}
 .fichas-op button{flex:1 0 auto;min-width:52px;min-height:44px;padding:0 10px;border-radius:12px;background:var(--card);text-align:center;font-weight:600;font-size:14px;color:var(--texto-2);font-variant-numeric:tabular-nums}
-.fichas-op button[aria-pressed=true]{background:var(--texto);color:#050505}
+.fichas-op button[aria-pressed=true]{background:var(--lima);color:#050505}
 .dobra{background:var(--card);border-radius:16px;overflow:hidden}
 .dobra>button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:12px 16px;font-weight:600}
 .dobra>button svg{transition:transform .2s ease;flex-shrink:0}
@@ -215,30 +247,39 @@ button.card{width:100%;transition:transform .12s ease}
 .fluxo{position:fixed;inset:0;z-index:60;background:var(--fundo);overflow-y:auto;overscroll-behavior:contain}
 .fluxo__in{position:relative;min-height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:calc(var(--topo) + 8px) var(--margem) calc(var(--base) + 20px)}
 .fluxo__centro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:24px 0}
-.gigante{font-size:clamp(104px,34vw,152px);letter-spacing:0}
+.gigante{font-size:clamp(80px,26vw,120px);font-weight:700;letter-spacing:-.05em}
 /* Durante a série: o movimento em cima, o tempo embaixo, um sem cobrir o outro */
 .serie__boneco{position:relative;flex:1;min-height:180px;margin:12px calc(var(--margem)*-1) 0;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
 @media (min-width:561px){.serie__boneco{-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}}
 .serie__boneco>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .serie__tempo{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:4px 0 24px}
-.serie__tempo .gigante{font-size:clamp(92px,31vw,144px)}
+.serie__tempo .chip{margin-top:6px;padding:6px 12px;border-radius:10px;font-size:15px;line-height:20px}
 .btn--fim{min-height:88px;font-size:24px;border-radius:26px}
 .campo{background:var(--card);border-radius:20px;padding:14px 16px}
-.campo__valor{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;margin-top:8px}
-.campo__valor>div{display:flex;gap:6px}
-.passo{min-width:46px;height:52px;padding:0 4px;border-radius:14px;background:var(--card-2);font-weight:600;font-size:18px;text-align:center;font-variant-numeric:tabular-nums}
-.passo:active{background:var(--linha)}
-.campo input{width:100%;min-width:0;height:52px;background:none;border:0;border-radius:12px;text-align:center;font-family:var(--display);font-weight:800;font-size:38px;font-variant-numeric:tabular-nums}
+/* Carga e repetições: número de digitar em cima, régua de arrastar embaixo */
+.campo--regua{padding-bottom:10px}
+.campo--regua label{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;cursor:text}
+.campo--regua label>:last-child{justify-self:end;display:flex}
+.campo__valor{display:flex;align-items:baseline;justify-content:center;gap:5px;min-width:112px;height:44px;padding:0 12px;border-radius:14px;background:#141414;font-size:15px;font-weight:500;line-height:44px;color:var(--texto-2)}
+.campo__valor:focus-within{box-shadow:inset 0 0 0 1.5px var(--texto)}
+.campo input{min-width:0;height:44px;padding:0;background:none;border:0;outline:none;color:var(--texto);font-weight:600;font-size:28px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.regua{display:block;width:calc(100% + 32px);height:74px;margin:6px -16px 0;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+.regua:active{cursor:grabbing}
+.regua:focus-visible{outline:2px solid var(--texto);outline-offset:-4px;border-radius:14px}
 .pse{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
-.pse button{height:50px;border-radius:14px;background:var(--card-2);text-align:center;font-family:var(--display);font-weight:800;font-size:24px;color:var(--texto-2)}
+.pse button{height:50px;border-radius:14px;background:var(--card-2);text-align:center;font-weight:600;font-size:18px;color:var(--texto-2)}
 .pse .alvo-pse{box-shadow:inset 0 0 0 1.5px var(--texto-3);color:var(--texto)}
 .pse button[aria-checked=true]{background:var(--texto);color:#050505;box-shadow:none}
-.anel{position:relative;width:min(280px,72vw);aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
-.anel svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-.anel circle{fill:none;stroke-width:8;stroke:var(--card)}
-.anel .resta{stroke:var(--texto);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
-.anel.acabou .resta{stroke:var(--lima);stroke-dashoffset:0!important}
-.anel .num{font-size:88px}
+/* Descanso: o palco cede altura ao anel em tela baixa */
+.palco--pausa{flex:1 1 0;height:auto;min-height:150px;max-height:max(370px,46vh);margin-top:calc((var(--topo) + 8px)*-1)}
+.palco--pausa .palco__cena{inset:0}
+.roda{position:relative;flex-shrink:0;width:min(224px,30vh);aspect-ratio:1;margin:14px auto 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.roda svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.roda circle{fill:none;stroke:var(--card-2);stroke-width:7}
+.roda .cheia{stroke:var(--lima);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.roda .num{font-size:min(52px,7vh);letter-spacing:-.05em;white-space:nowrap}
+.roda .casa{width:.63em}
+.comandos{display:flex;align-items:center;justify-content:center;gap:22px;margin:20px 0;flex-shrink:0}
 .entra{animation:entra .2s ease-out}
 @keyframes entra{from{opacity:0;transform:translateY(8px)}}
 
@@ -259,14 +300,14 @@ button.card{width:100%;transition:transform .12s ease}
 .lista>*+*{border-top:1px solid var(--card-2)}
 .item{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:12px 16px}
 .series{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.serie{min-height:44px;padding:0 12px;border-radius:12px;background:var(--card-2);font-weight:500;font-size:14px;font-variant-numeric:tabular-nums}
+.serie{min-height:44px;padding:0 10px;border-radius:12px;background:var(--card-2);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums}
 .serie small{color:var(--texto-3);font-size:12px;margin-left:6px}
 .grafico{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .grafico svg{display:block;width:100%;height:auto;overflow:visible}
-.grafico text{font:500 11px var(--corpo);fill:var(--texto-3);font-variant-numeric:tabular-nums}
+.grafico text{font:500 11px var(--fonte);fill:var(--texto-3);font-variant-numeric:tabular-nums}
 .grafico .rotulo{fill:var(--texto);font-weight:600;font-size:12px}
 .fato{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.fato .num{font-size:24px;margin-bottom:4px}
+.fato .num{font-size:21px;white-space:nowrap;margin-bottom:4px}
 
 /* ── Dieta ── */
 .check{width:28px;height:28px;border-radius:9px;border:2px solid var(--texto-3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -277,11 +318,20 @@ button.card{width:100%;transition:transform .12s ease}
 
 /* ── Navegação ── */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;padding-bottom:var(--base);background:rgba(18,18,18,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.nav button{flex:1;max-width:160px;height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600;color:var(--texto-3)}
+.nav button{flex:1;max-width:160px;height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:600;color:var(--texto-3)}
 .nav button{transition:color .15s ease}
 .nav button[aria-current=page]{color:var(--lima)}
 .nav button[aria-current=page] svg{animation:pula .3s var(--curva)}
+/* A entrada na conta venceu */
+.nav .alerta{position:relative}
+.nav .alerta::after{content:"";position:absolute;top:12px;left:calc(50% + 8px);width:10px;height:10px;border-radius:50%;background:var(--ambar);border:2px solid #121212}
 @keyframes pula{35%{transform:translateY(-4px) scale(1.12)}}
+
+/* ── Perfil ── */
+.perfil{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:20px}
+.perfil__foto{display:flex;align-items:center;justify-content:center;width:96px;height:96px;border-radius:50%;background:var(--card);color:var(--lima);font-size:40px;margin-bottom:16px}
+.perfil h1{font-size:28px;font-weight:600;margin-bottom:4px}
+.perfil__sair{width:auto;margin-top:18px;padding:12px 24px;border-radius:26px;background:var(--card)}
 
 .nota{background:var(--card);border-radius:16px;padding:14px 16px}
 .nota .btn{min-height:44px;margin-top:12px;font-size:15px}
@@ -291,21 +341,25 @@ button.card{width:100%;transition:transform .12s ease}
 @media (max-width:350px){
   :root{--margem:16px}
   h1{font-size:28px}
-  .seg button{font-size:13px}
-  .passo{min-width:42px;font-size:14px}
-  .campo__valor,.campo__valor>div{gap:4px}
+  .seg button{font-size:12px}
+  .painel__lado .num{font-size:24px}
+  .painel small{font-size:15px}
+  .tab{gap:4px}
+  .serie-l{padding:8px}
+  .tab--cab{padding:0 8px 8px;font-size:11px}
+  .pilula{font-size:15px}
   .campo input{font-size:24px}
+  .campo__valor{min-width:96px;padding:0 8px}
   .dias28{width:112px}
 }
 /* ── Entrada ── */
 .btn--google{background:#FFF;color:#1F1F1F;min-height:60px;border-radius:18px;font-size:17px;gap:12px}
 .btn--google:disabled{background:#DADADA}
-.inicial{width:44px;height:44px;border-radius:14px;background:var(--card-2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
 .entrada{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:680px;margin:0 auto;padding:calc(var(--topo) + 4px) var(--margem) calc(var(--base) + 20px)}
-.entrada__marca{position:absolute;left:var(--margem);top:calc(var(--topo) + 4px);font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:-.02em}
+.entrada__marca{position:absolute;left:var(--margem);top:calc(var(--topo) + 4px);font-weight:700;font-size:20px;letter-spacing:-.02em}
 .escada{flex:1;min-height:200px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .escada__col{display:flex;flex-direction:column-reverse;gap:6px}
-.escada span{height:calc((100% - 30px)/6);border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:clamp(18px,5.6vw,30px);letter-spacing:-.03em;font-variant-numeric:tabular-nums;animation:carimba .38s cubic-bezier(.2,1.4,.4,1) backwards}
+.escada span{height:calc((100% - 30px)/6);border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:clamp(18px,5.6vw,30px);letter-spacing:-.03em;font-variant-numeric:tabular-nums;animation:carimba .38s cubic-bezier(.2,1.4,.4,1) backwards}
 .escada__col--0 span{background:#1C2305;color:#7D9A1F}
 .escada__col--1 span{background:#32400A;color:#A9CF2B}
 .escada__col--2 span{background:#557009;color:#E4FF94}
@@ -330,18 +384,15 @@ button.card{width:100%;transition:transform .12s ease}
   :root{--margem:32px}
   .tela{max-width:960px}
   h1{font-size:40px}
-  .hoje-card{display:grid;grid-template-columns:1fr 1fr}
-  .hoje-card__foto{height:auto;min-height:260px}
-  .hoje-card__foto img,.hoje-card__foto .boneco{position:absolute;inset:0}
-  .hoje-card__corpo{padding:28px;align-self:center}
-  .trilho>button{flex-basis:200px}
-  .trilho__capa{height:140px}
-  .ficha{display:grid;grid-template-columns:1fr 1fr}
+  /* Mais largo que o boneco: as bordas do palco somem no fundo */
+  .palco__cena{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+  .pecas{display:grid;grid-template-columns:1fr 1fr}
+  .carga svg{width:260px;margin-left:auto}
   .ex{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start}
   .ex__lado{position:sticky;top:var(--topo)}
-  .foto-ex{height:min(46vh,420px)}
-  .passo{min-width:56px}
-  .campo input{font-size:44px}
+  .ex>:last-child{padding-top:64px}
+  .palco--ex{height:min(56vh,520px);margin-right:0}
+  .campo input{font-size:32px}
   .dias28{width:220px}
   .dias28 span{height:18px}
 }

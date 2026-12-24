@@ -12,7 +12,7 @@ function abre(nuvem,conta){
     setTimeout,clearTimeout,AbortController,URLSearchParams,TextEncoder,crypto:globalThis.crypto,btoa,APP_VERSION:"t",toast(){},
     fetch:async(u,o)=>nuvem(u,Object.assign({method:"GET"},o))};
   vm.createContext(ctx);
-  const nomes="passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtVariacao,FICHAS,CLONE_TO_BASE";
+  const nomes="progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtVariacao,FICHAS,CLONE_TO_BASE,COACH";
   const js=["data","config","log","conta","sync","regras","conversa"].map(f=>ler("js/"+f+".js")).join("\n")
     .replace(/NUVEM_URL="[^"]*"/,'NUVEM_URL="'+(nuvem?"https://n":"")+'"').replace(/NUVEM_CHAVE="[^"]*"/,'NUVEM_CHAVE="'+(nuvem?"pub":"")+'"');
   vm.runInContext(js+"\nthis.A={"+nomes+"}",ctx);
@@ -144,9 +144,13 @@ test("dorsais: volume alto, dividido em pelo menos dois treinos por ciclo",()=>{
     assert.ok(n.filter(Boolean).length>=2,p.id);assert.ok(n.reduce((a,b)=>a+b)>=16,p.id+" "+n);assert.ok(Math.max(...n)<=12,p.id+" "+n);
   });
 });
-test("a ficha muda as séries sem mudar o movimento",()=>{
-  const{EX,exerciciosDa,seriesPlanejadas}=abre(),f=exerciciosDa("Inferiores")[0];
-  assert.equal(f.id,19);assert.equal(f.b1,"4x10-12/perna | PSE 7-8");assert.equal(EX.find(x=>x.id===19).b1,"3x10-12/perna | PSE 7-8");
+test("nenhum exercício passa de 3 séries, em nenhum bloco, ficha ou texto do plano",()=>{
+  const{EX,FICHAS,BLOCOS,COACH,exerciciosDa,seriesPlanejadas,parseBloco,contextoDoCoach}=abre();
+  const confere=(x,onde)=>BLOCOS.forEach(b=>{const n=Math.max(seriesPlanejadas(x,b),(parseBloco(x[b])||{seriesMax:0}).seriesMax);assert.ok(n>=1&&n<=3,onde+" #"+x.id+" "+b+": "+x[b]);});
+  EX.forEach(x=>confere(x,"catálogo"));
+  Object.keys(FICHAS).forEach(s=>{assert.equal(exerciciosDa(s).length,FICHAS[s].length);exerciciosDa(s).forEach(x=>confere(x,s));});
+  COACH.blocos.forEach(b=>assert.ok(Number(b.series)<=3,b.nome));
+  assert.match(contextoDoCoach({programa:"split",bloco:"b3",log:[],encerrados:{},agora:T(22)}),/no máximo 3 séries/);
 });
 test("sugestão respeita o halter mais pesado de casa",()=>{
   const{EX,getSugestao}=abre(),ex=EX.find(x=>x.id===1),s=c=>getSugestao(ex,{ts:T(20),carga:c,reps:12,pse:5},"b1",T(22));
@@ -161,9 +165,9 @@ test("treino feito com a ficha antiga não é cobrado pela nova",()=>{
 test("prescrição em texto",()=>{
   const{EX,fmtPrescricao}=abre(),e=id=>EX.find(x=>x.id===id);
   assert.deepEqual(J(fmtPrescricao(e(1),"b1")),{series:"3 × 10–12",texto:"3 séries de 10 a 12",pse:"PSE 7–8"});
-  assert.equal(fmtPrescricao(e(19),"b2").series,"3–4 × 8–10 por perna");assert.equal(fmtPrescricao(e(76),"b1").series,"3 × 10–12 por braço");
+  assert.equal(fmtPrescricao(e(19),"b2").series,"3 × 8–10 por perna");assert.equal(fmtPrescricao(e(76),"b1").series,"3 × 10–12 por braço");
   assert.equal(fmtPrescricao(e(25),"b1").series,"3 × máximo");
-  assert.equal(fmtPrescricao(e(1),"b2").texto,"4 séries de 8 a 10");assert.equal(fmtPrescricao(e(19),"b2").texto,"3 a 4 séries de 8 a 10");
+  assert.equal(fmtPrescricao(e(1),"b2").texto,"3 séries de 8 a 10");assert.equal(fmtPrescricao({b2:"2-3x8-10 | PSE 8-9"},"b2").texto,"2 a 3 séries de 8 a 10");
   assert.equal(fmtPrescricao(e(19),"dl").texto,"2 séries de 10");assert.equal(fmtPrescricao(e(25),"b1").texto,"3 séries até o máximo");
 });
 test("sugestão: sobe, desce, mantém e alivia depois de pausa longa",()=>{
@@ -447,16 +451,33 @@ test("função do Coach: só o dono usa, e cada falha tem nome",async()=>{
 });
 test("a tela chega do lado certo",()=>{
   const{sentidoDaTela:s}=abre(),r=(d,...rota)=>({d,rota}),o=["1","2","3"];
-  assert.equal(s(null,r(0)),"entra");assert.equal(s(r(0),r(1,"coach")),"dir");assert.equal(s(r(1,"dieta"),r(2,"coach")),"esq");assert.equal(s(r(1,"dieta"),r(2,"treino")),"esq");
-  assert.equal(s(r(0,"treino"),r(1,"treino","S")),"entra");assert.equal(s(r(1,"treino","S"),r(0,"treino")),"volta");assert.equal(s(r(0),r(1,"ajustes")),"entra");
+  assert.equal(s(null,r(0)),"entra");assert.equal(s(r(0),r(1,"coach")),"dir");assert.equal(s(r(1,"ajustes"),r(2,"coach")),"esq");assert.equal(s(r(1,"ajustes"),r(2,"treino")),"esq");
+  assert.equal(s(r(0,"treino"),r(1,"treino","S")),"entra");assert.equal(s(r(1,"treino","S"),r(0,"treino")),"volta");assert.equal(s(r(0),r(1,"ajustes")),"dir");assert.equal(s(r(0),r(1,"dia","2026-12-21")),"entra");
   assert.equal(s(r(1,"coach"),r(1,"coach","treinos")),"aba");assert.equal(s(r(1,"coach","movimentos"),r(2,"coach","movimento","7")),"entra");
   assert.equal(s(r(2,"treino","S","1"),r(2,"treino","S","2"),o),"dir");assert.equal(s(r(2,"treino","S","3"),r(2,"treino","S","2"),o),"esq");assert.equal(s(r(2,"treino","S","3"),r(2,"treino","S","resumo"),o),"entra");
+});
+test("carga da ficha: média do aumento em kg desde o primeiro registro de cada exercício",()=>{
+  const A=abre(),[a,b]=A.exerciciosDa("Superiores 1"),dia=n=>Date.now()-n*864e5,s=(ex,n,carga,reps)=>({id:ex.id+"-"+n+"-"+carga,ts:dia(n),exerciseId:A.trackId(ex),carga,reps:reps||10,pse:8});
+  const p=l=>{const r=A.progressaoDaFicha([a,b],l);return[r.comCarga,[...r.pontos].map(x=>x.valor)];};
+  assert.deepEqual(p([]),[true,[]]);
+  // o maior do dia vale; quem entra depois começa do zero; série antiga fora de ordem não atrapalha
+  assert.deepEqual(p([s(a,5,24),s(a,9,20),s(a,9,18),s(b,5,10),s(b,2,11)]),[true,[0,2,2.5]]);
+  assert.deepEqual(p([s(a,9,0,8),s(a,5,0,11)]),[false,[0,3]]);
 });
 test("a mola da rolagem passa do ponto, volta e para",()=>{
   const{passoMola}=abre();let m={o:22,v:0},menor=0;
   for(let i=0;i<90;i++){m=passoMola(m,0,16);menor=Math.min(menor,m.o);}
   assert.ok(menor<-1&&menor>-8,"quique de "+menor);assert.ok(Math.abs(m.o)<.2&&Math.abs(m.v)<4);
   m=passoMola({o:22,v:0},0,5000);assert.ok(Math.abs(m.o)<30,"quadro atrasado não pode estourar");
+});
+test("a série abre com o último número digitado, salvo ou não",async()=>{
+  const A=abre(),ex=A.EX.find(e=>e.id===19),sug={carga:16,rMin:10},ini=()=>{const r=A.valoresIniciais(ex,A.getWorkoutLog(),sug);return[r.carga,r.reps];};
+  assert.deepEqual(ini(),[16,10]);
+  A.guardaDigitado(ex,{carga:17.5,reps:9});assert.deepEqual(ini(),[17.5,9]);
+  A.addSet({id:"d1",ts:Date.now()+5,exerciseId:19,carga:20,reps:8,pse:8});assert.deepEqual(ini(),[20,8]);
+  const outro=A.EX.find(e=>e.id===27),r=A.valoresIniciais(outro,A.getWorkoutLog(),{carga:0,rMin:12});
+  assert.deepEqual([r.carga,r.reps],[0,12]);
+  await A.clearWorkoutHistory();assert.deepEqual(ini(),[16,10]);
 });
 test("nenhuma chave secreta no frontend",()=>{
   fs.readdirSync(path.join(raiz,"js")).forEach(f=>assert.doesNotMatch(ler("js/"+f),/sb_secret_|sk-ant-|"eyJ[\w-]+\./));
@@ -472,4 +493,5 @@ test("versão igual em index.html e sw.js, e todo script está no cache offline"
   [...i.matchAll(/\?v=(\d+)/g)].forEach(m=>assert.equal(m[1],v));
   const nos=[...i.matchAll(/js\/(\w+)\.js/g)].map(m=>m[1]),cache=JSON.parse(sw.match(/const JS = (\[.*?\])/)[1].replace(/'/g,'"'));
   assert.deepEqual(cache,nos);
+  assert.match(i,/fonts\.googleapis\.com\/css2\?family=Poppins/);["fonts.googleapis.com","fonts.gstatic.com"].forEach(d=>assert.ok(sw.includes(d),d+" fora do uso offline"));
 });

@@ -5,34 +5,57 @@ let _entrySeq=0;// desempata ids de séries salvas no mesmo milissegundo
 const nomeDe=id=>(EX.find(x=>x.id===id)||{n:"outro exercício"}).n;
 
 // ── Ficha ─────────────────────────────────────────────────────────
-function Ficha({sessao,log,agora,bloco,setBloco,encerrar}){
+// Quantos quilos a carga subiu nesta ficha, em média, por exercício
+function CartaoCarga({exs,log}){
+  const{pontos:ps,comCarga}=useMemo(()=>progressaoDaFicha(exs,log),[exs.map(x=>x.id).join(),log]),tem=ps.length>1;
+  const L=170,A=74,f=6,vs=ps.map(q=>q.valor),mn=Math.min(0,...vs),mx=Math.max(.5,...vs);
+  const X=q=>f+(q.ts-ps[0].ts)/(ps[ps.length-1].ts-ps[0].ts)*(L-2*f),Y=v=>f+(mx-v)/(mx-mn)*(A-2*f);
+  const u=tem&&ps[ps.length-1],n=tem?num1(u.valor):0,un=comCarga?"kg":"reps",nome=comCarga?"Carga":"Repetições",desde=tem&&"desde "+fmtDia(ps[0].ts);
+  const linha=tem&&ps.map((q,i)=>(i?"L":"M")+X(q).toFixed(1)+" "+Y(q.valor).toFixed(1)).join("");
+  return h("button",{className:"card carga",onClick:()=>ir(["coach","movimentos"]),
+      "aria-label":nome+": "+(tem?(n>0?"+":"")+fmtNum(n)+" "+un+" em média por exercício, "+desde:"o gráfico aparece no segundo treino")+". Ver evolução"},
+    h("p",{className:"peq sec"},nome),
+    h("div",{className:"num"},tem?(n>0?"+":n<0?"−":"")+fmtNum(Math.abs(n)):"–",tem&&h("small",null," "+un)),
+    h("p",{className:"peq ter"},tem?h(Fragment,null,"por exercício,",h("br"),desde):"aparece no 2º treino"),
+    h("svg",{viewBox:"0 0 "+L+" "+A,"aria-hidden":true},
+      h("path",{className:"carga__zero",d:"M"+f+" "+(tem?Y(0):A-f)+"H"+(L-f),strokeDasharray:tem?null:"3 5"}),
+      tem&&h(Fragment,null,h("path",{className:"carga__area",d:linha+"L"+X(u)+" "+Y(0)+"L"+f+" "+Y(0)+"Z"}),h("path",{className:"carga__linha",d:linha}),
+        h("circle",{cx:X(u),cy:Y(u.valor),r:4.5}))));
+}
+function Ficha({sessao,log,agora,bloco,setBloco,descanso,encerrar}){
   const p=progressoSessao(sessao,bloco,log,agora),n=nomeSessao(sessao);
-  const[editando,setEditando]=useState(null);
   useTelaAcesa(p.comecou&&!p.completo);
   const finaliza=async()=>{
     if(!p.completo&&!await confirmar({titulo:"Encerrar o treino?",texto:"Faltam "+plural(p.total-p.feitas,"série","séries")+". O que você já fez continua salvo.",acao:"Encerrar treino"}))return;
     encerrar(sessao);ir(["treino",sessao,"resumo"],true);
   };
   return h("main",{className:"tela tela--sem-nav"},
-    h(Topo,{pai:["treino"],titulo:h("h1",null,n.titulo)}),
-    h(Segmentado,{rotulo:"Bloco do plano",opcoes:BLOCOS.map(b=>[b,BLOCO_CURTO[b]]),valor:bloco,mudar:setBloco}),
-    h("p",{className:"peq sec",style:{margin:"10px 0 20px"}},BLOCO_BENEFITS[bloco]),
-    h("ol",{className:"ficha"},p.linhas.map(l=>{
-      const pr=fmtPrescricao(l.ex,bloco);
-      return h("li",{key:l.ex.id,className:"ficha__item toca"},
-        h("button",{className:"ficha__abre toca__alvo",onClick:()=>ir(["treino",sessao,String(l.ex.id)])},
-          h("div",{className:"ficha__foto"},h(Boneco,{ex:l.ex})),
-          h("div",{className:"cresce"},h("h3",null,l.ex.n),h("p",{className:"peq sec so-letra",style:{marginTop:3}},pr.texto),pr.pse&&h("span",{className:"chip",style:{marginTop:6}},pr.pse),l.ex.trocaDe&&h("p",{className:"peq ter",style:{marginTop:2}},"No lugar de "+nomeDe(l.ex.trocaDe))),
-          h("span",{className:"ter"},h(Icone,{nome:l.completo?"certo":"avancar",t:20}))),
-        h(Slots,{feitas:l.feitas,anteriores:seriesAnteriores(l.ex,log,agora),planejadas:l.planejadas,editar:setEditando}));
+    h(Palco,{ex:capaDa(sessao),barra:h(Fragment,null,
+        h("button",{className:"vidro","aria-label":"Voltar",onClick:()=>voltar(["treino"])},h(Icone,{nome:"voltar"})),
+        h("button",{className:"vidro","aria-label":"Perfil e ajustes",onClick:()=>ir(["ajustes","voltar"])},h(Icone,{nome:"ajustes",t:20})))},
+      h("p",null,n.detalhe),h("h1",null,n.titulo)),
+    h("div",{className:"painel"},
+      h(CartaoCarga,{exs:p.linhas.map(l=>l.ex),log}),
+      h("div",{className:"painel__lado"},
+        h("div",{className:"card"},h("p",{className:"peq sec"},"Duração"),h("div",{className:"num"},duracaoEstimada(sessao,bloco,descanso)+" min")),
+        h("div",{className:"card"},h("p",{className:"peq sec"},"Séries"),h("div",{className:"num"},p.feitas,h("small",null," de "+p.total))))),
+    h("section",{style:{margin:"24px 0 14px"}},h("h2",{style:{marginBottom:12}},plural(p.linhas.length,"exercício","exercícios")),
+      h(Segmentado,{rotulo:"Bloco do plano",opcoes:BLOCOS.map(b=>[b,BLOCO_CURTO[b]]),valor:bloco,mudar:setBloco})),
+    h("div",{className:"pecas"},p.linhas.map(l=>{
+      const pr=fmtPrescricao(l.ex,bloco),total=Math.max(l.planejadas,l.feitas.length);
+      return h("button",{key:l.ex.id,className:"peca",onClick:()=>ir(["treino",sessao,String(l.ex.id)])},
+        h("div",{className:"peca__foto"},h(Boneco,{ex:l.ex})),
+        h("div",{className:"cresce"},h("h3",null,l.ex.n),h("p",{className:"peq sec",style:{marginTop:3}},pr.texto),
+          l.ex.trocaDe&&h("p",{className:"peq ter",style:{marginTop:2}},"No lugar de "+nomeDe(l.ex.trocaDe)),
+          h("span",{className:"oculto"},", "+l.feitas.length+" de "+total+" séries feitas"),
+          h("div",{className:"peca__pe"},pr.pse&&h("span",{className:"chip"},pr.pse),h(Riscos,{n:total,on:l.feitas.length}))),
+        h("span",{className:"vidro"+(l.completo?" feito":"")},h(Icone,{nome:l.completo?"certo":"tocar",t:18})));
     })),
-    h("p",{className:"peq ter",style:{marginTop:14}},p.comecou?"Toque numa série feita para corrigir.":"Os números tracejados são da última vez que você fez cada exercício."),
     h("div",{className:"rodape"},h("div",null,
       p.completo
         ?h("button",{className:"btn btn--acao",onClick:finaliza},"Ver resumo do treino")
         :h("button",{className:"btn btn--acao",onClick:()=>ir(["treino",sessao,String(p.proximo.id)])},(p.comecou?"Continuar: ":"Começar: ")+nomeCurto(p.proximo.n)),
-      p.comecou&&!p.completo&&h("button",{className:"btn btn--texto",onClick:finaliza},"Encerrar treino"))),
-    editando&&h(EditorSerie,{serie:editando,fechar:()=>setEditando(null)}));
+      p.comecou&&!p.completo&&h("button",{className:"btn btn--texto",onClick:finaliza},"Encerrar treino"))));
 }
 
 // ── Exercício ─────────────────────────────────────────────────────
@@ -40,7 +63,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
   const[etapa,setEtapa]=useState(null),[dur,setDur]=useState(0),[editando,setEditando]=useState(null),[novaId,setNovaId]=useState(null);
   const relogio=Math.max(agora,Date.now());
   const p=progressoSessao(sessao,bloco,log,relogio),i=p.linhas.findIndex(l=>l.ex.id===ex.id),linha=p.linhas[i];
-  const ultima=ultimaSerie(ex,log),antes=seriesAnteriores(ex,log,relogio),sug=getSugestao(ex,referencia(ex,log,relogio),bloco,relogio),pr=fmtPrescricao(ex,bloco);
+  const ultima=ultimaSerie(ex,log),antes=seriesAnteriores(ex,log,relogio),sug=getSugestao(ex,referencia(ex,log,relogio),bloco,relogio);
   const hist=useMemo(()=>historicoMovimento(trackId(ex),log),[ex.id,log]);
   const n=linha.feitas.length+1;
   useTelaAcesa(true);
@@ -65,23 +88,21 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
     setEtapa(null);_travaRota=null;
     if(!linha.completo)comeca();else if(depois)vai(depois.ex.id);
   };
+  // Peso do corpo não tem coluna de carga, a não ser que já tenha sido feito com peso
+  const comPeso=ex.eq!=="corporal"||sug.carga>0||linha.feitas.concat(antes).some(e=>Number(e.carga)>0);
+  const anota=()=>{preparaAudio();setDur(0);setEtapa("registro");};
   const alvoReps=sug.rMin?faixa(sug.rMin,sug.rMax)+" reps":"máximo de reps";
   return h(Fragment,null,
     h("main",{className:"tela tela--sem-nav",key:ex.id},
-      h("div",{className:"topo"},
-        h("button",{className:"btn-ic","aria-label":"Voltar para a ficha",onClick:()=>voltar(["treino",sessao])},h(Icone,{nome:"voltar"})),
-        h("div",{className:"cresce"},(i+1)+" de "+p.linhas.length),
-        h("button",{className:"btn-ic","aria-label":"Exercício anterior",disabled:i===0,onClick:()=>vai(p.linhas[i-1].ex.id)},h(Icone,{nome:"voltar",t:18})),
-        h("button",{className:"btn-ic","aria-label":"Próximo exercício",disabled:i===p.linhas.length-1,onClick:()=>vai(p.linhas[i+1].ex.id)},h(Icone,{nome:"avancar",t:18}))),
       h("div",{className:"ex"},h("div",{className:"ex__lado"},
-      h("div",{className:"foto-ex"},h(Boneco,{ex,vivo:true,controles:true,parado:!!etapa})),
-      h("h1",null,ex.n),
-      h("p",{className:"sec",style:{margin:"6px 0 18px"}},ex.m.replace(/ — /g,", ")+". "+(EQUIPAMENTO[ex.eq]||""))),
-      h("div",null,h(Slots,{feitas:linha.feitas,anteriores:antes,planejadas:linha.planejadas,grande:true,editar:setEditando,novaId}),
-      h("button",{className:"card entre",style:{marginTop:12},onClick:comeca},h("div",{className:"cresce"},
-        h("p",{className:"peq sec",style:{marginBottom:8}},linha.completo?"Séries do plano feitas. Se quiser uma a mais":"Tente na série "+n),
-        h("div",{className:"alvo"},sug.carga>0&&h("div",{className:"num"},fmtKg(sug.carga)),h("span",null,(sug.carga>0?"× ":"")+alvoReps),pr.pse&&h("span",{className:"chip"},pr.pse)),
-        h("p",{className:"sec",style:{marginTop:10}},sug.motivo)),h("span",{className:"ter"},h(Icone,{nome:"avancar",t:18}))),
+        h(Palco,{ex,classe:"palco--ex",controles:true,parado:!!etapa,barra:h(Fragment,null,
+          h("button",{className:"vidro","aria-label":"Voltar para a ficha",onClick:()=>voltar(["treino",sessao])},h(Icone,{nome:"voltar"})),
+          h("div",{className:"linha",style:{gap:8}},
+            h("button",{className:"vidro","aria-label":"Exercício anterior",disabled:i===0,onClick:()=>vai(p.linhas[i-1].ex.id)},h(Icone,{nome:"voltar",t:18})),
+            h("button",{className:"vidro","aria-label":"Próximo exercício",disabled:i===p.linhas.length-1,onClick:()=>vai(p.linhas[i+1].ex.id)},h(Icone,{nome:"avancar",t:18}))))}),
+        h("h1",null,ex.n),
+        h("p",{className:"sec",style:{margin:"6px 0 22px"}},linha.feitas.length+" de "+linha.planejadas+" séries feitas")),
+      h("div",null,h(TabelaSeries,{linha,antes,sug,comPeso,novaId:etapa?null:novaId,editar:setEditando,anota}),
       antes.length>0&&h("button",{className:"card entre",style:{marginTop:12,width:"100%"},onClick:()=>ir(["coach","movimento",String(trackId(ex))])},
         h("div",{className:"cresce"},h("p",{className:"peq sec"},"Última vez, "+haQuanto(antes[0].ts,relogio)),
           h("p",{style:{marginTop:4,fontWeight:500}},textoSeries(antes)),
@@ -91,7 +112,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
         h("div",{className:"fichas-op",role:"group","aria-label":"Descanso entre séries"},DESCANSOS.map(s=>h("button",{key:s,"aria-pressed":descanso===s,onClick:()=>setDescanso(s)},s<60?s+" s":fmtRelogio(s))))),
       h("section",{className:"pilha",style:{marginTop:24,gap:8}},
         h("div",{className:"nota"},h("h3",{style:{marginBottom:6}},"Dica"),h("p",{className:"sec"},ex.t)),
-        h(Dobra,{titulo:"Como executar",aberta:!ultima},h("ol",{className:"passos"},ex.st.map((s,k)=>h("li",{key:k},h("span",null,s))))),
+        h(Dobra,{titulo:"Como executar",aberta:!ultima},h("p",{style:{marginBottom:12}},ex.m.replace(/ — /g,", ")+". "+(EQUIPAMENTO[ex.eq]||"")),h("ol",{className:"passos"},ex.st.map((s,k)=>h("li",{key:k},h("span",null,s))))),
         ex.e&&h(Dobra,{titulo:"Erros comuns"},h("p",{className:"sec"},ex.e)),
         !linha.feitas.length&&(ex.trocaDe
           ?h("button",{className:"btn",onClick:()=>{if(trocaExercicio(sessao,ex.id,ex.trocaDe,log,relogio))vai(ex.trocaDe);}},"Voltar para "+nomeDe(ex.trocaDe))
@@ -101,15 +122,28 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
           ?h(Fragment,null,
               h("button",{className:"btn btn--acao",onClick:depois?()=>vai(depois.ex.id):resumo},depois?"Próximo: "+nomeCurto(depois.ex.n):"Ver resumo do treino"),
               h("button",{className:"btn btn--texto",onClick:comeca},"Fazer série extra"))
-          :h(Fragment,null,
-              h("button",{className:"btn btn--acao",onClick:comeca},"Começar série "+n),
-              h("button",{className:"btn btn--texto",onClick:()=>{preparaAudio();setDur(0);setEtapa("registro");}},"Anotar sem cronômetro"))))),
+          :h("button",{className:"btn btn--acao",onClick:comeca},"Começar série "+n)))),
     etapa&&h("div",{className:"fluxo",role:"dialog","aria-modal":true,"aria-label":ex.n},
       etapa==="contagem"&&h(Contagem,{ex,sug,alvoReps,pronto:()=>setEtapa("serie"),cancela:()=>setEtapa(null)}),
-      etapa==="serie"&&h(EmSerie,{ex,n,planejadas:linha.planejadas,sug,alvoReps,terminou:s=>{setDur(s);setEtapa("registro");}}),
-      etapa==="registro"&&h(Registro,{ex,n,dur,sug,ultima,salva,descarta:()=>setEtapa(null)}),
-      etapa==="descanso"&&h(Descanso,{segundos:descanso,linha,depois,seguir,fechar:()=>setEtapa(null)})),
+      etapa==="serie"&&h(EmSerie,{ex,n,planejadas:linha.planejadas,sug,terminou:s=>{setDur(s);setEtapa("registro");}}),
+      etapa==="registro"&&h(Registro,{ex,n,dur,sug,log,salva,descarta:()=>setEtapa(null)}),
+      etapa==="descanso"&&h(Descanso,{segundos:descanso,linha,depois,posicao:(i+1)+" de "+p.linhas.length,seguir,fechar:()=>setEtapa(null)})),
     editando&&h(EditorSerie,{serie:editando,fechar:()=>setEditando(null)}));
+}
+
+// Uma linha por série. Feita: toque para corrigir. A da vez: toque para anotar sem o cronômetro.
+function TabelaSeries({linha,antes,sug,comPeso,novaId,editar,anota}){
+  const total=Math.max(linha.planejadas,linha.feitas.length),reps=sug.rMin?faixa(sug.rMin,sug.rMax):"máx.",pse=sug.pMin>0?faixa(sug.pMin,sug.pMax):"–";
+  const tab="tab"+(comPeso?"":" tab--corpo"),peso=c=>[fmtNum(c),h("small",{key:"u"},"kg")];
+  return h("div",null,
+    h("div",{className:tab+" tab--cab","aria-hidden":true},h("span",null,"Série"),comPeso&&h("span",null,"Carga"),h("span",null,"Repetições"),h("span",null,"PSE"),h("span")),
+    Array.from({length:total},(_,k)=>{
+      const f=linha.feitas[k],vez=!f&&k===linha.feitas.length,a=antes[k]||antes[antes.length-1],carga=Number(f?f.carga:sug.carga||(a?a.carga:0))||0;
+      return h("button",{key:k,className:"serie-l "+tab+(f?f.id===novaId?" nova":"":vez?" vez":" depois"),disabled:!f&&!vez,onClick:()=>f?editar(f):anota(),
+          "aria-label":"Série "+(k+1)+(f?" feita: "+textoSerie(f)+", PSE "+f.pse+". Corrigir":", meta: "+(carga?fmtKg(carga)+", ":"")+reps+" repetições, PSE "+pse+(vez?". Anotar sem cronômetro":""))},
+        h("b",null,k+1),comPeso&&h("span",{className:"pilula"},carga?peso(carga):f?"–":"Livre"),h("span",{className:"pilula"},f?f.reps:reps),
+        h("span",{className:"pilula pilula--pse"},f?f.pse:pse),h("span",{className:"marca"},(f||vez)&&h(Icone,{nome:"certo",t:20})));
+    }));
 }
 
 // ── Etapas da série ───────────────────────────────────────────────
@@ -124,7 +158,7 @@ function Contagem({ex,sug,alvoReps,pronto,cancela}){
     h("button",{className:"btn",onClick:pronto},"Começar já"),
     h("button",{className:"btn btn--texto",onClick:cancela},"Cancelar"));
 }
-function EmSerie({ex,n,planejadas,sug,alvoReps,terminou}){
+function EmSerie({ex,n,planejadas,sug,terminou}){
   const ini=useRef(Date.now()),[s,setS]=useState(0);
   // Conta pelo relógio, não por ticks: bloquear a tela não atrasa o tempo
   useEffect(()=>{const id=setInterval(()=>setS((Date.now()-ini.current)/1000),250);return()=>clearInterval(id);},[]);
@@ -133,22 +167,24 @@ function EmSerie({ex,n,planejadas,sug,alvoReps,terminou}){
     h("div",{className:"serie__boneco"},h(Boneco,{ex,vivo:true})),
     h("div",{className:"serie__tempo"},
       h(Relogio,{s,classe:"gigante"}),
-      h("p",{style:{fontSize:20,fontWeight:600}},(sug.carga>0?fmtKg(sug.carga)+" × ":"")+alvoReps),
-      sug.pMin>0&&h("p",{className:"sec"},"PSE "+faixa(sug.pMin,sug.pMax))),
+      sug.pMin>0&&h("span",{className:"chip"},"PSE "+faixa(sug.pMin,sug.pMax))),
     h("button",{className:"btn btn--acao btn--fim",onClick:()=>terminou(Math.round((Date.now()-ini.current)/1000))},"Terminei a série"));
 }
-function Registro({ex,n,dur,sug,ultima,salva,descarta}){
-  const[v,setV]=useState({carga:sug.carga||0,reps:(ultima&&Number(ultima.reps))||sug.rMin||8,pse:null});
+function Registro({ex,n,dur,sug,log,salva,descarta}){
+  const[v,setV]=useState(()=>Object.assign(valoresIniciais(ex,log,sug),{pse:null}));
+  const atual=useRef(v);// a régua muda o valor entre um desenho e outro da tela
+  const muda=p=>{const novo=atual.current=Object.assign({},atual.current,p);setV(novo);if(!("pse" in p))guardaDigitado(ex,novo);};
   const sai=async()=>{if(await confirmar({titulo:"Descartar a série?",texto:"Ela não será salva no histórico.",acao:"Descartar série",perigo:true}))descarta();};
   return h("div",{className:"fluxo__in"},
     h("h1",null,"Como foi a série "+n+"?"),
     h("p",{className:"sec",style:{margin:"6px 0 16px"}},ex.n+(dur?", "+fmtRelogio(dur):"")),
-    h(CamposSerie,{v,mudar:p=>setV(a=>Object.assign({},a,p)),alvo:[sug.pMin,sug.pMax]}),
+    h(CamposSerie,{v,mudar:muda,alvo:[sug.pMin,sug.pMax]}),
     h("div",{style:{marginTop:"auto",paddingTop:16}},
       h("button",{className:"btn btn--acao",disabled:!v.pse,onClick:()=>salva(v)},v.pse?"Salvar série":"Escolha o esforço para salvar"),
       h("button",{className:"btn btn--texto",onClick:sai},"Descartar")));
 }
-function Descanso({segundos,linha,depois,seguir,fechar}){
+// O anel verde esvazia até a próxima série; no fim ele enche e o alarme toca
+function Descanso({segundos,linha,depois,posicao,seguir,fechar}){
   const[fim,setFim]=useState(()=>Date.now()+segundos*1000),[total,setTotal]=useState(segundos),[agora,setAgora]=useState(Date.now);
   const tocou=useRef(false);
   useEffect(()=>{const f=()=>setAgora(Date.now()),id=setInterval(f,250);document.addEventListener("visibilitychange",f);
@@ -159,21 +195,29 @@ function Descanso({segundos,linha,depois,seguir,fechar}){
     tocou.current=true;
     return tocaAlarme();// começar a série, pedir mais tempo ou fechar cala
   },[acabou]);
-  const mais=s=>{const agr=Date.now(),b=Math.max(fim,agr);tocou.current=false;setFim(b+s*1000);setTotal(t=>acabou?s:t+s);setAgora(agr);};
-  const mesma=!linha.completo,ex=mesma?linha.ex:depois&&depois.ex,C=2*Math.PI*46;
+  const muda=s=>{
+    const agr=Date.now(),b=Math.max(fim,agr);
+    if(s>0)tocou.current=false;
+    setFim(Math.max(agr,b+s*1000));setTotal(x=>acabou?s:Math.max(15,x+s));setAgora(agr);
+  };
+  const mesma=!linha.completo,ex=mesma?linha.ex:depois&&depois.ex,C=2*Math.PI*45;
+  const acao=mesma?"Começar série "+(linha.feitas.length+1):depois?"Ir para "+nomeCurto(depois.ex.n):"Fechar descanso";
   return h("div",{className:"fluxo__in"},
-    h("div",{className:"topo",style:{marginBottom:0}},h("span",{className:"cresce"}),h("button",{className:"btn-ic","aria-label":"Fechar descanso",onClick:fechar},h(Icone,{nome:"fechar"}))),
-    h("div",{className:"fluxo__centro"},
-      h("div",{className:"anel"+(acabou?" acabou":"")},
-        h("svg",{viewBox:"0 0 100 100","aria-hidden":true},h("circle",{cx:50,cy:50,r:46,style:{strokeWidth:3}}),
-          h("circle",{className:"resta",cx:50,cy:50,r:46,style:{strokeWidth:3},strokeDasharray:C,strokeDashoffset:C*(1-Math.max(0,Math.min(1,resta/total)))})),
-        h("p",{className:"sec"},acabou?"Hora da próxima":"Descanse"),
-        h(Relogio,{s:acabou?-resta:Math.ceil(resta),mais:acabou})),
-      h("button",{className:"btn",style:{width:"auto",minHeight:44,marginTop:16},onClick:()=>mais(15)},"Mais 15 s")),
-    ex&&h("button",{className:"card linha",style:{marginBottom:12,padding:14},onClick:seguir},
-      h("div",{className:"ficha__foto"},h(Boneco,{ex})),
-      h("div",{className:"cresce"},h("p",{className:"peq sec"},mesma?"A seguir, série "+(linha.feitas.length+1)+" de "+linha.planejadas:"A seguir"),h("h3",null,ex.n))),
-    h("button",{className:"btn btn--acao",onClick:seguir},mesma?"Começar série "+(linha.feitas.length+1):depois?"Ir para "+nomeCurto(depois.ex.n):"Fechar"));
+    h(Palco,{ex:ex||linha.ex,classe:"palco--pausa",barra:h(Fragment,null,
+      h("button",{className:"vidro","aria-label":"Fechar descanso",onClick:fechar},h(Icone,{nome:"fechar",t:20})),
+      h("span",{className:"vidro vidro--texto","aria-label":"Exercício "+posicao},posicao))}),
+    h("div",{className:"roda"},
+      h("svg",{viewBox:"0 0 100 100","aria-hidden":true},h("circle",{cx:50,cy:50,r:45}),
+        h("circle",{className:"cheia",cx:50,cy:50,r:45,strokeDasharray:C,strokeDashoffset:acabou?0:C*(1-Math.min(1,resta/total))})),
+      h(Relogio,{s:acabou?-resta:Math.ceil(resta),mais:resta<=-1}),
+      h("p",{className:"peq sec"},acabou?"hora da próxima":mesma?"para a próxima série":depois?"para o próximo":"de descanso")),
+    h("div",{className:"comandos"},
+      h("button",{className:"vidro vidro--g","aria-label":"Menos 15 segundos",disabled:acabou,onClick:()=>muda(-15)},"−15"),
+      h("button",{className:"redondo redondo--g","aria-label":acao,onClick:seguir},h(Icone,{nome:"tocar",t:34})),
+      h("button",{className:"vidro vidro--g","aria-label":"Mais 15 segundos",onClick:()=>muda(15)},"+15")),
+    ex&&h("button",{className:"peca",onClick:seguir},h("div",{className:"peca__foto peca__foto--p"},h(Boneco,{ex})),
+      h("div",{className:"cresce"},h("p",{className:"peq sec"},mesma?"A seguir, série "+(linha.feitas.length+1)+" de "+linha.planejadas:"A seguir"),h("h3",null,ex.n)),
+      h("span",{className:"ter",style:{marginRight:6}},h(Icone,{nome:"avancar",t:20}))));
 }
 
 // ── Resumo ────────────────────────────────────────────────────────

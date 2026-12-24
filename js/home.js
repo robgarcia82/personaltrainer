@@ -17,30 +17,26 @@ function Semana({dias,sel,abre}){
         "aria-label":DIAS_LONGOS[i]+", dia "+d.num+(d.hoje?", hoje":"")+(d.feito?", treino feito":"")},
       h("small",null,DIAS_CURTOS[i]),h("span",null,d.feito&&!sel?h(Icone,{nome:"certo",t:20}):d.num)))));
 }
-function CartaoHoje({rec,ativo,bloco,descanso,agora}){
-  const s=ativo?ativo.sessao:rec.sessao,n=nomeSessao(s),abre=()=>ir(["treino",s]);
-  const rotulo=ativo?"Treino em andamento"
+function rotuloDoDia(rec,ativo,agora){
+  return ativo?"Treino em andamento"
     :rec.status==="feito"?"Treino de hoje feito. O próximo é"
     :rec.status==="descanso"?"Hoje é descanso. O próximo é"
     :rec.pulou&&rec.pulou.length?"Você já treinou "+rec.pulou.map(x=>GRUPO_ALVO[x].nome).join(", ").replace(/, ([^,]*)$/," e $1")+". Agora é"
     :rec.ultimo?"Seu próximo treino. O último foi "+haQuanto(rec.ultimo,agora):"Treino de hoje";
-  const principal=ativo||rec.status==="treino";
-  return h("section",{className:"hoje-card toca"},
-    h("div",{className:"hoje-card__foto"},h(Boneco,{key:s,ex:capaDa(s)})),
-    h("div",{className:"hoje-card__corpo"},
-      h("p",{className:"peq sec"},rotulo),
-      h("h1",null,n.titulo),
-      ativo
-        ?h(Fragment,null,
-            h("p",{className:"sec",style:{marginBottom:10}},ativo.feitas+" de "+ativo.total+" séries"),
-            h("div",{className:"progresso"},h("i",{style:{width:ativo.feitas/ativo.total*100+"%"}})))
-        :h("p",{className:"sec"},(n.detalhe?n.detalhe+", ":"")+exerciciosDa(s).length+" exercícios, cerca de "+duracaoEstimada(s,bloco,descanso)+" min"),
-      h("button",{className:"btn toca__alvo"+(principal?" btn--acao":""),onClick:abre},ativo?"Continuar treino":rec.status==="treino"?"Começar treino":"Ver treino")));
+}
+function CartaoHoje({s,ativo,bloco,descanso}){
+  const n=exerciciosDa(s).length;
+  return h("section",{className:"card meta toca"},
+    h("div",{className:"entre"},
+      h("div",null,h("h2",null,ativo?ativo.feitas+" de "+ativo.total+" séries feitas":plural(n,"exercício","exercícios")),
+        h("p",{className:"sec",style:{marginTop:4}},ativo?"Faltam cerca de "+Math.max(5,Math.round((ativo.total-ativo.feitas)*(descanso+40)/300)*5)+" min":"Cerca de "+duracaoEstimada(s,bloco,descanso)+" min")),
+      h("button",{className:"redondo toca__alvo","aria-label":ativo?"Continuar treino":"Começar treino",onClick:()=>ir(["treino",s])},h(Icone,{nome:"tocar",t:26}))),
+    ativo&&h("div",{className:"tubo"},h("i",{style:{width:ativo.feitas/ativo.total*100+"%"}})));
 }
 // Um treino começado em outro programa não prende o card, mas continua a um toque
 function OutroEmAndamento({ativo}){
   const n=nomeSessao(ativo.sessao);
-  return h("button",{className:"card linha",style:{marginTop:10,width:"100%"},onClick:()=>ir(["treino",ativo.sessao])},
+  return h("button",{className:"card linha",style:{marginBottom:12,width:"100%"},onClick:()=>ir(["treino",ativo.sessao])},
     h("div",{className:"cresce"},h("p",{className:"peq sec"},"Em andamento, "+ativo.feitas+" de "+ativo.total+" séries"),h("h3",{style:{marginTop:3}},n.titulo)),
     h("span",{className:"ter"},h(Icone,{nome:"avancar",t:18})));
 }
@@ -50,8 +46,9 @@ function Home({log,agora,programa,setPrograma,bloco,setBloco,descanso,encerrados
   const hoje=diaKey(agora);
   const m=useMemo(()=>metricasHome(programa,log,agora),[programa,log,hoje]);
   const aviso=avisoDeBloco(log,bloco,agora);
-  const prog=PROGRAMS[programa],ordem=prog.cycle.filter(i=>i.type==="workout").map(i=>i.session);
-  const outros=ordem.concat(prog.sessions.filter(s=>!ordem.includes(s))).filter(s=>s!==(ativo?ativo.sessao:rec.sessao));
+  const s=ativo?ativo.sessao:rec.sessao,prog=PROGRAMS[programa],ordem=prog.cycle.filter(i=>i.type==="workout").map(i=>i.session);
+  const outros=ordem.concat(prog.sessions.filter(s=>!ordem.includes(s))).filter(x=>x!==s);
+  const ultimaVez=useMemo(()=>{const u={};log.forEach(e=>{u[e.session]=Math.max(u[e.session]||0,e.ts);});return u;},[log]);
   const v=m.volumes[7],tem=m.treinos28>0,historico=()=>ir(["coach","treinos"]);
   const tela=useRef(null),antes=useRef(programa);
   useLayoutEffect(()=>{
@@ -60,21 +57,23 @@ function Home({log,agora,programa,setPrograma,bloco,setBloco,descanso,encerrados
     montaTela(tela.current,dir?"dir":"esq",true);
   },[programa]);
   return h("main",{className:"tela",ref:tela},
-    h("div",{className:"linha",style:{marginBottom:20}},
-      h("div",{className:"cresce"},h(Segmentado,{rotulo:"Programa",opcoes:Object.keys(PROGRAMS).map(k=>[k,PROGRAMS[k].label]),valor:programa,mudar:setPrograma})),
-      h(AcoesTopo,{agora})),
-    h(Semana,{dias:m.semana,abre:k=>ir(["dia",k])}),
-    h(CartaoHoje,{key:"hoje-"+programa,rec,ativo,bloco,descanso,agora}),
+    h(Palco,{ex:capaDa(s),barra:h(Segmentado,{rotulo:"Programa",opcoes:Object.keys(PROGRAMS).map(k=>[k,PROGRAMS[k].label]),valor:programa,mudar:setPrograma})},
+      h("p",null,rotuloDoDia(rec,ativo,agora)),h("h1",null,nomeSessao(s).titulo)),
+    h(CartaoHoje,{key:"hoje-"+programa,s,ativo,bloco,descanso}),
     emCurso&&!ativo&&h(OutroEmAndamento,{ativo:emCurso}),
+    h(Semana,{dias:m.semana,abre:k=>ir(["dia",k])}),
     h(AvisoBackup,{agora}),
     aviso&&h("div",{className:"nota",style:{marginTop:12}},
       h("p",null,"Você está na "+aviso.semanas+"ª semana do "+BLOCO_NOME[bloco]+", planejado para "+aviso.max+". Hora de passar para o "+BLOCO_NOME[aviso.proximo]+" ("+BLOCO_CURTO[aviso.proximo].toLowerCase()+")."),
       h("button",{className:"btn",onClick:()=>{setBloco(aviso.proximo);toast(BLOCO_NOME[aviso.proximo]+" ativado.");}},"Mudar para "+BLOCO_NOME[aviso.proximo])),
     h("section",{className:"bloco"},h("h2",null,"Outros treinos"),
-      h("div",{key:programa,className:"trilho"},outros.map(s=>{const n=nomeSessao(s);
-        return h("button",{key:s,onClick:()=>ir(["treino",s])},
-          h("div",{className:"trilho__capa"},h(Boneco,{ex:capaDa(s)})),
-          h("div",null,h("h3",{style:{fontSize:15}},n.titulo),h("p",{className:"peq ter",style:{marginTop:2}},n.detalhe||exerciciosDa(s).length+" exercícios")));}))),
+      h("div",{key:programa,className:"pecas"},outros.map(x=>{const u=ultimaVez[x];
+        return h("button",{key:x,className:"peca",onClick:()=>ir(["treino",x])},
+          h("div",{className:"peca__foto"},h(Boneco,{ex:capaDa(x)})),
+          h("div",{className:"cresce"},h("h3",null,nomeSessao(x).titulo),
+            h("p",{className:"peq sec",style:{marginTop:4}},plural(exerciciosDa(x).length,"exercício","exercícios")+", "+duracaoEstimada(x,bloco,descanso)+" min"),
+            h("p",{className:"peq ter",style:{marginTop:2}},u?"Último "+haQuanto(u,agora):"Ainda não feito")),
+          h("span",{className:"vidro"},h(Icone,{nome:"tocar",t:18})));}))),
     h("section",{className:"bloco"},h("h2",null,"Seu ritmo"),
       h("div",{className:"pilha"},
         h("button",{className:"card entre",onClick:historico},
