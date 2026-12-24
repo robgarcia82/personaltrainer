@@ -1,5 +1,5 @@
 // Casca do app: rota → tela, preferências e abertura.
-const ABAS=[["treino","Treino"],["coach","Coach"],["dieta","Dieta"]];
+const ABAS=[["treino","Treino"],["coach","Coach"],["ajustes","Perfil","pessoa"]];
 function App(){
   const rota=useRota(),log=useLog(),agora=useAgora();
   const[programa,setPrograma]=useTexto("activeProgram","split",Object.keys(PROGRAMS));
@@ -28,12 +28,13 @@ function App(){
   else if(aba==="coach")tela=h(Coach,Object.assign({key:c||"coach",aba:b,sobre:c},comum));
   else if(aba==="dia"&&/^\d{4}-\d\d-\d\d$/.test(b))tela=h(Dia,Object.assign({chave:b},comum));
   else if(aba==="dieta")tela=h(Dieta,comum);
-  else if(aba==="ajustes")tela=h(Ajustes,comum);
+  else if(aba==="ajustes")tela=h(Ajustes,Object.assign({volta:!!b},comum));
   else tela=h(Home,comum);
-  const ativa=aba==="coach"||aba==="dieta"?aba:aba==="ajustes"?"":"treino";
+  const ativa=aba==="coach"||aba==="ajustes"?aba:"treino";
+  const conta=getConta(),venceu=!!conta&&!!conta.expirada;
   return h(Fragment,null,tela,
-    nav&&h("nav",{className:"nav","aria-label":"Principal"},ABAS.map(([id,l])=>
-      h("button",{key:id,"aria-current":ativa===id?"page":undefined,onClick:()=>{if(chave!==id)ir([id]);}},h(Icone,{nome:id,t:24}),l))),
+    nav&&h("nav",{className:"nav","aria-label":"Principal"},ABAS.map(([id,l,icone])=>
+      h("button",{key:id,className:id==="ajustes"&&venceu?"alerta":"","aria-label":id==="ajustes"&&venceu?l+", entre de novo na conta":undefined,"aria-current":ativa===id?"page":undefined,onClick:()=>{if(chave!==id)ir([id]);}},h(Icone,{nome:icone||id,t:24}),l))),
     h(Anfitriao,null));
 }
 // Decide entre a entrada e o app. Voltando do Google, conclui o login antes.

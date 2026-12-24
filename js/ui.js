@@ -9,6 +9,7 @@ const TRACOS={
   pessoa:["M12 4.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z","M5 19.5c.8-3.200 3.500-5 7-5s6.200 1.800 7 5"],
   treino:["M4 9.5v5M7.5 6.5v11M16.5 6.5v11M20 9.5v5M7.5 12h9"],
   coach:["M4 19V5M4 19h16","M7.5 14.5l4-4.5 3 3L20 7"],
+  sair:["M14 4.5H7a2 2 0 00-2 2v11a2 2 0 002 2h7","M10.5 12H20M16.500 8.500L20 12l-3.500 3.500"],
   enviar:["M12 19V5M5.5 11.5L12 5l6.500 6.500"],
   dieta:["M7 4v7a2.5 2.5 0 005 0V4M9.5 13.5V20M9.5 4v5","M17 20v-6c-1.5 0-2.5-1-2.5-4.500S15.500 4 17 4z"]
 };
@@ -43,9 +44,9 @@ function useRota(){
 // ── Montagem da tela ──────────────────────────────────────────────
 // Os blocos visíveis chegam um depois do outro, em menos de meio segundo. A animação roda por
 // cima da tela pronta: tudo já pode ser tocado, e nada fica escondido se ela não rodar.
-const _ABRE=".ficha,.ex,.ex>*,.papo,.papo__inicio,.pilha,.bloco,.fluxo__centro";
+const _ABRE=".pecas,.ex,.ex>*,.papo,.papo__inicio,.pilha,.bloco,.fluxo__centro";
 function _blocos(el){return[...el.children].flatMap(f=>f.matches(_ABRE)&&!f.matches(".card")?_blocos(f):[f]);}
-// `troca` é a de programa na tela inicial: o topo fica parado e os cards vêm de mais longe, um a um.
+// `troca` é a de programa na tela inicial: o palco fica parado e os cards vêm de mais longe, um a um.
 function montaTela(tela,sentido,troca){
   if(!tela||!tela.animate||_calmo())return;
   const volta=sentido==="volta",longe=troca?56:28,x=sentido==="dir"?longe:sentido==="esq"?-longe:0,y=x||volta?0:18;
@@ -54,10 +55,8 @@ function montaTela(tela,sentido,troca){
     const q=e.animate([Object.assign({offset:0},de)],{duration:dura,delay:atraso,easing:base,fill:"backwards"});
     setTimeout(()=>q.finish(),atraso+dura+250);// app em segundo plano congela a animação: o bloco não pode ficar escondido
   }catch(_){}};
-  // O encaixe da faixa persegue os cards em movimento e rola a faixa sozinho: só volta quando eles param
-  tela.querySelectorAll(".trilho").forEach(t=>{t.style.scrollSnapType="none";setTimeout(()=>{t.style.scrollSnapType="";},1000);});
   let n=0;
-  _blocos(tela).slice(troca||sentido==="aba"?2:0).flatMap(e=>e.matches(".trilho")?[...e.children]:[e]).forEach(e=>{
+  _blocos(tela).slice(troca?1:sentido==="aba"?2:0).forEach(e=>{
     if(e.matches(".rodape,.papo__campo"))return chega(e,{opacity:0,transform:"translateY(28px)"},volta?0:90,240);
     if(e.matches(".veu,.papo__fim"))return;
     const r=e.getBoundingClientRect();if(r.top>alto||r.left>innerWidth+longe||!r.height)return;
@@ -158,11 +157,20 @@ function Folha({titulo,fechar,children}){
 }
 
 // ── Peças ─────────────────────────────────────────────────────────
-// Relógio lido como um texto só. Não treme porque .num tem algarismos de largura fixa
+// Na Poppins cada algarismo tem uma largura: cada um ganha uma casa fixa para o relógio não tremer
+const casas=t=>[...t].map((c,i)=>h("span",{key:i,className:/\d/.test(c)?"casa":null,"aria-hidden":true},c));
 function Relogio({s,mais,classe}){
   const t=(mais?"+":"")+fmtRelogio(s);
-  return h("div",{className:"num "+(classe||""),role:"timer","aria-label":t},t);
+  return h("div",{className:"num "+(classe||""),role:"timer","aria-label":t},casas(t));
 }
+// O exercício em cena, com luz verde, no alto da tela. A barra e o título ficam por cima.
+function Palco({ex,barra,classe,controles,parado,children}){
+  return h("div",{className:"palco "+(classe||"")},
+    h("div",{className:"palco__cena"},ex&&h(Boneco,{key:ex.id,ex,vivo:true,clima:true,controles,parado})),
+    h("div",{className:"palco__barra"},barra),children&&h("div",{className:"palco__texto"},children));
+}
+// Um traço por série, aceso quando ela é feita
+const Riscos=({n,on})=>h("div",{className:"riscos","aria-hidden":true},Array.from({length:n},(_,i)=>h("i",{key:i,className:i<on?"on":""})));
 function Topo({pai,titulo,children}){
   return h("div",{className:"topo"},
     h("button",{className:"btn-ic","aria-label":"Voltar",onClick:()=>voltar(pai)},h(Icone,{nome:"voltar"})),
@@ -184,16 +192,16 @@ function Dobra({titulo,aberta,children}){
 const _aPintar=[];let _pintando=false;
 function _pintaProximo(){const f=_aPintar.shift();if(!f){_pintando=false;return;}f();requestAnimationFrame(_pintaProximo);}
 function _naVez(f){_aPintar.push(f);if(!_pintando){_pintando=true;requestAnimationFrame(_pintaProximo);}return()=>{const i=_aPintar.indexOf(f);if(i>=0)_aPintar.splice(i,1);};}
-function _pinta(c,mov,k,giro,escala,forca){
+function _pinta(c,mov,k,giro,escala,forca,clima){
   const L=c.clientWidth,A=c.clientHeight;if(!L||!A)return true;
   const w=Math.round(L*escala),alt=Math.round(A*escala);if(c.width!==w||c.height!==alt){c.width=w;c.height=alt;}
-  let r=null;try{r=Motor3D.desenha(mov,k,giro,mov.camera[1],w,alt,forca);}catch(e){console.warn(e);}
+  let r=null;try{r=Motor3D.desenha(mov,k,giro,mov.camera[1],w,alt,forca,clima);}catch(e){console.warn(e);}
   if(r)c.getContext("2d").drawImage(r.tela,r.x,r.y,w,alt,0,0,w,alt);
   return!!r;
 }
 const _calmo=()=>!!window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
 // `vivo` anima (com `controles`, dá para girar e pausar); sem ele é a imagem parada das listas.
-function Boneco({ex,vivo,controles,parado}){
+function Boneco({ex,vivo,controles,parado,clima}){
   const ref=useRef(null),giro=useRef(0),tempo=useRef(0),refaz=useRef(null);
   const[semGl,setSemGl]=useState(false),[pausa,setPausa]=useState(_calmo),[dica,setDica]=useState(()=>!leJSON("boneco_girado",false));
   const mov=MOVIMENTOS[ex.id];
@@ -204,7 +212,7 @@ function Boneco({ex,vivo,controles,parado}){
     let quadro=0,visivel=true,antes=0,lentos=0,escala=Math.min(2,window.devicePixelRatio||1);
     // Tela cheia não precisa de nitidez de foto: limita os pontos desenhados
     escala=Math.min(escala,Math.sqrt((vivo?360000:260000)/Math.max(1,c.clientWidth*c.clientHeight)));
-    const desenha=()=>{const k=vivo?Motor3D.fase(tempo.current):capa;if(!_pinta(c,mov,k,mov.camera[0]+giro.current,escala,vivo?null:1))setSemGl(true);};
+    const desenha=()=>{const k=vivo?Motor3D.fase(tempo.current):capa;if(!_pinta(c,mov,k,mov.camera[0]+giro.current,escala,vivo?null:1,clima))setSemGl(true);};
     const passo=t=>{
       quadro=requestAnimationFrame(passo);
       if(!visivel||document.hidden){antes=0;return;}
@@ -366,23 +374,6 @@ function EditorSerie({serie,fechar}){
     h("button",{className:"btn btn--acao",style:{marginTop:16},disabled:!v.pse,onClick:salva},"Salvar correção"),
     h("button",{className:"btn btn--texto btn--perigo",onClick:apaga},"Apagar série"));
 }
-// Séries da ficha: um traço por série, que enche de lima quando ela é feita. Embaixo, a carga
-// de hoje ou, mais apagada, a da última vez. Tudo no mesmo tamanho e peso de letra.
-function Slots({feitas,anteriores,planejadas,grande,editar,novaId}){
-  const n=Math.max(planejadas,feitas.length);
-  return h("div",{className:"slots"+(grande?" slots--grande":"")},Array.from({length:n},(_,i)=>{
-    const f=feitas[i],a=anteriores[i]||anteriores[anteriores.length-1];
-    const corpo=e=>h("span",{className:"slot__n"},Number(e.carga)>0?fmtNum(e.carga)+" kg × "+(e.reps||"?"):(e.reps||"?")+" reps");
-    const traco=h("span",{className:"slot__traco"});
-    if(f){
-      const cls="slot slot--feito"+(f.id===novaId?" slot--novo":""),rot="Série "+(i+1)+" feita: "+textoSerie(f)+", PSE "+f.pse;
-      return editar?h("button",{key:f.id,className:cls,"aria-label":rot+". Corrigir",onClick:()=>editar(f)},traco,corpo(f))
-        :h("div",{key:f.id,className:cls,role:"img","aria-label":rot},traco,corpo(f));
-    }
-    return h("div",{key:i,className:"slot"+((grande||feitas.length)&&i===feitas.length?" slot--vez":""),role:"img","aria-label":"Série "+(i+1)+(a?", última vez "+textoSerie(a):", ainda sem carga")},
-      traco,a&&corpo(a));
-  }));
-}
 // Linha de progressão: uma medida, uma linha. Toque ou arraste para ler cada ponto;
 // a lista de treinos logo abaixo traz os mesmos números em texto.
 function GraficoLinha({pontos,formato,rotulo}){
@@ -401,7 +392,7 @@ function GraficoLinha({pontos,formato,rotulo}){
       h("line",{x1:0,x2:L,y1:A-base,y2:A-base,stroke:"#383838"}),
       h("line",{x1:X(p),x2:X(p),y1:topo-6,y2:A-base,stroke:"#5A5A5A"}),
       pontos.length>1&&h("path",{d:"M"+pontos.map(q=>X(q).toFixed(1)+" "+Y(q.valor).toFixed(1)).join("L"),fill:"none",stroke:"#F5F5F5",strokeWidth:2,strokeLinejoin:"round",strokeLinecap:"round"}),
-      h("circle",{cx:X(p),cy:Y(p.valor),r:5,fill:"#F5F5F5",stroke:"#202020",strokeWidth:2}),
+      h("circle",{cx:X(p),cy:Y(p.valor),r:5,fill:"#F5F5F5",stroke:"var(--card)",strokeWidth:2}),
       h("text",{className:"rotulo",x:X(p),y:14,textAnchor:lado},formato(p.valor)+", "+fmtDia(p.ts)),
       h("text",{x:0,y:A-6},fmtDiaAno(t0)),
       t1!==t0&&h("text",{x:L,y:A-6,textAnchor:"end"},fmtDiaAno(t1))));

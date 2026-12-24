@@ -12,7 +12,7 @@ function abre(nuvem,conta){
     setTimeout,clearTimeout,AbortController,URLSearchParams,TextEncoder,crypto:globalThis.crypto,btoa,APP_VERSION:"t",toast(){},
     fetch:async(u,o)=>nuvem(u,Object.assign({method:"GET"},o))};
   vm.createContext(ctx);
-  const nomes="passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtVariacao,FICHAS,CLONE_TO_BASE,COACH";
+  const nomes="progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtVariacao,FICHAS,CLONE_TO_BASE,COACH";
   const js=["data","config","log","conta","sync","regras","conversa"].map(f=>ler("js/"+f+".js")).join("\n")
     .replace(/NUVEM_URL="[^"]*"/,'NUVEM_URL="'+(nuvem?"https://n":"")+'"').replace(/NUVEM_CHAVE="[^"]*"/,'NUVEM_CHAVE="'+(nuvem?"pub":"")+'"');
   vm.runInContext(js+"\nthis.A={"+nomes+"}",ctx);
@@ -451,10 +451,18 @@ test("função do Coach: só o dono usa, e cada falha tem nome",async()=>{
 });
 test("a tela chega do lado certo",()=>{
   const{sentidoDaTela:s}=abre(),r=(d,...rota)=>({d,rota}),o=["1","2","3"];
-  assert.equal(s(null,r(0)),"entra");assert.equal(s(r(0),r(1,"coach")),"dir");assert.equal(s(r(1,"dieta"),r(2,"coach")),"esq");assert.equal(s(r(1,"dieta"),r(2,"treino")),"esq");
-  assert.equal(s(r(0,"treino"),r(1,"treino","S")),"entra");assert.equal(s(r(1,"treino","S"),r(0,"treino")),"volta");assert.equal(s(r(0),r(1,"ajustes")),"entra");
+  assert.equal(s(null,r(0)),"entra");assert.equal(s(r(0),r(1,"coach")),"dir");assert.equal(s(r(1,"ajustes"),r(2,"coach")),"esq");assert.equal(s(r(1,"ajustes"),r(2,"treino")),"esq");
+  assert.equal(s(r(0,"treino"),r(1,"treino","S")),"entra");assert.equal(s(r(1,"treino","S"),r(0,"treino")),"volta");assert.equal(s(r(0),r(1,"ajustes")),"dir");assert.equal(s(r(0),r(1,"dia","2026-12-21")),"entra");
   assert.equal(s(r(1,"coach"),r(1,"coach","treinos")),"aba");assert.equal(s(r(1,"coach","movimentos"),r(2,"coach","movimento","7")),"entra");
   assert.equal(s(r(2,"treino","S","1"),r(2,"treino","S","2"),o),"dir");assert.equal(s(r(2,"treino","S","3"),r(2,"treino","S","2"),o),"esq");assert.equal(s(r(2,"treino","S","3"),r(2,"treino","S","resumo"),o),"entra");
+});
+test("carga da ficha: média do aumento em kg desde o primeiro registro de cada exercício",()=>{
+  const A=abre(),[a,b]=A.exerciciosDa("Superiores 1"),dia=n=>Date.now()-n*864e5,s=(ex,n,carga,reps)=>({id:ex.id+"-"+n+"-"+carga,ts:dia(n),exerciseId:A.trackId(ex),carga,reps:reps||10,pse:8});
+  const p=l=>{const r=A.progressaoDaFicha([a,b],l);return[r.comCarga,[...r.pontos].map(x=>x.valor)];};
+  assert.deepEqual(p([]),[true,[]]);
+  // o maior do dia vale; quem entra depois começa do zero; série antiga fora de ordem não atrapalha
+  assert.deepEqual(p([s(a,5,24),s(a,9,20),s(a,9,18),s(b,5,10),s(b,2,11)]),[true,[0,2,2.5]]);
+  assert.deepEqual(p([s(a,9,0,8),s(a,5,0,11)]),[false,[0,3]]);
 });
 test("a mola da rolagem passa do ponto, volta e para",()=>{
   const{passoMola}=abre();let m={o:22,v:0},menor=0;
@@ -485,4 +493,5 @@ test("versão igual em index.html e sw.js, e todo script está no cache offline"
   [...i.matchAll(/\?v=(\d+)/g)].forEach(m=>assert.equal(m[1],v));
   const nos=[...i.matchAll(/js\/(\w+)\.js/g)].map(m=>m[1]),cache=JSON.parse(sw.match(/const JS = (\[.*?\])/)[1].replace(/'/g,'"'));
   assert.deepEqual(cache,nos);
+  assert.match(i,/fonts\.googleapis\.com\/css2\?family=Poppins/);["fonts.googleapis.com","fonts.gstatic.com"].forEach(d=>assert.ok(sw.includes(d),d+" fora do uso offline"));
 });

@@ -50,8 +50,9 @@ sem nuvem configurada, para dar para trabalhar nela.
   entrou no lugar de outro.
 - **Nada de chave secreta no frontend.** Só a chave anon do Supabase, com RLS. A chave do Claude vive
   nos segredos da função `coach`.
-- **Uma fonte só, SF Pro Display**, em letras e números (`--fonte`, em `css/app.css`). Ela vem do próprio aparelho: a licença da Apple não deixa servir o arquivo pela web. Fora da Apple entra a fonte do sistema.
-- **Lima é ação, série feita, a aba aberta no menu, o PSE da próxima série, o meio da régua e a opção escolhida (descanso, grupo muscular).** Nenhum outro elemento usa essa cor.
+- **Uma fonte só, Poppins**, em letras e números (`--fonte`, em `css/app.css`). Vem do Google Fonts e o `sw.js` a guarda para o uso offline. Os algarismos dela têm larguras diferentes: relógio usa `Relogio`, que dá uma casa fixa a cada um.
+- **Lima é ação, o que já foi feito, o dia de hoje, a opção escolhida e o esforço (PSE).** Nenhum outro elemento usa essa cor.
+- **Nenhum card tem contorno.** O que está na vez se destaca pelo fundo mais claro.
 
 ## Como o app decide
 
@@ -77,7 +78,13 @@ Revisão de dezembro de 2026. Objetivo: hipertrofia, com prioridade para os dors
 **Equipamento:** MC-1000 (polia ajustável, barra fixa, paralelas), halteres até 24 kg, banco
 regulável, sandbag de 10 e 20 kg. Não há extensora nem flexora.
 
-**Contador de séries** (`Slots`, em `js/ui.js`): um traço por série, que enche de lima quando ela é feita, com peso e repetições embaixo, tudo em peso normal, no mesmo tamanho e cor. Apagado é a última vez; claro é hoje. Tocar numa série feita abre a correção.
+**Palco** (`Palco`, em `js/ui.js`): o boneco com luz verde no alto da Home, da ficha, do exercício e do descanso, com a barra por cima.
+
+**Séries** (`TabelaSeries`, em `js/treino.js`): uma linha por série, com carga, repetições e PSE. Tocar numa feita abre a correção; na da vez, anota sem o cronômetro. Na ficha, um traço por série (`Riscos`).
+
+**Carga da ficha** (`progressaoDaFicha`): média, em kg, de quanto cada exercício subiu desde o primeiro registro dele. Ficha só com peso do corpo mostra repetições.
+
+**Menu:** Treino, Coach e Perfil (rota `ajustes`: conta, sair, cópia e limpeza). A Dieta saiu do menu; a tela continua em `#/dieta`.
 
 **Carga e repetições** (`CampoNumero`): número de digitar em cima e régua de arrastar embaixo (`Regua`), um traço a cada 0,5 kg ou 1 repetição, até 120 kg e 12 repetições. Digitando passa disso. A tela abre com o último número digitado naquele movimento (`valoresIniciais`), mesmo que a série não tenha sido salva; a sugestão só entra quando não há histórico.
 

@@ -1,35 +1,24 @@
-// Ajustes: conta, backup, restauração e limpeza de dados.
+// Perfil: conta, saída, cópia, restauração e limpeza de dados.
 const inicialDe=c=>(c.nome||c.email||"?")[0].toUpperCase();
-// Canto do topo: a conta (inicial do nome) ao lado dos ajustes.
-function AcoesTopo({agora}){
-  const[aberta,setAberta]=useState(false),s=situacaoNuvem(agora),c=s.conta;
-  const fecha=()=>setAberta(false);
-  return h("div",{className:"acoes-topo"},
-    s.podeEntrar&&h("button",{className:"btn-ic","aria-haspopup":"dialog","aria-label":c?"Conta de "+(c.nome||c.email)+(c.expirada?", entre de novo":""):"Entrar na conta",onClick:()=>setAberta(true)},
-      h("span",{className:"avatar num"+(c&&c.expirada?" avatar--alerta":"")},c?inicialDe(c):h(Icone,{nome:"pessoa",t:20}))),
-    h("button",{className:"btn-ic","aria-label":"Ajustes",onClick:()=>ir(["ajustes"])},h(Icone,{nome:"ajustes"})),
-    aberta&&h(Folha,{titulo:"Conta",fechar:fecha},h("div",{style:{marginTop:12}},
-      h(CartaoConta,{conta:c,antes:fecha}),
-      s.ligada&&h("p",{className:"peq sec",style:{marginTop:12,textAlign:"center"}},s.ultimo?"Sincronizado "+haQuanto(s.ultimo,agora)+".":"Ainda não sincronizado."))));
-}
-// `antes` fecha a folha para a confirmação não abrir por cima dela.
-function CartaoConta({conta,antes}){
+// Quem está usando o app e a saída, sem precisar rolar.
+function CabecaPerfil({conta,podeEntrar}){
   const[ocupado,setOcupado]=useState(false);
   const sai=async()=>{
-    if(antes)antes();
     if(!await confirmar({titulo:"Sair da conta?",texto:"Os treinos saem deste aparelho e continuam na sua conta. É só entrar de novo para vê-los.",acao:"Sair"}))return;
     setOcupado(true);const r=await sairDaConta();setOcupado(false);
     if(!r.ok)toast("Ainda há treinos sem enviar: "+motivoNuvem(r)+". Tente de novo com internet.","erro");
     else ir(["treino"],true);
   };
-  if(!conta)return h(Fragment,null,h("p",{className:"sec",style:{marginBottom:12}},"Entre para ver seus treinos em qualquer aparelho. O que já está aqui vai para a sua conta."),h(BotaoGoogle,null));
-  return h(Fragment,null,
-    h("div",{className:"lista"},h("div",{className:"item"},h("span",{className:"inicial num","aria-hidden":true},inicialDe(conta)),
-      h("div",{className:"cresce"},h("h3",null,conta.nome||"Sua conta"),h("p",{className:"peq sec",style:{overflowWrap:"anywhere"}},conta.email)))),
-    conta.expirada&&h("p",{className:"cor-ambar",style:{marginTop:12}},"Sua entrada venceu. Entre de novo para voltar a sincronizar. Nada foi perdido."),
-    h("div",{style:{marginTop:12}},conta.expirada?h(BotaoGoogle,null):h("button",{className:"btn",disabled:ocupado,onClick:sai},"Sair")));
+  return h("section",{className:"perfil"},
+    h("span",{className:"perfil__foto num","aria-hidden":true},conta?inicialDe(conta):h(Icone,{nome:"pessoa",t:36})),
+    h("h1",null,conta?conta.nome||"Sua conta":podeEntrar?"Sem conta":"Perfil"),
+    h("p",{className:"sec",style:{overflowWrap:"anywhere"}},conta?conta.email:podeEntrar?"Entre para ver seus treinos em qualquer aparelho. O que já está aqui vai para a sua conta.":"Os treinos ficam neste aparelho."),
+    conta&&conta.expirada&&h("p",{className:"cor-ambar",style:{marginTop:8}},"Sua entrada venceu. Entre de novo para voltar a sincronizar. Nada foi perdido."),
+    conta&&!conta.expirada
+      ?h("button",{className:"btn perfil__sair",disabled:ocupado,onClick:sai},h(Icone,{nome:"sair",t:20}),ocupado?"Saindo…":"Sair da conta")
+      :podeEntrar&&h("div",{style:{marginTop:18,width:"100%"}},h(BotaoGoogle,null)));
 }
-function Ajustes({log,agora}){
+function Ajustes({log,agora,volta}){
   const s=situacaoNuvem(agora),[ocupado,setOcupado]=useState(false),[resultado,setResultado]=useState("");
   const sincronizaJa=async()=>{
     setOcupado(true);setResultado("");
@@ -54,8 +43,8 @@ function Ajustes({log,agora}){
     location.hash="";location.reload();
   };
   return h("main",{className:"tela"},
-    h(Topo,{pai:["treino"]}),h("h1",null,"Ajustes"),
-    s.podeEntrar&&h("section",{className:"bloco"},h("h2",null,"Conta"),h(CartaoConta,{conta:s.conta})),
+    volta&&h(Topo,{pai:["treino"]}),
+    h(CabecaPerfil,{conta:s.conta,podeEntrar:s.podeEntrar}),
     h("section",{className:"bloco"},h("h2",null,"Seus dados"),
       h("div",{className:"lista"},
         h("div",{className:"item entre"},h("span",null,"Neste aparelho"),h("span",{className:"sec"},plural(log.length,"série","séries"))),

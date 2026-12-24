@@ -127,7 +127,7 @@ function exerciciosDa(sessao){
 function sentidoDaTela(antes,agora,ordem){
   if(!antes)return"entra";
   if(agora.d<antes.d)return"volta";
-  const a=antes.rota,b=agora.rota,abas=["treino","coach","dieta"],aba=r=>["ajustes","dia"].includes(r[0])?-1:Math.max(0,abas.indexOf(r[0]));
+  const a=antes.rota,b=agora.rota,abas=["treino","coach","ajustes"],aba=r=>r[0]==="dia"?-1:Math.max(0,abas.indexOf(r[0]));
   const ia=aba(a),ib=aba(b);
   if(ib<0||ia<0&&agora.d===antes.d)return"entra";
   if(ia!==ib)return ib>ia?"dir":"esq";
@@ -226,6 +226,23 @@ function referencia(ex,log,agora){
   if(!u||diaKey(u.ts)===diaKey(agora))return u;
   const a=seriesAnteriores(ex,log,agora),m=c=>Math.round(media(a.map(e=>Number(e[c])||0).filter(Boolean)));
   return Object.assign({},u,{reps:m("reps"),pse:m("pse")});
+}
+// Quanto a carga da ficha subiu, em média, por exercício: cada um é comparado com o primeiro
+// registro dele, e o ponto do dia é a média dos que já têm registro. Ficha só com peso do corpo
+// compara repetições.
+function progressaoDaFicha(exs,log){
+  const ids=exs.map(trackId),l=log.filter(e=>ids.includes(e.exerciseId)).sort((a,b)=>a.ts-b.ts),comCarga=l.some(e=>Number(e.carga)>0);
+  const dias=[],primeiro={},ultimo={};
+  l.forEach(e=>{
+    const v=Number(comCarga?e.carga:e.reps)||0;if(v<=0)return;
+    const k=diaKey(e.ts);let d=dias[dias.length-1];if(!d||d.k!==k)dias.push(d={k,ts:e.ts,maior:{}});
+    d.maior[e.exerciseId]=Math.max(d.maior[e.exerciseId]||0,v);
+  });
+  const pontos=dias.map(d=>{
+    Object.keys(d.maior).forEach(id=>{if(!primeiro[id])primeiro[id]=d.maior[id];ultimo[id]=d.maior[id];});
+    return{ts:d.ts,valor:media(Object.keys(ultimo).map(id=>ultimo[id]-primeiro[id]))};
+  });
+  return{pontos,comCarga:comCarga||!l.length};
 }
 function progressoSessao(sessao,bloco,log,agora){
   const linhas=fichaDoDia(sessao,log,agora).map(ex=>{
