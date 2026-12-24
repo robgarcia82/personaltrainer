@@ -108,7 +108,7 @@ function monta(mov,k){
 // ESCULTURA: cada músculo é um fuso (dois pontos, dois raios e a barriga) nas medidas da sua parte do
 // corpo. Os que ligam tronco e braço vêm prontos de `monta`, porque mudam de forma com a pose.
 const FRAG=`precision highp float;
-uniform vec2 tela;uniform vec3 olho,alvo,uH0,uH1,uCentro;uniform int nBarra,nCaixa,nMusc;uniform float uRaio,forca,clima;
+uniform vec2 tela;uniform vec3 olho,alvo,uH0,uH1,uCentro;uniform int nBarra,nCaixa,nMusc;uniform float uRaio,forca,clima,livre;
 uniform mat4 S[11];uniform vec4 LA[${N.liga}],LB[${N.liga}];uniform float LG[${N.liga}];uniform vec4 PA[${N.parte}],PB[${N.parte}];
 uniform vec4 MA[${N.musc}],MB[${N.musc}],GA[${N.barra}],GB[${N.barra}],HA[${N.mao*2}],HB[${N.mao*2}],XC[${N.caixa}],XH[${N.caixa}];
 float cap(vec3 p,vec4 a,vec4 b){vec3 q=p-a.xyz,d=b.xyz-a.xyz;float h=clamp(dot(q,d)/max(dot(d,d),1e-5),0.,1.);return length(q-d*h)-mix(a.w,b.w,h);}
@@ -228,11 +228,12 @@ float costura(vec3 p){
   return risco(y-.055)*risco((length(a.xz)<length(b.xz)?a.y:b.y)-.236);}
 void main(){
   vec2 uv=(gl_FragCoord.xy*2.-tela)/tela.y;
-  vec3 w=normalize(alvo-olho),r=normalize(cross(w,vec3(0.,1.,0.))),v=cross(r,w),rd=normalize(uv.x*r+uv.y*v+3.4*w);
+  vec2 q=(uv+vec2(0.,livre))/(1.-livre);// a cena desce para baixo da faixa livre; a luz do fundo fica onde está
+  vec3 w=normalize(alvo-olho),r=normalize(cross(w,vec3(0.,1.,0.))),v=cross(r,w),rd=normalize(q.x*r+q.y*v+3.4*w);
   vec3 fundo=mix(vec3(.2,.2,.21),vec3(.1),smoothstep(.1,1.6,length(uv*vec2(.8,1.)-vec2(-.2,.25))));fundo=mix(fundo,vec3(.02)+vec3(.27,.4,.03)*pow(smoothstep(1.55,0.,length((uv-vec2(.62,.12))*vec2(1.,.85))),1.5),clima);vec3 cor=fundo;
   float tc=rd.y<0.?-olho.y/rd.y:99.,fim=length(uCentro-olho)+uRaio;
   float t=max(.05,length(uCentro-olho)-uRaio),d=1.,perto=9.;
-  bool bate=false;float px=2./(tela.y*3.4);
+  bool bate=false;float px=2./(tela.y*(1.-livre)*3.4);
   bool fora=raio(olho,rd,uCentro)>uRaio;
   if(!fora){marca(olho,rd,0.);for(int i=0;i<72;i++){vec3 p=olho+rd*t;d=cena(p);if(d<.001){bate=true;break;}perto=min(perto,d/(t*px));t+=d*.9;if(t>tc+.1||t>fim)break;}}
   if(bate&&t<tc+.05){
@@ -285,15 +286,17 @@ function camera(mov,giro,alto,asp){
 }
 
 // Desenha no canvas do motor e devolve a área usada (canto de baixo, à esquerda)
-// `clima` acende a luz verde do palco; sem ele o fundo é o cinza das listas
-function desenha(mov,k,giro,alto,w,h,forca,clima){
+// `clima` acende a luz verde do palco; sem ele o fundo é o cinza das listas. `livre` é a parte
+// do alto do quadro (0 a 1) onde o personagem não entra, porque ali fica o menu
+function desenha(mov,k,giro,alto,w,h,forca,clima,livre){
+  livre=livre||0;
   if(!disponivel())return null;
   const G=liga();if(!G)return null;
   const{gl,tela,loc}=G;if(tela.width<w)tela.width=w;if(tela.height<h)tela.height=h;
   const v3=(n,a)=>gl.uniform3f(loc(n),a[0],a[1],a[2]);
   const lista=(n1,n2,l,max)=>{const a=new Float32Array(max*4),b=new Float32Array(max*4);l.slice(0,max).forEach((c,i)=>{a.set([...c[0],c[2]],i*4);b.set([...c[1],c[3]],i*4);});gl.uniform4fv(loc(n1),a);gl.uniform4fv(loc(n2),b);};
-  const M=monta(mov,k),C=camera(mov,giro,alto,w/h);
-  gl.viewport(0,0,w,h);gl.uniform2f(loc("tela"),w,h);v3("alvo",C.alvo);v3("olho",C.olho);gl.uniform1f(loc("forca"),forca==null?k:forca);gl.uniform1f(loc("clima"),clima?1:0);
+  const M=monta(mov,k),C=camera(mov,giro,alto,w/(h*(1-livre)));
+  gl.viewport(0,0,w,h);gl.uniform2f(loc("tela"),w,h);v3("alvo",C.alvo);v3("olho",C.olho);gl.uniform1f(loc("forca"),forca==null?k:forca);gl.uniform1f(loc("clima"),clima?1:0);gl.uniform1f(loc("livre"),livre);
   gl.uniformMatrix4fv(loc("S[0]"),false,new Float32Array(M.seg.flat()));v3("uH0",M.centros[0]);v3("uH1",M.centros[1]);
   // esfera que envolve a cena: fora dela o raio nem começa
   const pts=[M.cab,...M.cap.flatMap(c=>[c[0],c[1]]),...M.barras.flatMap(c=>[c[0],c[1]]),...M.caixas.flatMap(c=>[-1,1].map(l=>V.s(c[0],V.m(c[1],l))))],cx=[0,1,2].map(i=>(Math.min(...pts.map(p=>p[i]))+Math.max(...pts.map(p=>p[i])))/2);

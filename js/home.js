@@ -57,7 +57,7 @@ function Home({log,agora,programa,setPrograma,bloco,setBloco,descanso,encerrados
     montaTela(tela.current,dir?"dir":"esq",true);
   },[programa]);
   return h("main",{className:"tela",ref:tela},
-    h(Palco,{ex:capaDa(s),barra:h(Segmentado,{rotulo:"Programa",opcoes:Object.keys(PROGRAMS).map(k=>[k,PROGRAMS[k].label]),valor:programa,mudar:setPrograma})},
+    h(Palco,{ex:capaDa(s),classe:"palco--menu",barra:h(Segmentado,{rotulo:"Programa",opcoes:Object.keys(PROGRAMS).map(k=>[k,PROGRAMS[k].label]),valor:programa,mudar:setPrograma})},
       h("p",null,rotuloDoDia(rec,ativo,agora)),h("h1",null,nomeSessao(s).titulo)),
     h(CartaoHoje,{key:"hoje-"+programa,s,ativo,bloco,descanso}),
     emCurso&&!ativo&&h(OutroEmAndamento,{ativo:emCurso}),
