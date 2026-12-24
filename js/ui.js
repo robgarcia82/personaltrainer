@@ -356,7 +356,7 @@ function CampoNumero({rotulo,unidade,valor,mudar,passo,min,max,ate}){
     const v=num1(Math.min(max,Math.max(min,n)));mudar(v);regua.current.mostra(v);
   };
   return h("div",{className:"campo campo--regua"},
-    h("label",null,h("span",{className:"sec"},rotulo),
+    h("label",null,h("span",{className:"campo__titulo"},rotulo),
       h("span",{className:"campo__valor"},
         h("input",{"aria-label":rotulo+(unidade?" em "+unidade:""),inputMode:unidade?"decimal":"numeric",value:mostra,style:{width:Math.max(1,mostra.length-(/[.,]/.test(mostra)?.5:0))+"ch"},
           onFocus:e=>e.target.select(),
@@ -369,7 +369,7 @@ function CampoNumero({rotulo,unidade,valor,mudar,passo,min,max,ate}){
 function CampoPse({valor,mudar,alvo}){
   const nivel=nivelPse(valor,alvo);
   return h("div",{className:"campo"},
-    h("div",{className:"entre"},h("span",{className:"sec",id:"rot-pse"},"Esforço (PSE)"),alvo&&alvo[1]>0&&h("span",{className:"chip"},"Alvo "+faixa(alvo[0],alvo[1]))),
+    h("div",{className:"entre"},h("span",{className:"campo__titulo",id:"rot-pse"},"Esforço (PSE)"),alvo&&alvo[1]>0&&h("span",{className:"chip"},"Alvo "+faixa(alvo[0],alvo[1]))),
     h("div",{className:"pse",role:"radiogroup","aria-labelledby":"rot-pse"},[1,2,3,4,5,6,7,8,9,10].map(n=>
       h("button",{key:n,type:"button",role:"radio","aria-checked":valor===n,"aria-label":n+": "+PSE_TEXTO[n],
         className:(nivelPse(n,alvo)==="dentro"?"alvo-pse ":"")+(valor===n&&nivel?"pse--"+nivel:""),onClick:()=>mudar(n)},n))),

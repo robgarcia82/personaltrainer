@@ -263,15 +263,18 @@ button.card{width:100%;transition:transform .12s ease}
 .serie__tempo{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:12px 0 24px}
 .serie__tempo .chip{margin-top:6px;padding:6px 12px;border-radius:10px;font-size:15px;line-height:20px}
 .btn--fim{min-height:88px;font-size:24px;border-radius:26px}
-.campo{background:var(--card);border-radius:20px;padding:14px 16px}
+.campo{background:var(--card);border-radius:20px;padding:16px}
+/* Título a 16px do alto e da esquerda do card, medido na letra e não na caixa da linha */
+.campo__titulo{color:var(--texto-2);line-height:1;text-box:trim-both cap alphabetic}
+.campo .entre{align-items:flex-start}
 /* Carga e repetições: número de digitar em cima, régua de arrastar embaixo */
 .campo--regua{padding-bottom:10px}
-.campo--regua label{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;cursor:text}
+.campo--regua label{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;cursor:text}
 .campo--regua label>:last-child{justify-self:end;display:flex}
-.campo__valor{display:flex;align-items:baseline;justify-content:center;gap:5px;min-width:112px;height:44px;padding:0 12px;border-radius:14px;background:#141414;font-size:15px;font-weight:500;line-height:44px;color:var(--texto-2)}
-.campo__valor:focus-within{box-shadow:inset 0 0 0 1.5px var(--texto)}
+.campo__valor{display:flex;align-items:baseline;justify-content:center;gap:5px;min-width:112px;height:44px;margin-top:-7px;padding:0 12px;border-radius:14px;font-size:15px;font-weight:500;line-height:44px;color:var(--texto-2)}
 .campo input{min-width:0;height:44px;padding:0;background:none;border:0;outline:none;color:var(--texto);font-weight:600;font-size:28px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.regua{display:block;width:calc(100% + 32px);height:74px;margin:6px -16px 0;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+.campo input:focus{color:var(--lima)}
+.regua{display:block;width:calc(100% + 32px);height:74px;margin:1px -16px 0;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
 .regua:active{cursor:grabbing}
 .regua:focus-visible{outline:2px solid var(--texto);outline-offset:-4px;border-radius:14px}
 .pse{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
