@@ -124,6 +124,11 @@ puxada unilateral como superior: ela entrou por variar o estímulo e trabalhar u
   só refazer as perguntas, no Perfil.
 - `aplicaPerfil` troca o conteúdo de `PROGRAMS`, `SESSIONS` e `FICHAS`. Cada lugar é um programa, e
   `iguais` liga o mesmo treino entre lugares para o ciclo andar junto.
+- Objetivo e corpo mudam a dose (repetições, PSE, descanso): `DOSES`, `CORPOS` e `aplicaDose`, em `perfil.js`. A pergunta do
+  corpo só aparece para "Ganhar músculos e perder gordura". Sem corpo escolhido, vale a dose de fábrica.
+- A prioridade tem que render mais séries do músculo escolhido: `garantePrioridade` troca um exercício do grupo com mais séries.
+- Fotos (Higgsfield, sem marcação verde): `videos/aparelhos`, `videos/lugares` e `videos/corpos/{homem,mulher}-…`. Foto refeita
+  ganha número novo no nome, senão o celular guarda a antiga.
 - Exercício novo entra em três listas de `perfil.js`: `PRECISA` (equipamento), `PADROES` (movimento, do
   melhor ao mais simples) e `EVITA` (região que ele força).
 - O perfil fica no aparelho e em `user_metadata.perfil` do login. A conversa do Coach não aparece para

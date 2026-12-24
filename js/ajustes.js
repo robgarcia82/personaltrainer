@@ -22,7 +22,7 @@ function CabecaPerfil({conta,podeEntrar}){
 function SuaFicha({p}){
   const linha=(l,v)=>h("div",{className:"item entre"},h("span",null,l),h("span",{className:"sec",style:{textAlign:"right"}},v));
   return h("section",{className:"bloco"},h("h2",null,"Sua ficha"),
-    h("div",{className:"lista"},linha("Objetivo",OBJETIVOS[p.objetivo].nome),linha("Prioridade",_junta(p.prioridade)||"Corpo todo"),linha("Onde treina",_junta(p.locais.map(l=>LOCAIS[l].curto))),
+    h("div",{className:"lista"},linha("Objetivo",OBJETIVOS[p.objetivo].nome),corpoDe(p)&&linha("Corpo",CORPOS[p.corpo].nome),linha("Prioridade",_junta(p.prioridade)||"Corpo todo"),linha("Onde treina",_junta(p.locais.map(l=>LOCAIS[l].curto))),
       linha("Rotina",p.dias+" dias, "+p.minutos+" min"),p.peso&&linha("Peso",fmtNum(p.peso)+" kg"),metaDePeso(p)&&linha("Meta",fmtNum(p.meta)+" kg"),p.gordura&&linha("Gordura",p.gordura+"%"),(p.dores||[]).length>0&&linha("Evita forçar",_junta(p.dores.map(d=>DORES[d])))),
     h("button",{className:"btn",style:{marginTop:12},onClick:async()=>{if(await confirmar({titulo:"Refazer as perguntas?",texto:"A ficha muda conforme as novas respostas. Seus treinos e recordes continuam.",acao:"Refazer"}))refazPerfil();}},"Refazer as perguntas"));
 }
