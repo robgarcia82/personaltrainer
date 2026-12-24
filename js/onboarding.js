@@ -1,15 +1,15 @@
 // Primeiros passos: uma pergunta por tela, quase tudo no toque. No fim sai a ficha de perfil.js.
 // As respostas ficam em `r` e num rascunho no aparelho: fechar o app no meio não perde nada.
 const RASCUNHO_KEY="onboarding";
-const _R0={sexo:null,objetivo:null,corpo:null,prioridade:[],locais:[],itens:{},halterMax:{},dias:3,minutos:45,nivel:null,dores:[],peso:70,gordura:18,meta:70,naoSei:{peso:true,gordura:true,meta:true}};
+const _R0={sexo:null,objetivo:null,corpo:null,prioridade:[],locais:[],itens:{},halterMax:{},dias:3,minutos:45,nivel:null,dores:[],peso:70,altura:170,gordura:18,meta:70,naoSei:{peso:true,altura:true,gordura:true,meta:true}};
 let _refazendo=false;
 function refazPerfil(){_refazendo=true;_guarda.tira(RASCUNHO_KEY);avisaLogMudou();}
 const querRefazer=()=>_refazendo;
 // O perfil salvo de volta em respostas, para refazer sem começar do zero
-const _respostas=p=>p&&p.plano?Object.assign({},_R0,p,{plano:undefined,pendente:undefined,peso:p.peso||70,gordura:p.gordura||18,meta:p.meta||p.peso||70,naoSei:{peso:!p.peso,gordura:!p.gordura,meta:!p.meta}}):Object.assign({},_R0);
+const _respostas=p=>p&&p.plano?Object.assign({},_R0,p,{plano:undefined,pendente:undefined,peso:p.peso||70,altura:p.altura||170,gordura:p.gordura||18,meta:p.meta||p.peso||70,naoSei:{peso:!p.peso,altura:!p.altura,gordura:!p.gordura,meta:!p.meta}}):Object.assign({},_R0);
 const _perfilDe=r=>{
   const p={sexo:r.sexo,objetivo:r.objetivo,corpo:corpoDe(r),prioridade:r.prioridade,locais:Object.keys(LOCAIS).filter(l=>r.locais.includes(l)),itens:{},halterMax:{},dias:r.dias,minutos:r.minutos,nivel:r.nivel,dores:r.dores,
-    peso:r.naoSei.peso?null:r.peso,gordura:r.naoSei.gordura?null:r.gordura,meta:r.naoSei.peso||r.naoSei.meta?null:r.meta};
+    peso:r.naoSei.peso?null:r.peso,altura:r.naoSei.altura?null:r.altura,gordura:r.naoSei.gordura?null:r.gordura,meta:r.naoSei.peso||r.naoSei.meta?null:r.meta};
   p.locais.forEach(l=>{if(l==="academia")return;p.itens[l]=r.itens[l]||[];if(p.itens[l].includes("halter"))p.halterMax[l]=r.halterMax[l]||10;});
   return p;
 };
@@ -68,10 +68,12 @@ function ObAbertura(){
 const _CENAS={abertura:53,recompor:116,forca:85,resistencia:112,voltar:93};
 const _cena=k=>EX.find(x=>x.id===_CENAS[k]);
 function ObPessoa({r,muda}){
-  return h("div",{className:"ob-dupla",role:"radiogroup","aria-label":"Homem ou mulher"},[["homem","Homem"],["mulher","Mulher"]].map(([k,nome])=>{const on=r.sexo===k;
-    return h("button",{key:k,role:"radio","aria-checked":on,className:"ob-op"+(on?" on":""),onClick:()=>{vibra(10);muda({sexo:k});}},
-      h("div",{className:"ob-op__cena"},h("img",{src:"videos/"+k+".jpg",alt:""})),h(Marca,{on}),
-      h("div",{className:"ob-op__pe"},h("h3",null,nome)));}));
+  const escolhe=k=>({role:"radio","aria-checked":r.sexo===k,onClick:()=>{vibra(10);muda({sexo:k});}});
+  return h("div",{className:"ob-pessoa",role:"radiogroup","aria-label":"Homem ou mulher"},
+    h("div",{className:"ob-dupla"},[["homem","Homem"],["mulher","Mulher"]].map(([k,nome])=>h("button",Object.assign(escolhe(k),{key:k,className:"ob-op"+(r.sexo===k?" on":"")}),
+      h("div",{className:"ob-op__cena"},h("img",{src:"videos/"+k+".jpg",alt:""})),h(Marca,{on:r.sexo===k}),
+      h("div",{className:"ob-op__pe"},h("h3",null,nome))))),
+    h("button",Object.assign(escolhe("neutro"),{className:"ob-linha"+(r.sexo==="neutro"?" on":"")}),h("h3",null,"Outro ou prefiro não dizer"),h(Marca,{on:r.sexo==="neutro"})));
 }
 function ObObjetivo({r,muda}){
   return h("div",{className:"ob-quatro",role:"radiogroup","aria-label":"Objetivo"},Object.keys(OBJETIVOS).filter(k=>!OBJETIVOS[k].antigo).map(k=>{const on=r.objetivo===k;
@@ -82,7 +84,7 @@ function ObObjetivo({r,muda}){
 function ObCorpo({r,muda}){
   return h("div",{className:"ob-quatro ob-corpos",role:"radiogroup","aria-label":"Tipo de corpo"},Object.keys(CORPOS).map(k=>{const on=r.corpo===k;
     return h("button",{key:k,role:"radio","aria-checked":on,className:"ob-op"+(on?" on":""),onClick:()=>{vibra(10);muda({corpo:k});}},
-      h("div",{className:"ob-op__cena"},h(FotoFixa,{de:"corpos",nome:(r.sexo==="mulher"?"mulher":"homem")+"-"+k})),h(Marca,{on}),
+      h("div",{className:"ob-op__cena"+(r.sexo==="neutro"?" ob-op__cena--dois":"")},(r.sexo==="neutro"?["homem","mulher"]:[r.sexo||"homem"]).map(q=>h(FotoFixa,{key:q,de:"corpos",nome:q+"-"+k}))),h(Marca,{on}),
       h("div",{className:"ob-op__pe"},h("h3",null,CORPOS[k].nome)));}));
 }
 function ObFoco({r,muda,cabeca}){
@@ -148,9 +150,9 @@ function ObDores({r,muda,cabeca}){
 }
 // O corpo em 3D com o percentual de gordura escolhido. Muda junto com a régua; parado, é uma imagem
 const _FAIXAS=[[9,"Abdômen bem marcado"],[14,"Abdômen aparecendo"],[19,"Barriga reta"],[24,"Barriga começando a aparecer"],[30,"Barriga mais cheia"],[99,"Cintura mais larga"]];
-const _faixaDe=(v,sexo)=>_FAIXAS.find(([ate])=>v-(sexo==="mulher"?8:0)<=ate)[1];
+const _faixaDe=(v,sexo)=>_FAIXAS.find(([ate])=>v-porSexo(sexo,0,8)<=ate)[1];
 function CorpoGordura({valor,sexo}){
-  const ref=useRef(null),agora=useRef(null),gordo=Math.max(-.2,Math.min(1,(valor-(sexo==="mulher"?20:12))/26));
+  const ref=useRef(null),agora=useRef(null),gordo=Math.max(-.2,Math.min(1,(valor-porSexo(sexo,12,20))/26));
   useEffect(()=>{
     const c=ref.current,escala=Math.min(2,window.devicePixelRatio||1);let q=0,antes=0;
     const pinta=g=>{agora.current=g;return _pinta(c,{pose:CORPO.pose,musculos:[],gordo:g,foco:{x:0,y:1.13,D:2.5},camera:[.62,.05]},0,.62,escala,1,true,0);};
@@ -160,19 +162,38 @@ function CorpoGordura({valor,sexo}){
   },[gordo]);
   return h("canvas",{ref,className:"boneco","aria-hidden":true});
 }
+// IMC num arco de 15 a 40: a faixa em que a pessoa está acende e a bolinha anda com as réguas
+const _imc=v=>v.toFixed(1).replace(".",","),_metros=cm=>(cm/100).toFixed(2).replace(".",",")+" m";
+const _ARCO_IMC=[[15,18.5,"baixo"],[18.5,25,"bom"],[25,30,"alto"],[30,40,"muitoAlto"]],_grausImc=v=>(Math.max(15,Math.min(40,v))-15)/25*180-90;
+const _noArco=(v,raio)=>{const a=_grausImc(v)*Math.PI/180;return[160+raio*Math.sin(a),158-raio*Math.cos(a)].map(num1);};
+function ObImc({i}){
+  const ref=useSaida("sai--some",240);
+  return h("div",{ref,className:"card ob-imc "+i.nivel},
+    h("div",{className:"entre"},h("h3",null,"Seu IMC"),h("span",{className:"peq sec"},"Peso para a sua altura")),
+    h("div",{className:"ob-imc__arco"},
+      h("svg",{viewBox:"0 0 320 172","aria-hidden":true},
+        _ARCO_IMC.map(([a,b,k])=>h("path",{key:k,className:k+(i.faixa===k?" on":""),d:"M"+_noArco(a+(a>15?.35:0),122).join(" ")+"A122 122 0 0 1 "+_noArco(b-(b<40?.35:0),122).join(" ")})),
+        [18.5,25,30].map(v=>{const[x,y]=_noArco(v,146);return h("text",{key:v,x,y:y+4,textAnchor:"middle"},fmtNum(v));}),
+        i.meta&&h("g",{className:"ob-imc__meta",style:{transform:"rotate("+_grausImc(i.meta)+"deg)"}},h("circle",{cx:160,cy:36,r:6})),
+        h("g",{className:"ob-imc__eu",style:{transform:"rotate("+_grausImc(i.valor)+"deg)"}},h("circle",{cx:160,cy:36,r:13}))),
+      h("div",{className:"num"},_imc(i.valor))),
+    h("div",{className:"ob-imc__pe","aria-live":"polite"},h("h3",null,i.titulo),h("p",{className:"peq sec"},i.texto),i.meta&&h("p",{className:"peq sec"},"Na sua meta, ele vai para "+_imc(i.meta)+".")));
+}
 function ObPartida({r,muda}){
-  const sabe=(k,v)=>Object.assign({[k]:v},{naoSei:Object.assign({},r.naoSei,{[k]:false})}),mulher=r.sexo==="mulher",q=_perfilDe(r);
-  const[min,max]=limitesDaMeta({peso:r.peso,gordura:q.gordura,sexo:r.sexo}),prende=(m,[a,b])=>Math.max(a,Math.min(b,m));
+  const sabe=(k,v)=>Object.assign({[k]:v},{naoSei:Object.assign({},r.naoSei,{[k]:false})}),q=_perfilDe(r),imc=imcDe(q);
+  const[min,max]=limitesDaMeta({peso:r.peso,altura:q.altura,gordura:q.gordura,sexo:r.sexo}),prende=(m,[a,b])=>Math.max(a,Math.min(b,m));
   // Mudar o peso ou a gordura muda até onde a meta pode ir; sem meta marcada, ela acompanha o peso
-  const comMeta=n=>{const t=Object.assign({},r,n),u=_perfilDe(t);return Object.assign(n,{meta:t.naoSei.meta?t.peso:prende(t.meta,limitesDaMeta({peso:t.peso,gordura:u.gordura,sexo:t.sexo}))});};
+  const comMeta=n=>{const t=Object.assign({},r,n),u=_perfilDe(t);return Object.assign(n,{meta:t.naoSei.meta?t.peso:prende(t.meta,limitesDaMeta({peso:t.peso,altura:u.altura,gordura:u.gordura,sexo:t.sexo}))});};
   const nao=k=>v=>muda(comMeta({naoSei:Object.assign({},r.naoSei,{[k]:v})}));
   return h("div",{className:"pilha"},
     h(Medida,{rotulo:"Seu peso",ajuda:"Para sugerir a primeira carga",unidade:"kg",valor:r.peso,sem:r.naoSei.peso,min:35,max:160,mudar:v=>muda(comMeta(sabe("peso",v))),setSem:nao("peso")}),
+    h(Medida,{rotulo:"Sua altura",ajuda:"Com o peso, mostra o seu IMC",unidade:"cm",valor:r.altura,sem:r.naoSei.altura,min:140,max:210,mudar:v=>muda(comMeta(sabe("altura",v))),setSem:nao("altura")}),
+    imc&&h(ObImc,{key:"imc",i:imc}),
     h("div",{className:"card ob-gordura"+(r.naoSei.gordura?" sem":"")},
       h("div",{className:"ob-gordura__cena"},h(CorpoGordura,{valor:r.gordura,sexo:r.sexo})),
       h("div",{className:"ob-gordura__texto"},h("h3",null,"Percentual de gordura"),h("p",{className:"peq sec"},"Arraste até parecer com você"),
         h("div",{className:"num"},r.naoSei.gordura?"?":r.gordura,!r.naoSei.gordura&&h("small",null,"%")),h("p",{className:"ob-gordura__faixa","aria-live":"polite"},r.naoSei.gordura?"":_faixaDe(r.gordura,r.sexo))),
-      h(ReguaSolta,{rotulo:"Percentual de gordura",unidade:"%",valor:r.gordura,passo:1,min:mulher?14:6,max:mulher?48:40,mudar:v=>muda(comMeta(sabe("gordura",v)))}),
+      h(ReguaSolta,{rotulo:"Percentual de gordura",unidade:"%",valor:r.gordura,passo:1,min:porSexo(r.sexo,6,14),max:r.sexo==="homem"?40:48,mudar:v=>muda(comMeta(sabe("gordura",v)))}),
       h("button",{className:"ob-naosei","aria-pressed":r.naoSei.gordura,onClick:()=>nao("gordura")(!r.naoSei.gordura)},h(Marca,{on:r.naoSei.gordura}),"Não sei")),
     !r.naoSei.peso&&h(Medida,{rotulo:"Peso que você quer",ajuda:"Sua meta aparece no Perfil",unidade:"kg",valor:r.meta,sem:r.naoSei.meta,min,max,mudar:v=>muda(sabe("meta",v)),setSem:nao("meta"),naoSei:"Sem meta de peso"}),
     r.objetivo==="recompor"&&r.corpo!=="musculoso"&&h("p",{className:"peq sec"},"Quem ganha músculo e perde gordura ao mesmo tempo vê a balança mudar pouco. O percentual de gordura mostra melhor o resultado."),
@@ -209,7 +230,7 @@ function leituraDe(p){
   const cabem=new Set(p.locais.flatMap(l=>[...podeFazer(p,l)])).size,usa=new Set(Object.values(p.plano).flat(2)).size,m=metaDePeso(p);
   return[["Objetivo",OBJETIVOS[p.objetivo].nome],corpoDe(p)&&["Corpo",CORPOS[p.corpo].nome],p.prioridade.length&&["Prioridade",junta(p.prioridade)],["Onde",_junta(p.locais.map(l=>LOCAIS[l].curto))],
     itens.length&&["Equipamento",junta(itens)],["Rotina",p.dias+" dias, "+p.minutos+" min"],["Experiência",NIVEIS[p.nivel].nome],
-    p.dores.length&&["Proteger",_junta(p.dores.map(d=>DORES[d]))],m?["Meta",fmtNum(p.peso)+" para "+fmtNum(p.meta)+" kg"]:p.peso&&["Peso",fmtNum(p.peso)+" kg"],
+    p.dores.length&&["Proteger",_junta(p.dores.map(d=>DORES[d]))],m?["Meta",fmtNum(p.peso)+" para "+fmtNum(p.meta)+" kg"]:p.peso&&["Peso",fmtNum(p.peso)+" kg"],imcDe(p)&&["IMC",_imc(imcDe(p).valor)],
     ["Exercícios",usa+" escolhidos entre "+cabem]].filter(Boolean);
 }
 function ObLendo({p,aoFim}){
@@ -228,7 +249,7 @@ function ObLendo({p,aoFim}){
 // ── A sequência ───────────────────────────────────────────────────
 const _PASSOS_OB={
   abertura:{titulo:"Vamos montar o seu treino",texto:"Algumas perguntas rápidas e sai uma ficha feita para você, com o que você tem.",acao:"Começar",Tela:ObAbertura},
-  pessoa:{titulo:"Vamos iniciar o treino",texto:"Primeiro: você é homem ou mulher?",Tela:ObPessoa,pronto:r=>!!r.sexo},
+  pessoa:{titulo:"Primeiro, você é homem ou mulher?",texto:"",Tela:ObPessoa,pronto:r=>!!r.sexo},
   objetivo:{titulo:"Vamos mapear seus objetivos",texto:"O que você quer? Isso define a sua ficha.",Tela:ObObjetivo,pronto:r=>!!r.objetivo&&!OBJETIVOS[r.objetivo].antigo},
   corpo:{titulo:"Qual resultado você quer atingir?",texto:"O treino se ajusta a ele.",Tela:ObCorpo,pronto:r=>!!corpoDe(r)},
   foco:{titulo:"Alguma prioridade?",texto:"Toque no corpo. Esses músculos têm prioridade na ficha.",Tela:ObFoco,acao:r=>r.prioridade.length?"Continuar":"Corpo todo por igual"},

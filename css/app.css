@@ -889,10 +889,16 @@ body:has(.fluxo) .avisos{bottom:auto;top:calc(var(--topo) + 72px)}
 @keyframes ob-pulsa{from{opacity:.6}to{opacity:0;transform:scale(2.4)}}
 .ob-linha{position:relative;display:flex;align-items:center;width:100%;min-height:60px;padding:0 18px;margin-bottom:12px;border-radius:20px;background:var(--card)}
 .ob-linha .ob-marca{top:16px;right:16px}
+.ob-pessoa{flex:1;display:flex;flex-direction:column;gap:10px}
+.ob-pessoa .ob-linha{margin:0;transition:background-color .2s ease,transform .12s ease}
+.ob-pessoa .ob-linha.on{background:#30332A}
+.ob-pessoa .ob-linha:active{transform:scale(.98)}
 /* Corpos: a foto ocupa o card e o nome fica por cima, embaixo */
 .ob-quatro.ob-corpos{grid-auto-rows:minmax(188px,1fr)}
 .ob-corpos .ob-op__cena{position:absolute;inset:0}
 .ob-corpos .ob-op__cena>img{object-position:50% 12%}
+.ob-corpos .ob-op__cena--dois>img{width:50%}
+.ob-corpos .ob-op__cena--dois>img:last-of-type{left:50%}
 .ob-corpos .ob-op__pe{position:absolute;inset:auto 0 0;min-height:0;padding:30px 48px 18px 16px;background:linear-gradient(to top,#191A17 20%,rgba(25,26,23,0))}
 .ob-corpos .ob-op.on .ob-op__pe{background:linear-gradient(to top,#30332A 20%,rgba(48,51,42,0))}
 .ob-corpos .ob-marca{top:auto;bottom:12px;right:12px}
@@ -921,6 +927,25 @@ body:has(.fluxo) .avisos{bottom:auto;top:calc(var(--topo) + 72px)}
 .ob-medida.sem .num{color:var(--texto-3)}
 .ob-naosei{position:relative;display:flex;align-items:center;gap:10px;min-height:44px;margin:4px 0 -8px;color:var(--texto-2);font-size:15px}
 .ob-naosei .ob-marca{position:static;width:24px;height:24px}
+/* IMC: a faixa da pessoa acende no arco */
+.ob-imc{--cor:var(--lima);animation:ob-imc .45s var(--curva)}
+.ob-imc:is(.alto,.baixo){--cor:var(--ambar)}
+.ob-imc.muitoAlto{--cor:var(--vermelho)}
+@keyframes ob-imc{from{opacity:0;transform:translateY(16px) scale(.97)}}
+.ob-imc__arco{position:relative;max-width:340px;margin:10px auto 0}
+.ob-imc__arco svg{display:block;width:100%;overflow:visible}
+.ob-imc__arco path{fill:none;stroke-width:18;opacity:.24;transition:opacity .25s ease}
+.ob-imc__arco path.on{opacity:1}
+.ob-imc__arco path:is(.baixo,.alto){stroke:var(--ambar)}
+.ob-imc__arco path.bom{stroke:var(--lima)}
+.ob-imc__arco path.muitoAlto{stroke:var(--vermelho)}
+.ob-imc__arco text{fill:var(--texto-3);font-size:12px;font-weight:500}
+.ob-imc__arco g{transform-origin:160px 158px;transform-box:view-box;transition:transform .3s var(--curva)}
+.ob-imc__eu circle{fill:#fff;stroke:var(--card);stroke-width:5}
+.ob-imc__meta circle{fill:var(--card);stroke:#fff;stroke-width:3}
+.ob-imc__arco .num{position:absolute;inset:auto 0 0;text-align:center;font-size:56px;line-height:1;color:var(--cor);transition:color .25s ease}
+.ob-imc__pe{margin-top:14px;text-align:center}
+.ob-imc__pe p{margin-top:4px}
 .ob-gordura{position:relative;overflow:hidden;padding-top:0}
 .ob-gordura__cena{position:absolute;top:0;right:0;width:58%;height:290px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%),linear-gradient(#000 78%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 34%),linear-gradient(#000 78%,transparent);mask-composite:intersect;transition:opacity .2s ease}
 .ob-gordura__cena canvas{position:absolute;inset:0;width:100%;height:100%}

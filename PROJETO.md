@@ -129,6 +129,8 @@ puxada unilateral como superior: ela entrou por variar o estímulo e trabalhar u
 - A prioridade tem que render mais séries do músculo escolhido: `garantePrioridade` troca um exercício do grupo com mais séries.
 - Fotos (Higgsfield, sem marcação verde): `videos/aparelhos`, `videos/lugares` e `videos/corpos/{homem,mulher}-…`. Foto refeita
   ganha número novo no nome, senão o celular guarda a antiga.
+- `sexo` pode ser `neutro` ("Outro ou prefiro não dizer"): os números ficam no meio dos dois (`porSexo`) e as fotos mostram os dois.
+- IMC (`imcDe`): faixas da OMS para adultos. Com o percentual de gordura, músculo não vira aviso. A meta de peso não desce de 18,5.
 - Exercício novo entra em três listas de `perfil.js`: `PRECISA` (equipamento), `PADROES` (movimento, do
   melhor ao mais simples) e `EVITA` (região que ele força).
 - O perfil fica no aparelho e em `user_metadata.perfil` do login. A conversa do Coach não aparece para
