@@ -58,6 +58,40 @@ function Ficha({sessao,log,agora,bloco,setBloco,descanso,encerrar}){
       p.comecou&&!p.completo&&h("button",{className:"btn btn--texto",onClick:finaliza},"Encerrar treino"))));
 }
 
+// Dois cartões abaixo das séries: a maior carga por treino, em barras do primeiro ao mais
+// recente, e as repetições da última vez, um segmento por repetição, até o topo da faixa da ficha.
+// Tocar ou arrastar nas barras mostra a carga daquele dia; o resto do cartão abre a evolução.
+const BARRAS=9;
+function CartaoBarras({hist,abre}){
+  const[sel,setSel]=useState(null),marca=v=>fmtMarca(v,hist.comCarga);
+  const ps=hist.pontos,l=ps.length>BARRAS?Array.from({length:BARRAS},(_,i)=>ps[Math.round(i*(ps.length-1)/(BARRAS-1))]):ps;
+  const fim=l.length-1,i=sel===null||sel>fim?fim:sel,q=l[i],u=l[fim],ganho=num1(u.valor-l[0].valor),maior=Math.max(...l.map(x=>x.valor));
+  const subiu=ganho>0&&u.valor>=hist.recorde.valor;
+  const linha=i<fim?fmtDia(q.ts)+", agora "+marca(u.valor):subiu?fmtGanho(ganho,hist.comCarga)+" desde "+fmtDia(l[0].ts):"Recorde: "+marca(hist.recorde.valor);
+  const vai=n=>setSel(Math.max(0,Math.min(fim,n)));
+  const acha=e=>{const k=[...e.currentTarget.children].findIndex(b=>e.clientX<b.getBoundingClientRect().right+2.5);vai(k<0?fim:k);};
+  return h("div",{className:"card graf toca"},
+    h("button",{className:"toca__alvo",onClick:abre,"aria-label":(hist.comCarga?"Carga: ":"Repetições: ")+marca(q.valor)+", "+linha+". Ver evolução"},
+      h("p",{className:"peq sec"},hist.comCarga?"Carga":"Melhor série"),
+      h("div",{className:"num"},fmtNum(q.valor),h("small",null,hist.comCarga?" kg":" reps")),
+      h("p",{className:"peq"+(i===fim&&subiu?" graf__ganho":" ter")},linha)),
+    h("div",{className:"barras",role:"slider",tabIndex:0,"aria-label":"Treino","aria-valuemin":1,"aria-valuemax":l.length,"aria-valuenow":i+1,"aria-valuetext":fmtDia(q.ts)+", "+marca(q.valor),
+      onPointerDown:acha,onPointerMove:e=>{if(e.buttons)acha(e);},
+      onKeyDown:e=>{const d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(d){e.preventDefault();vai(i+d);}}},
+      Array.from({length:BARRAS},(_,k)=>h("i",{key:k,className:!l[k]?"vazia":k===i?"atual":"",style:l[k]?{height:Math.max(12,l[k].valor/maior*100)+"%"}:null}))));
+}
+function UltimaVez({antes,hist,alvo,agora}){
+  const abre=()=>ir(["coach","movimento",String(hist.id)]);
+  const reps=antes.map(e=>Number(e.reps)||0),teto=Math.max(alvo||0,1,...reps),mesma=antes.every(e=>Number(e.carga)===Number(antes[0].carga));
+  return h("div",{className:"dupla",style:{marginTop:12}},
+    hist.pontos.length>0&&h(CartaoBarras,{hist,abre}),
+    h("button",{className:"card graf",onClick:abre,"aria-label":"Última vez, "+haQuanto(antes[0].ts,agora)+": "+textoSeries(antes)+". Ver evolução"},
+      h("p",{className:"peq sec"},"Última vez"),
+      h("p",{className:"peq ter"},haQuanto(antes[0].ts,agora)+(mesma&&Number(antes[0].carga)>0?", "+fmtKg(antes[0].carga):"")),
+      h("div",{className:"colunas","aria-hidden":true},antes.map((e,i)=>h("div",{key:e.id},
+        h("b",null,reps[i]||"?"),h("span",null,Array.from({length:teto},(_,k)=>h("i",{key:k,className:k<reps[i]?"feita":""}))),!mesma&&h("small",null,fmtNum(e.carga))))),
+      h("p",{className:"peq ter"},mesma?"repetições":"repetições e kg")));
+}
 // ── Exercício ─────────────────────────────────────────────────────
 function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
   const[etapa,setEtapa]=useState(null),[dur,setDur]=useState(0),[editando,setEditando]=useState(null),[novaId,setNovaId]=useState(null);
@@ -108,11 +142,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
         h("h1",null,ex.n),
         h("p",{className:"sec",style:{margin:"6px 0 22px"}},linha.feitas.length+" de "+linha.planejadas+" séries feitas")),
       h("div",null,h(TabelaSeries,{linha,antes,sug,comPeso,novaId:etapa?null:novaId,editar:setEditando,anota}),
-      antes.length>0&&h("button",{className:"card entre",style:{marginTop:12,width:"100%"},onClick:()=>ir(["coach","movimento",String(trackId(ex))])},
-        h("div",{className:"cresce"},h("p",{className:"peq sec"},"Última vez, "+haQuanto(antes[0].ts,relogio)),
-          h("p",{style:{marginTop:4,fontWeight:500}},textoSeries(antes)),
-          hist.recorde&&h("p",{className:"peq sec",style:{marginTop:4}},"Recorde: "+fmtMarca(hist.recorde.valor,hist.comCarga))),
-        h(Faisca,{valores:hist.pontos.map(x=>x.valor),larg:72,alt:32}),h("span",{className:"ter"},h(Icone,{nome:"avancar",t:18}))),
+      antes.length>0&&h(UltimaVez,{antes,hist,alvo:sug.rMax,agora:relogio}),
       h("section",{style:{marginTop:20}},h("h2",{style:{marginBottom:10}},"Descanso entre séries"),
         h("div",{className:"fichas-op",role:"group","aria-label":"Descanso entre séries"},DESCANSOS.map(s=>h("button",{key:s,"aria-pressed":descanso===s,onClick:()=>setDescanso(s)},s<60?s+" s":fmtRelogio(s))))),
       h("section",{className:"pilha",style:{marginTop:24,gap:8}},
@@ -245,15 +275,14 @@ function Resumo({sessao,log,agora}){
     h("p",{className:"sec",style:{margin:"10px 0 20px"}},"Quando você treinar "+n.titulo+", o resumo aparece aqui."),
     h("button",{className:"btn btn--acao",onClick:()=>ir(["treino",sessao],true)},"Abrir ficha"));
   const rec=recordesDo(t,log),com=comentariosDo(t,treinos);
-  const ant=treinos.find(x=>x.sessao===sessao&&x.fim<t.ini);
-  const dv=ant&&ant.volume>0?Math.round((t.volume-ant.volume)/ant.volume*100):null;
+  const dc=analisaTreino(t,treinos,t.bloco||"b1",false).dCarga;
   return h("main",{className:"tela tela--sem-nav"},
     h(Topo,{pai:["treino"],titulo:n.titulo}),
     h("h1",{style:{fontSize:44,margin:"12px 0 20px"}},"Treino feito"),
     h("div",{className:"card fato"},
       [[t.series.length,"séries"],[t.minutos?t.minutos+" min":"–","de treino"],[t.reps,"repetições"]].map(([v,l],i)=>
         h("div",{key:i},h("div",{className:"num"},v),h("p",{className:"peq sec"},l)))),
-    dv!==null&&h("p",{className:"sec",style:{marginTop:12}},dv===0?"Mesma carga total da última vez.":Math.abs(dv)+"% "+(dv>0?"a mais":"a menos")+" de carga total que na última vez ("+haQuanto(ant.fim,agora)+")."),
+    dc!==null&&h("p",{className:"sec",style:{marginTop:12}},dc?"Carga: "+fmtGanho(dc,true)+" por exercício, em média, sobre a última vez.":"Mesma carga da última vez."),
     rec.length>0&&h("section",{className:"bloco"},h("h2",null,rec.length===1?"Recorde novo":"Recordes novos"),
       h("div",{className:"lista"},rec.map(r=>h("button",{key:r.id,className:"item",onClick:()=>ir(["coach","movimento",String(r.id)])},h("div",{className:"cresce"},h("h3",null,r.nome),h("p",{className:"peq sec"},"antes, "+fmtMarca(r.de,r.comCarga))),h("div",{className:"num",style:{fontSize:22}},fmtMarca(r.para,r.comCarga)))))),
     h("section",{className:"bloco"},h("h2",null,"O que você fez"),h(DetalheTreino,{t})),

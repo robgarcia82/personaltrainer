@@ -32,7 +32,7 @@ function fmtNum(v){return String(num1(v)).replace(".",",");}
 function fmtKg(v){return fmtNum(v)+" kg";}
 // A soma de carga × reps só serve para comparar treinos. Na tela ela aparece
 // como variação: "5 toneladas" não diz nada a quem treina.
-function fmtVariacao(v){const n=Math.round(v);return n?(n>0?"+":"−")+Math.abs(n)+"%":"Igual";}
+function fmtGanho(v,comCarga){const n=num1(v);return n?(n>0?"+":"−")+fmtMarca(Math.abs(n),comCarga):"Igual";}
 function faixa(a,b){return a===b?String(a):a+"–"+b;}
 function media(arr){return arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0;}
 function fmtRelogio(s){return Math.floor(s/60)+":"+String(Math.floor(s)%60).padStart(2,"0");}
@@ -350,15 +350,32 @@ function semanaDe(ts,log,agora){
 }
 
 // ── Painel da Home ────────────────────────────────────────────────
+// Quantos kg cada exercício subiu, em média: a maior carga dele na semana contra a do último dia
+// antes dela. Comparar exercício com exercício não pune a semana que ainda não acabou, nem a fase
+// de menos repetições. Sem treino com peso nesta semana, vale a passada. Semana leve não entra.
+function cargaDaSemana(doPrograma,log,agora){
+  const seg=addDias(agora,-((new Date(agora).getDay()+6)%7)),comPeso=e=>e&&e.ts&&Number(e.carga)>0&&e.block!=="dl";
+  for(const passada of[false,true]){
+    const ini=+addDias(seg,passada?-7:0),fim=passada?+seg:agora+1,maior={};
+    doPrograma.forEach(e=>{if(comPeso(e)&&e.ts>=ini&&e.ts<fim)maior[e.exerciseId]=Math.max(maior[e.exerciseId]||0,Number(e.carga));});
+    const ids=Object.keys(maior);if(!ids.length)continue;
+    const deltas=[];
+    ids.forEach(id=>{
+      const antes=log.filter(e=>comPeso(e)&&String(e.exerciseId)===id&&e.ts<ini);if(!antes.length)return;
+      const dia=diaKey(Math.max.apply(null,antes.map(e=>e.ts)));
+      deltas.push(maior[id]-Math.max.apply(null,antes.filter(e=>diaKey(e.ts)===dia).map(e=>Number(e.carga))));
+    });
+    return{passada,delta:deltas.length?num1(media(deltas)):null};
+  }
+  return null;
+}
 function metricasHome(programa,log,agora){
   const nomes=new Set((PROGRAMS[programa]||PROGRAMS.split).sessions);
   const hoje=addDias(agora,0),Y=hoje.getFullYear(),M=hoje.getMonth();
   const porDia={},porMov={},pseMes=[];
   log.forEach(e=>{
     if(!e||!e.ts||!nomes.has(e.session))return;
-    const k=diaKey(e.ts),d=porDia[k]||(porDia[k]={vol:0,pse:[]});
-    d.vol+=(Number(e.carga)||0)*(Number(e.reps)||0);
-    if(Number(e.pse)>0)d.pse.push(Number(e.pse));
+    porDia[diaKey(e.ts)]=true;
     const dt=new Date(e.ts);
     if(dt.getFullYear()===Y&&dt.getMonth()===M){
       if(Number(e.pse)>0)pseMes.push(Number(e.pse));
@@ -367,18 +384,13 @@ function metricasHome(programa,log,agora){
   });
   const semana=semanaDe(agora,log,agora);
   const dias28=Array.from({length:28},(_,i)=>{const d=addDias(hoje,i-27);return{ts:+d,feito:!!porDia[diaKey(d)],hoje:i===27};});
-  const volumes=Array.from({length:8},(_,i)=>{
-    const fim=addDias(hoje,-(7-i)*7);let v=0;
-    for(let j=0;j<7;j++){const b=porDia[diaKey(addDias(fim,-j))];if(b)v+=b.vol;}
-    return v;
-  });
   let evolucao=null;
   Object.keys(porMov).forEach(id=>{
     const a=porMov[id].sort((x,y)=>x.ts-y.ts),delta=num1(a[a.length-1].carga-a[0].carga);
     if(delta>0&&(!evolucao||delta>evolucao.delta))evolucao={id:a[0].exerciseId,nome:a[a.length-1].exerciseName||"Exercício",delta,de:a[0].carga,para:a[a.length-1].carga};
   });
-  return{semana,dias28,treinos28:dias28.filter(d=>d.feito).length,volumes,
-    variacaoVolume:volumes[6]>0?(volumes[7]-volumes[6])/volumes[6]*100:null,pseMedio:media(pseMes),evolucao};
+  return{semana,dias28,treinos28:dias28.filter(d=>d.feito).length,
+    carga:cargaDaSemana(log.filter(e=>e&&nomes.has(e.session)),log,agora),pseMedio:media(pseMes),evolucao};
 }
 
 // ── Histórico ─────────────────────────────────────────────────────
@@ -399,7 +411,6 @@ function agrupaTreinos(log){
     // ts é o fim da série; soma a duração da primeira para contar o treino todo
     const min=Math.round((fim-ini)/60000+(Number(s[0].duration)||0)/60);
     return Object.assign(t,{ini,fim,movimentos,minutos:s.length>1?min:0,
-      volume:s.reduce((a,e)=>a+(Number(e.carga)||0)*(Number(e.reps)||0),0),
       reps:s.reduce((a,e)=>a+(Number(e.reps)||0),0),
       pse:media(s.map(e=>Number(e.pse)||0).filter(Boolean)),
       pesadas:s.filter(e=>Number(e.pse)>=9).length,
@@ -501,9 +512,10 @@ function analisaTreino(t,treinos,bloco,emAndamento){
       const s=getSugestao(ex,Object.assign({},u,{reps:med("reps"),pse:med("pse")}),bloco,u.ts);
       proxima={carga:s.carga,reps:s.rMin?faixa(s.rMin,s.rMax)+" reps":"máximo de reps",motivo:s.motivo,muda:num1(s.carga-(Number(u.carga)||0))};
     }
-    return Object.assign({},m,c,{antes:p?{ts:ta.fim,series:p.series}:null,proxima});
+    return Object.assign({},m,c,{antes:p?{ts:ta.fim,series:p.series}:null,cargaAntes:p?p.carga:0,proxima});
   });
   const conta=s=>movimentos.filter(m=>m.status===s).length;
+  const kg=movimentos.filter(m=>m.antes&&(m.carga>0||m.cargaAntes>0)).map(m=>m.carga-m.cargaAntes);
   const anterior=antes.find(x=>x.sessao===t.sessao&&x.bloco!=="dl")||null;
   // Tempo: em série (cronômetro) e o descanso real entre séries do mesmo exercício
   const crono=t.series.filter(e=>Number(e.duration)>0),emSerie=Math.round(crono.reduce((a,e)=>a+Number(e.duration),0)/60);
@@ -551,7 +563,7 @@ function analisaTreino(t,treinos,bloco,emAndamento){
     :subiu>=desceu?(subiu===comparados&&subiu>1?"Todos os "+subiu+" exercícios evoluíram.":subiu+" de "+comparados+(subiu===1?" exercício evoluiu.":" exercícios evoluíram."))
     :desceu+" de "+comparados+(desceu===1?" exercício ficou":" exercícios ficaram")+" abaixo da última vez.";
   return{movimentos,subiu,igual,desceu,comparados,veredito,anterior,emSerie,descanso,descansoPlano,alvo,planejadas,faltou,leituras,
-    dVolume:anterior&&!emAndamento&&!leve&&anterior.volume>0&&t.volume>0?Math.round((t.volume-anterior.volume)/anterior.volume*100):null,
+    dCarga:!leve&&kg.length?num1(media(kg)):null,// kg por exercício, em média, sobre a última vez de cada um
     dMinutos:anterior&&!emAndamento&&anterior.minutos&&t.minutos?t.minutos-anterior.minutos:null};
 }
 
