@@ -119,11 +119,7 @@ function getSugestao(ex,ultima,bloco,agora){
 // ── Sessão de hoje ────────────────────────────────────────────────
 const _fichas={};
 function exerciciosDa(sessao){
-  if(!_fichas[sessao])_fichas[sessao]=(FICHAS[sessao]||[]).map(i=>{
-    const[id,n]=[].concat(i),ex=EX.find(x=>x.id===id);if(!n)return ex;
-    const com=b=>ex[b].replace(/^\d+(-\d+)?/,n);
-    return Object.assign({},ex,{b1:com("b1"),b2:com("b2"),b3:com("b3")});
-  });
+  if(!_fichas[sessao])_fichas[sessao]=(FICHAS[sessao]||[]).map(id=>EX.find(x=>x.id===id));
   return _fichas[sessao];
 }
 // De onde a tela nova chega. `ordem` é a sequência dos exercícios na ficha.
@@ -190,7 +186,7 @@ function trocaExercicio(sessao,de,para,log,agora){
   try{localStorage.setItem(TROCAS_KEY,JSON.stringify(todas));}catch(e){return false;}
   avisaLogMudou();return true;
 }
-const EM_USO=new Set(Object.keys(FICHAS).reduce((a,s)=>a.concat(FICHAS[s].map(i=>[].concat(i)[0])),[]));
+const EM_USO=new Set(Object.keys(FICHAS).reduce((a,s)=>a.concat(FICHAS[s]),[]));
 function sessaoInfo(s){return SESSIONS.find(x=>x.s===s)||{s:s,sub:s};}
 function capaDa(s){return EX.find(x=>x.id===sessaoInfo(s).capa)||exerciciosDa(s)[0];}
 function tituloSessao(s){const i=sessaoInfo(s);return String(i.sub||i.s).split(" · ").pop().replace(/^./,c=>c.toUpperCase());}
@@ -210,6 +206,17 @@ function ultimaSerie(ex,log){
   const id=trackId(ex);let u=null;
   log.forEach(e=>{if(e.exerciseId===id&&(!u||e.ts>u.ts))u=e;});
   return u;
+}
+// O que a pessoa digitou por último neste movimento, mesmo sem salvar a série. Fica no
+// aparelho e perde para uma série salva depois (aqui ou em outro aparelho da conta).
+const DIGITADO_KEY="ultimo_digitado";
+function guardaDigitado(ex,v){
+  const t=leJSON(DIGITADO_KEY,{});t[trackId(ex)]={carga:v.carga,reps:v.reps,ts:Date.now()};
+  return gravaJSON(DIGITADO_KEY,t);
+}
+function valoresIniciais(ex,log,sug){
+  const u=ultimaSerie(ex,log),d=leJSON(DIGITADO_KEY,{})[trackId(ex)],x=d&&(!u||d.ts>u.ts)?d:u;
+  return{carga:x?Number(x.carga)||0:sug.carga||0,reps:Number(x&&x.reps)||sug.rMin||8};
 }
 // Base da sugestão. No meio do treino vale a série que acabou de sair. Na
 // primeira do dia, o conjunto do treino anterior: a última série dele é a mais

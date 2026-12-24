@@ -22,11 +22,11 @@ function Ficha({sessao,log,agora,bloco,setBloco,encerrar}){
       return h("li",{key:l.ex.id,className:"ficha__item toca"},
         h("button",{className:"ficha__abre toca__alvo",onClick:()=>ir(["treino",sessao,String(l.ex.id)])},
           h("div",{className:"ficha__foto"},h(Boneco,{ex:l.ex})),
-          h("div",{className:"cresce"},h("h3",null,l.ex.n),h("p",{className:"peq sec so-letra",style:{marginTop:3}},pr.texto),pr.pse&&h("span",{className:"chip",style:{marginTop:6}},pr.pse),l.ex.trocaDe&&h("p",{className:"peq ter",style:{marginTop:2}},"No lugar de "+nomeDe(l.ex.trocaDe))),
+          h("div",{className:"cresce"},h("h3",null,l.ex.n),h("p",{className:"peq sec",style:{marginTop:3}},pr.texto),pr.pse&&h("span",{className:"chip",style:{marginTop:6}},pr.pse),l.ex.trocaDe&&h("p",{className:"peq ter",style:{marginTop:2}},"No lugar de "+nomeDe(l.ex.trocaDe))),
           h("span",{className:"ter"},h(Icone,{nome:l.completo?"certo":"avancar",t:20}))),
         h(Slots,{feitas:l.feitas,anteriores:seriesAnteriores(l.ex,log,agora),planejadas:l.planejadas,editar:setEditando}));
     })),
-    h("p",{className:"peq ter",style:{marginTop:14}},p.comecou?"Toque numa série feita para corrigir.":"Os números tracejados são da última vez que você fez cada exercício."),
+    h("p",{className:"peq ter",style:{marginTop:14}},p.comecou?"Toque numa série feita para corrigir.":p.linhas.some(l=>seriesAnteriores(l.ex,log,agora).length)?"Os números embaixo dos traços são da última vez que você fez cada exercício.":null),
     h("div",{className:"rodape"},h("div",null,
       p.completo
         ?h("button",{className:"btn btn--acao",onClick:finaliza},"Ver resumo do treino")
@@ -40,7 +40,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
   const[etapa,setEtapa]=useState(null),[dur,setDur]=useState(0),[editando,setEditando]=useState(null),[novaId,setNovaId]=useState(null);
   const relogio=Math.max(agora,Date.now());
   const p=progressoSessao(sessao,bloco,log,relogio),i=p.linhas.findIndex(l=>l.ex.id===ex.id),linha=p.linhas[i];
-  const ultima=ultimaSerie(ex,log),antes=seriesAnteriores(ex,log,relogio),sug=getSugestao(ex,referencia(ex,log,relogio),bloco,relogio),pr=fmtPrescricao(ex,bloco);
+  const ultima=ultimaSerie(ex,log),antes=seriesAnteriores(ex,log,relogio),sug=getSugestao(ex,referencia(ex,log,relogio),bloco,relogio);
   const hist=useMemo(()=>historicoMovimento(trackId(ex),log),[ex.id,log]);
   const n=linha.feitas.length+1;
   useTelaAcesa(true);
@@ -65,6 +65,9 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
     setEtapa(null);_travaRota=null;
     if(!linha.completo)comeca();else if(depois)vai(depois.ex.id);
   };
+  // Meta da próxima série. Peso do corpo não tem coluna de carga; sem histórico, a carga é livre
+  const ate=(a,b)=>a===b?String(a):a+" a "+b;
+  const meta=[(sug.carga>0||(ex.eq!=="corporal"&&sug.rMin>0))&&["Carga",sug.carga>0?fmtKg(sug.carga):"Livre"],["Repetições",sug.rMin?ate(sug.rMin,sug.rMax):"Máximo"],sug.pMin>0&&["PSE",ate(sug.pMin,sug.pMax)]].filter(Boolean);
   const alvoReps=sug.rMin?faixa(sug.rMin,sug.rMax)+" reps":"máximo de reps";
   return h(Fragment,null,
     h("main",{className:"tela tela--sem-nav",key:ex.id},
@@ -77,11 +80,9 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
       h("div",{className:"foto-ex"},h(Boneco,{ex,vivo:true,controles:true,parado:!!etapa})),
       h("h1",null,ex.n),
       h("p",{className:"sec",style:{margin:"6px 0 18px"}},ex.m.replace(/ — /g,", ")+". "+(EQUIPAMENTO[ex.eq]||""))),
-      h("div",null,h(Slots,{feitas:linha.feitas,anteriores:antes,planejadas:linha.planejadas,grande:true,editar:setEditando,novaId}),
-      h("button",{className:"card entre",style:{marginTop:12},onClick:comeca},h("div",{className:"cresce"},
-        h("p",{className:"peq sec",style:{marginBottom:8}},linha.completo?"Séries do plano feitas. Se quiser uma a mais":"Tente na série "+n),
-        h("div",{className:"alvo"},sug.carga>0&&h("div",{className:"num"},fmtKg(sug.carga)),h("span",null,(sug.carga>0?"× ":"")+alvoReps),pr.pse&&h("span",{className:"chip"},pr.pse)),
-        h("p",{className:"sec",style:{marginTop:10}},sug.motivo)),h("span",{className:"ter"},h(Icone,{nome:"avancar",t:18}))),
+      h("div",null,h(Slots,{feitas:linha.feitas,anteriores:antes,planejadas:linha.planejadas,grande:true,editar:setEditando,novaId:etapa?null:novaId}),
+      h("button",{className:"card alvo",style:{marginTop:12},"aria-label":(linha.completo?"Fazer série extra: ":"Começar série "+n+": ")+meta.map(m=>m[0]+" "+m[1]).join(", "),onClick:comeca},
+        meta.map(m=>h("span",{key:m[0],className:m[0]==="PSE"?"alvo__pse":null},m[0],h("b",null,m[1])))),
       antes.length>0&&h("button",{className:"card entre",style:{marginTop:12,width:"100%"},onClick:()=>ir(["coach","movimento",String(trackId(ex))])},
         h("div",{className:"cresce"},h("p",{className:"peq sec"},"Última vez, "+haQuanto(antes[0].ts,relogio)),
           h("p",{style:{marginTop:4,fontWeight:500}},textoSeries(antes)),
@@ -106,8 +107,8 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
               h("button",{className:"btn btn--texto",onClick:()=>{preparaAudio();setDur(0);setEtapa("registro");}},"Anotar sem cronômetro"))))),
     etapa&&h("div",{className:"fluxo",role:"dialog","aria-modal":true,"aria-label":ex.n},
       etapa==="contagem"&&h(Contagem,{ex,sug,alvoReps,pronto:()=>setEtapa("serie"),cancela:()=>setEtapa(null)}),
-      etapa==="serie"&&h(EmSerie,{ex,n,planejadas:linha.planejadas,sug,alvoReps,terminou:s=>{setDur(s);setEtapa("registro");}}),
-      etapa==="registro"&&h(Registro,{ex,n,dur,sug,ultima,salva,descarta:()=>setEtapa(null)}),
+      etapa==="serie"&&h(EmSerie,{ex,n,planejadas:linha.planejadas,sug,terminou:s=>{setDur(s);setEtapa("registro");}}),
+      etapa==="registro"&&h(Registro,{ex,n,dur,sug,log,salva,descarta:()=>setEtapa(null)}),
       etapa==="descanso"&&h(Descanso,{segundos:descanso,linha,depois,seguir,fechar:()=>setEtapa(null)})),
     editando&&h(EditorSerie,{serie:editando,fechar:()=>setEditando(null)}));
 }
@@ -124,7 +125,7 @@ function Contagem({ex,sug,alvoReps,pronto,cancela}){
     h("button",{className:"btn",onClick:pronto},"Começar já"),
     h("button",{className:"btn btn--texto",onClick:cancela},"Cancelar"));
 }
-function EmSerie({ex,n,planejadas,sug,alvoReps,terminou}){
+function EmSerie({ex,n,planejadas,sug,terminou}){
   const ini=useRef(Date.now()),[s,setS]=useState(0);
   // Conta pelo relógio, não por ticks: bloquear a tela não atrasa o tempo
   useEffect(()=>{const id=setInterval(()=>setS((Date.now()-ini.current)/1000),250);return()=>clearInterval(id);},[]);
@@ -133,17 +134,18 @@ function EmSerie({ex,n,planejadas,sug,alvoReps,terminou}){
     h("div",{className:"serie__boneco"},h(Boneco,{ex,vivo:true})),
     h("div",{className:"serie__tempo"},
       h(Relogio,{s,classe:"gigante"}),
-      h("p",{style:{fontSize:20,fontWeight:600}},(sug.carga>0?fmtKg(sug.carga)+" × ":"")+alvoReps),
-      sug.pMin>0&&h("p",{className:"sec"},"PSE "+faixa(sug.pMin,sug.pMax))),
+      sug.pMin>0&&h("span",{className:"chip"},"PSE "+faixa(sug.pMin,sug.pMax))),
     h("button",{className:"btn btn--acao btn--fim",onClick:()=>terminou(Math.round((Date.now()-ini.current)/1000))},"Terminei a série"));
 }
-function Registro({ex,n,dur,sug,ultima,salva,descarta}){
-  const[v,setV]=useState({carga:sug.carga||0,reps:(ultima&&Number(ultima.reps))||sug.rMin||8,pse:null});
+function Registro({ex,n,dur,sug,log,salva,descarta}){
+  const[v,setV]=useState(()=>Object.assign(valoresIniciais(ex,log,sug),{pse:null}));
+  const atual=useRef(v);// a régua muda o valor entre um desenho e outro da tela
+  const muda=p=>{const novo=atual.current=Object.assign({},atual.current,p);setV(novo);if(!("pse" in p))guardaDigitado(ex,novo);};
   const sai=async()=>{if(await confirmar({titulo:"Descartar a série?",texto:"Ela não será salva no histórico.",acao:"Descartar série",perigo:true}))descarta();};
   return h("div",{className:"fluxo__in"},
     h("h1",null,"Como foi a série "+n+"?"),
     h("p",{className:"sec",style:{margin:"6px 0 16px"}},ex.n+(dur?", "+fmtRelogio(dur):"")),
-    h(CamposSerie,{v,mudar:p=>setV(a=>Object.assign({},a,p)),alvo:[sug.pMin,sug.pMax]}),
+    h(CamposSerie,{v,mudar:muda,alvo:[sug.pMin,sug.pMax]}),
     h("div",{style:{marginTop:"auto",paddingTop:16}},
       h("button",{className:"btn btn--acao",disabled:!v.pse,onClick:()=>salva(v)},v.pse?"Salvar série":"Escolha o esforço para salvar"),
       h("button",{className:"btn btn--texto",onClick:sai},"Descartar")));

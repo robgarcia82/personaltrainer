@@ -12,6 +12,7 @@ function contextoDoCoach({programa,bloco,log,encerrados,agora}){
   const nome=id=>(EX.find(x=>x.id===id)||{}).n;
   diz("Hoje: "+new Date(agora).toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+".");
   diz("Objetivo: hipertrofia, com prioridade para os dorsais.");
+  diz("Limite: no máximo 3 séries por exercício. Não sugira mais que isso.");
   diz("Onde treina: em casa, salvo quando disser que está em outro lugar.");
   diz("Equipamento de casa: "+CASA);
   diz("Programa: "+PROGRAMS[programa].label+". Bloco: "+BLOCO_NOME[bloco]+" ("+BLOCO_CURTO[bloco]+"), semana "+Math.max(1,semanasNoBloco(log,bloco,agora))+" de "+BLOCO_SEMANAS[bloco]+".");

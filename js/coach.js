@@ -40,7 +40,7 @@ function AbaMovimentos({log,agora}){
       return h("button",{key:m.id,className:"item",onClick:()=>ir(["coach","movimento",String(m.id)])},
         h("div",{className:"cresce"},h("h3",null,m.nome),h("p",{className:"peq sec",style:{marginTop:2}},haQuanto(m.ts,agora)+", "+plural(m.h.dias.length,"treino","treinos"))),
         h(Faisca,{valores:m.h.pontos.map(p=>p.valor),larg:56,alt:26}),
-        h("div",{className:"num",style:{fontSize:18,minWidth:58,textAlign:"right"}},u?fmtMarca(u.valor,m.h.comCarga):"–"));})));
+        h("div",{className:"num",style:{fontSize:16,minWidth:58,textAlign:"right"}},u?fmtMarca(u.valor,m.h.comCarga):"–"));})));
 }
 function Movimento({id,log,agora}){
   const ex=EX.find(x=>x.id===id),d=useMemo(()=>historicoMovimento(id,log),[id,log]),[ed,setEd]=useState(null);

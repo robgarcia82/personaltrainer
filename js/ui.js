@@ -4,7 +4,7 @@ const h=React.createElement,{useState,useEffect,useLayoutEffect,useRef,useMemo,u
 // ── Ícones (traço 2px, 24x24) ─────────────────────────────────────
 const TRACOS={
   pausa:["M9 6v12M15 6v12"],tocar:["M8 5l11 7-11 7z"],voltar:["M15 5l-7 7 7 7"],avancar:["M9 5l7 7-7 7"],baixo:["M6 9l6 6 6-6"],fechar:["M6 6l12 12M18 6L6 18"],
-  certo:["M5 12.5l4.5 4.5L19 7.5"],mais:["M12 5v14M5 12h14"],menos:["M5 12h14"],
+  certo:["M5 12.5l4.5 4.5L19 7.5"],lapis:["M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z","M13.5 7l3.5 3.5"],mais:["M12 5v14M5 12h14"],menos:["M5 12h14"],
   ajustes:["M4 7h9M19 7h1M4 17h1M11 17h9","M16 4.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z","M8 14.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z"],
   pessoa:["M12 4.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z","M5 19.5c.8-3.200 3.500-5 7-5s6.200 1.800 7 5"],
   treino:["M4 9.5v5M7.5 6.5v11M16.5 6.5v11M20 9.5v5M7.5 12h9"],
@@ -158,10 +158,10 @@ function Folha({titulo,fechar,children}){
 }
 
 // ── Peças ─────────────────────────────────────────────────────────
-// Relógio que não treme: segundos com largura fixa, lidos como um texto só
+// Relógio lido como um texto só. Não treme porque .num tem algarismos de largura fixa
 function Relogio({s,mais,classe}){
   const t=(mais?"+":"")+fmtRelogio(s);
-  return h("div",{className:"num "+(classe||""),role:"timer","aria-label":t},[...t].map((c,i)=>h("span",{key:t.length-i,className:i>t.indexOf(":")?"alg":undefined,"aria-hidden":true},c)));
+  return h("div",{className:"num "+(classe||""),role:"timer","aria-label":t},t);
 }
 function Topo({pai,titulo,children}){
   return h("div",{className:"topo"},
@@ -245,34 +245,106 @@ function Foto({ex,movimento}){
     h("img",{src:url,alt:movimento?"Demonstração de "+ex.n:"",loading:movimento?"eager":"lazy",onError:_some}),
     movimento&&h("img",{className:"fim",src:url.replace("/0.jpg","/1.jpg"),alt:"",onError:_some}));
 }
-// Número grande com passos nos dois lados e digitação direta
-function CampoNumero({rotulo,unidade,valor,mudar,passos,min,max}){
+// Régua de arrastar: um traço por passo, e os do meio crescem em lima. Desenhada em canvas,
+// porque anda a cada quadro. `pos` é a posição em passos; o valor é o traço mais perto do meio.
+const _VAO=12;
+// Só o campo de digitar manda nela de fora, por `pega`: seguir `valor` a cada desenho a faria
+// voltar para um número atrasado no meio do impulso.
+function Regua({pega,rotulo,unidade,valor,mudar,passo,min,max}){
+  const ref=useRef(null),muda=useRef(mudar);muda.current=mudar;
+  const kMin=Math.ceil(min/passo),kMax=Math.floor(max/passo),marca=passo<1?4:5,longe=Math.max(4,(kMax-kMin)/6);
+  useEffect(()=>{
+    const c=ref.current,g=c.getContext("2d");let pos=Math.min(kMax,valor/passo),dito=valor,quadro=0,larg=0,alt=0;
+    const letra=getComputedStyle(c).fontFamily;
+    const desenha=()=>{
+      const meio=larg/2,base=alt-20,n=Math.ceil(meio/_VAO)+1,k0=Math.round(pos);
+      g.clearRect(0,0,larg,alt);g.lineCap="round";g.lineWidth=3.5;g.textAlign="center";g.font="500 11px "+letra;
+      for(let k=Math.max(kMin,k0-n);k<=Math.min(kMax,k0+n);k++){
+        const d=Math.abs(k-pos),x=meio+(k-pos)*_VAO,verde=Math.max(0,Math.min(1,2-d));
+        const y=base-6-38/(1+(d/2.6)*(d/2.6));
+        const traco=(cor,a)=>{g.globalAlpha=a;g.strokeStyle=cor;g.beginPath();g.moveTo(x,base);g.lineTo(x,y);g.stroke();};
+        traco("#565656",1);if(verde)traco("#C6FF00",verde);
+        if(k%marca===0){g.globalAlpha=1;g.fillStyle="#969696";g.fillText(fmtNum(k*passo),x,alt-3);}
+      }
+      g.globalAlpha=1;
+    };
+    const fala=()=>{const v=num1(Math.max(kMin,Math.min(kMax,Math.round(pos)))*passo);if(v!==dito){dito=v;vibra(8);muda.current(v);}};
+    const para=()=>{cancelAnimationFrame(quadro);quadro=0;};
+    // Desliza até `alvo`. Quem arrasta vê o número andar junto; quem digita, só a régua
+    const vai=(alvo,avisa)=>{
+      para();let antes=performance.now();
+      if(_calmo()){pos=alvo;desenha();if(avisa)fala();return;}
+      const anda=t=>{
+        pos+=(alvo-pos)*(1-Math.exp(-Math.min(50,Math.max(0,t-antes))/90));antes=t;
+        const chegou=Math.abs(alvo-pos)<.01;if(chegou)pos=alvo;
+        desenha();if(avisa)fala();quadro=chegou?0:requestAnimationFrame(anda);
+      };
+      quadro=requestAnimationFrame(anda);
+    };
+    const solto=k=>Math.max(kMin,Math.min(kMax,Math.round(k)));
+    const mede=()=>{
+      const r=Math.min(3,window.devicePixelRatio||1);larg=c.clientWidth;alt=c.clientHeight;
+      c.width=Math.round(larg*r);c.height=Math.round(alt*r);g.setTransform(r,0,0,r,0,0);desenha();
+    };
+    const ob=new ResizeObserver(mede);ob.observe(c);mede();
+    pega.current={
+      mostra:v=>{dito=v;vai(Math.min(kMax,v/passo),false);},
+      tecla:d=>vai(solto(Math.round(pos)+d),true),
+      arrasta:e=>{
+        if(document.activeElement&&document.activeElement.tagName==="INPUT")document.activeElement.blur();
+        para();let x=e.clientX,t=e.timeStamp,v=0,andou=0;
+        const move=m=>{
+          const dx=m.clientX-x,dt=Math.max(1,m.timeStamp-t);if(!dx)return;
+          const fora=pos<kMin&&dx>0||pos>kMax&&dx<0;// nas pontas a régua cede pouco
+          pos-=dx/_VAO*(fora?.25:1);v=v*.6-dx/_VAO/dt*.4;andou+=Math.abs(dx);x=m.clientX;t=m.timeStamp;desenha();fala();
+        };
+        const solta=s=>{
+          c.removeEventListener("pointermove",move);["pointerup","pointercancel"].forEach(n=>c.removeEventListener(n,solta));
+          if(s.type==="pointerup"&&andou<5){const q=c.getBoundingClientRect();vai(solto(pos+(s.clientX-q.left-q.width/2)/_VAO),true);}
+          else vai(solto(pos+(s.timeStamp-t<80?Math.max(-longe,Math.min(longe,v*160)):0)),true);
+        };
+        try{c.setPointerCapture(e.pointerId);}catch(_){}
+        c.addEventListener("pointermove",move);["pointerup","pointercancel"].forEach(n=>c.addEventListener(n,solta));
+      }};
+    return()=>{para();ob.disconnect();};
+  },[passo,min,max]);
+  return h("canvas",{ref,className:"regua",role:"slider",tabIndex:0,"aria-label":rotulo,"aria-valuemin":min,"aria-valuemax":Math.max(max,valor),"aria-valuenow":valor,"aria-valuetext":fmtNum(valor)+(unidade?" "+unidade:""),
+    onPointerDown:e=>{if(e.button===0)pega.current.arrasta(e);},
+    onKeyDown:e=>{const d=({ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-5,PageUp:5})[e.key];if(d){e.preventDefault();pega.current.tecla(d);}}});
+}
+// Número de digitar em cima, régua de arrastar embaixo
+function CampoNumero({rotulo,unidade,valor,mudar,passo,min,max,ate}){
   const[txt,setTxt]=useState(null);// null = mostra o valor; string = digitando
-  const poe=v=>{setTxt(null);mudar(num1(Math.min(max,Math.max(min,v))));};
-  const botao=p=>h("button",{key:p,type:"button",className:"passo","aria-label":rotulo+": "+(p>0?"somar ":"tirar ")+fmtNum(Math.abs(p)),onClick:()=>poe(Number(valor)+p)},(p>0?"+":"−")+fmtNum(Math.abs(p)));
-  return h("div",{className:"campo"},
-    h("div",{className:"entre"},h("span",{className:"sec"},rotulo),unidade&&h("span",{className:"ter peq"},unidade)),
-    h("div",{className:"campo__valor"},
-      h("div",null,passos.slice().reverse().map(p=>botao(-p))),
-      h("input",{"aria-label":rotulo,inputMode:passos[0]%1?"decimal":"numeric",value:txt!==null?txt:fmtNum(valor),
-        onFocus:e=>e.target.select(),
-        onChange:e=>{const t=e.target.value.replace(/[^\d.,]/g,"");setTxt(t);const n=parseFloat(t.replace(",","."));if(!isNaN(n))mudar(num1(Math.min(max,Math.max(min,n))));},
-        onBlur:()=>setTxt(null),onKeyDown:e=>{if(e.key==="Enter")e.target.blur();}}),
-      h("div",null,passos.map(botao))));
+  const mostra=txt!==null?txt:fmtNum(valor),regua=useRef(null);
+  const digita=t=>{
+    setTxt(t);const n=parseFloat(t.replace(",","."));if(isNaN(n))return;
+    const v=num1(Math.min(max,Math.max(min,n)));mudar(v);regua.current.mostra(v);
+  };
+  return h("div",{className:"campo campo--regua"},
+    h("label",null,h("span",{className:"sec"},rotulo),
+      h("span",{className:"campo__valor"},
+        h("input",{"aria-label":rotulo+(unidade?" em "+unidade:""),inputMode:unidade?"decimal":"numeric",value:mostra,style:{width:Math.max(1,mostra.length-(/[.,]/.test(mostra)?.5:0))+"ch"},
+          onFocus:e=>e.target.select(),
+          onChange:e=>digita(e.target.value.replace(/[^\d.,]/g,"")),
+          onBlur:()=>setTxt(null),onKeyDown:e=>{if(e.key==="Enter")e.target.blur();}}),
+        unidade&&h("span",null,unidade)),
+      h("span",{className:"ter"},h(Icone,{nome:"lapis",t:18}))),
+    h(Regua,{pega:regua,rotulo,unidade,valor,mudar,passo,min,max:ate}));
 }
 function CampoPse({valor,mudar,alvo}){
   return h("div",{className:"campo"},
-    h("div",{className:"entre"},h("span",{className:"sec",id:"rot-pse"},"Esforço (PSE)"),alvo&&alvo[1]>0&&h("span",{className:"ter peq"},"alvo "+faixa(alvo[0],alvo[1]))),
+    h("div",{className:"entre"},h("span",{className:"sec",id:"rot-pse"},"Esforço (PSE)"),alvo&&alvo[1]>0&&h("span",{className:"chip"},"Alvo "+faixa(alvo[0],alvo[1]))),
     h("div",{className:"pse",role:"radiogroup","aria-labelledby":"rot-pse"},[1,2,3,4,5,6,7,8,9,10].map(n=>
       h("button",{key:n,type:"button",role:"radio","aria-checked":valor===n,"aria-label":n+": "+PSE_TEXTO[n],
         className:alvo&&n>=alvo[0]&&n<=alvo[1]?"alvo-pse":"",onClick:()=>mudar(n)},n))),
     h("p",{className:"peq sec",style:{marginTop:10,minHeight:19},"aria-live":"polite"},valor?PSE_TEXTO[valor]:"Quantas repetições ainda sairiam?"));
 }
-const CARGA_MAX=300,REPS_MAX=100;
+// Fim da régua. Digitando passa disso, porque há fichas de 12 a 15 repetições
+const REGUA_CARGA=120,REGUA_REPS=12,CARGA_MAX=300,REPS_MAX=100;
 function CamposSerie({v,mudar,alvo}){
   return h("div",{className:"pilha"},
-    h(CampoNumero,{rotulo:"Carga",unidade:"kg",valor:v.carga,mudar:x=>mudar({carga:x}),passos:[.5,2.5],min:0,max:CARGA_MAX}),
-    h(CampoNumero,{rotulo:"Repetições",valor:v.reps,mudar:x=>mudar({reps:Math.round(x)}),passos:[1],min:1,max:REPS_MAX}),
+    h(CampoNumero,{rotulo:"Carga",unidade:"kg",valor:v.carga,mudar:x=>mudar({carga:x}),passo:.5,min:0,max:CARGA_MAX,ate:REGUA_CARGA}),
+    h(CampoNumero,{rotulo:"Repetições",valor:v.reps,mudar:x=>mudar({reps:Math.round(x)}),passo:1,min:1,max:REPS_MAX,ate:REGUA_REPS}),
     h(CampoPse,{valor:v.pse,mudar:x=>mudar({pse:x}),alvo}));
 }
 // Corrigir ou apagar uma série já salva
@@ -294,19 +366,21 @@ function EditorSerie({serie,fechar}){
     h("button",{className:"btn btn--acao",style:{marginTop:16},disabled:!v.pse,onClick:salva},"Salvar correção"),
     h("button",{className:"btn btn--texto btn--perigo",onClick:apaga},"Apagar série"));
 }
-// Séries da ficha: feitas em lima, próximas com a carga da última vez
+// Séries da ficha: um traço por série, que enche de lima quando ela é feita. Embaixo, a carga
+// de hoje ou, mais apagada, a da última vez. Tudo no mesmo tamanho e peso de letra.
 function Slots({feitas,anteriores,planejadas,grande,editar,novaId}){
   const n=Math.max(planejadas,feitas.length);
   return h("div",{className:"slots"+(grande?" slots--grande":"")},Array.from({length:n},(_,i)=>{
     const f=feitas[i],a=anteriores[i]||anteriores[anteriores.length-1];
-    const corpo=e=>Number(e.carga)>0?[h("b",{key:1},fmtNum(e.carga)),h("span",{key:2},"× "+(e.reps||"?"))]:[h("b",{key:1},e.reps||"?"),h("span",{key:2},"reps")];
+    const corpo=e=>h("span",{className:"slot__n"},Number(e.carga)>0?fmtNum(e.carga)+" kg × "+(e.reps||"?"):(e.reps||"?")+" reps");
+    const traco=h("span",{className:"slot__traco"});
     if(f){
       const cls="slot slot--feito"+(f.id===novaId?" slot--novo":""),rot="Série "+(i+1)+" feita: "+textoSerie(f)+", PSE "+f.pse;
-      return editar?h("button",{key:f.id,className:cls,"aria-label":rot+". Corrigir",onClick:()=>editar(f)},corpo(f))
-        :h("div",{key:f.id,className:cls,role:"img","aria-label":rot},corpo(f));
+      return editar?h("button",{key:f.id,className:cls,"aria-label":rot+". Corrigir",onClick:()=>editar(f)},traco,corpo(f))
+        :h("div",{key:f.id,className:cls,role:"img","aria-label":rot},traco,corpo(f));
     }
-    return h("div",{key:i,className:"slot"+(grande&&i===feitas.length?" slot--vez":""),role:"img","aria-label":"Série "+(i+1)+(a?", última vez "+textoSerie(a):", ainda sem carga")},
-      a?corpo(a):h("span",null,"Série "+(i+1)));
+    return h("div",{key:i,className:"slot"+((grande||feitas.length)&&i===feitas.length?" slot--vez":""),role:"img","aria-label":"Série "+(i+1)+(a?", última vez "+textoSerie(a):", ainda sem carga")},
+      traco,a&&corpo(a));
   }));
 }
 // Linha de progressão: uma medida, uma linha. Toque ou arraste para ler cada ponto;

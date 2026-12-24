@@ -11,7 +11,7 @@ const EX=[
 st:["Deite no banco com um halter em cada mão, pés firmes no chão.","Braços estendidos acima do peito, halteres alinhados com os ombros.","Desça controlando por 2-3s até os cotovelos na altura do peito.","Empurre para cima de forma explosiva.","Mantenha as escápulas retraídas durante todo o movimento."],
 t:"Imagine que está empurrando o corpo para dentro do banco. Isso ativa mais o peitoral.",
 e:"Não arquear excessivamente as costas. Manter cotovelos em ~75°.",
-b1:"3x10-12 | PSE 7-8",b2:"4x8-10 | PSE 8-9",b3:"4x6-8 | PSE 8-9",dl:"2x10-12 | PSE 5-6"},
+b1:"3x10-12 | PSE 7-8",b2:"3x8-10 | PSE 8-9",b3:"3x6-8 | PSE 8-9",dl:"2x10-12 | PSE 5-6"},
 
 {id:2,n:"Supino Inclinado c/ Halteres",m:"Peitoral superior",f:"Peito",eq:"halter",
 st:["Ajuste o banco para 30-45 graus.","Deite com os halteres na altura dos ombros.","Empurre para cima seguindo linha inclinada.","Desça controlando até sentir o alongamento.","Escápulas retraídas no banco."],
@@ -48,19 +48,19 @@ b1:"3x12-15 | PSE 7-8",b2:"3x10-12 | PSE 8-9",b3:"3x8-10 | PSE 8-9",dl:"2x12-15 
 st:["Sente sob a polia alta da MC-1000. Use o pad de apoio de joelhos.","Segure a barra com pegada pronada, mais larga que os ombros.","Puxe a barra em direção ao peito — cotovelos para baixo e para trás.","Aperte as costas no ponto mais baixo por 1s.","Retorne controlando até estender completamente os braços."],
 t:"Pense em puxar com os cotovelos, não com as mãos. Pegada mais larga ou mais fechada muda pouco: vale mais esticar os braços por completo na volta.",
 e:"Não puxar atrás da cabeça — lesão de ombro. Não balançar o tronco.",
-b1:"3x10-12 | PSE 7-8",b2:"4x8-10 | PSE 8-9",b3:"4x6-8 | PSE 8-9",dl:"2x10-12 | PSE 5-6"},
+b1:"3x10-12 | PSE 7-8",b2:"3x8-10 | PSE 8-9",b3:"3x6-8 | PSE 8-9",dl:"2x10-12 | PSE 5-6"},
 
 {id:8,n:"Cable Row — Remada Polia Baixa",m:"Dorsais, romboides, trapézio",f:"Costas",eq:"mc1000",
 st:["Polia no ponto mais baixo. Sente com os pés no suporte da MC-1000.","Segure o puxador, braços completamente estendidos — sinta o alongamento.","Puxe em direção ao abdômen, cotovelos para trás.","Aperte as escápulas juntas por 1s.","Retorne controlando — permita leve inclinação do tronco à frente."],
 t:"Puxe para o umbigo com os cotovelos rentes ao corpo para dar prioridade aos dorsais. Tronco reto, sem balançar.",
 e:"Não inclinar excessivamente para trás. Não arredondar a lombar no retorno.",
-b1:"3x10-12 | PSE 7-8",b2:"3-4x8-10 | PSE 8-9",b3:"4x6-8 | PSE 8-9",dl:"2x10-12 | PSE 5-6"},
+b1:"3x10-12 | PSE 7-8",b2:"3x8-10 | PSE 8-9",b3:"3x6-8 | PSE 8-9",dl:"2x10-12 | PSE 5-6"},
 
 {id:9,n:"Remada c/ Halter (Unilateral)",m:"Dorsais, romboides, trapézio",f:"Costas",eq:"halter",
 st:["Apoie joelho e mão ipsilaterais no banco. Perna oposta firme no chão.","Segure o halter com braço completamente estendido — sinta o alongamento.","Puxe em direção ao quadril — cotovelo rente ao corpo.","Aperte as costas no topo por 1s.","Desça controlando até extensão total."],
 t:"Pense em puxar com o cotovelo, não com a mão. Permite amplitude maior que a remada bilateral.",
 e:"Não girar o tronco para subir o peso — isso usa o lombar, não as costas.",
-b1:"3x10-12 | PSE 7-8",b2:"3-4x8-10 | PSE 8-9",b3:"4x6-8 | PSE 8-9",dl:"2x10-12 | PSE 5-6"},
+b1:"3x10-12 | PSE 7-8",b2:"3x8-10 | PSE 8-9",b3:"3x6-8 | PSE 8-9",dl:"2x10-12 | PSE 5-6"},
 
 {id:10,n:"Straight Arm Pulldown",m:"Dorsais — isolamento sem bíceps",f:"Costas",eq:"mc1000",
 st:["Polia no ponto mais alto. Use a corda ou barra reta.","Fique em pé a ~60cm da máquina, inclinado levemente para frente — core contraído.","Segure o acessório com os braços quase totalmente estendidos — cotovelos levemente flexionados e fixos.","Puxe em arco para baixo até as mãos chegarem às coxas — sem dobrar os cotovelos.","Aperte as costas 1s no ponto mais baixo. Retorne controlando — braços voltam acima da cabeça."],
@@ -85,7 +85,7 @@ b1:"3x12-15 | PSE 7-8",b2:"3x10-12 | PSE 8-9",b3:"3x8-10 | PSE 8-9",dl:"2x12-15 
 st:["Sentado a 90° no banco, halteres na altura dos ombros.","Cotovelos levemente à frente — não completamente para os lados.","Empurre para cima até quase estender (sem travar).","Desça controlando até a altura das orelhas.","Core contraído durante todo o movimento."],
 t:"Sentado elimina o impulso das pernas. Não trave os cotovelos no topo — mantém tensão constante.",
 e:"Não inclinar para trás — sobrecarrega lombar. Não descer abaixo das orelhas.",
-b1:"3x10-12 | PSE 7-8",b2:"3-4x8-10 | PSE 8-9",b3:"4x6-8 | PSE 8-9",dl:"2x10-12 | PSE 5-6"},
+b1:"3x10-12 | PSE 7-8",b2:"3x8-10 | PSE 8-9",b3:"3x6-8 | PSE 8-9",dl:"2x10-12 | PSE 5-6"},
 
 {id:14,n:"Arnold Press",m:"Deltóide anterior e lateral",f:"Ombro",eq:"halter",
 st:["Sentado, halteres à frente do rosto — palmas voltadas para você.","Ao empurrar para cima, gire as palmas para frente progressivamente.","Estenda os braços completamente com palmas para fora.","Na descida, faça a rotação inversa voltando às palmas para você.","Movimento contínuo e fluido — não pare nas extremidades."],
@@ -97,7 +97,7 @@ b1:"3x10-12 | PSE 7-8",b2:"3x8-10 | PSE 8-9",b3:"3x8-10 | PSE 8-9",dl:"2x10-12 |
 st:["Polia no ponto mais baixo. Fique de lado para a MC-1000.","Segure o cabo com a mão mais afastada da máquina — passe o cabo na frente do corpo se necessário.","Levante o braço em arco lateral até a altura dos ombros — cotovelo levemente flexionado e fixo.","Pause 1s no topo.","Desça controlando devagar — sinta a tensão constante em todo o arco. Complete todas as reps antes de trocar o lado."],
 t:"O cabo mantém tensão na parte baixa, onde o halter quase não pesa. Suba até a altura do ombro, sem balançar.",
 e:"Não usar impulso. Não subir acima dos ombros — após isso o trapézio assume o movimento.",
-b1:"3x12-15 | PSE 7-8",b2:"4x10-12 | PSE 8-9",b3:"4x10-12 | PSE 8-9",dl:"2x12-15 | PSE 5-6"},
+b1:"3x12-15 | PSE 7-8",b2:"3x10-12 | PSE 8-9",b3:"3x10-12 | PSE 8-9",dl:"2x12-15 | PSE 5-6"},
 
 {id:16,n:"Face Pull na Polia",m:"Deltóide posterior, manguito rotador",f:"Ombro",eq:"mc1000",
 st:["Polia na altura do rosto ou levemente acima.","Segure a corda com pegada neutra (polegar para cima).","Puxe em direção ao rosto abrindo os cotovelos para os lados.","No ponto final, gire as mãos para fora — 'pose de bíceps duplo'.","Retorne controlando — não deixe a carga puxar bruscamente."],
@@ -122,19 +122,19 @@ b1:"3x12-15 | PSE 7-8",b2:"3x10-12 | PSE 8-9",b3:"3x10-12 | PSE 8-9",dl:"2x12-15
 st:["De costas para o banco, apoie o peito do pé traseiro na borda — não o tornozelo.","Halter em cada mão ao lado do corpo.","Agache na perna da frente até a coxa ficar paralela ao chão.","Joelho da frente alinhado com o pé — não ultrapassa os artelhos.","Empurre com o calcanhar da perna da frente para subir."],
 t:"Ajuste a distância do banco: perto = mais quad, longe = mais glúteo. Complete um lado antes de trocar.",
 e:"Não empurrar com a perna de trás. Não deixar o joelho da frente colapsar para dentro.",
-b1:"3x10-12/perna | PSE 7-8",b2:"3-4x8-10/perna | PSE 8-9",b3:"4x8-10/perna | PSE 8-9",dl:"2x10/perna | PSE 5-6"},
+b1:"3x10-12/perna | PSE 7-8",b2:"3x8-10/perna | PSE 8-9",b3:"3x8-10/perna | PSE 8-9",dl:"2x10/perna | PSE 5-6"},
 
 {id:20,n:"Terra Sumo c/ Halteres",m:"Isquiotibiais, glúteos, quadríceps, core",f:"Pernas",eq:"halter",
 st:["Pés mais largos que os ombros, pontas dos pés a 45°.","Halteres entre as pernas, segure por fora das coxas.","Agache empurrando os joelhos para fora — peito erguido, lombar neutra.","Empurre o chão para subir, estendendo quadril e joelhos ao mesmo tempo.","Aperte os glúteos no topo."],
 t:"Pense em 'empurrar o chão', não em 'puxar o peso'. O sumo permite maior ativação de glúteos que o terra convencional.",
 e:"Não arredondar a lombar. Não deixar os joelhos cederem para dentro.",
-b1:"3x10-12 | PSE 7-8",b2:"3-4x8-10 | PSE 8-9",b3:"4x6-8 | PSE 8-9",dl:"2x10-12 | PSE 5-6"},
+b1:"3x10-12 | PSE 7-8",b2:"3x8-10 | PSE 8-9",b3:"3x6-8 | PSE 8-9",dl:"2x10-12 | PSE 5-6"},
 
 {id:21,n:"Stiff com Halteres",m:"Isquiotibiais, glúteos",f:"Pernas",eq:"halter",
 st:["Em pé, halteres à frente das coxas — palmas para o corpo.","Joelhos levemente flexionados e FIXOS durante todo o movimento.","Empurre o quadril para trás enquanto o tronco inclina para frente.","Desça próximo às pernas até sentir forte alongamento nos isquiotibiais.","Contraia glúteos e isquiotibiais para retornar — não use as costas."],
 t:"O movimento é no QUADRIL, não nas costas. Quanto mais você empurrar o quadril para trás, maior o alongamento dos isquiotibiais.",
 e:"Não arredondar as costas — se acontecer, você foi longe demais. Não dobrar mais os joelhos durante a descida.",
-b1:"3x10-12 | PSE 7-8",b2:"3-4x10-12 | PSE 8-9",b3:"4x12-15 | PSE 8-9",dl:"2x10-12 | PSE 5-6"},
+b1:"3x10-12 | PSE 7-8",b2:"3x10-12 | PSE 8-9",b3:"3x12-15 | PSE 8-9",dl:"2x10-12 | PSE 5-6"},
 
 {id:22,n:"Glute Bridge c/ Sandbag",m:"Glúteos, isquiotibiais",f:"Pernas",eq:"sandbag",
 st:["Deite no chão, joelhos flexionados, pés apoiados na largura dos ombros.","Posicione o sandbag de 20kg sobre o quadril — use toalha para conforto.","Empurre o quadril para cima contraindo os glúteos ativamente.","Aperte os glúteos por 2s no topo — não hiperestenda a lombar.","Desça controlando até quase tocar o chão."],
@@ -146,7 +146,7 @@ b1:"3x12-15 | PSE 7-8",b2:"3x10-12 | PSE 8-9",b3:"3x10-12 | PSE 8-9",dl:"2x12-15
 st:["Fique sobre um degrau com as pontas dos pés na borda — calcanhares no ar.","Segure um halter na mão ipsilateral (mesmo lado da perna de trabalho).","Desça o calcanhar o máximo possível — sinta o alongamento.","Empurre na ponta do pé até a contração máxima.","Aperte 1s no topo. Desça em 3 segundos."],
 t:"Amplitude completa vale mais que peso. Mantenha o joelho estendido: com ele flexionado, o trabalho passa do gastrocnêmio para o sóleo.",
 e:"Não usar impulso. Não dobrar o joelho durante o movimento.",
-b1:"4x15-20 | PSE 7-8",b2:"4x12-15 | PSE 8-9",b3:"4x12-15 | PSE 8-9",dl:"2x15-20 | PSE 5-6"},
+b1:"3x15-20 | PSE 7-8",b2:"3x12-15 | PSE 8-9",b3:"3x12-15 | PSE 8-9",dl:"2x15-20 | PSE 5-6"},
 
 {id:24,n:"Hanging Leg Raise",m:"Core — reto abdominal inferior",f:"Core",eq:"mc1000",
 st:["Pendure na barra fixa da MC-1000 com braços estendidos — pegada pronada.","Contraia o core antes de iniciar — não balance.","Levante as pernas estendidas até 90° (ou joelhos ao peito se iniciante).","Contraia o abdômen por 1s no topo.","Desça controlando — não deixe as pernas cair."],
@@ -172,13 +172,13 @@ b1:"3× máx",b2:"3× máx",b3:"3× máx (+peso)",dl:"2× máx (leve)"},
 st:["Segure um halter na vertical contra o peito, as duas mãos apoiando a cabeça de cima do halter.","Pés na largura dos ombros, pontas levemente para fora. Cotovelos apontando para baixo, entre os joelhos.","Desça o quadril entre os calcanhares até as coxas passarem da paralela — tronco ereto e peito alto.","Os cotovelos deslizam por dentro dos joelhos, ajudando a manter o joelho alinhado com o pé.","Empurre o chão pelos calcanhares para subir, sem deixar o tronco cair para frente."],
 t:"O halter à frente funciona como contrapeso e obriga o tronco a ficar ereto — facilita descer mais fundo. Priorize a amplitude completa.",
 e:"Não deixar os calcanhares saírem do chão. Não arredondar a lombar no fundo. Não deixar os joelhos colapsarem para dentro.",
-b1:"3x12-15 | PSE 7-8",b2:"4x12-15 | PSE 8-9",b3:"4x15-20 | PSE 8-9",dl:"2x10-12 | PSE 5-6"},
+b1:"3x12-15 | PSE 7-8",b2:"3x12-15 | PSE 8-9",b3:"3x15-20 | PSE 8-9",dl:"2x10-12 | PSE 5-6"},
 
 {id:36,n:"Hip Thrust c/ Sandbag",m:"Glúteos, isquiotibiais",f:"Pernas",eq:"sandbag",
 st:["Sente no chão com as costas apoiadas na borda do banco, na linha das escápulas.","Posicione o sandbag de 20kg sobre a dobra do quadril — use uma toalha para conforto.","Pés firmes no chão na largura dos ombros; joelhos a ~90° quando o quadril estiver no topo.","Empurre o chão pelos calcanhares e eleve o quadril até o tronco ficar paralelo ao chão.","Aperte os glúteos com força por 1-2s no topo — costelas para baixo, sem hiperestender a lombar. Desça controlando."],
 t:"A tensão é máxima no topo, com o glúteo contraído. Segure 1 segundo em cima e desça sem balançar.",
 e:"Não hiperestender a lombar no topo (o movimento é do quadril, não da coluna). Não apoiar o pescoço — o apoio é nas escápulas. Não deixar os joelhos abrirem ou fecharem.",
-b1:"3x10-12 | PSE 7-8",b2:"3-4x8-10 | PSE 8-9",b3:"4x8-10 | PSE 8-9",dl:"2x10-12 | PSE 5-6"},
+b1:"3x10-12 | PSE 7-8",b2:"3x8-10 | PSE 8-9",b3:"3x8-10 | PSE 8-9",dl:"2x10-12 | PSE 5-6"},
 
 {id:42,n:"Crunch na Polia",m:"Reto abdominal — sobrecarga progressiva",f:"Core",eq:"mc1000",
 st:["Prenda a corda na polia alta da MC-1000. Ajoelhe-se de frente para a máquina, a ~60cm dela.","Segure a corda ao lado da cabeça, mãos próximas às têmporas — cotovelos apontando para baixo.","Mantendo o quadril fixo, flexione a coluna 'enrolando' o tronco — leve os cotovelos em direção às coxas.","A contração vem do abdômen encurtando (aproximar costelas da bacia), não do quadril dobrando.","Aperte 1s na contração máxima e retorne controlando até sentir o abdômen alongar."],
@@ -190,7 +190,7 @@ b1:"3x15-20 | PSE 7-8",b2:"3x12-15 | PSE 8-9",b3:"3x12-15 | PSE 8-9",dl:"2x15-20
 st:["Em pé, um halter em cada mão ao lado do corpo, tronco ereto e core firme.","Dê um passo amplo para TRÁS com uma perna, apoiando a ponta do pé no chão.","Desça o joelho de trás em direção ao chão até a coxa da frente ficar paralela — joelho da frente sobre o meio do pé.","Empurre com o calcanhar da perna da FRENTE para voltar à posição inicial.","Complete todas as repetições de uma perna (ou alterne) mantendo o tronco estável."],
 t:"O afundo para trás (reverse lunge) carrega menos o joelho da frente que a passada para frente e é mais estável — ideal para focar quadríceps e glúteo com segurança. O passo para trás transfere a carga para a perna da frente sem estresse de desaceleração.",
 e:"Não deixar o joelho da frente ultrapassar muito a ponta do pé nem colapsar para dentro. Não inclinar o tronco à frente. Não bater o joelho de trás no chão.",
-b1:"3x10-12/perna | PSE 7-8",b2:"3x10-12/perna | PSE 8-9",b3:"4x10-12/perna | PSE 8-9",dl:"2x10/perna | PSE 5-6"},
+b1:"3x10-12/perna | PSE 7-8",b2:"3x10-12/perna | PSE 8-9",b3:"3x10-12/perna | PSE 8-9",dl:"2x10/perna | PSE 5-6"},
 
 {id:51,n:"Pullover com Halter",m:"Peitoral (fibras costais) + dorsais",f:"Peito",eq:"halter",
 st:["Deite no banco reto, pés firmes no chão. Segure um halter com as duas mãos, as palmas apoiando a face interna do disco de cima.","Comece com o halter acima do peito, cotovelos levemente flexionados e FIXOS nesse ângulo.","Leve o halter para trás da cabeça em arco, descendo até sentir o alongamento profundo no peitoral e nas costelas.","Pare no ponto de maior alongamento confortável — sem forçar o ombro além disso.","Retorne pelo mesmo arco puxando com o peitoral, até o halter voltar sobre o peito."],
@@ -360,13 +360,13 @@ Object.assign(EX_IMGS,{
 
 // ── FICHAS ────────────────────────────────────────────────────────
 // Ids na ordem de execução. O mesmo movimento pode entrar em várias fichas, e o
-// histórico é um só. [id, séries] troca o número de séries só naquela ficha.
+// histórico é um só. Nenhum exercício passa de 3 séries, em nenhum bloco.
 // Critérios e fontes em PROJETO.md, seção "Como as fichas foram montadas".
 const FICHAS={
   "Superiores 1":[1,2,4,3,52,15],
   "Superiores 2":[7,76,8,10,11,12],
   "Superiores 3":[7,13,77,15,18,5],
-  "Inferiores":[[19,4],[27,4],21,78,23,24],
+  "Inferiores":[19,27,21,78,23,24],
   "Bônus":[25,26],
   "Full Body A":[27,7,1,21,77,15,52,24],
   "Full Body B":[19,76,2,8,78,18,11,23],
@@ -375,7 +375,7 @@ const FICHAS={
   "Foco Costas":[25,76,8,10,16],
   "Foco Pernas":[19,27,21,78,23],
   "Foco Ombros":[7,13,77,15,18],
-  "Foco Braços":[[52,4],11,[5,4],12,53]
+  "Foco Braços":[52,11,5,12,53]
 };
 // Treino anterior a esta data seguiu outra ficha: não se cobra dele a atual.
 const FICHAS_DESDE=new Date(2026,11,23).getTime();
@@ -489,9 +489,9 @@ const DIET={
 const COACH={
   blocos:[
     {nome:"Bloco 1 — Volume",semanas:"1–4",series:"3",reps:"10-12 compostos / 12-15 acessórios",pse:"7-8",cor:"#1e40af",foco:"Aprender os padrões de movimento e calibrar pesos"},
-    {nome:"Bloco 2 — Intensidade",semanas:"5–8",series:"3-4",reps:"8-10 / 10-12",pse:"8-9",cor:"#ef4444",foco:"Aumentar carga progressivamente a cada 2 sessões"},
-    {nome:"Bloco 3 — Carga",semanas:"9–11",series:"4",reps:"6-8 / 10-12",pse:"8-9",cor:"#7c3aed",foco:"Máxima intensidade — pesos pesados, foco em força"},
-    {nome:"Deload",semanas:"12",series:"2",reps:"10-12 / 12-15",pse:"5-6",cor:"#16a34a",foco:"Recuperação — metade das séries, peso do Bloco 2"}
+    {nome:"Bloco 2 — Intensidade",semanas:"5–8",series:"3",reps:"8-10 / 10-12",pse:"8-9",cor:"#ef4444",foco:"Aumentar carga progressivamente a cada 2 sessões"},
+    {nome:"Bloco 3 — Carga",semanas:"9–11",series:"3",reps:"6-8 / 10-12",pse:"8-9",cor:"#7c3aed",foco:"Máxima intensidade — pesos pesados, foco em força"},
+    {nome:"Deload",semanas:"12",series:"2",reps:"10-12 / 12-15",pse:"5-6",cor:"#16a34a",foco:"Recuperação — uma série a menos, peso do Bloco 2"}
   ],
   progressao:[
     "Atingiu o topo das reps no PSE alvo por 2 sessões consecutivas → +2,5 kg",
