@@ -21,6 +21,9 @@ function App(){
   },[chave]);
   const comum={log,agora,bloco,setBloco,programa,setPrograma,descanso:Number(desc),setDescanso:s=>setDesc(String(s)),encerrados,encerrar};
   const correndo=treinoAtivo(log,bloco,encerrados,agora),emCurso=correndo?diaKey(agora)+"|"+correndo.sessao:"",hoje=diaKey(agora);
+  // Sem menu de programa: a sugestão segue o treino que a pessoa começou por último
+  const seguir=correndo&&!PROGRAMS[programa].sessions.includes(correndo.sessao)?Object.keys(PROGRAMS).find(k=>PROGRAMS[k].sessions.includes(correndo.sessao)):null;
+  useEffect(()=>{if(seguir)setPrograma(seguir);},[seguir]);
   const medalhas=useMemo(()=>medalhasDe(log,_musculosDe,emCurso,agora),[log,emCurso,hoje]);
   let tela,nav=true;
   if(ex){tela=h(Exercicio,Object.assign({key:ex.id,sessao,ex},comum));nav=false;}
