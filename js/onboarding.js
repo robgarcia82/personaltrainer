@@ -347,10 +347,9 @@ function Onboarding({refaz,pronto,fechar}){
   if(lendo)return h("main",{ref:saida,className:"ob ob--fim ob--lendo"},ondas,h(ObLendo,{key:"lendo",p:lendo,aoFim:()=>{setLendo(null);anda(1);setTimeout(()=>setVerde(false),1000);}}));
   return h("main",{ref:saida,className:"ob"+(primeira?" ob--abre":"")+(fluido?" ob--fluido":"")+(passo==="final"?" ob--fim":"")},
     passo==="final"&&ondas,
-    h("div",{key:"topo",className:"ob__topo"},
-      primeira?h("p",{className:"entrada__marca",style:{position:"static"}},"Meu Personal"):h(Fragment,null,
-        h("button",{className:"vidro","aria-label":refaz&&i<=1?"Desistir":"Voltar",onClick:()=>refaz&&i<=1?fechar():anda(-1)},h(Icone,{nome:refaz&&i<=1?"fechar":"voltar"})),
-        h("div",{className:"ob__fio",role:"progressbar","aria-label":"Andamento","aria-valuemin":0,"aria-valuemax":seq.length-1,"aria-valuenow":i},h("i",{style:{transform:"scaleX("+i/(seq.length-1)+")"}})))),
+    !primeira&&h("div",{key:"topo",className:"ob__topo"},
+      h("button",{className:"vidro","aria-label":refaz&&i<=1?"Desistir":"Voltar",onClick:()=>refaz&&i<=1?fechar():anda(-1)},h(Icone,{nome:refaz&&i<=1?"fechar":"voltar"})),
+      h("div",{className:"ob__fio",role:"progressbar","aria-label":"Andamento","aria-valuemin":0,"aria-valuemax":seq.length-1,"aria-valuenow":i},h("i",{style:{transform:"scaleX("+i/(seq.length-1)+")"}}))),
     h("div",{key:"meio",className:"ob__meio",ref:corpo,onScroll:e=>e.currentTarget.parentNode.classList.toggle("ob--rolou",e.currentTarget.scrollTop>6)},h("div",{key:passo,className:"ob__tela ob__tela--"+dir},
       primeira&&h(d.Tela,null),
       !fluido&&cabeca,
