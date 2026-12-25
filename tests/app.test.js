@@ -549,6 +549,9 @@ test("o Coach recebe ficha, catálogo e cargas, sem nome nem e-mail",()=>{
   const cheio=[];for(let d=0;d<120;d++)a.exerciciosDa("Superiores 1").forEach((x,i)=>[0,1,2].forEach(k=>cheio.push(serie(T(10)-d*864e5+i*6e5+k*6e4,"Superiores 1",x.id))));
   assert.ok(a.contextoDoCoach({programa:"split",bloco:"b1",log:cheio,encerrados:{},agora:T(10,20)}).length<30000,"cabe no limite do servidor");
   const l=J(a.falasParaEnviar(Array.from({length:40},(_,i)=>({p:i%2?"coach":"eu",t:"m"+i,ts:i}))));assert.equal(l[0].p,"eu");assert.ok(l.length<=16);
+  // O pedido de resposta curta vai só na última pergunta, e o total cabe nos 2000 do servidor
+  const q=J(a.falasParaEnviar([{p:"eu",t:"antes",ts:1},{p:"coach",t:"ok",ts:2},{p:"eu",t:"x".repeat(3000),ts:3}]));
+  assert.equal(q[0].t,"antes");assert.match(q[2].t,/^x+\n\n\[Do app: responda em 1 ou 2 frases/);assert.ok(q[2].t.length<=2000);assert.match(q[2].t,/que não está na ficha.*\]$/);
 });
 test("voz: envia uma vez só, e avisa quando o microfone não responde",()=>{
   const roda=(acoes,iphone)=>{

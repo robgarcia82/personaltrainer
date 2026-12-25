@@ -34,7 +34,7 @@ function contextoDoCoach({programa,bloco,log,encerrados,agora,foco}){
     fichaDoDia(s,log,agora).forEach(x=>{const p=fmtPrescricao(x,bloco);diz("  "+x.id+" "+x.n+", "+p.series+(p.pse?", "+p.pse:"")+(x.trocaDe?" (no lugar de "+nome(x.trocaDe)+")":""));});
   });
   if(foco){
-    diz("\nA pessoa abriu esta conversa dentro da ficha \""+foco+"\". As perguntas são sobre este treino, e as trocas são nesta ficha, a não ser que ela cite outra. Ela pode estar no meio do treino: respostas de poucas frases.");
+    diz("\nA pessoa abriu esta conversa dentro da ficha \""+foco+"\". As perguntas são sobre este treino, e as trocas são nesta ficha, a não ser que ela cite outra ou que o músculo seja de outra.");
     diz("Como o app ensina os exercícios desta ficha:");
     fichaDoDia(foco,log,agora).forEach(x=>diz("  "+x.id+" "+x.n+": "+x.st.join(" ")+(x.e?" Evitar: "+x.e:"")));
   }
@@ -95,11 +95,15 @@ async function chamaCoach(pedido){
   }
   finally{clearTimeout(t);}
 }
+// Vai junto com a última pergunta, sem aparecer na tela: perto da pergunta, pesa mais que a regra de tamanho do servidor
+const JEITO_DO_COACH="[Do app: responda em 1 ou 2 frases curtas, até 30 palavras, com simpatia. Comece pela resposta, sem introdução, sem repetir a pergunta e sem explicar o que não foi perguntado. Se for passo a passo, até 4 linhas de poucas palavras. Só escreva mais se a pessoa pedir detalhes ou se houver dor ou outro sinal de alerta. Toda alternativa do catálogo que você sugerir vai também em \"trocas\", porque é ela que vira o botão Trocar; o cartão já mostra os nomes, então diga em uma frase por que serve, e use até 8 palavras em \"motivo\". Se a pessoa citar um exercício que não está na ficha, não pare aí: proponha esse exercício, ou o mais parecido que ela consegue fazer, no lugar de um que treine o mesmo músculo, nesta ficha ou na ficha do programa que treina esse músculo.]";
+const MAX_PERGUNTA=1000;// com o recado acima, cabe nos 2000 que o servidor aceita
 // As últimas falas, começando por uma da pessoa. As trocas entram no texto para ele lembrar o que propôs.
 function falasParaEnviar(msgs){
   const nome=id=>(EX.find(x=>x.id===id)||{}).n;
-  const l=msgs.slice(-15).map(m=>({p:m.p,t:(m.t+(m.trocas&&m.trocas.length?"\n[Trocas propostas: "+m.trocas.map(t=>nome(t.de)+" por "+nome(t.para)+" em "+t.sessao).join("; ")+"]":"")).slice(0,m.p==="eu"?2000:4000)}));
+  const l=msgs.slice(-15).map(m=>({p:m.p,t:(m.t+(m.trocas&&m.trocas.length?"\n[Trocas propostas: "+m.trocas.map(t=>nome(t.de)+" por "+nome(t.para)+" em "+t.sessao).join("; ")+"]":"")).slice(0,m.p==="eu"?MAX_PERGUNTA:4000)}));
   while(l.length&&l[0].p!=="eu")l.shift();
+  const u=l[l.length-1];if(u&&u.p==="eu")u.t+="\n\n"+JEITO_DO_COACH;
   return l;
 }
 
@@ -204,7 +208,7 @@ function Conversa(p){
   const fala=()=>{
     if(escuta.current||pensando)return;vibra(12);setAvisoVoz("");setVoz({t:null});
     escuta.current=escutaVoz({aoOuvir:t=>setVoz({t}),
-      aoFim:t=>{escuta.current=null;setVoz(null);vibra(12);mandaRef.current(t.charAt(0).toUpperCase()+t.slice(1,2000));},
+      aoFim:t=>{escuta.current=null;setVoz(null);vibra(12);mandaRef.current(t.charAt(0).toUpperCase()+t.slice(1,MAX_PERGUNTA));},
       aoErro:e=>{escuta.current=null;setVoz(null);setAvisoVoz(ERROS_VOZ[e]);}});
   };
   useEffect(()=>{
@@ -230,7 +234,7 @@ function Conversa(p){
       h("button",{type:"button",className:"papo__manda"+(voz.t===null?"":" papo__manda--ouve"),"aria-label":"Enviar o que falei",disabled:!voz.t,onClick:()=>escuta.current&&escuta.current.para()},h(Icone,{nome:voz.t?"enviar":"microfone",t:22})))
     :h("form",{className:"papo__campo",onSubmit:e=>{e.preventDefault();manda(texto);}},
       avisoVoz&&h("p",{className:"papo__aviso",role:"alert"},avisoVoz),
-      h("textarea",{ref:campo,rows:1,value:texto,maxLength:2000,placeholder:temVoz()?"Escreva ou fale":"Escreva sua pergunta","aria-label":"Pergunta para o Coach",enterKeyHint:"send",
+      h("textarea",{ref:campo,rows:1,value:texto,maxLength:MAX_PERGUNTA,placeholder:temVoz()?"Escreva ou fale":"Escreva sua pergunta","aria-label":"Pergunta para o Coach",enterKeyHint:"send",
         onChange:e=>{setTexto(e.target.value);if(avisoVoz)setAvisoVoz("");},onKeyDown:e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();manda(texto);}}}),
       !texto.trim()&&temVoz()?h("button",{key:"voz",type:"button",className:"papo__manda papo__manda--voz","aria-label":"Falar com o Coach",disabled:pensando,onClick:fala},h(Icone,{nome:"microfone",t:22}))
         :h("button",{key:"envia",type:"submit",className:"papo__manda","aria-label":"Enviar pergunta",disabled:!texto.trim()||pensando},h(Icone,{nome:"enviar",t:22}))));
