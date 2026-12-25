@@ -61,15 +61,14 @@ function CenaDeHoje({s,exs,rotulo,ativo,bloco,descanso,semana}){
     ativo&&h("div",{className:"tubo"},h("i",{style:{width:ativo.feitas/ativo.total*100+"%"}})));
 }
 // Os treinos de todos os programas numa fila só, para arrastar de lado. Quem abre um e volta encontra a fila onde deixou
-function FilaDeTreinos({treinos,ultimaVez,bloco,descanso,agora}){
+function FilaDeTreinos({treinos}){
   const ref=useRef(null),[x0,guarda]=useDoPasso("fila",0);
   useLayoutEffect(()=>{if(x0)ref.current.scrollLeft=x0;},[]);
-  return h("ul",{ref,className:"ciclo fila","aria-label":"Outros treinos"},treinos.map(({s:x,programa})=>{const u=ultimaVez[x],n=nomeSessao(x).titulo;
-    return h("li",{key:x},h("button",{onClick:()=>{guarda(ref.current.scrollLeft);ir(["treino",x]);}},
+  return h("ul",{ref,className:"ciclo fila","aria-label":"Outros treinos"},treinos.map(({s:x,programa})=>
+    h("li",{key:x},h("button",{onClick:()=>{guarda(ref.current.scrollLeft);ir(["treino",x]);}},
       h("div",{className:"ciclo__foto"},h(Cena,{ex:capaDa(x)})),
-      h("div",{className:"ciclo__pe"},h("h3",null,n),
-        h("p",{className:"peq sec"},plural(exerciciosDa(x).length,"exercício","exercícios")+", "+duracaoEstimada(x,bloco,descanso)+" min"),
-        h("p",{className:"peq ter"},u?haQuanto(u,agora).replace(/^./,c=>c.toUpperCase()):"Ainda não feito")),programa&&h("span",{className:"chip fila__chip"},programa)));}));
+      h("div",{className:"ciclo__pe"},h("h3",null,nomeSessao(x).titulo)),
+      programa&&h("span",{className:"chip fila__chip"},programa)))));
 }
 // Um treino começado em outro programa não prende o card, mas continua a um toque
 function OutroEmAndamento({ativo}){
@@ -91,7 +90,6 @@ function Home({log,agora,programa,bloco,setBloco,descanso,encerrados}){
     const g=PROGRAMS[k],ordem=g.cycle.filter(i=>i.type==="workout").map(i=>i.session);
     return ordem.concat(g.sessions).filter((x,i,l)=>x!==s&&l.indexOf(x)===i).map(x=>({s:x,programa:ks.length>1&&g.label}));
   });
-  const ultimaVez=useMemo(()=>{const u={};log.forEach(e=>{u[e.session]=Math.max(u[e.session]||0,e.ts);});return u;},[log]);
   const c=m.carga,tem=m.treinos28>0,historico=()=>ir(["coach","treinos"]);
   return h("main",{className:"tela"},
     h(CenaDeHoje,{s,exs:fichaDoDia(s,log,agora),rotulo:rotuloDoDia(rec,ativo),ativo,bloco,descanso,semana:h(Semana,{dias:m.semana,marcados,abre:k=>ir(["dia",k])})}),
@@ -100,7 +98,7 @@ function Home({log,agora,programa,bloco,setBloco,descanso,encerrados}){
     aviso&&h("div",{className:"nota",style:{marginTop:12}},
       h("p",null,"Você está na "+aviso.semanas+"ª semana do "+BLOCO_NOME[bloco]+", planejado para "+aviso.max+". Hora de passar para o "+BLOCO_NOME[aviso.proximo]+" ("+BLOCO_CURTO[aviso.proximo].toLowerCase()+")."),
       h("button",{className:"btn",onClick:()=>{setBloco(aviso.proximo);toast(BLOCO_NOME[aviso.proximo]+" ativado.");}},"Mudar para "+BLOCO_NOME[aviso.proximo])),
-    outros.length>0&&h("section",{className:"bloco"},h("h2",null,"Outros treinos"),h(FilaDeTreinos,{treinos:outros,ultimaVez,bloco,descanso,agora})),
+    outros.length>0&&h("section",{className:"bloco"},h("h2",null,"Outros treinos"),h(FilaDeTreinos,{treinos:outros})),
     h("section",{className:"bloco"},h("h2",null,"Seu ritmo"),
       h("div",{className:"pilha"},
         h("button",{className:"card entre",onClick:historico},
