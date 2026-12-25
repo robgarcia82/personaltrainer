@@ -69,7 +69,7 @@ sem nuvem configurada, para dar para trabalhar nela.
   dia; depois disso o próximo treino é liberado. Não há menu de programa: na ficha original
   o treino do dia, o calendário e o plano são sempre do Split, a ficha principal (`programaDoDia`); na ficha montada pelo app, do lugar do
   último treino começado. Os treinos de todos os programas ficam numa fila só na Home, com o Split primeiro.
-  O nome do programa vai num chip (o mesmo do PSE) na base da foto, à esquerda; os números do treino, em caixinhas na base do card.
+  O nome do programa vai num chip (o mesmo do PSE) no alto da foto e o nome do treino na base dela, sobre um degradê preto, os dois a 16 px das bordas (a capa não pode ter rosto no canto de cima à esquerda); os números do treino, em caixinhas na base do card.
 - **Grupos:** pula o músculo que já recebeu na semana ao menos metade das séries da ficha dele,
   em qualquer programa. Com os cinco feitos, o ciclo recomeça.
 - **Em andamento:** até completar a ficha, tocar em encerrar ou passar 3 horas sem série.
