@@ -66,8 +66,7 @@ function FilaDeTreinos({treinos,bloco,descanso}){
   useLayoutEffect(()=>{if(x0)ref.current.scrollLeft=x0;},[]);
   return h("ul",{ref,className:"ciclo fila","aria-label":"Outros treinos"},treinos.map(({s:x,programa})=>
     h("li",{key:x},h("button",{onClick:()=>{guarda(ref.current.scrollLeft);ir(["treino",x]);}},
-      h("div",{className:"ciclo__foto"},h(Cena,{ex:capaDa(x)}),programa&&h("span",{className:"chip fila__chip"},programa)),
-      h("div",{className:"ciclo__pe"},h("h3",null,nomeSessao(x).titulo)),
+      h("div",{className:"ciclo__foto"},h(Cena,{ex:capaDa(x)}),programa&&h("span",{className:"chip fila__chip"},programa),h("h3",null,nomeSessao(x).titulo)),
       h("div",{className:"ob-treinos__n"},[["treino",exerciciosDa(x).length,"exercícios"],["relogio",duracaoEstimada(x,bloco,descanso),"minutos"]].map(([icone,v,l])=>
         h("div",{key:l},h("span",{className:"previsto__l"},l),h("span",{className:"num"},v),h(Icone,{nome:icone,t:16}))))))));
 }
