@@ -702,7 +702,7 @@ const SESSIONS=[
   // passam por baixo do CTA (mesmo padrão de "Superiores 3" → "Ombros").
   {s:"Foco Peito",dia:"Grupo",sub:"Peito",dur:"~35 min",capa:2,cor:"#FB923C"},
   {s:"Foco Costas",dia:"Grupo",sub:"Costas",dur:"~35 min",capa:76,cor:"#4ADE80"},
-  {s:"Foco Ombros",dia:"Grupo",sub:"Ombros + Dorsais",dur:"~35 min",capa:15,cor:"#E879F9"},
+  {s:"Foco Ombros",dia:"Grupo",sub:"Ombros + Dorsais",dur:"~35 min",capa:7,cor:"#E879F9"},
   {s:"Foco Braços",dia:"Grupo",sub:"Braços",dur:"~35 min",capa:11,cor:"#FDE047"},
   {s:"Foco Pernas",dia:"Grupo",sub:"Pernas",dur:"~40 min",capa:21,cor:"#38BDF8"},
 ];
