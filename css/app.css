@@ -180,8 +180,6 @@ button.card{width:100%;transition:transform .12s ease}
 .heroi__rotulo{color:#D6D6D6}
 .heroi .redondo{width:68px;height:68px}
 .fila{gap:10px}
-.fila+.fila__nome{margin-top:24px}
-.fila__nome{margin-bottom:10px;font-size:15px;font-weight:500;color:var(--texto-2)}
 .fila h3{margin-bottom:4px;text-wrap:wrap}
 .palco--ex{height:calc(320px + var(--topo))}
 .palco--ex .palco__cena{inset:0 0 14px}

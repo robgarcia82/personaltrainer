@@ -67,7 +67,7 @@ sem nuvem configurada, para dar para trabalhar nela.
 
 - **Treino do dia:** segue o ciclo do programa a partir do último treino. Um descanso vale um
   dia; depois disso o próximo treino é liberado. Não há menu de programa: a sugestão segue o
-  programa do último treino que a pessoa começou, e os treinos dos outros ficam em filas na Home.
+  programa do último treino que a pessoa começou, e os treinos de todos ficam numa fila só na Home, começando pelo programa atual.
 - **Grupos:** pula o músculo que já recebeu na semana ao menos metade das séries da ficha dele,
   em qualquer programa. Com os cinco feitos, o ciclo recomeça.
 - **Em andamento:** até completar a ficha, tocar em encerrar ou passar 3 horas sem série.
