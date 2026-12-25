@@ -71,8 +71,8 @@ function guardaTela(){
   folha.className="sai sai--tela";folha.setAttribute("aria-hidden","true");folha.inert=true;
   if(!document.querySelector(".nav"))folha.style.zIndex=60;// sai de uma tela sem a barra de baixo: ela chega junto com a tela anterior
   pagina.style.top=-scrollY+"px";pagina.append(...[fundo,tela].filter(Boolean).map(copiaParada));folha.append(pagina);
-  const rola=[...tela.querySelectorAll("*")],copias=pagina.lastChild.querySelectorAll("*");
-  _saindo={folha,quando:performance.now(),rola:tela.querySelector("video")?[]:rola.flatMap((e,i)=>e.scrollLeft?[[copias[i],e.scrollLeft]]:[])};
+  const rola=[...tela.querySelectorAll("*:not(video,video *)")],copias=pagina.lastChild.querySelectorAll("*");
+  _saindo={folha,quando:performance.now(),rola:rola.flatMap((e,i)=>e.scrollLeft?[[copias[i],e.scrollLeft]]:[])};
 }
 function trocaDeVolta(tela,ida){
   const s=_saindo;_saindo=null;if(!s||performance.now()-s.quando>900)return false;
@@ -102,7 +102,7 @@ function montaTela(tela,sentido,ida){
   let n=0;
   _blocos(tela).slice(sentido!=="aba"?0:tela.querySelector(".heroi")?1:2).forEach(e=>{
     if(e.matches(".rodape,.papo__campo"))return chega(e,{opacity:0,transform:"translateY(28px)"},volta?0:90,240);
-    if(e.matches(".veu,.papo__fim,.oculto,.semana"))return;// a semana fica no mesmo lugar na Home e no dia
+    if(e.matches(".veu,.papo__fim,.oculto,.semana"))return;// os dias ficam no mesmo lugar na Home e no dia
     const r=e.getBoundingClientRect();if(r.top>alto||r.left>innerWidth+longe||!r.height)return;
     if(volta)return chega(e,{opacity:0},0,160);
     chega(e,{opacity:0,transform:"translate("+x+"px,"+y+"px)"},Math.min(n++,8)*26,260);

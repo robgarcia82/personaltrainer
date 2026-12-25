@@ -1,7 +1,7 @@
 // Demonstração em vídeo, com uma pessoa. Quem aparece vem do perfil (homem ou mulher).
 // Aqui ficam os exercícios que já têm vídeo, com a versão do arquivo: videos/homem/9-1.mp4 e o
 // primeiro quadro em videos/homem/9-1.jpg. O que não está na lista continua com o boneco 3D.
-const VIDEOS={homem:{1:1,2:2,3:1,4:2,5:1,6:1,7:1,8:1,9:1,10:2,11:1,12:1,13:1,14:1,15:1,16:1,17:1,18:1,19:2,20:1,21:1,22:1,23:1,24:1,25:1,26:1,27:1,36:1,42:1,44:1,51:2,52:1,53:1,54:1,76:2,77:1,78:1,79:2,80:1,81:1,82:4,83:1,84:1,85:1,86:1,87:1,88:1,89:1,90:1,91:1,92:1,93:1,94:1,95:1,96:1,97:1,98:1,99:1,100:1,101:1,102:1,103:1,104:1,105:1,106:1,107:1,108:1,109:1,110:1,111:1,112:1,113:1,114:1,115:1,116:1,117:1,118:1,119:1,120:1,121:1},mulher:{}};
+const VIDEOS={homem:{1:1,2:2,3:1,4:2,5:1,6:1,7:1,8:1,9:1,10:2,11:1,12:1,13:1,14:1,15:1,16:1,17:1,18:1,19:2,20:1,21:1,22:1,23:1,24:1,25:1,26:1,27:1,36:1,42:1,44:1,51:2,52:1,53:1,54:1,76:2,77:1,78:1,79:2,80:1,81:1,82:4,83:1,84:1,85:1,86:1,87:1,88:1,89:1,90:1,91:1,92:1,93:1,94:1,95:1,96:1,97:1,98:1,99:1,100:1,101:1,102:1,103:1,104:1,105:1,106:1,107:1,108:1,109:1,110:1,111:1,112:1,113:1,114:1,115:1,116:2,117:1,118:1,119:1,120:1,121:1},mulher:{}};
 // Enquanto não há vídeo com a mulher, o homem mostra para todos e o app nem pergunta. O primeiro vídeo dela
 // na lista traz de volta a pergunta do começo e a troca no Perfil; o que faltar para ela continua com ele.
 const escolhePessoa=()=>Object.keys(VIDEOS.mulher).length>0;
