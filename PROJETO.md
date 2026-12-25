@@ -36,6 +36,7 @@ sem nuvem configurada, para dar para trabalhar nela.
 | `supabase/functions/coach/index.ts` | Função do servidor que fala com o Claude |
 | `supabase/esquema.sql` | Tabela e regras de acesso (RLS) |
 | `js/regras.js` | Regras sem tela: sugestão de carga, progresso, ciclo, recordes, métricas |
+| `js/aparelhos.js` | Cadastro de aparelho por foto e a lista "Meus aparelhos" do Perfil |
 | `js/perfil.js` | Ficha de cada pessoa: respostas, escolha dos exercícios e envio para a conta |
 | `js/video.js` | Demonstração em vídeo com uma pessoa (homem ou mulher, conforme o perfil) e a troca para o 3D. A lista `VIDEOS` diz quais exercícios já têm vídeo. `Cena` é a mesma pessoa em miniatura (foto nas listas, vídeo no que está em destaque) |
 | `js/boneco.js` | Boneco 3D: articulações, mãos, câmera e ritmo |
@@ -221,7 +222,7 @@ Com `js/config.js` vazio, o app publicado abre direto, sem oferecer login. Para 
 
 A pergunta vai com as fichas, o catálogo e as últimas cargas, sem nome nem e-mail. A função confere
 o login, responde só aos e-mails autorizados e devolve texto e propostas de troca. Uma proposta só
-vira botão se o app consegue cumpri-la, e a ficha só muda quando a pessoa toca em Trocar. A conversa
+vira botão se o app consegue cumpri-la, e a ficha só muda quando a pessoa toca no cartão. A conversa
 fica no aparelho.
 
 Na tela do treino, o kettlebell ao lado de Começar (`CoachDoTreino`, em `js/conversa.js`) abre uma conversa pequena sobre
@@ -232,6 +233,22 @@ O contexto ganha a ficha aberta e o passo a passo dos exercícios dela (`foco`).
 Na tela do exercício, "Trocar este exercício" abre uma folha ali mesmo (`TrocaAqui`, em `js/treino.js`), com o Coach e
 as opções para o mesmo músculo em casa ou em uma academia. Quem escolhe as opções são regras do app
 (`alternativas`, em `js/perfil.js`), não a IA: aparecem na hora, sem internet, conta nem custo.
+
+**Mudar a ficha de vez.** O cartão de troca oferece "Só no próximo treino" ou "Mudar na ficha"; o Coach também pode propor incluir
+e tirar (`mudancas`). Nada muda sem o toque da pessoa. `data.js` continua intacto: a mudança é uma camada em `perfil.mudancas`,
+aplicada por `aplicaPerfil`, com Desfazer no cartão e "Voltar à ficha original" no fim da ficha. `mudaFicha` guarda a ficha
+anterior (`antes`) quando o treino de hoje já terminou, para ele continuar completo. Teto: `MAX_NA_FICHA` exercícios.
+
+### Aparelho por foto
+
+A câmera fica no Perfil ("Meus aparelhos") e ao lado da pergunta do Coach. O app reduz a foto no aparelho (isso também apaga o local
+gravado nela), a função `coach` devolve o que é e o que dá para treinar, `confereFoto` só deixa passar o que o app sabe usar, e a
+pessoa confirma antes de cadastrar. Exercício do catálogo mantém o vídeo e o 3D. O que não existe no catálogo nasce com a foto da
+pessoa como imagem e o passo a passo do Claude: é a única exceção à regra do boneco 3D.
+
+- A foto fica só no aparelho (`aparelhos_fotos`) e sai quando a pessoa sai da conta. Nos outros aparelhos dela aparece uma foto genérica.
+- O cadastro vai em `user_metadata.perfil`, que entra no login: `MAX_PERFIL` limita o tamanho (cerca de 4 a 7 exercícios novos).
+- Limite no servidor: `MAX_FOTOS` por pessoa e por dia. A foto não é guardada lá.
 
 ### Ligar o Coach (uma vez)
 

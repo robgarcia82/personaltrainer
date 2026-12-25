@@ -41,7 +41,7 @@ function App(){
   return h(Fragment,null,tela,
     nav&&h("nav",{className:"nav","aria-label":"Principal"},ABAS.map(([id,l,icone])=>
       h("button",{key:id,className:id==="ajustes"&&venceu?"alerta":"","aria-label":id==="ajustes"&&venceu?l+", entre de novo na conta":undefined,"aria-current":ativa===id?"page":undefined,onClick:()=>{if(chave!==id)ir([id],false,true);}},h(Icone,{nome:icone||id,t:24}),l))),
-    h(Anfitriao,null),h(Festeiro,{medalhas}));
+    h(HostAparelho,comum),h(Anfitriao,null),h(Festeiro,{medalhas}));
 }
 // Decide entre a entrada e o app. Voltando do Google, conclui o login antes.
 function Raiz(){
@@ -68,7 +68,7 @@ function Raiz(){
     h("button",{className:"btn btn--acao",onClick:async()=>{setFase("buscando");const r=await sincroniza();setFase(!r.ok&&!reconheceQuemJaUsa()?"semRede":"pronto");}},"Tentar de novo"))),h(Anfitriao,null));
   const p=lePerfil();
   if(!p||querRefazer())return h(Fragment,null,h(Onboarding,{refaz:!!p,pronto:()=>{location.hash="";muda(x=>x+1);},fechar:()=>{_refazendo=false;_guarda.tira(RASCUNHO_KEY);muda(x=>x+1);}}),h(Anfitriao,null));
-  return h(App,{key:p.original?"original":"p"+p.ts});
+  return h(App,{key:p.original?"original":"p"+(p.desde||p.ts)});// mudar a ficha ou os aparelhos não recomeça o app; ficha nova, sim
 }
 // Um erro de tela não pode parecer perda de treino: diz que está salvo e dá saída.
 class Protecao extends React.Component{

@@ -23,7 +23,7 @@ function pedidoDaFicha(p){
   diz("Tempo por treino: "+p.minutos+" minutos");
   diz("Dores: "+(_junta((p.dores||[]).map(d=>DORES[d].toLowerCase()))||"nenhuma"));
   diz("Peso: "+(p.peso?fmtNum(p.peso)+" kg":"não informado")+". Altura: "+(p.altura?p.altura+" cm":"não informada")+(imc?". IMC: "+fmtNum(imc.valor):"")+". Gordura: "+(p.gordura?p.gordura+"%":"não informada")+(m?". Meta: "+fmtNum(p.meta)+" kg":""));
-  p.locais.forEach(k=>diz("Lugar \""+k+"\": "+LOCAIS[k].nome+(k==="academia"?", com os aparelhos comuns":", com "+(_junta(itensDe(p,k).map(i=>ITENS[i].toLowerCase()))||"só o peso do corpo")+((p.halterMax||{})[k]?"; halteres até "+p.halterMax[k]+" kg":""))));
+  p.locais.forEach(k=>diz("Lugar \""+k+"\": "+LOCAIS[k].nome+(k==="academia"?", com os aparelhos comuns":", com "+(_junta(itensDe(p,k).map(i=>ITENS[i].toLowerCase()))||"só o peso do corpo")+((p.halterMax||{})[k]?"; halteres até "+p.halterMax[k]+" kg":""))+(maquinasDe(p,k).length?". Aparelhos que cadastrou por foto: "+_junta(maquinasDe(p,k).map(m=>m.nome)):"")));
   diz("\nLimites");
   diz("Treinos: exatamente "+p.dias+". Cada um com uma ficha para cada lugar: "+p.locais.join(", ")+".");
   diz("Exercícios por ficha: de 3 a "+maxExercicios(p)+". Segundos por ficha: no máximo "+limiteDeTempo(p)+".");

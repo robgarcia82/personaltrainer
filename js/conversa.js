@@ -12,7 +12,8 @@ function contextoDoCoach({programa,bloco,log,encerrados,agora,foco}){
   const nome=id=>(EX.find(x=>x.id===id)||{}).n;
   diz("Hoje: "+new Date(agora).toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+".");
   // Quem respondeu as perguntas do começo tem o seu perfil; sem ele, é a ficha original, de casa
-  const eu=perfilPessoal(),da=eu&&eu.locais.map(k=>[LOCAIS[k].curto,podeFazer(eu,k)]);
+  const eu=perfilPessoal(),da=eu&&lugaresDe(eu).map(k=>[LOCAIS[k].curto,podeFazer(eu,k)]),quem=quemTreina(),maquinas=maquinasDe(quem);
+  const meus=eu?[]:lugaresDe(quem).map(k=>[LOCAIS[k].em,podeFazer(quem,k)]),onde=x=>{const l=meus.filter(m=>m[1].has(x.id)).map(m=>m[0]);return!l.length?"só em academia":l.join(" ou ")+(x.meu?"":" ou em academia");};
   if(eu){
     diz("Objetivo: "+OBJETIVOS[eu.objetivo].nome+(corpoDe(eu)?", corpo "+CORPOS[eu.corpo].nome.toLowerCase():"")+". Prioridade: "+(_junta(eu.prioridade)||"corpo todo por igual")+".");
     diz("Experiência: "+NIVEIS[eu.nivel].nome+". Rotina: "+eu.dias+" treinos por semana"+(diasMarcados(eu)?" ("+_junta(diasMarcados(eu).map(d=>DIAS_LONGOS[d].toLowerCase()))+")":"")+", "+eu.minutos+" minutos cada.");
@@ -23,6 +24,8 @@ function contextoDoCoach({programa,bloco,log,encerrados,agora,foco}){
     diz("Onde treina: em casa, salvo quando disser que está em outro lugar.");
     diz("Equipamento de casa: "+CASA);
   }
+  (eu?lugaresDe(eu).filter(k=>!eu.locais.includes(k)):["casa","predio","parque"]).forEach(k=>{const l=((quem.itens||{})[k]||[]).filter(i=>eu||k!=="casa"||!_ORIGINAL.itens.casa.includes(i));if(l.length)diz("Também tem "+LOCAIS[k].em+": "+_junta(l.map(i=>ITENS[i].toLowerCase()))+".");});
+  maquinas.forEach(m=>diz("Aparelho que a pessoa cadastrou "+LOCAIS[m.local].em+": "+m.nome+", para "+(_junta((m.exercicios||[]).map(nome).filter(Boolean))||"vários exercícios")+"."));
   diz("Limite: no máximo 3 séries por exercício. Não sugira mais que isso.");
   diz((eu?"Lugar escolhido agora: ":"Programa: ")+PROGRAMS[programa].label+". Bloco: "+BLOCO_NOME[bloco]+" ("+BLOCO_CURTO[bloco]+"), semana "+Math.max(1,semanasNoBloco(log,bloco,agora))+" de "+BLOCO_SEMANAS[bloco]+".");
   diz(ativo?"Treino em andamento: "+ativo.sessao+", "+ativo.feitas+" de "+ativo.total+" séries feitas.":"Próximo treino: "+r.sessao+(r.status==="descanso"?" (hoje é descanso no ciclo)":r.status==="feito"?" (o de hoje, "+r.feito+", já foi feito)":"")+".");
@@ -30,7 +33,7 @@ function contextoDoCoach({programa,bloco,log,encerrados,agora,foco}){
   diz("\nFichas do programa (id, exercício, séries × repetições e PSE no bloco atual):");
   const fichas=PROGRAMS[programa].sessions;
   (foco&&!fichas.includes(foco)?[foco]:[]).concat(fichas).forEach(s=>{
-    diz("Ficha \""+s+"\" ("+sessaoInfo(s).sub+"):");
+    diz("Ficha \""+s+"\" ("+sessaoInfo(s).sub+")"+(fichaMudou(s)?", já mudada pela pessoa; a original tinha "+_antes[s].map(id=>id+" "+nome(id)).join(", "):"")+":");
     fichaDoDia(s,log,agora).forEach(x=>{const p=fmtPrescricao(x,bloco);diz("  "+x.id+" "+x.n+", "+p.series+(p.pse?", "+p.pse:"")+(x.trocaDe?" (no lugar de "+nome(x.trocaDe)+")":""));});
   });
   if(foco){
@@ -39,7 +42,7 @@ function contextoDoCoach({programa,bloco,log,encerrados,agora,foco}){
     fichaDoDia(foco,log,agora).forEach(x=>diz("  "+x.id+" "+x.n+": "+x.st.join(" ")+(x.e?" Evitar: "+x.e:"")));
   }
   diz("\nCatálogo para trocas (id, exercício, músculo, equipamento, onde dá para fazer):");
-  EX.forEach(x=>diz("  "+x.id+" "+x.n+", "+x.m.replace(/ — /g,", ")+", "+equipamentoGeral(x)+(da?", "+(da.filter(d=>d[1].has(x.id)).map(d=>d[0]).join(" ou ")||"em nenhum dos lugares da pessoa"):soNaAcademia(x)?", só em academia":", em casa ou academia")));
+  EX.forEach(x=>diz("  "+x.id+" "+x.n+", "+x.m.replace(/ — /g,", ")+", "+equipamentoGeral(x)+(da?", "+(da.filter(d=>d[1].has(x.id)).map(d=>d[0]).join(" ou ")||"em nenhum dos lugares da pessoa"):soNaAcademia(x)?", "+onde(x):", em casa ou academia")));
   const mov=listaMovimentos(log);
   diz(mov.length?"\nÚltima vez de cada exercício:":"\nAinda não há nenhum treino registrado.");
   mov.slice(0,40).forEach(m=>{const d=m.h.dias[0],pse=media(d.series.map(e=>Number(e.pse)||0).filter(Boolean));
@@ -61,7 +64,15 @@ function trocasValidas(l,log,agora,bloco,encerrados){
     const de=vistos[t.sessao+"|"+t.de],para=vistos[t.sessao+"|"+t.para];
     if(de||para||recusaTroca(t.sessao,t.de,t.para,log,agora,bloco,encerrados))return false;
     return vistos[t.sessao+"|"+t.de]=vistos[t.sessao+"|"+t.para]=true;
-  }).map(t=>({sessao:t.sessao,de:t.de,para:t.para,motivo:String(t.motivo||"")}));
+  }).map(t=>Object.assign({sessao:t.sessao,de:t.de,para:t.para,motivo:String(t.motivo||"")},t.sempre===true?{sempre:true}:{}));
+}
+// Incluir ou tirar um exercício da ficha, de vez. Só vira cartão o que cabe
+function mudancasValidas(l,log,agora,bloco,encerrados){
+  const vistos=new Set();
+  return(Array.isArray(l)?l:[]).map(m=>m&&({sessao:fichaCitada(m.sessao),de:m.tipo==="tirar"?m.exercicio:0,para:m.tipo==="incluir"?m.exercicio:0,motivo:String(m.motivo||"")})).filter(m=>{
+    if(!m||!m.sessao||!(m.de||m.para)||vistos.has(m.sessao+"|"+(m.de||m.para))||recusaMudanca(m.sessao,m.de,m.para,log,agora,bloco,encerrados))return false;
+    vistos.add(m.sessao+"|"+(m.de||m.para));return true;
+  });
 }
 
 const ERROS_COACH={
@@ -96,12 +107,12 @@ async function chamaCoach(pedido){
   finally{clearTimeout(t);}
 }
 // Vai junto com a última pergunta, sem aparecer na tela: perto da pergunta, pesa mais que a regra de tamanho do servidor
-const JEITO_DO_COACH="[Do app: responda em 1 ou 2 frases curtas, até 30 palavras, com simpatia. Comece pela resposta, sem introdução, sem repetir a pergunta e sem explicar o que não foi perguntado. Se for passo a passo, até 4 linhas de poucas palavras. Só escreva mais se a pessoa pedir detalhes ou se houver dor ou outro sinal de alerta. Toda alternativa do catálogo que você sugerir vai também em \"trocas\", porque é ela que vira o botão Trocar; o cartão já mostra os nomes, então diga em uma frase por que serve, e use até 8 palavras em \"motivo\". Se a pessoa citar um exercício que não está na ficha, não pare aí: proponha esse exercício, ou o mais parecido que ela consegue fazer, no lugar de um que treine o mesmo músculo, nesta ficha ou na ficha do programa que treina esse músculo.]";
+const JEITO_DO_COACH="[Do app: responda em 1 ou 2 frases curtas, até 30 palavras, com simpatia. Comece pela resposta, sem introdução, sem repetir a pergunta e sem explicar o que não foi perguntado. Se for passo a passo, até 4 linhas de poucas palavras. Só escreva mais se a pessoa pedir detalhes ou se houver dor ou outro sinal de alerta. Toda alternativa do catálogo que você sugerir vai também em \"trocas\", porque é ela que vira o botão Trocar; o cartão já mostra os nomes, então diga em uma frase por que serve, e use até 8 palavras em \"motivo\". Se a pessoa citar um exercício que não está na ficha, não pare aí: proponha esse exercício, ou o mais parecido que ela consegue fazer, no lugar de um que treine o mesmo músculo, nesta ficha ou na ficha do programa que treina esse músculo. No cartão, a pessoa escolhe se a troca vale um treino ou fica na ficha: você pode propor mudar de vez.]";
 const MAX_PERGUNTA=1000;// com o recado acima, cabe nos 2000 que o servidor aceita
 // As últimas falas, começando por uma da pessoa. As trocas entram no texto para ele lembrar o que propôs.
 function falasParaEnviar(msgs){
   const nome=id=>(EX.find(x=>x.id===id)||{}).n;
-  const l=msgs.slice(-15).map(m=>({p:m.p,t:(m.t+(m.trocas&&m.trocas.length?"\n[Trocas propostas: "+m.trocas.map(t=>nome(t.de)+" por "+nome(t.para)+" em "+t.sessao).join("; ")+"]":"")).slice(0,m.p==="eu"?MAX_PERGUNTA:4000)}));
+  const l=msgs.slice(-15).map(m=>({p:m.p,t:(m.t+(m.trocas&&m.trocas.length?"\n[Trocas propostas: "+m.trocas.map(t=>nome(t.de)+" por "+nome(t.para)+" em "+t.sessao).join("; ")+"]":"")+(m.mudancas&&m.mudancas.length?"\n[Mudanças propostas: "+m.mudancas.map(t=>(t.para?"incluir ":"tirar ")+nome(t.para||t.de)+" em "+t.sessao).join("; ")+"]":"")).slice(0,m.p==="eu"?MAX_PERGUNTA:4000)}));
   while(l.length&&l[0].p!=="eu")l.shift();
   const u=l[l.length-1];if(u&&u.p==="eu")u.t+="\n\n"+JEITO_DO_COACH;
   return l;
@@ -142,25 +153,34 @@ async function mandaAoCoach(texto,dados,f=_papo){
   try{
     const agora=Date.now(),r=await perguntaAoCoach(falasParaEnviar(msgs),contextoDoCoach(Object.assign({},dados,{log:getWorkoutLog(),agora,foco:f.sessao})));
     if(vez!==f.vez)return;// apagou a conversa enquanto esperava
-    const trocas=trocasValidas(r.trocas,getWorkoutLog(),agora,dados.bloco,dados.encerrados);
+    const trocas=trocasValidas(r.trocas,getWorkoutLog(),agora,dados.bloco,dados.encerrados),mudancas=mudancasValidas(r.mudancas,getWorkoutLog(),agora,dados.bloco,dados.encerrados);
     const ts=Date.now();
-    _papoMuda({pensando:false,nova:ts,msgs:msgs.concat({p:"coach",t:r.resposta,ts,trocas,barradas:(r.trocas||[]).length-trocas.length})},f);
+    _papoMuda({pensando:false,nova:ts,msgs:msgs.concat({p:"coach",t:r.resposta,ts,trocas,mudancas,barradas:(r.trocas||[]).length-trocas.length+(r.mudancas||[]).length-mudancas.length})},f);
   }catch(e){if(vez===f.vez)_papoMuda({pensando:false,erro:e.message},f);}
 }
 
+// A troca tem dois tamanhos: só no próximo treino, ou na ficha de vez. `sempre` é o que o Coach acha melhor
 function CartaoTroca({t,log,agora,bloco,encerrados,atual}){
-  const de=EX.find(x=>x.id===t.de),para=EX.find(x=>x.id===t.para);
-  const item=fichaDoDia(t.sessao,log,agora).find(x=>x.id===t.para),feita=!!item;
-  const recusa=feita?"":recusaTroca(t.sessao,t.de,t.para,log,agora,bloco,encerrados);
-  const troca=()=>{if(trocaExercicio(t.sessao,t.de,t.para,log,agora))toast(para.n+" entrou no próximo treino de "+nomeSessao(t.sessao).titulo.toLowerCase()+".");else toast("A troca não foi salva: o aparelho está sem espaço.","erro");};
+  const de=EX.find(x=>x.id===t.de),para=EX.find(x=>x.id===t.para);if(!de||!para)return null;
+  const dia=fichaDoDia(t.sessao,log,agora),item=dia.find(x=>x.id===t.para),fixa=(FICHAS[t.sessao]||[]).includes(t.para),sai=(dia.find(x=>x.id===t.de)||{}).trocaDe||t.de;
+  const recusa=item||fixa?"":recusaTroca(t.sessao,t.de,t.para,log,agora,bloco,encerrados),titulo=nomeSessao(t.sessao).titulo.toLowerCase();
+  const so=()=>{if(trocaExercicio(t.sessao,t.de,t.para,log,agora))toast(para.n+" entrou no próximo treino de "+titulo+".");else toast("A troca não foi salva: o aparelho está sem espaço.","erro");};
+  const muda=(a,b,texto)=>{
+    const r=recusaMudanca(t.sessao,a,b,log,agora,bloco,encerrados);if(r){toast(r,"erro");return;}
+    vibra(12);if(mudaFicha(t.sessao,a,b,log,Date.now(),bloco,encerrados))toast(texto);else toast("A mudança não foi salva: o aparelho está sem espaço.","erro");
+  };
+  const deVez=()=>muda(item&&item.trocaDe||sai,t.para,para.n+" agora faz parte da ficha de "+titulo+"."),pequeno={width:"auto",padding:"0 4px"};
+  const feito=(texto,desfaz)=>h("div",{className:"entre",style:{marginTop:8}},h("span",{className:"linha",style:{gap:6,fontWeight:600}},h(Icone,{nome:"certo",t:18}),texto),desfaz&&h("button",{className:"btn btn--texto",style:pequeno,onClick:desfaz},"Desfazer"));
+  const botoes=[["Só no próximo treino",so],["Mudar na ficha",deVez]];
   return h("div",{className:"troca"},
     h("div",{className:"linha"},h("div",{className:"ficha__foto"},h(Cena,{ex:para})),
       h("div",{className:"cresce"},h("p",{className:"peq ter"},"No lugar de "+de.n),h("h3",{style:{marginTop:2}},para.n),h("p",{className:"peq sec",style:{marginTop:3}},nomeSessao(t.sessao).titulo))),
     t.motivo&&h("p",{className:"peq sec",style:{marginTop:10}},t.motivo),
-    feita?h("div",{className:"entre",style:{marginTop:8}},h("span",{className:"linha",style:{gap:6,fontWeight:600}},h(Icone,{nome:"certo",t:18}),"Trocado"),
-        item.trocaDe&&!seriesHoje(item,t.sessao,log,agora).length&&h("button",{className:"btn btn--texto",style:{width:"auto",padding:"0 4px"},onClick:()=>trocaExercicio(t.sessao,t.para,item.trocaDe,log,agora)},"Desfazer"))
+    fixa?feito("Mudou na ficha",!recusaMudanca(t.sessao,t.para,t.de,log,agora,bloco,encerrados)&&(()=>muda(t.para,t.de,"A ficha voltou como estava.")))
+      :item?h(Fragment,null,feito("Vale no próximo treino",item.trocaDe&&!seriesHoje(item,t.sessao,log,agora).length&&(()=>trocaExercicio(t.sessao,t.para,item.trocaDe,log,agora))),
+          item.trocaDe&&!seriesHoje(item,t.sessao,log,agora).length&&h("button",{className:"btn",style:{marginTop:8,minHeight:48},onClick:deVez},"Deixar sempre assim"))
       :recusa?(atual&&h("p",{className:"peq ter",style:{marginTop:10}},recusa))
-      :h("button",{className:"btn",style:{marginTop:12,minHeight:48},onClick:troca},"Trocar"));
+      :h("div",{className:"pilha",style:{gap:8,marginTop:12}},(t.sempre?botoes.reverse():botoes).map(([nome,faz])=>h("button",{key:nome,className:"btn",style:{minHeight:48},onClick:faz},nome))));
 }
 // O Coach grande, com o balão de boas-vindas. Tocar nele faz ele pular.
 function Apresenta({titulo,texto,humor,olha,tam}){
@@ -221,7 +241,8 @@ function Conversa(p){
         h("button",{className:"btn btn--texto papo__apaga",onClick:apaga},"Apagar conversa"),
         msgs.map((m,i)=>m.p==="eu"?h("div",{key:m.ts+m.p,className:"fala fala--eu"},h("p",null,m.t)):h(FalaDoCoach,{key:m.ts+m.p,m,fio,ultima:i===msgs.length-1},
           (m.trocas||[]).map(t=>h(CartaoTroca,{key:t.sessao+t.de,t,log,agora:Math.max(agora,m.ts),bloco,encerrados,atual:i===msgs.length-1})),
-          m.barradas>0&&h("p",{className:"peq ter",style:{marginTop:10}},m.barradas===1?"Uma troca sugerida não cabe na sua ficha agora. Peça outra opção.":m.barradas+" trocas sugeridas não cabem na sua ficha agora. Peça outras opções."))),
+          (m.mudancas||[]).map(t=>h(CartaoMudanca,Object.assign({key:"m"+t.sessao+t.de+t.para,log,agora:Math.max(agora,m.ts),bloco,encerrados},t))),
+          m.barradas>0&&h("p",{className:"peq ter",style:{marginTop:10}},m.barradas===1?"Uma sugestão não cabe na sua ficha agora. Peça outra opção.":m.barradas+" sugestões não cabem na sua ficha agora. Peça outras opções."))),
         pensando&&h("div",{className:"fala fala--coach"},h(Bichinho,{humor:"pensa",tam:46}),h("div",{className:"balao pensa"},h("span",{className:"oculto"},"Pensando"),[0,1,2].map(i=>h("i",{key:i})))),
         erro&&h("div",{className:"fala fala--coach"},h(Bichinho,{humor:"triste",tam:46}),h("div",{className:"balao"},h("p",null,ERROS_COACH[erro]||ERROS_COACH.falhou),h("button",{className:"btn",style:{marginTop:10,minHeight:44},onClick:()=>mandaAoCoach("",dados,fio)},"Tentar de novo"))))
       :h("div",{className:"papo__inicio"},h(Apresenta,{tam:treino?84:128,titulo:treino?"Alguma dúvida neste treino?":"Oi"+(conta&&conta.nome?", "+conta.nome.split(" ")[0]:"")+"! Como posso ajudar?",texto:treino?"Explico os exercícios e troco o que você não puder fazer.":"Conheço sua ficha e suas cargas. Se faltar um aparelho, sugiro outro exercício.",
@@ -233,6 +254,7 @@ function Conversa(p){
       h("div",{className:"papo__ouve",role:"status"},h("p",{className:voz.t?"":"sec"},voz.t||(voz.t===null?"Abrindo o microfone…":"Pode falar"))),
       h("button",{type:"button",className:"papo__manda"+(voz.t===null?"":" papo__manda--ouve"),"aria-label":"Enviar o que falei",disabled:!voz.t,onClick:()=>escuta.current&&escuta.current.para()},h(Icone,{nome:voz.t?"enviar":"microfone",t:22})))
     :h("form",{className:"papo__campo",onSubmit:e=>{e.preventDefault();manda(texto);}},
+      h("button",{type:"button",className:"papo__manda papo__manda--cinza","aria-label":"Cadastrar um aparelho por foto",onClick:abreCadastro},h(Icone,{nome:"camera",t:22})),
       avisoVoz&&h("p",{className:"papo__aviso",role:"alert"},avisoVoz),
       h("textarea",{ref:campo,rows:1,value:texto,maxLength:MAX_PERGUNTA,placeholder:temVoz()?"Escreva ou fale":"Escreva sua pergunta","aria-label":"Pergunta para o Coach",enterKeyHint:"send",
         onChange:e=>{setTexto(e.target.value);if(avisoVoz)setAvisoVoz("");},onKeyDown:e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();manda(texto);}}}),

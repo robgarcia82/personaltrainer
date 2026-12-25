@@ -53,6 +53,7 @@ function Ajustes({log,agora}){
   return h("main",{className:"tela"},
     h(CabecaPerfil,{conta:s.conta,podeEntrar:s.podeEntrar}),
     perfilPessoal()&&h(SuaFicha,{p:perfilPessoal()}),
+    h(MeusAparelhos,{log}),
     escolhePessoa()&&h("section",{className:"bloco"},h("h2",null,"Quem mostra os exercícios"),
       h(Segmentado,{rotulo:"Quem mostra os exercícios",opcoes:[["homem","Homem"],["mulher","Mulher"]],valor:demonstrador(),mudar:s=>{vibra(10);if(!trocaDemonstrador(s))toast("O aparelho não deixou salvar. Libere espaço e tente de novo.","erro");}})),
     h("section",{className:"bloco"},h("h2",null,"Seus dados"),

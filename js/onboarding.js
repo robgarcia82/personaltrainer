@@ -11,6 +11,7 @@ const _perfilDe=r=>{
   const p={sexo:r.sexo,objetivo:r.objetivo,corpo:corpoDe(r),prioridade:r.prioridade,locais:Object.keys(LOCAIS).filter(l=>r.locais.includes(l)),itens:{},halterMax:{},dias:r.dias,semana:_semanaDas(r),minutos:r.minutos,nivel:r.nivel,dores:r.dores,
     peso:r.naoSei.peso?null:r.peso,altura:r.naoSei.altura?null:r.altura,gordura:r.naoSei.gordura?null:r.gordura,meta:r.naoSei.peso||r.naoSei.meta?null:r.meta};
   p.locais.forEach(l=>{if(l==="academia")return;p.itens[l]=r.itens[l]||[];if(p.itens[l].includes("halter"))p.halterMax[l]=r.halterMax[l]||10;});
+  if((r.maquinas||[]).length)Object.assign(p,{maquinas:r.maquinas,exercicios:r.exercicios||[]});// cadastradas por foto: continuam dela
   return p;
 };
 
@@ -160,13 +161,13 @@ function ObLugar({r,muda}){
       h("div",{className:"ob-lugar__cena"},h(FotoFixa,{de:"lugares",nome:k})),
       h("div",{className:"ob-lugar__texto"},h("h3",null,LOCAIS[k].nome),h("p",{className:"peq sec"},t[k])),h(Marca,{on}));}));
 }
-function ObItens({r,muda,local}){
+function ObItens({r,muda,local,semPeso}){
   const l=r.itens[local]||[],max=r.halterMax[local]||10,pega=useRef(null);
   const toca=i=>{vibra(10);muda({itens:Object.assign({},r.itens,{[local]:l.includes(i)?l.filter(x=>x!==i):l.concat(i)})});};
   return h("div",{className:"ob-itens",role:"group","aria-label":"Equipamentos"},ITENS_DO_LUGAR[local].map(i=>{const on=l.includes(i);
       return h(Fragment,{key:i},h("button",{"aria-pressed":on,className:"ob-item"+(on?" on":""),onClick:()=>toca(i)},
           h("div",{className:"ob-item__cena"},h(FotoFixa,{de:"aparelhos",nome:i})),h(Marca,{on}),h("h3",null,ITENS[i])),
-        i==="halter"&&on&&h("div",{className:"card ob-medida ob-peso"},h("div",{className:"entre"},h("div",null,h("h3",null,"O halter mais pesado"),h("p",{className:"peq sec"},"O app nunca pede mais que isso.")),h("div",{className:"num"},max,h("small",null,"kg"))),
+        i==="halter"&&on&&!semPeso&&h("div",{className:"card ob-medida ob-peso"},h("div",{className:"entre"},h("div",null,h("h3",null,"O halter mais pesado"),h("p",{className:"peq sec"},"O app nunca pede mais que isso.")),h("div",{className:"num"},max,h("small",null,"kg"))),
           h(Regua,{pega,rotulo:"Halter mais pesado",unidade:"kg",valor:max,passo:1,min:1,max:50,mudar:v=>muda({halterMax:Object.assign({},r.halterMax,{[local]:v})})})));}));
 }
 function ObRotina({r,muda}){

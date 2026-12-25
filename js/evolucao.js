@@ -128,7 +128,7 @@ function AbaMovimentos({log}){
   const[nome,setNome]=useDoPasso("grupo","Todos"),[sel,setSel]=useState(null),[max,setMax]=useDoPasso("max",8);
   const g=grupos.find(x=>x.nome===nome)||grupos[0];
   const luz=useMemo(()=>{
-    if(g.nome==="Todos")return calorDosMusculos(movs,id=>(MOVIMENTOS[id]||{}).musculos);
+    if(g.nome==="Todos")return calorDosMusculos(movs,_musculosDe);
     const l={};(LUZ_DO_GRUPO[g.nome]||[]).forEach(m=>{l[m]=1;});return l;
   },[g.nome,movs]);
   if(!movs.length)return h(Vazio,null);

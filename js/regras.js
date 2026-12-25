@@ -169,13 +169,15 @@ function noLugarDe(novo,ex){// o exercício novo, com o número de séries do qu
   BLOCOS.forEach(b=>{const n=String(ex[b]).match(/^\d+(-\d+)?/);if(n)r[b]=String(novo[b]).replace(/^\d+(-\d+)?/,n[0]);});
   return r;
 }
-function fichaCom(sessao,pares){return exerciciosDa(sessao).map(ex=>{const n=pares[ex.id]&&EX.find(x=>x.id===pares[ex.id]);return n?noLugarDe(n,ex):ex;});}
+function fichaCom(sessao,pares,base){return(base||exerciciosDa(sessao)).map(ex=>{const n=pares[ex.id]&&EX.find(x=>x.id===pares[ex.id]);return n?noLugarDe(n,ex):ex;});}
 function trocasFeitas(series){const p={};series.forEach(e=>{if(e.trocaDe)p[e.trocaDe]=e.exerciseId;});return p;}
 function fichaDoDia(sessao,log,agora){
   const k=diaKey(agora),hoje=log.filter(e=>e.session===sessao&&diaKey(e.ts)===k),pares={},pend=trocasPendentes(sessao,log,agora);
   // Quem já tem série hoje fica: a troca espera o próximo treino
   Object.keys(pend).forEach(id=>{if(!hoje.some(e=>e.exerciseId===Number(id)))pares[id]=pend[id];});
-  return fichaCom(sessao,Object.assign(pares,trocasFeitas(hoje)));
+  // Mudou a ficha depois de treinar: o treino de hoje continua sendo o que foi feito
+  const m=mudancaDa(sessao),antes=m&&m.antes&&m.antes.dia===k?m.antes.ids.map(id=>EX.find(x=>x.id===id)).filter(Boolean):null;
+  return fichaCom(sessao,Object.assign(pares,trocasFeitas(hoje)),antes);
 }
 // Por que a troca não pode ser feita, em palavras. "" = pode.
 function recusaTroca(sessao,de,para,log,agora,bloco,encerrados){
@@ -196,6 +198,8 @@ function trocaExercicio(sessao,de,para,log,agora){
   try{localStorage.setItem(TROCAS_KEY,JSON.stringify(todas));}catch(e){return false;}
   avisaLogMudou();return true;
 }
+// A mudança de vez vence a troca de um treino só
+function esqueceTroca(sessao,de){const t=leTrocas();if(t[sessao]&&t[sessao].pares[de]){delete t[sessao].pares[de];try{localStorage.setItem(TROCAS_KEY,JSON.stringify(t));}catch(e){}avisaLogMudou();}}
 const EM_USO=new Set(Object.keys(FICHAS).reduce((a,s)=>a.concat(FICHAS[s]),[]));
 function sessaoInfo(s){return SESSIONS.find(x=>x.s===s)||{s:s,sub:s};}
 function capaDa(s){return EX.find(x=>x.id===sessaoInfo(s).capa)||exerciciosDa(s)[0];}
@@ -593,7 +597,7 @@ function recordesDo(treino,log){
 }
 function comentariosDo(treino,treinos){
   const out=[],bloco=treino.bloco||"b1";
-  const amostra=(treino.ini<FICHAS_DESDE?[]:exerciciosDa(treino.sessao)).map(x=>parseBloco(x[bloco])).find(Boolean)||{pMin:6,pMax:8};
+  const amostra=(treino.ini<desdeDa(treino.sessao)?[]:exerciciosDa(treino.sessao)).map(x=>parseBloco(x[bloco])).find(Boolean)||{pMin:6,pMax:8};
   const alvo="PSE "+faixa(amostra.pMin,amostra.pMax);
   if(treino.pse>0){
     if(treino.pse>amostra.pMax+.3)out.push("Ficou mais pesado que o alvo do bloco ("+alvo+"). Na próxima, reduza um pouco a carga.");
@@ -637,7 +641,7 @@ function comparaMovimento(m,p){
   return{status:"igual",texto:"Igual"};
 }
 function analisaTreino(t,treinos,bloco,emAndamento){
-  const blocoT=t.bloco||bloco,leve=blocoT==="dl",ficha=t.ini<FICHAS_DESDE?[]:fichaCom(t.sessao,trocasFeitas(t.series));
+  const blocoT=t.bloco||bloco,leve=blocoT==="dl",ficha=t.ini<desdeDa(t.sessao)?[]:fichaCom(t.sessao,trocasFeitas(t.series));
   const antes=treinos.filter(x=>x.fim<t.ini),depois=treinos.filter(x=>x.ini>t.fim);
   const tem=(x,id)=>x.movimentos.find(m=>m.id===id);
   const movimentos=t.movimentos.map(m=>{

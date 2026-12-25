@@ -51,6 +51,7 @@ function Ficha({sessao,log,agora,bloco,setBloco,descanso,encerrar,programa,encer
           h("div",{className:"peca__pe"},pr.pse&&h("span",{className:"chip"},pr.pse),h(Riscos,{n:total,on:l.feitas.length}))),
         h("span",{className:"vidro"+(l.completo?" feito":"")},h(Icone,{nome:l.completo?"certo":"tocar",t:18})));
     })),
+    fichaMudou(sessao)&&h("button",{className:"btn btn--texto",style:{marginTop:12},onClick:async()=>{if(await confirmar({titulo:"Voltar à ficha original?",texto:"As mudanças que você fez em "+n.titulo.toLowerCase()+" saem. Seus treinos e recordes continuam.",acao:"Voltar à original"}))toast(voltaFicha(sessao)?"A ficha voltou à original.":"Não deu para salvar. Tente de novo.");}},"Voltar à ficha original"),
     h("div",{className:"rodape"},h("div",null,
       h("div",{className:"rodape__linha"},p.completo
         ?h("button",{className:"btn btn--acao",onClick:finaliza},"Ver resumo do treino")
@@ -98,12 +99,18 @@ function UltimaVez({antes,hist,alvo,agora}){
 const _semMarca=t=>perfilPessoal()?t.replace("Polia MC-1000","Polia").replace(/MC-1000/g,"máquina"):t;
 // O Coach mostra as trocas aqui mesmo, sem sair do treino. As opções são regras do app
 // (`alternativas`): aparecem na hora, sem internet nem conta.
-function TrocaAqui({ex,sessao,log,agora,fechar,vai}){
-  const meu=useMemo(()=>lugarDa(sessao),[sessao]),[local,setLocal]=useState(meu),[falando,setFalando]=useState(true);
+function TrocaAqui({ex,sessao,log,agora,bloco,encerrados,fechar,vai}){
+  const meu=useMemo(()=>lugarDa(sessao),[sessao]),[local,setLocal]=useState(meu),[falando,setFalando]=useState(true),[sempre,setSempre]=useState(false),lugares=useMemo(()=>[...new Set([meu,...lugaresDe(quemTreina()),"academia"])],[meu]);
   const l=useMemo(()=>alternativas(ex,sessao,local,fichaDoDia(sessao,log,agora).map(x=>x.id)),[ex.id,sessao,local,log]);
   useEffect(()=>{setFalando(true);const t=setTimeout(()=>setFalando(false),1400);return()=>clearTimeout(t);},[local]);
   const cheia=!l.length&&alternativas(ex,sessao,local,[]).length>0;// os outros já estão nesta ficha
   const troca=x=>{
+    if(sempre){
+      const de=ex.trocaDe||ex.id,recusa=x.id===ex.id?"":recusaMudanca(sessao,de,x.id,log,agora,bloco,encerrados);
+      if(recusa){toast(recusa,"erro");return;}
+      if(!mudaFicha(sessao,de,x.id,log,agora,bloco,encerrados)){toast("A mudança não foi salva: o aparelho está sem espaço.","erro");return;}
+      vibra(12);fechar();toast(x.n+" agora faz parte da ficha.");if(fichaDoDia(sessao,log,agora).some(y=>y.id===x.id))vai(x.id);return;
+    }
     if(!trocaExercicio(sessao,ex.id,x.id,log,agora)){toast("A troca não foi salva: o aparelho está sem espaço.","erro");return;}
     vibra(12);fechar();vai(x.id);
   };
@@ -111,17 +118,18 @@ function TrocaAqui({ex,sessao,log,agora,fechar,vai}){
     h("div",{className:"fala fala--coach troca-fala"},h(Bichinho,{humor:falando?"fala":"calmo",tam:56}),
       h("div",{className:"balao",role:"status"},h("p",null,cheia?"Os outros exercícios para este músculo já estão nesta ficha. Eu ficaria com este.":!l.length?"Não achei outro exercício para este músculo com o que você tem."+(local!=="academia"?" Veja as opções de academia.":"")
         :l.length===1?"Esta trabalha o mesmo músculo.":"Estas trabalham o mesmo músculo. Eu iria na primeira."))),
-    meu!=="academia"&&h("div",{className:"seg",role:"group","aria-label":"Onde você está"},[meu,"academia"].map(k=>h("button",{key:k,"aria-pressed":local===k,onClick:()=>setLocal(k)},LOCAIS[k].nome))),
+    lugares.length>1&&h("div",{className:"seg",role:"group","aria-label":"Onde você está"},lugares.map(k=>h("button",{key:k,"aria-pressed":local===k,onClick:()=>setLocal(k)},LOCAIS[k][lugares.length>2?"curto":"nome"]))),
+    l.length>0&&h("div",{className:"seg",role:"group","aria-label":"Por quanto tempo",style:{marginTop:8}},[[false,"Só um treino"],[true,"Mudar na ficha"]].map(([k,t])=>h("button",{key:t,"aria-pressed":sempre===k,onClick:()=>{vibra(10);setSempre(k);}},t))),
     h("div",{className:"pilha troca-lista",key:local},l.map((x,i)=>{
       const u=ultimaSerie(x,log),kg=u&&Number(u.carga)>0;
       return h("button",{key:x.id,className:"card troca-op",style:{"--i":i},onClick:()=>troca(x)},
         h("div",{className:"troca-op__cena"},h(Cena,{ex:x})),
-        h("div",{className:"cresce"},h("h3",null,x.n),h("p",{className:"peq sec"},_semMarca(EQUIPAMENTO[x.eq]||"")),kg&&h("p",{className:"peq ter"},"Você já fez com "+fmtKg(u.carga))),
+        h("div",{className:"cresce"},h("h3",null,x.n),h("p",{className:"peq sec"},x.aparelho||_semMarca(EQUIPAMENTO[x.eq]||"")),kg&&h("p",{className:"peq ter"},"Você já fez com "+fmtKg(u.carga))),
         h(Icone,{nome:"avancar",t:18}));
     })),
-    l.length>0&&h("p",{className:"peq ter",style:{marginTop:16}},"A troca vale para um treino. Depois a ficha volta ao normal."));
+    l.length>0&&h("p",{className:"peq ter",style:{marginTop:16}},sempre?"A ficha muda de vez. Dá para voltar à original no fim dela.":"A troca vale para um treino. Depois a ficha volta ao normal."));
 }
-function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
+function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar,encerrados}){
   const[etapa,setEtapa]=useState(null),[dur,setDur]=useState(0),[editando,setEditando]=useState(null),[trocando,setTrocando]=useState(false),[novaId,setNovaId]=useState(null);
   const relogio=Math.max(agora,Date.now());
   const p=progressoSessao(sessao,bloco,log,relogio),i=p.linhas.findIndex(l=>l.ex.id===ex.id),linha=p.linhas[i];
@@ -184,7 +192,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
         h("div",{className:"fichas-op",role:"group","aria-label":"Descanso entre séries"},DESCANSOS.map(s=>h("button",{key:s,"aria-pressed":descanso===s,onClick:()=>setDescanso(s)},s<60?s+" s":fmtRelogio(s))))),
       h("section",{className:"pilha",style:{marginTop:24,gap:8}},
         h("div",{className:"nota"},h("h3",{style:{marginBottom:6}},"Dica"),h("p",{className:"sec"},ex.t)),
-        h(Dobra,{titulo:"Como executar",aberta:!ultima},h("p",{style:{marginBottom:12}},ex.m.replace(/ — /g,", ")+". "+_semMarca(EQUIPAMENTO[ex.eq]||"")),h("ol",{className:"passos"},ex.st.map((s,k)=>h("li",{key:k},h("span",null,_semMarca(s)))))),
+        h(Dobra,{titulo:"Como executar",aberta:!ultima},h("p",{style:{marginBottom:12}},ex.m.replace(/ — /g,", ")+". "+(ex.aparelho||_semMarca(EQUIPAMENTO[ex.eq]||""))),h("ol",{className:"passos"},ex.st.map((s,k)=>h("li",{key:k},h("span",null,_semMarca(s)))))),
         ex.e&&h(Dobra,{titulo:"Erros comuns"},h("p",{className:"sec"},ex.e)),
         !linha.feitas.length&&(ex.trocaDe
           ?h("button",{className:"btn",onClick:()=>{if(trocaExercicio(sessao,ex.id,ex.trocaDe,log,relogio))vai(ex.trocaDe);}},"Voltar para "+nomeDe(ex.trocaDe))
@@ -200,7 +208,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
       etapa==="serie"&&h(EmSerie,{ex,n,planejadas:linha.planejadas,sug,terminou:s=>{setDur(s);setEtapa("registro");}}),
       etapa==="registro"&&h(Registro,{ex,n,dur,sug,log,salva,descarta:()=>setEtapa(null)}),
       etapa==="descanso"&&h(Descanso,{segundos:descanso,destino:linha.completo&&depois?"Ir para "+nomeCurto(depois.ex.n):"Voltar ao exercício",posicao:(i+1)+" de "+p.linhas.length,seguir,acabou:fimDoDescanso,fechar:()=>setEtapa(null)})),
-    trocando&&h(TrocaAqui,{ex,sessao,log,agora:relogio,fechar:()=>setTrocando(false),vai}),
+    trocando&&h(TrocaAqui,{ex,sessao,log,agora:relogio,bloco,encerrados,fechar:()=>setTrocando(false),vai}),
     editando&&h(EditorSerie,{serie:editando,alvo:[sug.pMin,sug.pMax],fechar:()=>setEditando(null)}));
 }
 
