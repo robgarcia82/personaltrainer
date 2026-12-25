@@ -380,8 +380,8 @@ function previsaoDoDia(programa,log,agora,chave,ativo){
   return{descanso:true};
 }
 // Os dias com bolinha na faixa da semana: de hoje em diante, onde há treino programado
-function diasComTreino(programa,log,agora,semana,ativo){
-  return semana.filter(d=>(d.hoje||d.futuro)&&!d.feito&&previsaoDoDia(programa,log,agora,d.key,ativo).sessao).map(d=>d.key);
+function diasComTreino(programa,log,agora,dias,ativo){
+  return dias.filter(d=>(d.hoje||d.futuro)&&!d.feito&&previsaoDoDia(programa,log,agora,d.key,ativo).sessao).map(d=>d.key);
 }
 function duracaoEstimada(sessao,bloco,descanso){
   // 40s por série (80s quando é um lado de cada vez), o descanso escolhido e 1 min de troca de aparelho
@@ -407,11 +407,12 @@ function avisoDeBloco(log,bloco,agora){
 
 const DIAS_CURTOS=["seg","ter","qua","qui","sex","sáb","dom"];
 const DIAS_LONGOS=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
-// Segunda a domingo da semana de `ts`. Conta treino de qualquer programa.
-function semanaDe(ts,log,agora){
-  const d0=addDias(ts,0),seg=addDias(d0,-((d0.getDay()+6)%7)),hoje=addDias(agora,0);
+// Os 15 dias que rolam no alto: uma semana para cada lado de hoje. Um dia mais longe, aberto pelo
+// calendário do mês, fica no meio dos vizinhos dele. Conta treino de qualquer programa.
+function quinzenaDe(ts,log,agora){
+  const hoje=addDias(agora,0),perto=Math.abs(addDias(ts,0)-hoje)<7.5*DIA,meio=perto?hoje:addDias(ts,0);
   const com=new Set(log.filter(e=>e&&e.session&&e.ts).map(e=>diaKey(e.ts)));
-  return Array.from({length:7},(_,i)=>{const d=addDias(seg,i);
+  return Array.from({length:15},(_,i)=>{const d=addDias(meio,i-7);
     return{ts:+d,key:diaKey(d),num:d.getDate(),feito:com.has(diaKey(d)),hoje:+d===+hoje,futuro:d>hoje};});
 }
 
@@ -449,14 +450,14 @@ function metricasHome(log,agora){
       if(Number(e.carga)>0)(porMov[e.exerciseId]=porMov[e.exerciseId]||[]).push(e);
     }
   });
-  const semana=semanaDe(agora,log,agora);
+  const dias=quinzenaDe(agora,log,agora);
   const dias28=Array.from({length:28},(_,i)=>{const d=addDias(hoje,i-27);return{ts:+d,feito:!!porDia[diaKey(d)],hoje:i===27};});
   let evolucao=null;
   Object.keys(porMov).forEach(id=>{
     const a=porMov[id].sort((x,y)=>x.ts-y.ts),delta=num1(a[a.length-1].carga-a[0].carga);
     if(delta>0&&(!evolucao||delta>evolucao.delta))evolucao={id:a[0].exerciseId,nome:a[a.length-1].exerciseName||"Exercício",delta,de:a[0].carga,para:a[a.length-1].carga};
   });
-  return{semana,dias28,treinos28:dias28.filter(d=>d.feito).length,
+  return{dias,dias28,treinos28:dias28.filter(d=>d.feito).length,
     carga:cargaDaSemana(log.filter(e=>e&&nomes.has(e.session)),log,agora),pseMedio:media(pseMes),evolucao};
 }
 

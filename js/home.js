@@ -8,37 +8,26 @@ function nomeSessao(s){
   return{titulo:sub,detalhe:s};
 }
 
-// A faixa da semana. O dia que passou abre o que foi feito nele; o que vem, o que está programado.
-// Com `pula`, arrastar a faixa para o lado troca de semana.
-function Semana({dias,sel,abre,marcados,pula}){
-  const ref=useRef(null),dedo=useRef(null),leva=x=>{ref.current.style.transform=x?"translateX("+x+"px)":"";};
-  const solta=e=>{
-    const d=dedo.current;if(!d||!d.foi||d.fim)return;d.fim=true;
-    setTimeout(()=>{if(dedo.current===d)dedo.current=null;},60);// só o clique do próprio gesto é ignorado
-    const n=d.x<0?1:-1,f=ref.current,troca=e.type==="pointerup"&&Math.abs(d.x)>44&&(n<0||!dias[0].futuro),aqui=f.style.transform||"none";leva(0);
-    if(_calmo()||!f.animate){if(troca)pula(n);return;}
-    if(!troca){f.animate([{transform:aqui},{transform:"none"}],{duration:220,easing:"ease-out"});return;}
-    vibra(8);f.animate([{transform:aqui},{transform:"translateX("+-n*90+"px)",opacity:0}],{duration:110,easing:"ease-in",fill:"forwards"});
-    setTimeout(()=>{pula(n);if(ref.current){f.getAnimations().forEach(a=>a.cancel());f.animate([{transform:"translateX("+n*60+"px)",opacity:0},{transform:"none",opacity:1}],{duration:240,easing:"ease-out"});}},110);
-  };
-  const arrasta=pula?{
-    // Rente à borda, o gesto é o de voltar do iOS
-    onPointerDown:e=>{dedo.current=e.clientX<16||!e.isPrimary?null:{x0:e.clientX,y0:e.clientY,x:0,foi:false};},
-    onPointerMove:e=>{
-      const d=dedo.current;if(!d||d.fim||!e.buttons)return;
-      const x=e.clientX-d.x0;if(!d.foi&&(Math.abs(x)<10||Math.abs(x)<Math.abs(e.clientY-d.y0)))return;
-      if(!d.foi){d.foi=true;try{ref.current.setPointerCapture(e.pointerId);}catch(_){}}
-      d.x=x;leva(x<0&&dias[0].futuro?x*.2:x*.7);
-    },
-    onPointerUp:solta,onPointerCancel:solta,
-    onClickCapture:e=>{if(dedo.current&&dedo.current.foi){e.preventDefault();e.stopPropagation();dedo.current=null;}}
-  }:null;
+// Os dias no alto, sete à vista, para arrastar de lado. O que passou abre o que foi feito nele; o que vem, o
+// que está programado. O dia aberto fica no meio (na Home, hoje), e a faixa desliza até ele a partir de onde
+// estava: Home e tela do dia dividem a mesma posição, guardada em `_faixa`.
+let _faixa=null;
+function Semana({dias,sel,abre,marcados}){
+  const ref=useRef(null),ini=dias[0].ts,n=dias.findIndex(d=>sel?d.key===sel:d.hoje);
+  useLayoutEffect(()=>{
+    const f=ref.current,li=f.children[Math.max(0,n)],passo=f.children[1].offsetLeft-f.children[0].offsetLeft;
+    const meio=li.offsetLeft-(f.clientWidth-li.offsetWidth)/2,pulo=_faixa?Math.round((_faixa.ini-ini)/DIA):99;
+    if(Math.abs(pulo)<15)f.scrollLeft=_faixa.x+pulo*passo;
+    _faixa={ini,x:f.scrollLeft};
+    f.scrollTo({left:meio,behavior:Math.abs(pulo)<15&&!_calmo()?"smooth":"auto"});
+  },[n,ini]);
   const marca=d=>marcados.includes(d.key),ponto=d=>marca(d)||(sel&&d.feito);// na tela do dia, o que já foi treinado também leva a bolinha
-  return h("ul",Object.assign({ref,className:"semana"+(sel?" semana--dia":""),"aria-label":"Dias da semana"},arrasta),dias.map((d,i)=>
-    h("li",{key:d.key},h("button",{"aria-current":sel===d.key?"date":undefined,onClick:()=>abre(d.key),
+  return h("ul",{ref,className:"semana"+(sel?" semana--dia":""),"aria-label":"Dias",onScroll:e=>{_faixa={ini,x:e.currentTarget.scrollLeft};}},dias.map(d=>{
+    const s=(new Date(d.ts).getDay()+6)%7;
+    return h("li",{key:d.key},h("button",{"aria-current":sel===d.key?"date":undefined,onClick:()=>abre(d.key),
         className:(d.feito?"feito ":"")+(d.hoje?"hoje ":"")+(!d.feito&&!d.hoje&&!d.futuro?"passou":"")+(ponto(d)?" marcado":""),
-        "aria-label":DIAS_LONGOS[i]+", dia "+d.num+(d.hoje?", hoje":"")+(d.feito?", treino feito":marca(d)?", dia de treino":"")},
-      h("small",null,DIAS_CURTOS[i]),h("span",null,d.feito&&!sel?h(Icone,{nome:"certo",t:20}):d.num)))));
+        "aria-label":DIAS_LONGOS[s]+", "+d.num+" de "+MESES_LONGOS[new Date(d.ts).getMonth()].toLowerCase()+(d.hoje?", hoje":"")+(d.feito?", treino feito":marca(d)?", dia de treino":"")},
+      h("small",null,DIAS_CURTOS[s]),h("span",null,d.feito&&!sel?h(Icone,{nome:"certo",t:20}):d.num)));}));
 }
 // O treino do dia numa cena só: a semana no alto, a pessoa treinando e, sobre ela, o nome e o botão
 function CenaDeHoje({s,exs,ativo,bloco,descanso,semana}){
@@ -74,7 +63,7 @@ function Home({log,agora,programa,bloco,setBloco,descanso,encerrados}){
   const rec=recomendacao(programa,log,agora,emCurso);
   const hoje=diaKey(agora);
   const m=useMemo(()=>metricasHome(log,agora),[log,hoje]);
-  const marcados=useMemo(()=>diasComTreino(programa,log,agora,m.semana,emCurso),[m,!!emCurso]);
+  const marcados=useMemo(()=>diasComTreino(programa,log,agora,m.dias,emCurso),[m,!!emCurso]);
   const aviso=avisoDeBloco(log,bloco,agora);
   const s=ativo?ativo.sessao:rec.sessao;
   // Os treinos de todos os programas em sequência: o Split, que é a ficha principal, depois os outros
@@ -84,7 +73,7 @@ function Home({log,agora,programa,bloco,setBloco,descanso,encerrados}){
   });
   const c=m.carga,tem=m.treinos28>0,historico=()=>ir(["coach","treinos"]);
   return h("main",{className:"tela"},
-    h(CenaDeHoje,{s,exs:fichaDoDia(s,log,agora),ativo,bloco,descanso,semana:h(Semana,{dias:m.semana,marcados,abre:k=>ir(["dia",k])})}),
+    h(CenaDeHoje,{s,exs:fichaDoDia(s,log,agora),ativo,bloco,descanso,semana:h(Semana,{dias:m.dias,marcados,abre:k=>ir(["dia",k])})}),
     emCurso&&!ativo&&h(OutroEmAndamento,{ativo:emCurso}),
     h(AvisoBackup,{agora}),
     aviso&&h("div",{className:"nota",style:{marginTop:12}},

@@ -3,22 +3,13 @@ function dataDe(chave){const[a,m,d]=chave.split("-").map(Number);return new Date
 
 function Dia({chave,log,agora,bloco,programa,descanso,encerrados}){
   const treinos=useMemo(()=>agrupaTreinos(log),[log]),data=dataDe(chave),hoje=diaKey(agora);
-  const dias=semanaDe(data,log,agora),doDia=treinos.filter(t=>diaKey(t.ini)===chave).reverse();
+  const dias=quinzenaDe(+data,log,agora),doDia=treinos.filter(t=>diaKey(t.ini)===chave).reverse();
   const ativo=chave===hoje?treinoAtivo(log,bloco,encerrados,agora):null;
   const correndo=treinoAtivo(log,bloco,encerrados,agora),marcados=useMemo(()=>diasComTreino(programa,log,agora,dias,correndo),[programa,log,dias[0].key,hoje]);
   const abre=k=>{if(k!==chave)ir(["dia",k],true);};
-  // Trocar de semana cai no último treino dela; sem treino, no mesmo dia da semana
-  const pula=n=>{
-    const alvo=addDias(data,7*n),sem=semanaDe(alvo,log,agora),f=sem.filter(d=>d.feito).pop();
-    abre(f?f.key:diaKey(sem[0].futuro?alvo:Math.min(+alvo,agora)));
-  };
-  const ini=dias[0].ts,fim=dias[6].ts,mesmoMes=new Date(ini).getMonth()===new Date(fim).getMonth();
   return h("main",{className:"tela "+(doDia.length?"tela--dia":"tela--luz")},
     mostraVoltar("dia",_passo().de)&&h(Topo,{pai:["coach","treinos"]}),
-    // O dedo troca de semana arrastando a faixa; quem usa leitor de tela tem estes dois botões
-    h("div",{className:"oculto"},h("span",{role:"status"},(mesmoMes?new Date(ini).getDate():fmtDia(ini))+" a "+fmtDiaAno(fim,agora)),
-      h("button",{onClick:()=>pula(-1)},"Semana anterior"),h("button",{disabled:dias[0].futuro,onClick:()=>pula(1)},"Próxima semana")),
-    h(Semana,{dias,sel:chave,abre,marcados,pula}),
+    h(Semana,{dias,sel:chave,abre,marcados}),
     doDia.length
       ?doDia.map((t,i)=>h(TreinoDoDia,{key:t.key,data:dias.some(d=>d.hoje)?null:fmtDiaAno(t.ini,agora),seguinte:i>0,t,treinos,log,bloco,agora,ativo:ativo&&ativo.sessao===t.sessao?ativo:null}))
       :chave>=hoje?h(DiaQueVem,{key:chave,chave,log,agora,bloco,descanso,abre,v:previsaoDoDia(programa,log,agora,chave,correndo)})
@@ -188,7 +179,7 @@ function EvolucaoDaFicha({ev,titulo,agora}){
       h("div",{className:"feitio__dia"},h("strong",null,fmtDiaAno(p[i].ts,agora)),h("p",{className:"sec"},"desde "+fmtDia(p[0].ts)))),
     h(Curva,{pontos:p,i,mudar:setSel,rotulo:"Evolução de "+titulo}));
 }
-// `data` só vem fora desta semana, quando os números da faixa não dizem o mês
+// `data` só vem fora dos dias em volta de hoje, quando os números da faixa não dizem o mês
 function TreinoDoDia({data,t,treinos,log,bloco,agora,ativo,seguinte}){
   const a=useMemo(()=>analisaTreino(t,treinos,bloco,!!ativo),[t,treinos,bloco,!!ativo]),n=nomeSessao(t.sessao);
   const[ed,setEd]=useState(null);
