@@ -52,24 +52,23 @@ const Andamento=({m})=>h("div",{className:"andamento"},h("div",{className:"andam
   h("div",{className:"entre peq"},h("span",{className:"sec"},_falta(m)),h("span",{className:"ter"},fmtNum(m.atual)+" de "+m.alvo.toLocaleString("pt-BR"))));
 function Medalhas({medalhas,agora}){
   const[aberta,setAberta]=useState(null),ganhas=medalhas.filter(m=>m.ts),prox=proximaMedalha(medalhas),ultima=ganhas.slice().sort((a,b)=>b.ts-a.ts||b.nivel-a.nivel)[0];
+  // A ganha abre direto na animação; a que falta mostra quanto falta
+  const toca=m=>{if(!m.ts)return setAberta(m);preparaAudio();festeja([Object.assign({},m,{aviso:"Você ganhou em "+fmtDiaAno(m.ts,agora),depois:"Abrir o treino desse dia",vai:["dia",diaKey(m.ts)]})]);};
   const grupo=(id,nome,como,l)=>h("section",{key:id,className:"bloco"},h("div",{className:"entre titulo-lado"},h("h2",null,nome),h("span",{className:"peq sec"},l.filter(m=>m.ts).length+" de "+l.length)),
     h("p",{className:"peq sec",style:{margin:"4px 0 14px"}},como),
-    h("div",{className:"colecao"},l.map(m=>h("button",{key:m.id,className:m.ts?"":"falta",onClick:()=>setAberta(m),"aria-label":m.nome+(m.ts?", ganha em "+fmtDiaAno(m.ts,agora):", ainda não ganha")},h(Medalha,{m,falta:!m.ts}),h("span",{className:"peq"},m.nome)))));
+    h("div",{className:"colecao"},l.map(m=>h("button",{key:m.id,className:m.ts?"":"falta",onClick:()=>toca(m),"aria-label":m.nome+(m.ts?", ganha em "+fmtDiaAno(m.ts,agora):", ainda não ganha")},h(Medalha,{m,falta:!m.ts}),h("span",{className:"peq"},m.nome)))));
   return h("main",{className:"tela tela--luz"},
     h("div",{className:"vitrine"},h("div",null,h("h1",null,"Medalhas"),h("div",{className:"num"},ganhas.length,h("small",null,"de "+medalhas.length)),
         h("p",{className:"sec"},ultima?"A última saiu em "+fmtDiaAno(ultima.ts,agora)+".":"Termine o primeiro treino para ganhar a primeira.")),
-      h("button",{"aria-label":ultima?ultima.nome+", a última que você ganhou":"A primeira medalha",onClick:()=>setAberta(ultima||medalhas.find(m=>m.id==="estrada-1"))},h(Medalha,{m:ultima||medalhas.find(m=>m.id==="estrada-1"),falta:!ultima,tam:148}))),
+      h("button",{"aria-label":ultima?ultima.nome+", a última que você ganhou":"A primeira medalha",onClick:()=>toca(ultima||medalhas.find(m=>m.id==="estrada-1"))},h(Medalha,{m:ultima||medalhas.find(m=>m.id==="estrada-1"),falta:!ultima,tam:148}))),
     prox&&h("button",{className:"card proxima",onClick:()=>setAberta(prox)},h(Medalha,{m:prox,falta:true,tam:76}),
       h("div",{className:"cresce"},h("p",{className:"peq sec"},"A mais perto de sair"),h("h3",null,prox.nome),h(Andamento,{m:prox}))),
     FAMILIAS.map(f=>[f,medalhas.filter(m=>m.fam===f.id)]).filter(x=>x[1].length).map(([f,l])=>grupo(f.id,f.nome,l[0].como,l)),
     grupo("especial","Especiais","Um feito cada",medalhas.filter(m=>m.fam==="especial")),
     aberta&&h(Folha,{titulo:aberta.nome,fechar:()=>setAberta(null)},
-      h("div",{className:"folha__medalha"},h(Medalha,{m:aberta,falta:!aberta.ts,tam:190})),
-      h("p",{style:{marginBottom:16}},aberta.ts?aberta.frase:aberta.como+"."),
-      aberta.ts?h(Fragment,null,h("p",{className:"sec",style:{marginBottom:20}},"Você ganhou em "+fmtDiaAno(aberta.ts,agora)+"."),
-          h("button",{className:"btn btn--acao",onClick:()=>{preparaAudio();festeja([aberta]);}},"Ver a animação"),
-          h("button",{className:"btn btn--texto",onClick:()=>ir(["dia",diaKey(aberta.ts)])},"Abrir o treino desse dia"))
-        :aberta.alvo&&h(Andamento,{m:aberta})));
+      h("div",{className:"folha__medalha"},h(Medalha,{m:aberta,falta:true,tam:190})),
+      h("p",{style:{marginBottom:16}},aberta.como+"."),
+      aberta.alvo&&h(Andamento,{m:aberta})));
 }
 
 // ── A festa ───────────────────────────────────────────────────────
@@ -175,7 +174,7 @@ function CenaDaMedalha({item,posicao,acao,segue,fechar}){
       item.alvo&&h("div",{className:"festa__niveis","aria-hidden":true},Array.from({length:6},(_,i)=>h("i",{key:i,className:i<=item.nivel?"on":""})))),
     h("div",{className:"festa__pe"},posicao&&h("p",{className:"peq sec"},posicao),
       h("button",{className:"btn btn--acao",disabled:!estourou,onClick:segue},acao),
-      item.depois&&h("button",{className:"btn btn--texto",disabled:!estourou,onClick:()=>{fechar();ir(["medalhas"]);}},item.depois)),
+      item.depois&&h("button",{className:"btn btn--texto",disabled:!estourou,onClick:()=>{fechar();ir(item.vai||["medalhas"]);}},item.depois)),
     h("i",{className:"festa__clarao"}));
 }
 // Pouca memória ou dois núcleos já começam na versão leve; os outros só passam a ela se engasgarem

@@ -166,7 +166,7 @@ function Conversa(p){
   };
   // Voz: {t} enquanto ouve (t é null até o microfone abrir). Quando a pessoa para de falar, a pergunta segue sozinha
   const[voz,setVoz]=useState(null),[avisoVoz,setAvisoVoz]=useState(""),escuta=useRef(null),mandaRef=useRef(manda);mandaRef.current=manda;
-  const calaVoz=()=>{if(escuta.current)escuta.current.cancela();escuta.current=null;setVoz(null);};
+  const calaVoz=ja=>{if(escuta.current)escuta.current.cancela(ja===true);escuta.current=null;setVoz(null);};
   const fala=()=>{
     if(escuta.current||pensando)return;vibra(12);setAvisoVoz("");setVoz({t:null});
     escuta.current=escutaVoz({aoOuvir:t=>setVoz({t}),
@@ -174,7 +174,7 @@ function Conversa(p){
       aoErro:e=>{escuta.current=null;setVoz(null);setAvisoVoz(ERROS_VOZ[e]);}});
   };
   useEffect(()=>{
-    const some=()=>{if(document.hidden&&escuta.current)calaVoz();};document.addEventListener("visibilitychange",some);
+    const some=()=>{if(document.hidden&&escuta.current)calaVoz(true);};document.addEventListener("visibilitychange",some);
     return()=>{document.removeEventListener("visibilitychange",some);if(escuta.current)escuta.current.cancela();};
   },[]);
   const apaga=async()=>{if(await confirmar({titulo:"Apagar a conversa?",texto:"As trocas que você já fez continuam valendo.",acao:"Apagar conversa",perigo:true}))limpaConversa();};

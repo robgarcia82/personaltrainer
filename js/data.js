@@ -749,5 +749,5 @@ const GRUPO_ALVO={
 const PROGRAMS={
   split:{id:"split",label:"Split",cycle:TRAINING_CYCLE,sessions:["Superiores 1","Superiores 2","Superiores 3","Inferiores","Bônus"]},
   fullbody:{id:"fullbody",label:"Full Body",cycle:FULLBODY_CYCLE,sessions:["Full Body A","Full Body B","Full Body C"]},
-  grupos:{id:"grupos",label:"Grupos",cycle:GRUPOS_CYCLE,sessions:["Foco Peito","Foco Costas","Foco Ombros","Foco Braços","Foco Pernas"]}
+  grupos:{id:"grupos",label:"Grupos musculares",cycle:GRUPOS_CYCLE,sessions:["Foco Peito","Foco Costas","Foco Ombros","Foco Braços","Foco Pernas"]}
 };
