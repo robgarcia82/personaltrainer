@@ -40,19 +40,11 @@ function Semana({dias,sel,abre,marcados,pula}){
         "aria-label":DIAS_LONGOS[i]+", dia "+d.num+(d.hoje?", hoje":"")+(d.feito?", treino feito":marca(d)?", dia de treino":"")},
       h("small",null,DIAS_CURTOS[i]),h("span",null,d.feito&&!sel?h(Icone,{nome:"certo",t:20}):d.num)))));
 }
-function rotuloDoDia(rec,ativo){
-  return ativo?"Treino em andamento"
-    :rec.status==="feito"?"Treino de hoje feito. O próximo é"
-    :rec.status==="descanso"?"Hoje é descanso. O próximo é"
-    :rec.pulou&&rec.pulou.length?"Você já treinou "+rec.pulou.map(x=>GRUPO_ALVO[x].nome).join(", ").replace(/, ([^,]*)$/," e $1")+". Agora é"
-    :rec.ultimo?"":"Treino de hoje";
-}
 // O treino do dia numa cena só: a semana no alto, a pessoa treinando e, sobre ela, o nome e o botão
-function CenaDeHoje({s,exs,rotulo,ativo,bloco,descanso,semana}){
+function CenaDeHoje({s,exs,ativo,bloco,descanso,semana}){
   const n=exerciciosDa(s).length;
   return h("section",{className:"palco heroi toca"},
     h("div",{className:"palco__cena"},h(Rodizio,{key:s+exs.map(x=>x.id),exs})),semana,
-    rotulo&&h("p",{className:"heroi__rotulo"},rotulo),
     h("div",{className:"heroi__pe"},
       h("div",{className:"cresce"},h("h1",null,nomeSessao(s).titulo),
         h("p",{className:"sec"},ativo?ativo.feitas+" de "+ativo.total+" séries, faltam "+Math.max(5,Math.round((ativo.total-ativo.feitas)*(descanso+40)/300)*5)+" min"
@@ -92,7 +84,7 @@ function Home({log,agora,programa,bloco,setBloco,descanso,encerrados}){
   });
   const c=m.carga,tem=m.treinos28>0,historico=()=>ir(["coach","treinos"]);
   return h("main",{className:"tela"},
-    h(CenaDeHoje,{s,exs:fichaDoDia(s,log,agora),rotulo:rotuloDoDia(rec,ativo),ativo,bloco,descanso,semana:h(Semana,{dias:m.semana,marcados,abre:k=>ir(["dia",k])})}),
+    h(CenaDeHoje,{s,exs:fichaDoDia(s,log,agora),ativo,bloco,descanso,semana:h(Semana,{dias:m.semana,marcados,abre:k=>ir(["dia",k])})}),
     emCurso&&!ativo&&h(OutroEmAndamento,{ativo:emCurso}),
     h(AvisoBackup,{agora}),
     aviso&&h("div",{className:"nota",style:{marginTop:12}},
