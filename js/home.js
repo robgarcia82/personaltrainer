@@ -61,14 +61,15 @@ function CenaDeHoje({s,exs,rotulo,ativo,bloco,descanso,semana}){
     ativo&&h("div",{className:"tubo"},h("i",{style:{width:ativo.feitas/ativo.total*100+"%"}})));
 }
 // Os treinos de todos os programas numa fila só, para arrastar de lado. Quem abre um e volta encontra a fila onde deixou
-function FilaDeTreinos({treinos}){
+function FilaDeTreinos({treinos,bloco,descanso}){
   const ref=useRef(null),[x0,guarda]=useDoPasso("fila",0);
   useLayoutEffect(()=>{if(x0)ref.current.scrollLeft=x0;},[]);
   return h("ul",{ref,className:"ciclo fila","aria-label":"Outros treinos"},treinos.map(({s:x,programa})=>
     h("li",{key:x},h("button",{onClick:()=>{guarda(ref.current.scrollLeft);ir(["treino",x]);}},
-      h("div",{className:"ciclo__foto"},h(Cena,{ex:capaDa(x)})),
+      h("div",{className:"ciclo__foto"},h(Cena,{ex:capaDa(x)}),programa&&h("span",{className:"chip fila__chip"},programa)),
       h("div",{className:"ciclo__pe"},h("h3",null,nomeSessao(x).titulo)),
-      programa&&h("span",{className:"chip fila__chip"},programa)))));
+      h("div",{className:"ob-treinos__n"},[["treino",exerciciosDa(x).length,"exercícios"],["relogio",duracaoEstimada(x,bloco,descanso),"minutos"]].map(([icone,v,l])=>
+        h("div",{key:l},h("span",{className:"previsto__l"},l),h("span",{className:"num"},v),h(Icone,{nome:icone,t:16}))))))));
 }
 // Um treino começado em outro programa não prende o card, mas continua a um toque
 function OutroEmAndamento({ativo}){
@@ -98,7 +99,7 @@ function Home({log,agora,programa,bloco,setBloco,descanso,encerrados}){
     aviso&&h("div",{className:"nota",style:{marginTop:12}},
       h("p",null,"Você está na "+aviso.semanas+"ª semana do "+BLOCO_NOME[bloco]+", planejado para "+aviso.max+". Hora de passar para o "+BLOCO_NOME[aviso.proximo]+" ("+BLOCO_CURTO[aviso.proximo].toLowerCase()+")."),
       h("button",{className:"btn",onClick:()=>{setBloco(aviso.proximo);toast(BLOCO_NOME[aviso.proximo]+" ativado.");}},"Mudar para "+BLOCO_NOME[aviso.proximo])),
-    outros.length>0&&h("section",{className:"bloco"},h("h2",null,"Outros treinos"),h(FilaDeTreinos,{treinos:outros})),
+    outros.length>0&&h("section",{className:"bloco"},h("h2",null,"Outros treinos"),h(FilaDeTreinos,{treinos:outros,bloco,descanso})),
     h("section",{className:"bloco"},h("h2",null,"Seu ritmo"),
       h("div",{className:"pilha"},
         h("button",{className:"card entre",onClick:historico},

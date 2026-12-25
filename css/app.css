@@ -180,10 +180,14 @@ button.card{width:100%;transition:transform .12s ease}
 .heroi__rotulo{color:#D6D6D6}
 .heroi .redondo{width:68px;height:68px}
 .fila{gap:10px}
-/* Nome e chip presos à base: a distância entre eles não muda se o nome quebrar em duas linhas */
-.fila .ciclo__pe{margin-top:auto;padding-right:10px;padding-bottom:16px}
-.fila .fila__chip{align-self:flex-start;margin:0 0 14px 14px;font-size:10px;font-weight:400}
-.fila h3{font-size:15px;text-wrap:wrap}
+/* Um card inteiro e o próximo entrando pela borda; os números ficam presos à base */
+.ciclo.fila li{width:224px}
+.ciclo.fila .ciclo__foto{height:204px}
+.ciclo.fila .ciclo__pe{padding:14px 14px 14px}
+.fila h3{text-wrap:wrap}
+.fila .fila__chip{position:absolute;left:14px;bottom:14px;font-size:10px;font-weight:400;background:#303817}/* a cor do chip sobre um card, sólida para a foto não passar por trás */
+.ciclo.fila .ob-treinos__n{grid-template-columns:1fr 1fr;margin-top:auto;padding:0 10px 10px}
+.fila .ob-treinos__n .num{font-size:21px}
 .palco--ex{height:calc(320px + var(--topo))}
 .palco--ex .palco__cena{inset:0 0 14px}
 /* O vídeo é a principal forma de ver a execução: ganha mais tela que o boneco, sem empurrar a primeira série */
