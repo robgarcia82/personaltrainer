@@ -171,7 +171,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
     h("main",{className:"tela tela--sem-nav",key:ex.id},
       h("div",{className:"ex"},h("div",{className:"ex__lado"},
         h(Palco,{ex,classe:"palco--ex",controles:true,parado:!!etapa,barra:h(Fragment,null,
-          h("button",{className:"vidro","aria-label":"Voltar para a ficha",onClick:()=>voltar(["treino",sessao])},h(Icone,{nome:"voltar"})),
+          h("button",{className:"vidro","aria-label":"Voltar",onClick:()=>voltar(["treino",sessao])},h(Icone,{nome:"voltar"})),
           h("div",{className:"linha",style:{gap:8}},
             h("button",{className:"vidro","aria-label":"Exercício anterior",disabled:i===0,onClick:()=>vai(p.linhas[i-1].ex.id)},h(Icone,{nome:"voltar",t:18})),
             h("button",{className:"vidro","aria-label":"Próximo exercício",disabled:i===p.linhas.length-1,onClick:()=>vai(p.linhas[i+1].ex.id)},h(Icone,{nome:"avancar",t:18}))))}),

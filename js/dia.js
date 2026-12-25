@@ -21,7 +21,7 @@ function Dia({chave,log,agora,bloco,programa,descanso,encerrados}){
     h(Semana,{dias,sel:chave,abre,marcados,pula}),
     doDia.length
       ?doDia.map((t,i)=>h(TreinoDoDia,{key:t.key,data:dias.some(d=>d.hoje)?null:fmtDiaAno(t.ini,agora),seguinte:i>0,t,treinos,log,bloco,agora,ativo:ativo&&ativo.sessao===t.sessao?ativo:null}))
-      :chave>=hoje?h(DiaQueVem,{key:chave,chave,agora,bloco,descanso,abre,v:previsaoDoDia(programa,log,agora,chave,correndo)})
+      :chave>=hoje?h(DiaQueVem,{key:chave,chave,log,agora,bloco,descanso,abre,v:previsaoDoDia(programa,log,agora,chave,correndo)})
       :h(DiaVazio,{chave,treinos,agora,abre}));
 }
 const _nomeDoDia=chave=>DIAS_LONGOS[(dataDe(chave).getDay()+6)%7];
@@ -31,18 +31,20 @@ function _quandoE(chave,agora){
 }
 // Um dia que ainda não teve treino, de hoje em diante
 const DiaQueVem=q=>h(q.v.descanso?DiaDeDescanso:DiaDeTreino,q);
-function DiaDeTreino({chave,agora,bloco,descanso,v}){
-  const s=v.sessao,ids=exerciciosDa(s),n=nomeSessao(s),luz=useMemo(()=>{const t=sessaoInfo(s).titulares;return luzDoTreino({movimentos:t?t.map(id=>({id})):ids},_musculosDe);},[s]),vai=()=>ir(["treino",s]);
+// A lista é a mesma da tela do treino, com as trocas. Todo cartão abre um exercício; o do corpo, o próximo a fazer
+function DiaDeTreino({chave,log,agora,bloco,descanso,v}){
+  const s=v.sessao,p=progressoSessao(s,bloco,log,agora),ids=p.linhas.map(l=>l.ex),n=nomeSessao(s),luz=useMemo(()=>{const t=sessaoInfo(s).titulares;return luzDoTreino({movimentos:t?t.map(id=>({id})):ids},_musculosDe);},[s,ids.map(x=>x.id).join()]),vai=x=>ir(["treino",s,String(x.id)]);
   return h("div",{className:"previsto"},
     h("div",{className:"chamada"},h("p",null,_quandoE(chave,agora)),h("h1",null,n.titulo)),
-    h("button",{className:"card previsto__treino",onClick:vai,"aria-label":"Abrir o treino "+n.titulo},
+    h("button",{className:"card previsto__treino",onClick:()=>vai(p.proximo||ids[0]),"aria-label":"Começar o treino "+n.titulo},
       h("div",{className:"ob-treinos__cena"},["frente","costas"].map(lado=>h("div",{key:lado},h(Retrato,{luz,lado})))),
       h("div",{className:"ob-treinos__n"},[["treino",ids.length,ids.length===1?"exercício":"exercícios"],["relogio",duracaoEstimada(s,bloco,descanso),"minutos"],["pausa",fmtRelogio(descanso),"descanso"]].map(([icone,x,l])=>
         h("div",{key:l},h("span",{className:"previsto__l"},l),h("span",{className:"num"},x),h(Icone,{nome:icone,t:16}))))),
     h("section",{className:"bloco"},h("h2",null,"O que você irá treinar"),
-      h("div",{className:"pecas"},ids.map(x=>h("button",{key:x.id,className:"peca",onClick:vai},
+      h("div",{className:"pecas"},ids.map(x=>h("button",{key:x.id,className:"peca",onClick:()=>vai(x)},
         h("div",{className:"peca__foto"},h(Cena,{ex:x})),
-        h("div",{className:"cresce"},h("h3",null,nomeCurto(x.n)),h("p",{className:"peq sec",style:{marginTop:4}},plural(seriesPlanejadas(x,bloco),"série","séries"))),
+        h("div",{className:"cresce"},h("h3",null,nomeCurto(x.n)),h("p",{className:"peq sec",style:{marginTop:4}},plural(seriesPlanejadas(x,bloco),"série","séries")),
+          x.trocaDe&&h("p",{className:"peq ter",style:{marginTop:2}},"No lugar de "+nomeDe(x.trocaDe))),
         h("span",{className:"ter"},h(Icone,{nome:"avancar",t:18})))))));
 }
 // ── O sono ────────────────────────────────────────────────────────
