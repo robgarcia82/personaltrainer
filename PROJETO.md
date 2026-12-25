@@ -32,6 +32,9 @@ sem nuvem configurada, para dar para trabalhar nela.
 | `js/onboarding.js` | As perguntas do começo, uma por tela |
 | `js/bichinho.js` | O Coach em desenho: kettlebell com olhos, humores e o balão de fala |
 | `js/voz.js` | Fala com o Coach: transcrição do próprio navegador, com aviso quando o microfone não abre |
+| `js/execucao.js` | O que a câmera entende de cada exercício: contagem, correções e enquadramento. Só contas, sem tela |
+| `js/camera.js` | A série com a câmera: abre a câmera, desenha o esqueleto, conta em voz alta e corrige |
+| `visao/1.5.0/` | Reconhecedor de pose (MediaPipe, licença Apache 2.0), baixado no primeiro uso |
 | `js/conversa.js` | Conversa com o Coach: o que ele recebe, o envio e o cartão de troca |
 | `supabase/functions/coach/index.ts` | Função do servidor que fala com o Claude |
 | `supabase/esquema.sql` | Tabela e regras de acesso (RLS) |
@@ -218,6 +221,14 @@ Com `js/config.js` vazio, o app publicado abre direto, sem oferecer login. Para 
 4. **Supabase, Authentication > URL Configuration:** em Site URL e em Redirect URLs, use
    `https://robgarcia82.github.io/personaltrainer/`.
 5. Preencha `NUVEM_URL` e `NUVEM_CHAVE` (a chave *publishable*) em `js/config.js` e publique.
+
+## Série com a câmera
+"Começar série" abre a câmera nos exercícios de `CAMERA_EX` (`js/execucao.js`); nos outros, e para quem desligar a chave "Câmera na série", segue o cronômetro.
+- **Privacidade**: o vídeo é lido no aparelho, não é gravado nem enviado. Ficam só números, no campo `exec` da série (`reps, limpas, desce, perda, falhas`), que sobe para a conta junto com ela e entra no que o Coach recebe. A biblioteca original manda estatística de uso ao Google; na cópia em `visao/` isso foi retirado, e um teste confere.
+- **Contagem**: cada exercício olha uma articulação, do ângulo `de` ao `ate`. Uma repetição conta quando o movimento passa de 45% do caminho e volta 75%. Os ângulos saíram dos vídeos do app.
+- **Correções**: regras fixas, sem chamar o Claude. Uma por vez, e a mesma só volta depois de duas repetições. O app orienta; não garante execução perfeita nem evita lesão, então os textos não prometem isso.
+- **Exercício novo**: só entra em `CAMERA_EX` se a leitura for confiável. Supinos, crucifixos e outros feitos deitado ficaram de fora porque o corpo se esconde atrás do banco ou da carga.
+- **Trocar a versão do reconhecedor**: pasta nova (`visao/x.y.z/`), retirar de novo o envio de estatística e mudar `_VISAO` em `js/camera.js`.
 
 ## Coach
 

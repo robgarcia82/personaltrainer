@@ -12,8 +12,8 @@ function abre(nuvem,conta){
     setTimeout,clearTimeout,AbortController,URLSearchParams,TextEncoder,crypto:globalThis.crypto,btoa,APP_VERSION:"t",toast(){},
     fetch:async(u,o)=>nuvem(u,Object.assign({method:"GET"},o))};
   vm.createContext(ctx);
-  const nomes="mudaFicha,recusaMudanca,voltaFicha,fichaMudou,mudancasValidas,cadastraMaquina,tiraMaquina,fotoDaMaquina,ondeCabe,confereFoto,listaParaFoto,quemTreina,lugaresDe,grupoDe,FOTOS_KEY,MUSCULOS_DO_PADRAO,PADROES,pedidoDaFicha,confereFicha,montaComClaude,treinoDoPlano,programaDoDia,destaqueDaFicha,mostraVoltar,diasComTreino,previsaoDoDia,fotosDaCarga,VIDEOS,tituloDoTreino,faixaDeTempo,MODELOS,sessaoInfo,descansoDe,diasMarcados,diasColados,SEMANA_PADRAO,montaPlano,montaFicha,podeFazer,motivosDoPlano,valeComprar,seriesDaSemana,metaDePeso,limitesDaMeta,imcDe,pesoParaCarga,TECNICOS,DOSES,CORPOS,aplicaPerfil,perfilPessoal,lePerfil,salvaPerfil,enviaPerfil,reconheceQuemJaUsa,alternativas,limiteDe,cargaDePartida,PADROES,PRECISA,EVITA,ITENS,ITENS_DO_LUGAR,LOCAIS,OBJETIVOS,NIVEIS,GRUPOS_FOCO,treinosDe,marcaBatida,medalhasDe,medalhasNovas,proximaMedalha,FAMILIAS,ESPECIAIS,linhaDoTempo,marcosDe,semanasDoMovimento,luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,fioDe,apagaFio,limpaConversa,FIOS_KEY,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,tresSemanas,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
-  const js=["data","config","log","conta","sync","regras","perfil","conquistas","video","carga","conversa","montador","aparelhos"].map(f=>ler("js/"+f+".js")).join("\n")
+  const nomes="cameraDe,enquadra,abreLeitor,comentaExecucao,CAMERA_EX,TIPOS_CAMERA,_corpo,mudaFicha,recusaMudanca,voltaFicha,fichaMudou,mudancasValidas,cadastraMaquina,tiraMaquina,fotoDaMaquina,ondeCabe,confereFoto,listaParaFoto,quemTreina,lugaresDe,grupoDe,FOTOS_KEY,MUSCULOS_DO_PADRAO,PADROES,pedidoDaFicha,confereFicha,montaComClaude,treinoDoPlano,programaDoDia,destaqueDaFicha,mostraVoltar,diasComTreino,previsaoDoDia,fotosDaCarga,VIDEOS,tituloDoTreino,faixaDeTempo,MODELOS,sessaoInfo,descansoDe,diasMarcados,diasColados,SEMANA_PADRAO,montaPlano,montaFicha,podeFazer,motivosDoPlano,valeComprar,seriesDaSemana,metaDePeso,limitesDaMeta,imcDe,pesoParaCarga,TECNICOS,DOSES,CORPOS,aplicaPerfil,perfilPessoal,lePerfil,salvaPerfil,enviaPerfil,reconheceQuemJaUsa,alternativas,limiteDe,cargaDePartida,PADROES,PRECISA,EVITA,ITENS,ITENS_DO_LUGAR,LOCAIS,OBJETIVOS,NIVEIS,GRUPOS_FOCO,treinosDe,marcaBatida,medalhasDe,medalhasNovas,proximaMedalha,FAMILIAS,ESPECIAIS,linhaDoTempo,marcosDe,semanasDoMovimento,luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,fioDe,apagaFio,limpaConversa,FIOS_KEY,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,tresSemanas,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
+  const js=["data","config","log","conta","sync","regras","perfil","conquistas","video","carga","execucao","conversa","montador","aparelhos"].map(f=>ler("js/"+f+".js")).join("\n")
     .replace(/NUVEM_URL="[^"]*"/,'NUVEM_URL="'+(nuvem?"https://n":"")+'"').replace(/NUVEM_CHAVE="[^"]*"/,'NUVEM_CHAVE="'+(nuvem?"pub":"")+'"');
   vm.runInContext(js+"\nthis.A={"+nomes+"}",ctx);
   return Object.assign(ctx.A,{ls,ctx});
@@ -1064,4 +1064,64 @@ test("As fases Volume, Intensidade e Carga nunca se repetem",()=>{
     const p=RESP(Object.assign({locais:["academia"],itens:{},nivel},CORPOS[objetivo]?{objetivo:"recompor",corpo:objetivo}:{objetivo}));p.plano=montaPlano(p);aplicaPerfil(p);
     EX.forEach(x=>par.slice(0,2).forEach(([a,b])=>assert.notEqual(x[a],x[b],objetivo+" "+nivel+" "+x.id+" "+x.n+" "+a+"/"+b)));
   }
+});
+
+// ── Câmera ──
+// tests/poses.json: o corpo lido em meia repetição dos vídeos do app (13 pontos: x, y, visibilidade; depois do ";", metros)
+const POSES=JSON.parse(ler("tests/poses.json")),_PTS=[0,11,12,13,14,15,16,23,24,25,26,27,28];
+function naCamera(A,id,reps,{dt=50,treme=.006,depois}={}){
+  const c=A.cameraDe({id}),mistura=(a,b,f)=>a.map((x,i)=>Object.fromEntries(Object.keys(x).map(k=>[k,x[k]*(1-f)+b[i][k]*f])));
+  const poses=POSES[id].map(l=>{const[a,b]=l.split(";").map(x=>x.split(",").map(Number)),p=Array.from({length:33},()=>({x:0,y:0,visibility:0})),w=b&&Array.from({length:33},()=>({x:0,y:0,z:0}));
+    _PTS.forEach((k,i)=>{p[k]={x:a[i*3]/1000,y:a[i*3+1]/1000,visibility:a[i*3+2]/10};if(b)w[k]={x:b[i*3]/100,y:b[i*3+1]/100,z:b[i*3+2]/100};});
+    const q=A._corpo(p,w,480,480),s=l=>((l==null?q.media(c.junta,c.fundo):q.junta(c.junta,l,c.fundo))-c.de)/(c.ate-c.de);return{p,w,s:c.um?Math.max(s(0),s(1)):s(null)};}).sort((a,b)=>a.s-b.s);
+  const T=[poses[0]];poses.forEach(f=>{if(f.s>T[T.length-1].s+.04)T.push(f);});
+  const L=A.abreLeitor(c),dicas=[];let t=1000,r=7,quase=0;const al=()=>(r=r*16807%2147483647)/2147483647-.5;
+  const quadro=(s,sem)=>{const v=T[0].s+(T[T.length-1].s-T[0].s)*Math.max(0,Math.min(1,s));let i=0;while(i<T.length-2&&T[i+1].s<v)i++;const f=(v-T[i].s)/(T[i+1].s-T[i].s);
+    const p=mistura(T[i].p,T[i+1].p,f);p.forEach(x=>{x.x+=al()*treme;x.y+=al()*treme;});
+    const k=L.quadro(t,sem?null:p,T[i].w&&mistura(T[i].w,T[i+1].w,f),480,480);t+=dt;if(k.quase)quase++;if(k.rep&&k.rep.dica)dicas.push(k.rep.dica.texto);};
+  const vai=(a,b,ms)=>{for(let i=0;i<ms/dt;i++)quadro(a+(b-a)*(1-Math.cos(Math.PI*i*dt/ms))/2);};
+  vai(0,0,1000);reps.forEach(([ida,volta,topo=1])=>{vai(0,topo,ida);vai(topo,topo,200);vai(topo,0,volta);vai(0,0,300);});if(depois)depois(quadro,al);
+  return{c,n:L.n(),dicas,quase,resumo:L.resumo()};
+}
+const _BOA=c=>c.exc==="ida"?[1700,1000]:[1000,1700];
+test("câmera: conta certo, mesmo com imagem tremida ou celular lento, e não conta quem está parado",()=>{
+  const A=abre();
+  Object.keys(POSES).map(Number).forEach(id=>{
+    const boa=_BOA(A.cameraDe({id})),oito=Array(8).fill(boa);
+    [{},{dt:85},{treme:.02}].forEach(o=>assert.equal(naCamera(A,id,oito,o).n,8,id+" "+JSON.stringify(o)));
+    const s=naCamera(A,id,oito);assert.equal(s.resumo.reps,8);assert.equal(s.resumo.limpas,8,"série boa, sem correção: "+id);assert.deepEqual([...s.dicas],["Boa execução"]);
+    assert.match(A.comentaExecucao(s.c,s.resumo),/^Boa execução/);
+    const parado=naCamera(A,id,[],{depois:(q,al)=>{for(let i=0;i<600;i++)q(.03+al()*.12);}});assert.equal(parado.n,0);assert.equal(parado.resumo,null);
+    // sumiu no meio e voltou: a conta continua de onde estava
+    assert.equal(naCamera(A,id,oito.slice(0,3),{depois:q=>{for(let i=0;i<60;i++)q(0,true);for(let i=0;i<60;i++)q(0);}}).n,3);
+  });
+});
+test("câmera: corrige repetição curta e rápida, uma vez, e avisa quando a pessoa acerta",()=>{
+  const A=abre();
+  Object.keys(POSES).map(Number).forEach(id=>{
+    const c=A.cameraDe({id}),b=_BOA(c);
+    assert.deepEqual([...naCamera(A,id,[b,b,b,[...b,.6],[...b,.6],b]).dicas],[c.curta,"Isso, assim"]);
+    const r=naCamera(A,id,[b,b,[420,420],[420,420],[420,420],b]);assert.deepEqual([...r.dicas],[c.rapida,"Isso, assim"]);assert.deepEqual([...r.resumo.falhas],["rapida"]);
+    const q=naCamera(A,id,[b,b,[...b,.36]]);assert.equal(q.n,2);assert.equal(q.quase,1,"meia repetição não conta, mas avisa: "+id);
+  });
+});
+test("câmera: diz como se posicionar e só vale para exercício do catálogo",()=>{
+  const A=abre(),c=A.cameraDe({id:27}),l=POSES[27][8].split(",").map(Number),p=Array.from({length:33},()=>({x:0,y:0,visibility:0}));
+  _PTS.forEach((k,i)=>{p[k]={x:l[i*3]/1000,y:l[i*3+1]/1000,visibility:l[i*3+2]/10};});
+  assert.equal(A.enquadra(c,p,480,480),"");assert.match(A.enquadra(c,[],480,480),/frente da câmera/);
+  assert.match(A.enquadra(c,p.map((x,i)=>i>26?{...x,y:1.1}:x),480,480),/não vejo seus pés/);
+  assert.match(A.enquadra(c,p.map(x=>({...x,x:.45+x.x*.15,y:.4+x.y*.15})),480,480),/mais perto/);
+  Object.entries(A.CAMERA_EX).forEach(([id,x])=>{assert.ok(A.EX.some(e=>e.id===+id),id);assert.ok(A.TIPOS_CAMERA[x[0]],id);assert.ok(Math.abs(x[2]-x[3])>=30,id);});
+  assert.equal(A.cameraDe({id:1}),null);
+});
+test("câmera: o Coach recebe os números da execução, e nada sai do aparelho sozinho",()=>{
+  const A=abre(),n=T(10),e={id:"a",ts:n,date:"x",session:A.PROGRAMS.split.sessions[0],exerciseId:27,exerciseName:"Agachamento Goblet",duration:30,reps:8,pse:8,carga:20,block:"b1",setNumber:1,exec:{reps:8,limpas:6,desce:1.2,perda:10,falhas:["curta"]}};
+  const ctx=log=>A.contextoDoCoach({programa:"split",bloco:"b1",log,encerrados:{},agora:n+1000});
+  assert.match(ctx([e]),/vista pela câmera, série 1: 6 de 8 bem feitas, 1,2 s na descida, a corrigir: desça um pouco mais/);
+  assert.doesNotMatch(ctx([{...e,exec:undefined}]),/pela câmera/);
+  // A biblioteca do Google mandava estatística de uso: na nossa cópia isso foi retirado
+  const b=ler("visao/1.5.0/vision_bundle.mjs");assert.ok(!/odml|v1\/log|\/\/[\w.-]*googleapis/.test(b),"a biblioteca voltou a ter o endereço de envio");assert.ok(!/googleapis/.test(ler("visao/1.5.0/vision_wasm_internal.js")));
+  assert.doesNotMatch(ler("js/camera.js"),/MediaRecorder|toDataURL|toBlob|fetch\(|nuvem/i);
+  ["LICENSE","vision_wasm_internal.wasm","pose_landmarker_lite.task"].forEach(f=>assert.ok(fs.existsSync(path.join(raiz,"visao/1.5.0",f)),f));
+  assert.match(ler("sw.js"),/'\/visao\/'/);
 });

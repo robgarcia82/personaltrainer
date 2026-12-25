@@ -1,0 +1,182 @@
+// O que a câmera entende de um exercício: conta as repetições e vê como cada uma saiu. Só contas, sem tela.
+// O corpo chega como 33 pontos (MediaPipe). Cada exercício olha para uma articulação, que vai do ângulo
+// `de` (começo da repetição) ao `ate` (o ponto mais longe) e volta. Os números saíram dos vídeos do app.
+const _PONTOS_DE={ombro:[11,12],cotovelo:[13,14],punho:[15,16],quadril:[23,24],joelho:[25,26],pe:[27,28]};
+const _JUNTAS={cotovelo:["ombro","cotovelo","punho"],ombro:["quadril","ombro","cotovelo"],quadril:["ombro","quadril","joelho"],joelho:["quadril","joelho","pe"]};
+const OSSOS=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
+// exc: em que metade a carga desce, a que se faz devagar. As frases são ditas em voz alta: curtas
+const TIPOS_CAMERA={
+  agacha:{junta:"joelho",exc:"ida",curta:"Desça um pouco mais",rapida:"Desça mais devagar",regras:["valgo"]},
+  dobra:{junta:"quadril",exc:"ida",curta:"Quadril mais para trás",rapida:"Desça mais devagar",regras:["joelho"]},
+  eleva:{junta:"ombro",exc:"volta",curta:"Suba até a altura do ombro",rapida:"Segure a descida",regras:["alto","balanco","desigual"]},
+  rosca:{junta:"cotovelo",exc:"volta",curta:"Suba até o fim",rapida:"Segure a descida",regras:["cotovelo","balanco"]},
+  triceps:{junta:"cotovelo",exc:"volta",curta:"Estique o braço até o fim",rapida:"Volte mais devagar",regras:["cotovelo","balanco"]},
+  empurra:{junta:"ombro",exc:"volta",curta:"Estique os braços lá em cima",rapida:"Desça mais devagar",regras:["balanco"]},
+  puxa:{junta:"ombro",exc:"volta",curta:"Puxe até o peito",rapida:"Volte mais devagar",regras:["balanco"]},
+  rema:{junta:"cotovelo",exc:"volta",curta:"Leve o cotovelo mais para trás",rapida:"Volte mais devagar",regras:["balanco"]},
+  ponte:{junta:"quadril",exc:"volta",curta:"Suba mais o quadril",rapida:"Desça mais devagar",regras:[]},
+  estende:{junta:"joelho",exc:"volta",curta:"Estique até o fim",rapida:"Volte mais devagar",regras:[]},
+  abdominal:{junta:"quadril",exc:"volta",curta:"Suba um pouco mais",rapida:"Desça mais devagar",regras:[]}
+};
+const FALHAS={
+  valgo:"Joelhos para fora",joelho:"Dobre menos os joelhos",alto:"Pare na altura do ombro",balanco:"Tronco parado, sem embalo",
+  desigual:"Suba os dois lados juntos",cotovelo:"Cotovelos parados"
+};
+const VISTAS_CAMERA={frente:"de frente",lado:"de lado",diagonal:"na diagonal"};
+// tipo, vista, de, até. `junta` troca a do tipo; `um` é feito um lado por vez; `fundo` usa a profundidade
+const CAMERA_EX={
+  27:["agacha","diagonal",170,52],93:["agacha","diagonal",150,88],105:["agacha","diagonal",164,78],113:["agacha","diagonal",155,50],89:["agacha","diagonal",168,95],
+  21:["dobra","lado",160,75,{fundo:1}],111:["dobra","lado",157,73,{fundo:1,regras:[]}],112:["dobra","diagonal",174,75,{regras:[]}],
+  54:["eleva","frente",21,94],107:["eleva","frente",22,95],15:["eleva","frente",14,99,{um:1}],17:["eleva","lado",3,79],
+  11:["rosca","diagonal",172,54],53:["rosca","diagonal",166,50],108:["rosca","diagonal",174,42],12:["rosca","diagonal",163,88],
+  5:["triceps","lado",95,168],109:["triceps","lado",106,171],
+  13:["empurra","diagonal",72,152],14:["empurra","diagonal",32,150],88:["empurra","diagonal",58,155],106:["empurra","frente",32,165],118:["empurra","diagonal",58,168],
+  7:["puxa","diagonal",145,46],102:["puxa","diagonal",145,42],25:["puxa","diagonal",163,56],26:["puxa","lado",162,40],76:["puxa","lado",168,32,{um:1}],
+  8:["rema","lado",73,6,{junta:"ombro"}],103:["rema","lado",79,6,{junta:"ombro"}],84:["rema","lado",162,88],
+  9:["rema","lado",166,88,{um:1}],85:["rema","lado",168,88],114:["rema","lado",174,88,{um:1}],
+  95:["ponte","lado",129,161,{fundo:1}],120:["ponte","diagonal",94,168],
+  80:["estende","lado",89,162],78:["estende","lado",174,78],79:["estende","lado",150,75],
+  24:["abdominal","diagonal",172,98],42:["abdominal","lado",155,112,{fundo:1}]
+};
+function cameraDe(ex){
+  const c=ex&&CAMERA_EX[ex.id];if(!c)return null;
+  const o=c[4]||{},t=TIPOS_CAMERA[c[0]];
+  return Object.assign({tipo:c[0],vista:c[1],de:c[2],ate:c[3]},t,o,{junta:o.junta||t.junta});
+}
+
+const _VE=.5;// abaixo disso o ponto é palpite
+function _angulo(a,b,c){
+  let e=0,m=0,n=0;for(let i=0;i<a.length;i++){const u=a[i]-b[i],v=c[i]-b[i];e+=u*v;m+=u*u;n+=v*v;}
+  return m&&n?Math.acos(Math.max(-1,Math.min(1,e/Math.sqrt(m*n))))*180/Math.PI:0;
+}
+// Pontos da tela em pixels (a imagem não é quadrada) e, quando pedido, os de profundidade em metros
+function _corpo(pts,mundo,larg,alt){
+  const xy=i=>[pts[i].x*larg,pts[i].y*alt],xyz=i=>[mundo[i].x,mundo[i].y,mundo[i].z],ve=i=>pts[i].visibility==null?1:pts[i].visibility;
+  const visto=(j,l)=>Math.min(..._JUNTAS[j].map(p=>ve(_PONTOS_DE[p][l])));
+  const junta=(j,l,fundo)=>_angulo(..._JUNTAS[j].map(p=>(fundo&&mundo?xyz:xy)(_PONTOS_DE[p][l])));
+  // A média dos dois lados, ou só o que a câmera vê
+  const media=(j,fundo)=>{const v=[visto(j,0),visto(j,1)],m=Math.max(...v),bons=[0,1].filter(l=>v[l]>_VE&&v[l]>m-.25);return bons.length?bons.reduce((s,l)=>s+junta(j,l,fundo),0)/bons.length:null;};
+  const meio=p=>{const[a,b]=_PONTOS_DE[p].map(xy);return[(a[0]+b[0])/2,(a[1]+b[1])/2];};
+  const o=meio("ombro"),q=meio("quadril"),tronco=Math.hypot(o[0]-q[0],o[1]-q[1]);
+  const abre=p=>{const[a,b]=_PONTOS_DE[p].map(xy);return Math.abs(a[0]-b[0]);};
+  return{ve,visto,junta,media,tronco,abre,inclina:Math.atan2(o[0]-q[0],q[1]-o[1])*180/Math.PI};
+}
+const _precisa=c=>[...new Set(_JUNTAS[c.junta].concat("ombro","quadril"))];
+const _LONGE={pe:"Afaste o celular: não vejo seus pés",joelho:"Afaste o celular: não vejo suas pernas",punho:"Afaste o celular: não vejo suas mãos",cotovelo:"Afaste o celular: não vejo seus braços",quadril:"Afaste o celular: não vejo o quadril",ombro:"Afaste o celular: não vejo os ombros"};
+// Antes da série: o corpo cabe na imagem? "" quando está tudo certo, ou o que a pessoa precisa fazer
+function enquadra(c,pts,larg,alt){
+  if(!pts||!pts.length)return"Fique na frente da câmera";
+  const dentro=i=>pts[i].x>.01&&pts[i].x<.99&&pts[i].y>.01&&pts[i].y<.99&&(pts[i].visibility==null||pts[i].visibility>_VE);
+  const falta=_precisa(c).reverse().find(p=>!_PONTOS_DE[p].some(dentro));
+  if(falta)return _LONGE[falta];
+  const b=_corpo(pts,null,larg,alt);
+  if(b.tronco<alt*.09)return"Chegue um pouco mais perto";
+  const largo=b.abre("ombro")/Math.max(1,b.tronco);
+  if(c.vista==="lado"&&largo>.85)return"Fique de lado para a câmera";
+  if(c.vista==="frente"&&largo<.35)return"Fique de frente para a câmera";
+  return"";
+}
+
+// Lê a série quadro a quadro. quadro() devolve onde o movimento está (0 a 1) e, quando uma repetição fecha, `rep`
+const _IDA=.45,_VIROU=.2,_FALA_DE_NOVO=2;
+function abreLeitor(c){
+  const lados=c.um?[0,1].map(l=>_conta(l)):[_conta(null)];
+  let quase=false,perdido=0,ultimoT=0,falada="",falaRep=-9,boas=0;const reps=[],tamanhos=[];
+  function _conta(lado){return{lado,s:null,min:null,max:null,subindo:true,trilho:[],n:0};}
+  function medidas(b,lado){
+    const m={inclina:b.inclina,ombro:lado==null?b.media("ombro"):b.junta("ombro",lado),joelho:b.media("joelho",true)};
+    if(b.visto("ombro",0)>.7&&b.visto("ombro",1)>.7)m.dif=Math.abs(b.junta("ombro",0)-b.junta("ombro",1));
+    if(b.visto("joelho",0)>.7&&b.visto("joelho",1)>.7&&b.abre("pe")>b.tronco*.3)m.valgo=b.abre("joelho")/b.abre("pe");
+    return m;
+  }
+  const faixa=(tr,k)=>{const v=tr.map(x=>x.m[k]).filter(x=>x!=null).sort((a,b)=>a-b);if(v.length<4)return null;const i=Math.floor(v.length*.05);return[v[i],v[v.length-1-i]];};
+  // Tempo de cada metade, medido entre 10% e 90% do caminho: a pausa em cima ou embaixo não conta
+  function fecha(k,t){
+    const amp=k.max-k.min,baixo=k.min+amp*.15,alto=k.max-amp*.1,tr=k.trilho;
+    const chegou=tr.findIndex(x=>x.s>=alto);let saiu=0;for(let i=0;i<chegou;i++)if(tr[i].s<=baixo)saiu=i;
+    let deixou=chegou;for(let i=chegou;i<tr.length;i++)if(tr[i].s>=alto)deixou=i;
+    const r={amp,topo:k.max,ida:(tr[chegou].t-tr[saiu].t)/1000,volta:(t-tr[deixou].t)/1000,ini:tr[saiu].t,fim:t,lado:k.lado};
+    const desde=tr.slice(saiu),naAlta=desde.filter(x=>x.s>=alto),f=[];
+    const inc=faixa(desde,"inclina"),omb=faixa(desde,"ombro"),joe=faixa(desde,"joelho"),dif=naAlta.map(x=>x.m.dif).filter(x=>x!=null),val=naAlta.map(x=>x.m.valgo).filter(x=>x!=null);
+    const meio=l=>[...l].sort((a,b)=>a-b)[l.length>>1];
+    const viu={balanco:inc&&inc[1]-inc[0]>(c.tipo==="puxa"||c.tipo==="rema"?24:16),cotovelo:omb&&omb[1]-omb[0]>40,alto:omb&&omb[1]>116,joelho:joe&&joe[0]<118,
+      desigual:!c.um&&c.vista==="frente"&&dif.length>2&&meio(dif)>24,valgo:val.length>2&&meio(val)<.7};
+    c.regras.forEach(x=>{if(viu[x])f.push(x);});
+    // A régua é a própria pessoa: as duas repetições mais completas da série
+    const ref=reps.map(x=>x.amp).sort((a,b)=>b-a)[1]||0;
+    if(r.topo<.62||amp<ref*.76)f.push("curta");
+    if((c.exc==="ida"?r.ida:r.volta)<.4)f.push("rapida");
+    r.falhas=f;return r;
+  }
+  function anda(k,s,t,m){
+    k.s=k.s==null?s:k.s+(s-k.s)*(1-Math.exp(-(t-ultimoT)/70));s=k.s;
+    if(k.min==null)k.min=k.max=s;
+    k.trilho.push({t,s,m});if(k.trilho.length>900)k.trilho.splice(0,300);
+    if(k.subindo){
+      if(s<k.min&&k.max-k.min<_IDA){k.min=k.max=s;k.trilho=k.trilho.slice(-1);}// ainda no começo: espera a saída
+      if(s>k.max)k.max=s;
+      if(k.max-k.min>=_IDA&&s<=k.max-(k.max-k.min)*.75){
+        const r=fecha(k,t);k.subindo=false;k.min=s;
+        if(r.fim-r.ini>=450){k.n++;return r;}
+      }else if(k.max-k.min<_IDA&&k.max-s>_VIROU){if(k.n&&k.max-k.min>.27)quase=true;k.min=k.max=s;k.trilho=k.trilho.slice(-1);}
+    }else{
+      if(s<k.min){k.min=s;k.trilho=k.trilho.slice(-1);}
+      if(s-k.min>_VIROU*.6){k.subindo=true;k.max=s;}
+    }
+    return null;
+  }
+  const n=()=>Math.max(...lados.map(k=>k.n));
+  function quadro(t,pts,mundo,larg,alt){
+    const nada=()=>{perdido=perdido||t;if(t-perdido>900)lados.forEach(k=>{k.s=k.min=k.max=null;k.subindo=true;k.trilho=[];});ultimoT=t;return{visivel:false,n:n(),s:0};};
+    if(!pts||!pts.length)return nada();
+    const b=_corpo(pts,mundo,larg,alt);
+    // Chegando perto para tocar na tela, o corpo cresce: isso não é repetição
+    const perto=tamanhos.length>5&&b.tronco>_meio(tamanhos.map(x=>x[1]))*1.8;
+    if(!tamanhos.length||t-tamanhos[tamanhos.length-1][0]>=200)tamanhos.push([t,b.tronco]);if(tamanhos.length>20)tamanhos.shift();
+    if(perto||!_precisa(c).every(p=>_PONTOS_DE[p].some(i=>pts[i].x>-.02&&pts[i].x<1.02&&pts[i].y>-.02&&pts[i].y<1.02)))return nada();
+    let rep=null,maior=-9,viu=false,lado=null;quase=false;
+    lados.forEach(k=>{
+      const g=k.lado==null?b.media(c.junta,c.fundo):b.visto(c.junta,k.lado)>_VE?b.junta(c.junta,k.lado,c.fundo):null;
+      if(g==null)return;viu=true;
+      const antes=n(),r=anda(k,(g-c.de)/(c.ate-c.de),t,medidas(b,k.lado));if(k.s>maior){maior=k.s;lado=k.lado;}
+      if(r){r.nova=n()>antes;reps.push(r);r.n=n();rep=r;}
+    });
+    if(!viu)return nada();
+    perdido=0;ultimoT=t;
+    if(rep)rep.dica=dica(rep);
+    return{visivel:true,n:n(),s:Math.max(0,Math.min(1,maior)),lado,rep,quase:quase&&!rep};
+  }
+  // Um toque por vez: a mesma correção só volta depois de duas repetições, e quem corrigiu ouve que acertou
+  function dica(r){
+    const f=r.falhas[0]||"";
+    if(!f){boas++;if(falada&&boas>=1){falada="";return{bom:true,texto:"Isso, assim"};}if(boas===4)return{bom:true,texto:"Boa execução"};return null;}
+    boas=0;
+    if(f===falada&&reps.length-falaRep<=_FALA_DE_NOVO)return null;
+    falada=f;falaRep=reps.length;return{bom:false,qual:f,texto:fraseDaFalha(c,f)};
+  }
+  return{quadro,reps,n,resumo:()=>resumeExecucao(c,reps,n())};
+}
+const fraseDaFalha=(c,f)=>f==="curta"?c.curta:f==="rapida"?c.rapida:FALHAS[f];
+const _meio=l=>{const o=[...l].sort((a,b)=>a-b);return o.length?o[o.length>>1]:0;};
+// O que fica guardado na série: poucos números, nenhuma imagem. A descida é medida no miolo do movimento: ×1,5 dá ela inteira
+function resumeExecucao(c,reps,n){
+  if(!n||!reps.length)return null;
+  const conta={};reps.forEach(r=>r.falhas.forEach(f=>{conta[f]=(conta[f]||0)+1;}));
+  const forca=r=>c.exc==="ida"?r.volta:r.ida,desce=r=>c.exc==="ida"?r.ida:r.volta;
+  const v=reps.map(forca).filter(x=>x>0),melhor=v.length?Math.min(...v.slice(0,Math.max(1,Math.ceil(v.length/2)))):0,fim=v.slice(-2);
+  const perda=v.length>=4&&melhor?Math.round((1-melhor/(fim.reduce((a,b)=>a+b,0)/fim.length))*100):0;
+  return{reps:n,limpas:reps.filter(r=>!r.falhas.length).length*n/reps.length+.5|0,desce:Math.round(_meio(reps.map(desce))*15)/10,perda:Math.max(0,perda),
+    falhas:Object.keys(conta).filter(f=>conta[f]>=Math.max(2,reps.length*.25)||(reps.length<4&&conta[f])).sort((a,b)=>conta[b]-conta[a]).slice(0,2)};
+}
+// Para o Coach: o que a câmera viu nas séries de um dia
+function textoExecucao(id,series){
+  const c=cameraDe({id});if(!c)return"";
+  return series.map((e,i)=>e.exec&&e.exec.reps?"série "+(e.setNumber||i+1)+": "+e.exec.limpas+" de "+e.exec.reps+" bem feitas, "+fmtNum(e.exec.desce)+" s na descida"+((e.exec.falhas||[]).length?", a corrigir: "+e.exec.falhas.map(f=>fraseDaFalha(c,f)).filter(Boolean).join(" e ").toLowerCase():""):"").filter(Boolean).join("; ");
+}
+// Uma frase para a tela depois da série
+function comentaExecucao(c,e){
+  if(!e)return"";
+  if(e.falhas.length)return"Na próxima: "+e.falhas.map(f=>{const t=fraseDaFalha(c,f);return t.charAt(0).toLowerCase()+t.slice(1);}).join(" e ")+".";
+  if(e.perda>=35)return"Boa execução. Você perdeu velocidade no fim, sinal de série puxada.";
+  return e.limpas<e.reps?"Boa execução na maior parte da série.":"Boa execução do começo ao fim.";
+}

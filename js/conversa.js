@@ -46,7 +46,8 @@ function contextoDoCoach({programa,bloco,log,encerrados,agora,foco}){
   const mov=listaMovimentos(log);
   diz(mov.length?"\nÚltima vez de cada exercício:":"\nAinda não há nenhum treino registrado.");
   mov.slice(0,40).forEach(m=>{const d=m.h.dias[0],pse=media(d.series.map(e=>Number(e.pse)||0).filter(Boolean));
-    diz("  "+m.nome+", "+fmtDia(d.fim)+": "+textoSeries(d.series)+(pse?", PSE "+fmtNum(pse):"")+(m.h.recorde?". Recorde "+fmtMarca(m.h.recorde.valor,m.h.comCarga):"")+", "+plural(m.h.dias.length,"treino","treinos"));});
+    diz("  "+m.nome+", "+fmtDia(d.fim)+": "+textoSeries(d.series)+(pse?", PSE "+fmtNum(pse):"")+(m.h.recorde?". Recorde "+fmtMarca(m.h.recorde.valor,m.h.comCarga):"")+", "+plural(m.h.dias.length,"treino","treinos"));
+    const ex=textoExecucao(m.id,d.series);if(ex)diz("    Execução vista pela câmera, "+ex+".");});
   const tr=agrupaTreinos(log).slice(0,8);
   if(tr.length){diz("\nÚltimos treinos:");tr.forEach(t=>diz("  "+fmtDia(t.fim)+", "+t.sessao+", "+plural(t.series.length,"série","séries")+(t.minutos?", "+t.minutos+" min":"")+(t.pse?", PSE "+fmtNum(t.pse):"")));}
   return l.join("\n");
