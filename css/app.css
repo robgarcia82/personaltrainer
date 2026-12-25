@@ -261,7 +261,8 @@ button.card{width:100%;transition:transform .12s ease}
 
 /* ── Evolução ── */
 /* O personagem ocupa o alto da tela; o título e as abas ficam por cima */
-.tela--evo>h1,.tela--evo>h1+div{position:relative;z-index:1}
+.tela--evo>.topo,.tela--evo>h1,.tela--evo>h1+div{position:relative;z-index:1}
+.tela--evo:has(>.topo) .corpo{--alto:calc(var(--topo) + 190px)}
 .tela--evo .seg{background:var(--vidro)}
 .tela--evo .seg button{color:#DADADA}
 .tela--evo .seg button[aria-pressed=true]{color:#050505}
@@ -366,8 +367,9 @@ button.card{width:100%;transition:transform .12s ease}
 @media (min-width:744px){.sessoes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* ── O treino feito: o corpo no alto, atrás da semana ── */
-.tela--dia>.semana{position:relative;z-index:1}
+.tela--dia>.topo,.tela--dia>.semana{position:relative;z-index:1}
 .corpo--dia{--alto:calc(var(--topo) + 88px);height:316px;margin-bottom:8px}
+.tela--dia:has(>.topo) .corpo--dia:not(.corpo--meio){--alto:calc(var(--topo) + 150px)}
 .corpo--fim{--alto:calc(var(--topo) + 100px);height:320px}
 .corpo--meio{--alto:0px;margin-top:56px}
 .corpo--dia .corpo__texto{width:58%}

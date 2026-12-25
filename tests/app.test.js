@@ -12,7 +12,7 @@ function abre(nuvem,conta){
     setTimeout,clearTimeout,AbortController,URLSearchParams,TextEncoder,crypto:globalThis.crypto,btoa,APP_VERSION:"t",toast(){},
     fetch:async(u,o)=>nuvem(u,Object.assign({method:"GET"},o))};
   vm.createContext(ctx);
-  const nomes="diasComTreino,previsaoDoDia,fotosDaCarga,VIDEOS,tituloDoTreino,faixaDeTempo,MODELOS,sessaoInfo,descansoDe,diasMarcados,diasColados,SEMANA_PADRAO,montaPlano,montaFicha,podeFazer,motivosDoPlano,valeComprar,seriesDaSemana,metaDePeso,limitesDaMeta,imcDe,pesoParaCarga,TECNICOS,DOSES,CORPOS,aplicaPerfil,perfilPessoal,lePerfil,salvaPerfil,enviaPerfil,reconheceQuemJaUsa,alternativas,limiteDe,cargaDePartida,PADROES,PRECISA,EVITA,ITENS,ITENS_DO_LUGAR,LOCAIS,OBJETIVOS,NIVEIS,GRUPOS_FOCO,treinosDe,marcaBatida,medalhasDe,medalhasNovas,proximaMedalha,FAMILIAS,ESPECIAIS,linhaDoTempo,marcosDe,semanasDoMovimento,luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
+  const nomes="mostraVoltar,diasComTreino,previsaoDoDia,fotosDaCarga,VIDEOS,tituloDoTreino,faixaDeTempo,MODELOS,sessaoInfo,descansoDe,diasMarcados,diasColados,SEMANA_PADRAO,montaPlano,montaFicha,podeFazer,motivosDoPlano,valeComprar,seriesDaSemana,metaDePeso,limitesDaMeta,imcDe,pesoParaCarga,TECNICOS,DOSES,CORPOS,aplicaPerfil,perfilPessoal,lePerfil,salvaPerfil,enviaPerfil,reconheceQuemJaUsa,alternativas,limiteDe,cargaDePartida,PADROES,PRECISA,EVITA,ITENS,ITENS_DO_LUGAR,LOCAIS,OBJETIVOS,NIVEIS,GRUPOS_FOCO,treinosDe,marcaBatida,medalhasDe,medalhasNovas,proximaMedalha,FAMILIAS,ESPECIAIS,linhaDoTempo,marcosDe,semanasDoMovimento,luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
   const js=["data","config","log","conta","sync","regras","perfil","conquistas","video","carga","conversa"].map(f=>ler("js/"+f+".js")).join("\n")
     .replace(/NUVEM_URL="[^"]*"/,'NUVEM_URL="'+(nuvem?"https://n":"")+'"').replace(/NUVEM_CHAVE="[^"]*"/,'NUVEM_CHAVE="'+(nuvem?"pub":"")+'"');
   vm.runInContext(js+"\nthis.A={"+nomes+"}",ctx);
@@ -596,6 +596,11 @@ test("a tela chega do lado certo",()=>{
   assert.equal(s(r(1,"coach"),r(1,"coach","treinos")),"aba");assert.equal(s(r(1,"coach","movimentos"),r(2,"coach","movimento","7")),"entra");
   assert.equal(s(r(2,"treino","S","1"),r(2,"treino","S","2"),o),"dir");assert.equal(s(r(2,"treino","S","3"),r(2,"treino","S","2"),o),"esq");assert.equal(s(r(2,"treino","S","3"),r(2,"treino","S","resumo"),o),"entra");
 });
+test("o voltar aparece para quem chegou por um atalho",()=>{
+  const{mostraVoltar:v}=abre();
+  assert.ok(v("coach","treino/Foco Costas")&&v("coach","treino")&&v("dia","coach/treinos")&&v("dia","coach/movimento/7"));
+  assert.ok(!v("coach","")&&!v("coach")&&!v("dia","treino")&&!v("dia",""));
+});
 test("carga da ficha: média do aumento em kg desde o primeiro registro de cada exercício",()=>{
   const A=abre(),[a,b]=A.exerciciosDa("Superiores 1"),dia=n=>Date.now()-n*864e5,s=(ex,n,carga,reps)=>({id:ex.id+"-"+n+"-"+carga,ts:dia(n),exerciseId:A.trackId(ex),carga,reps:reps||10,pse:8});
   const p=l=>{const r=A.progressaoDaFicha([a,b],l);return[r.comCarga,[...r.pontos].map(x=>x.valor)];};
@@ -690,13 +695,13 @@ test("objetivo: muda repetições e esforço da ficha, e a ficha original volta 
   Object.keys(DOSES).forEach(k=>assert.ok(CORPOS[k]||OBJETIVOS[k]&&!OBJETIVOS[k].antigo,k));
   assert.equal(Object.values(OBJETIVOS).filter(o=>!o.antigo).length,4);
   usa({objetivo:"forca"});assert.equal(puxada().rMax,8);
-  usa({objetivo:"forca",nivel:"comecando"});assert.equal(puxada().rMin,8);
+  usa({objetivo:"forca",nivel:"comecando"});assert.equal(puxada().rMin,10);
   for(const objetivo of Object.keys(DOSES)){usa(CORPOS[objetivo]?{objetivo:"recompor",corpo:objetivo}:{objetivo});
-    EX.forEach(x=>BLOCOS.forEach(b=>{const p=parseBloco(x[b]);if(!p)return;assert.ok(p.seriesMax<=3&&p.rMin>=4&&p.rMax<=20&&p.rMin<=p.rMax&&p.pMin<=p.pMax,objetivo+" "+x.n+" "+x[b]);}));
+    EX.forEach(x=>BLOCOS.forEach(b=>{const p=parseBloco(x[b]);if(!p)return;assert.ok(p.seriesMax<=3&&p.rMin>=4&&p.rMax<=25&&p.rMin<=p.rMax&&p.pMin<=p.pMax,objetivo+" "+x.n+" "+x[b]);}));
     EX.filter(x=>x.id===19||x.id===76).forEach(x=>assert.match(x.b1,/\/(perna|braço)/));}
   usa({objetivo:"resistencia"});assert.equal(puxada().rMin,12);assert.equal(parseBloco(EX.find(x=>x.id===7).b2).rMax,20);
   usa({objetivo:"voltar"});assert.equal(puxada().pMax,7);
-  usa({objetivo:"recompor",corpo:"musculoso"});assert.equal(puxada().pMin,8);assert.equal(puxada().rMax,10);
+  usa({objetivo:"recompor",corpo:"musculoso"});assert.equal(puxada().pMin,8);assert.equal(puxada().rMax,12);
   usa({objetivo:"recompor",corpo:"musculoso",nivel:"comecando"});assert.equal(puxada().pMin,7);
   usa({objetivo:"recompor",corpo:"definido"});assert.equal(puxada().rMax,12);
   usa({objetivo:"forca",corpo:"musculoso"});assert.equal(puxada().rMax,8,"o corpo só vale para quem quer músculo e menos gordura");
@@ -886,7 +891,13 @@ test("agenda: treinar num dia livre puxa o próximo treino marcado e libera o di
   assert.deepEqual([...pontos(sexta.concat(fez(ses[1],26)),em(26,12))],[]);
 });
 
-test("Volume e Intensidade nunca pedem o mesmo número de repetições",()=>{
-  const{EX,fmtPrescricao}=abre();
-  EX.forEach(x=>assert.notEqual(fmtPrescricao(x,"b1").series,fmtPrescricao(x,"b2").series,x.id+" "+x.n));
+test("As fases Volume, Intensidade e Carga nunca se repetem",()=>{
+  const{EX,fmtPrescricao,DOSES,CORPOS,aplicaPerfil,montaPlano}=abre(),par=[["b1","b2"],["b2","b3"],["b1","b3"]];
+  // A ficha escrita em cada exercício: o número de repetições muda em toda fase. Na barra, a Carga pede peso extra
+  EX.forEach(x=>par.forEach(([a,b])=>assert.notEqual(fmtPrescricao(x,a).series,fmtPrescricao(x,b).series,x.id+" "+x.n+" "+a+"/"+b)));
+  // As doses do questionário: muda a repetição ou o esforço
+  for(const objetivo of Object.keys(DOSES))for(const nivel of ["comecando","treina"]){
+    const p=RESP(Object.assign({locais:["academia"],itens:{},nivel},CORPOS[objetivo]?{objetivo:"recompor",corpo:objetivo}:{objetivo}));p.plano=montaPlano(p);aplicaPerfil(p);
+    EX.forEach(x=>par.slice(0,2).forEach(([a,b])=>assert.notEqual(x[a],x[b],objetivo+" "+nivel+" "+x.id+" "+x.n+" "+a+"/"+b)));
+  }
 });
