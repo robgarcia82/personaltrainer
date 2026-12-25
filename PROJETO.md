@@ -82,7 +82,9 @@ sem nuvem configurada, para dar para trabalhar nela.
 - **Troca de exercício:** vale só no próximo treino daquela ficha, ou por 7 dias (`trocas`, no
   aparelho). O substituto usa as próprias repetições e o número de séries do original, e cada um
   mantém o seu histórico. `fichaDoDia` devolve a ficha com as trocas; `exerciciosDa`, a original.
-- **Aparelhos de academia** (ids 79 a 90) estão no catálogo só para trocas, em nenhuma ficha.
+- **Aparelhos de academia** (ids 79 a 90) e o Crucifixo no Cross (121) estão no catálogo para trocas e para as fichas montadas, fora da ficha original.
+- **Cabos:** `polia` (estação com assento), `cross` (duas polias) e `mono` (uma polia ajustável). Em `PRECISA`, "cabo" vale para qualquer um dos três:
+  todos os exercícios de cabo da MC-1000 saem em qualquer um. `cross` sozinho é só para o Crucifixo no Cross. O Crucifixo no Monocross é o id 3, antigo "Voador na Polia".
 
 ## Como as fichas foram montadas
 
@@ -221,6 +223,10 @@ A pergunta vai com as fichas, o catálogo e as últimas cargas, sem nome nem e-m
 o login, responde só aos e-mails autorizados e devolve texto e propostas de troca. Uma proposta só
 vira botão se o app consegue cumpri-la, e a ficha só muda quando a pessoa toca em Trocar. A conversa
 fica no aparelho.
+
+Na tela do treino, o kettlebell ao lado de Começar (`CoachDoTreino`, em `js/conversa.js`) abre uma conversa pequena sobre
+aquela ficha. Cada ficha tem o seu fio (`fioDe`, chave `coach_treinos`), que vale 12 horas e não se mistura com a aba Coach.
+O contexto ganha a ficha aberta e o passo a passo dos exercícios dela (`foco`). A função do servidor é a mesma.
 
 Na tela do exercício, "Trocar este exercício" abre uma folha ali mesmo (`TrocaAqui`, em `js/treino.js`), com o Coach e
 as opções para o mesmo músculo em casa ou em uma academia. Quem escolhe as opções são regras do app

@@ -200,7 +200,7 @@ function saiDeCena(e,classe,ms){
 }
 function useSaida(classe,ms){const ref=useRef(null);useLayoutEffect(()=>{const e=ref.current;return()=>{if(e)saiDeCena(e,classe,ms);};},[]);return ref;}
 function Aviso({aviso}){return h("div",{ref:useSaida("sai--desce",180),className:"aviso"+(aviso.tipo==="erro"?" aviso--erro":"")},aviso.msg);}
-function Folha({titulo,fechar,children}){
+function Folha({titulo,classe,fechar,children}){
   const veu=useSaida("sai--folha",220),ref=useRef(null),fecharRef=useRef(fechar);fecharRef.current=fechar;
   useEffect(()=>{
     const antes=document.activeElement;
@@ -208,7 +208,7 @@ function Folha({titulo,fechar,children}){
     const tecla=e=>{
       if(e.key==="Escape"){e.stopPropagation();fecharRef.current();}
       if(e.key!=="Tab")return;
-      const f=ref.current.querySelectorAll("button:not(:disabled),input,a[href]");if(!f.length)return;
+      const f=ref.current.querySelectorAll("button:not(:disabled),input,textarea,a[href]");if(!f.length)return;
       const p=f[0],u=f[f.length-1];
       if(e.shiftKey&&(document.activeElement===p||document.activeElement===ref.current)){e.preventDefault();u.focus();}
       else if(!e.shiftKey&&document.activeElement===u){e.preventDefault();p.focus();}
@@ -218,7 +218,7 @@ function Folha({titulo,fechar,children}){
     return()=>{document.removeEventListener("keydown",tecla,true);document.body.style.overflow=rolagem;if(antes&&antes.focus)antes.focus();};
   },[]);
   return h("div",{ref:veu,className:"veu",onClick:e=>{if(e.target===e.currentTarget)fechar();}},
-    h("div",{className:"folha",role:"dialog","aria-modal":true,"aria-label":titulo,tabIndex:-1,ref,style:{outline:"none"}},
+    h("div",{className:"folha"+(classe?" "+classe:""),role:"dialog","aria-modal":true,"aria-label":titulo,tabIndex:-1,ref,style:{outline:"none"}},
       h("div",{className:"entre"},h("h2",null,titulo),
         h("button",{className:"btn-ic","aria-label":"Fechar",onClick:fechar,style:{marginRight:-10}},h(Icone,{nome:"fechar"}))),
       children));

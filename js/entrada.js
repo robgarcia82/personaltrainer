@@ -19,7 +19,7 @@ function Entrada({entrando,erro,carregando}){
   const[foto,setFoto]=useState(false),[aviso,setAviso]=useState(erro||""),n=getWorkoutLog().length;
   useEffect(()=>{setAviso(erro||"");},[erro]);
   return h("main",{className:"entrada"},
-    h("img",{className:"entrada__foto"+(foto?" on":""),onLoad:()=>setFoto(true),src:"videos/abertura-1.jpg",alt:"",width:1080,height:1910,decoding:"async"}),
+    h("img",{className:"entrada__foto"+(foto?" on":""),onLoad:()=>setFoto(true),src:"videos/abertura-2.jpg",alt:"",width:1080,height:1910,decoding:"async"}),
     h("div",{className:"entrada__painel"},
       h("h1",null,"Meu Personal"),
       h("p",{className:"sec"},carregando?"As fotos e os exercícios ficam guardados no seu aparelho.":n>0&&!entrando

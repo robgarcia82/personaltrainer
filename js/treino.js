@@ -22,7 +22,7 @@ function CartaoCarga({exs,log}){
 }
 // As mesmas ondas cinza da ficha pronta, só no alto da tela. Ficam fora do <main>: não rolam nem entram na montagem
 const FundoDoTreino=()=>h("div",{ref:useSaida("sai--some",240),className:"ob-fundo ob-fundo--cinza ob-fundo--treino","aria-hidden":true},h(Ondas,{tom:"ferro"}));
-function Ficha({sessao,log,agora,bloco,setBloco,descanso,encerrar}){
+function Ficha({sessao,log,agora,bloco,setBloco,descanso,encerrar,programa,encerrados}){
   const p=progressoSessao(sessao,bloco,log,agora),n=nomeSessao(sessao),naFicha=p.linhas.map(l=>l.ex.id).join();
   useEffect(()=>{adiantaVideos(p.linhas.map(l=>l.ex));},[naFicha]);
   useTelaAcesa(p.comecou&&!p.completo);
@@ -30,6 +30,7 @@ function Ficha({sessao,log,agora,bloco,setBloco,descanso,encerrar}){
     if(!p.completo&&!await confirmar({titulo:"Encerrar o treino?",texto:"Faltam "+plural(p.total-p.feitas,"série","séries")+". O que você já fez continua salvo.",acao:"Encerrar treino"}))return;
     encerrar(sessao);ir(["treino",sessao,"resumo"],true);
   };
+  const vai=p.completo?"":(p.comecou?"Continuar: ":"Começar: ")+nomeCurto(p.proximo.n);
   return h(Fragment,null,h(FundoDoTreino),h("main",{className:"tela tela--sem-nav"},
     h(Topo,{pai:["treino"]}),
     h("div",{style:{marginBottom:20}},h("h1",null,n.titulo),n.detalhe&&h("p",{className:"sec",style:{marginTop:4}},n.detalhe)),
@@ -51,9 +52,10 @@ function Ficha({sessao,log,agora,bloco,setBloco,descanso,encerrar}){
         h("span",{className:"vidro"+(l.completo?" feito":"")},h(Icone,{nome:l.completo?"certo":"tocar",t:18})));
     })),
     h("div",{className:"rodape"},h("div",null,
-      p.completo
+      h("div",{className:"rodape__linha"},p.completo
         ?h("button",{className:"btn btn--acao",onClick:finaliza},"Ver resumo do treino")
-        :h("button",{className:"btn btn--acao",onClick:()=>ir(["treino",sessao,String(p.proximo.id)])},(p.comecou?"Continuar: ":"Começar: ")+nomeCurto(p.proximo.n)),
+        :h("button",{className:"btn btn--acao"+(vai.length>23?" btn--longo":""),onClick:()=>ir(["treino",sessao,String(p.proximo.id)])},vai),
+        h(CoachDoTreino,{sessao,log,agora,bloco,programa,encerrados,ex:p.completo?p.linhas[0].ex:p.proximo})),
       p.comecou&&!p.completo&&h("button",{className:"btn btn--texto",onClick:finaliza},"Encerrar treino")))));
 }
 
