@@ -75,6 +75,8 @@ sem nuvem configurada, para dar para trabalhar nela.
   que acabou de sair. Sobe, mantém ou reduz conforme repetições e PSE do bloco, e alivia
   depois de uma pausa longa.
 
+- **Tela do exercício:** no celular abre direto nas séries; o vídeo e o 3D ficam na miniatura ao lado do nome. No iPad a
+  demonstração continua na coluna da esquerda.
 - **Troca de exercício:** vale só no próximo treino daquela ficha, ou por 7 dias (`trocas`, no
   aparelho). O substituto usa as próprias repetições e o número de séries do original, e cada um
   mantém o seu histórico. `fichaDoDia` devolve a ficha com as trocas; `exerciciosDa`, a original.

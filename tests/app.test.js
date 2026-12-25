@@ -262,10 +262,10 @@ test("treino feito com a ficha antiga não é cobrado pela nova",()=>{
 test("prescrição em texto",()=>{
   const{EX,fmtPrescricao}=abre(),e=id=>EX.find(x=>x.id===id);
   assert.deepEqual(J(fmtPrescricao(e(1),"b1")),{series:"3 × 10–12",texto:"3 séries de 10 a 12",pse:"PSE 7–8"});
-  assert.equal(fmtPrescricao(e(19),"b2").series,"3 × 8–10 por perna");assert.equal(fmtPrescricao(e(76),"b1").series,"3 × 10–12 por braço");
-  assert.equal(fmtPrescricao(e(25),"b1").series,"3 × máximo");
+  assert.equal(fmtPrescricao(e(19),"b2").series,"3 × 8–10 por perna");assert.equal(fmtPrescricao(e(76),"b2").series,"3 × 10–12 por braço");
+  assert.equal(fmtPrescricao(e(25),"b2").series,"3 × máximo");
   assert.equal(fmtPrescricao(e(1),"b2").texto,"3 séries de 8 a 10");assert.equal(fmtPrescricao({b2:"2-3x8-10 | PSE 8-9"},"b2").texto,"2 a 3 séries de 8 a 10");
-  assert.equal(fmtPrescricao(e(19),"dl").texto,"2 séries de 10");assert.equal(fmtPrescricao(e(25),"b1").texto,"3 séries até o máximo");
+  assert.equal(fmtPrescricao(e(19),"dl").texto,"2 séries de 10");assert.equal(fmtPrescricao(e(25),"b1").texto,"3 séries, parando 2 antes do máximo");assert.equal(fmtPrescricao(e(25),"b2").texto,"3 séries até o máximo");
 });
 test("sugestão: sobe, desce, mantém e alivia depois de pausa longa",()=>{
   const{EX,getSugestao}=abre(),ex=EX.find(x=>x.id===1),dips=EX.find(x=>x.id===4),agora=T(22);
@@ -884,4 +884,9 @@ test("agenda: treinar num dia livre puxa o próximo treino marcado e libera o di
   const repos=[fez(ses[0],21),fez(ses[1],24)];assert.deepEqual([...pontos(repos,em(24,12))],[26,27]);
   // treinou no sábado mesmo assim: o adiantado passa a ser o de domingo
   assert.deepEqual([...pontos(sexta.concat(fez(ses[1],26)),em(26,12))],[]);
+});
+
+test("Volume e Intensidade nunca pedem o mesmo número de repetições",()=>{
+  const{EX,fmtPrescricao}=abre();
+  EX.forEach(x=>assert.notEqual(fmtPrescricao(x,"b1").series,fmtPrescricao(x,"b2").series,x.id+" "+x.n));
 });
