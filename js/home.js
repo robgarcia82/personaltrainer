@@ -66,10 +66,10 @@ function FilaDeTreinos({treinos,ultimaVez,bloco,descanso,agora}){
   useLayoutEffect(()=>{if(x0)ref.current.scrollLeft=x0;},[]);
   return h("ul",{ref,className:"ciclo fila","aria-label":"Outros treinos"},treinos.map(({s:x,programa})=>{const u=ultimaVez[x],n=nomeSessao(x).titulo;
     return h("li",{key:x},h("button",{onClick:()=>{guarda(ref.current.scrollLeft);ir(["treino",x]);}},
-      h("div",{className:"ciclo__foto"},h(Cena,{ex:capaDa(x)}),programa&&h("span",{className:"chip fila__chip"},programa)),
+      h("div",{className:"ciclo__foto"},h(Cena,{ex:capaDa(x)})),
       h("div",{className:"ciclo__pe"},h("h3",null,n),
         h("p",{className:"peq sec"},plural(exerciciosDa(x).length,"exercício","exercícios")+", "+duracaoEstimada(x,bloco,descanso)+" min"),
-        h("p",{className:"peq ter"},u?haQuanto(u,agora).replace(/^./,c=>c.toUpperCase()):"Ainda não feito"))));}));
+        h("p",{className:"peq ter"},u?haQuanto(u,agora).replace(/^./,c=>c.toUpperCase()):"Ainda não feito")),programa&&h("span",{className:"chip fila__chip"},programa)));}));
 }
 // Um treino começado em outro programa não prende o card, mas continua a um toque
 function OutroEmAndamento({ativo}){
@@ -86,8 +86,8 @@ function Home({log,agora,programa,bloco,setBloco,descanso,encerrados}){
   const marcados=useMemo(()=>diasComTreino(programa,log,agora,m.semana,emCurso),[m,!!emCurso]);
   const aviso=avisoDeBloco(log,bloco,agora);
   const s=ativo?ativo.sessao:rec.sessao;
-  // Os treinos de todos os programas em sequência, começando pelo que a pessoa segue agora
-  const ks=Object.keys(PROGRAMS),outros=[programa].concat(ks.filter(k=>k!==programa)).flatMap(k=>{
+  // Os treinos de todos os programas em sequência: o Split, que é a ficha principal, depois o que a pessoa segue agora
+  const ks=Object.keys(PROGRAMS),outros=["split",programa].concat(ks).filter((k,i,l)=>PROGRAMS[k]&&l.indexOf(k)===i).flatMap(k=>{
     const g=PROGRAMS[k],ordem=g.cycle.filter(i=>i.type==="workout").map(i=>i.session);
     return ordem.concat(g.sessions).filter((x,i,l)=>x!==s&&l.indexOf(x)===i).map(x=>({s:x,programa:ks.length>1&&g.label}));
   });
