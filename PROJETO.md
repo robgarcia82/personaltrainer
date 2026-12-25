@@ -66,8 +66,9 @@ sem nuvem configurada, para dar para trabalhar nela.
 ## Como o app decide
 
 - **Treino do dia:** segue o ciclo do programa a partir do último treino. Um descanso vale um
-  dia; depois disso o próximo treino é liberado. Não há menu de programa: a sugestão segue o
-  programa do último treino que a pessoa começou, e os treinos de todos ficam numa fila só na Home, com o Split primeiro (é a ficha principal) e depois o programa atual.
+  dia; depois disso o próximo treino é liberado. Não há menu de programa: na ficha original
+  o treino do dia, o calendário e o plano são sempre do Split, a ficha principal (`programaDoDia`); na ficha montada pelo app, do lugar do
+  último treino começado. Os treinos de todos os programas ficam numa fila só na Home, com o Split primeiro.
   O nome do programa vai num chip (o mesmo do PSE) na base do card, à esquerda.
 - **Grupos:** pula o músculo que já recebeu na semana ao menos metade das séries da ficha dele,
   em qualquer programa. Com os cinco feitos, o ciclo recomeça.

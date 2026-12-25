@@ -81,12 +81,12 @@ function Home({log,agora,programa,bloco,setBloco,descanso,encerrados}){
   const emCurso=treinoAtivo(log,bloco,encerrados,agora),ativo=emCurso&&PROGRAMS[programa].sessions.includes(emCurso.sessao)?emCurso:null;
   const rec=recomendacao(programa,log,agora,emCurso);
   const hoje=diaKey(agora);
-  const m=useMemo(()=>metricasHome(programa,log,agora),[programa,log,hoje]);
+  const m=useMemo(()=>metricasHome(log,agora),[log,hoje]);
   const marcados=useMemo(()=>diasComTreino(programa,log,agora,m.semana,emCurso),[m,!!emCurso]);
   const aviso=avisoDeBloco(log,bloco,agora);
   const s=ativo?ativo.sessao:rec.sessao;
-  // Os treinos de todos os programas em sequência: o Split, que é a ficha principal, depois o que a pessoa segue agora
-  const ks=Object.keys(PROGRAMS),outros=["split",programa].concat(ks).filter((k,i,l)=>PROGRAMS[k]&&l.indexOf(k)===i).flatMap(k=>{
+  // Os treinos de todos os programas em sequência: o Split, que é a ficha principal, depois os outros
+  const ks=Object.keys(PROGRAMS),outros=["split",programa,"grupos"].concat(ks).filter((k,i,l)=>PROGRAMS[k]&&l.indexOf(k)===i).flatMap(k=>{
     const g=PROGRAMS[k],ordem=g.cycle.filter(i=>i.type==="workout").map(i=>i.session);
     return ordem.concat(g.sessions).filter((x,i,l)=>x!==s&&l.indexOf(x)===i).map(x=>({s:x,programa:ks.length>1&&g.label}));
   });
