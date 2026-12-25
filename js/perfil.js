@@ -365,6 +365,9 @@ function aplicaPerfil(p){
 }
 const perfilPessoal=()=>_perfilAtivo;
 const programaInicial=()=>Object.keys(PROGRAMS)[0];
+// O programa que manda no treino do dia, no calendário e no plano. Na ficha original é sempre o Split, a principal;
+// na ficha montada pelo app, o lugar em que a pessoa treinou por último
+const programaDoDia=ultimo=>PROGRAMS.split?"split":ultimo;
 // O halter mais pesado do lugar em que a pessoa está
 function limiteDe(eq){
   if(!_perfilAtivo)return CARGA_LIMITE[eq];

@@ -431,8 +431,9 @@ function cargaDaSemana(doPrograma,log,agora){
   }
   return null;
 }
-function metricasHome(programa,log,agora){
-  const prog=PROGRAMS[programa]||PROGRAMS[programaInicial()],nomes=new Set(prog.iguais?Object.keys(prog.iguais):prog.sessions);
+// O ritmo conta os treinos de todos os programas: o dia treinado vale, qualquer que seja a ficha
+function metricasHome(log,agora){
+  const nomes=new Set(Object.values(PROGRAMS).flatMap(p=>p.iguais?Object.keys(p.iguais):p.sessions));
   const hoje=addDias(agora,0),Y=hoje.getFullYear(),M=hoje.getMonth();
   const porDia={},porMov={},pseMes=[];
   log.forEach(e=>{

@@ -12,7 +12,7 @@ function abre(nuvem,conta){
     setTimeout,clearTimeout,AbortController,URLSearchParams,TextEncoder,crypto:globalThis.crypto,btoa,APP_VERSION:"t",toast(){},
     fetch:async(u,o)=>nuvem(u,Object.assign({method:"GET"},o))};
   vm.createContext(ctx);
-  const nomes="destaqueDaFicha,mostraVoltar,diasComTreino,previsaoDoDia,fotosDaCarga,VIDEOS,tituloDoTreino,faixaDeTempo,MODELOS,sessaoInfo,descansoDe,diasMarcados,diasColados,SEMANA_PADRAO,montaPlano,montaFicha,podeFazer,motivosDoPlano,valeComprar,seriesDaSemana,metaDePeso,limitesDaMeta,imcDe,pesoParaCarga,TECNICOS,DOSES,CORPOS,aplicaPerfil,perfilPessoal,lePerfil,salvaPerfil,enviaPerfil,reconheceQuemJaUsa,alternativas,limiteDe,cargaDePartida,PADROES,PRECISA,EVITA,ITENS,ITENS_DO_LUGAR,LOCAIS,OBJETIVOS,NIVEIS,GRUPOS_FOCO,treinosDe,marcaBatida,medalhasDe,medalhasNovas,proximaMedalha,FAMILIAS,ESPECIAIS,linhaDoTempo,marcosDe,semanasDoMovimento,luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
+  const nomes="programaDoDia,destaqueDaFicha,mostraVoltar,diasComTreino,previsaoDoDia,fotosDaCarga,VIDEOS,tituloDoTreino,faixaDeTempo,MODELOS,sessaoInfo,descansoDe,diasMarcados,diasColados,SEMANA_PADRAO,montaPlano,montaFicha,podeFazer,motivosDoPlano,valeComprar,seriesDaSemana,metaDePeso,limitesDaMeta,imcDe,pesoParaCarga,TECNICOS,DOSES,CORPOS,aplicaPerfil,perfilPessoal,lePerfil,salvaPerfil,enviaPerfil,reconheceQuemJaUsa,alternativas,limiteDe,cargaDePartida,PADROES,PRECISA,EVITA,ITENS,ITENS_DO_LUGAR,LOCAIS,OBJETIVOS,NIVEIS,GRUPOS_FOCO,treinosDe,marcaBatida,medalhasDe,medalhasNovas,proximaMedalha,FAMILIAS,ESPECIAIS,linhaDoTempo,marcosDe,semanasDoMovimento,luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
   const js=["data","config","log","conta","sync","regras","perfil","conquistas","video","carga","conversa"].map(f=>ler("js/"+f+".js")).join("\n")
     .replace(/NUVEM_URL="[^"]*"/,'NUVEM_URL="'+(nuvem?"https://n":"")+'"').replace(/NUVEM_CHAVE="[^"]*"/,'NUVEM_CHAVE="'+(nuvem?"pub":"")+'"');
   vm.runInContext(js+"\nthis.A={"+nomes+"}",ctx);
@@ -336,14 +336,14 @@ test("aviso de bloco conta semanas e zera depois de uma parada",()=>{
   assert.equal(avisoDeBloco(log,"b2",T(22)),null);
 });
 test("a carga da semana compara cada exercício com a última vez dele antes dela",()=>{
-  const{metricasHome}=abre(),S="Superiores 1",carga=(l,dia)=>J(metricasHome("split",l,T(dia)).carga);// 21/12/2026 é segunda
+  const{metricasHome}=abre(),S="Superiores 1",carga=(l,dia)=>J(metricasHome(l,T(dia)).carga);// 21/12/2026 é segunda
   const l=[serie(T(14),S,1,{carga:10}),serie(T(14),S,2,{carga:30,reps:12}),serie(T(21),S,1,{carga:14}),serie(T(21),S,2,{carga:30,reps:6}),serie(T(21),S,3)];
   assert.deepEqual(carga(l,22),{passada:false,delta:2},"menos repetições não derrubam a carga, e exercício novo não entra");
   assert.deepEqual(carga(l,28),{passada:true,delta:2},"semana ainda sem treino mostra a passada");
   assert.deepEqual(carga(l.slice(0,2),15),{passada:false,delta:null});assert.equal(carga([],22),null);
   assert.deepEqual(carga(l.concat(serie(T(22),S,1,{carga:6,block:"dl"})),22),{passada:false,delta:2},"semana leve não entra");
   assert.deepEqual(carga([serie(T(15),"Full Body A",1,{carga:18}),serie(T(21),S,1)],22),{passada:false,delta:2},"a régua é o movimento, não o programa");
-  assert.equal(metricasHome("split",l,T(22)).treinos28,2);
+  assert.equal(metricasHome(l,T(22)).treinos28,2);
 });
 test("o dia compara cada exercício com a última vez dele",()=>{
   const{agrupaTreinos,analisaTreino}=abre(),S="Superiores 1",d=(n,id,x,m)=>serie(T(n)+(m||0)*6e4,S,id,Object.assign({block:"b1"},x));
@@ -602,6 +602,12 @@ test("o cartão da ficha fala de um exercício só",()=>{
   assert.deepEqual(d([s(a,9,20),s(a,2,22),s(b,9,10),s(b,2,16)]),[b.id,6],"o que mais subiu");
   assert.deepEqual(d([s(a,9,20),s(a,2,16),s(b,9,0,8),s(b,2,0,11)]),[b.id,3],"subir em repetições vale mais que cair em quilos");
   assert.deepEqual(d([s(a,9,20),s(a,2,16),s(b,9,30),s(b,5,30),s(b,2,24)]),[b.id,-6],"ninguém subiu: o que tem mais treinos");
+});
+test("o treino do dia é sempre do Split, mesmo depois de um treino de outro programa",()=>{
+  const A=abre(),log=[{id:"a",ts:T(20),session:"Superiores 1",exerciseId:1,carga:20,reps:10,pse:8},{id:"b",ts:T(21),session:"Foco Peito",exerciseId:1,carga:20,reps:10,pse:8}];
+  ["grupos","fullbody","split"].forEach(u=>assert.equal(A.programaDoDia(u),"split"));
+  assert.equal(A.recomendacao(A.programaDoDia("grupos"),log,T(22),null).sessao,"Superiores 2","segue o ciclo do Split, a partir do último Split");
+  assert.equal(A.metricasHome(log,T(22)).treinos28,2,"o ritmo conta os dois");
 });
 test("os cinzas dos cards são neutros",()=>{
   const css=fs.readFileSync(path.join(__dirname,"../css/app.css"),"utf8");
