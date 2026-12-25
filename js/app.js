@@ -16,7 +16,7 @@ function App(){
   const vista=useRef(null);
   useLayoutEffect(()=>{
     const nova={rota,d:profundidade()};window.scrollTo(0,_passo().y||0);
-    montaTela(document.querySelector("main.tela"),sentidoDaTela(vista.current,nova,sessao?fichaDoDia(sessao,log,agora).map(x=>String(x.id)):[]));
+    montaTela(document.querySelector("main.tela"),sentidoDaTela(vista.current,nova,sessao?fichaDoDia(sessao,log,agora).map(x=>String(x.id)):[]),vista.current&&sentidoDaTela(nova,vista.current));
     vista.current=nova;
   },[chave]);
   const comum={log,agora,bloco,setBloco,programa,setPrograma,descanso:Number(desc),setDescanso:s=>setDesc(String(s)),encerrados,encerrar};
@@ -34,7 +34,7 @@ function App(){
   else if(aba==="dia"&&/^\d{4}-\d\d-\d\d$/.test(b))tela=h(Dia,Object.assign({chave:b},comum));
   else if(aba==="medalhas")tela=h(Medalhas,{medalhas,agora});
   else if(aba==="dieta")tela=h(Dieta,comum);
-  else if(aba==="ajustes")tela=h(Ajustes,Object.assign({volta:!!b},comum));
+  else if(aba==="ajustes")tela=h(Ajustes,comum);
   else tela=h(Home,comum);
   const ativa=ABAS.some(a=>a[0]===aba)?aba:aba==="dia"&&mostraVoltar("dia",_passo().de)?"coach":"treino";
   const conta=getConta(),venceu=!!conta&&!!conta.expirada;

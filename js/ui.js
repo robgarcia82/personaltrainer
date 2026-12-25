@@ -7,7 +7,6 @@ const TRACOS={
   lua:["M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"],
   relogio:["M12 4a8 8 0 100 16 8 8 0 000-16z","M12 8v4.500l3 1.800"],
   certo:["M5 12.5l4.5 4.5L19 7.5"],lapis:["M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z","M13.5 7l3.5 3.5"],mais:["M12 5v14M5 12h14"],menos:["M5 12h14"],
-  ajustes:["M4 7h9M19 7h1M4 17h1M11 17h9","M16 4.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z","M8 14.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z"],
   pessoa:["M12 4.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z","M5 19.5c.8-3.200 3.500-5 7-5s6.200 1.800 7 5"],
   treino:["M4 9.5v5M7.5 6.5v11M16.5 6.5v11M20 9.5v5M7.5 12h9"],
   medalhas:["M12 3.500a5.750 5.750 0 100 11.500 5.750 5.750 0 000-11.500z","M8.500 14.200L7 20.500l5-2.500 5 2.500-1.500-6.300"],
@@ -45,9 +44,9 @@ function useDoPasso(k,ini){
   const[v,setV]=useState(()=>{const g=_passo().g;return g&&k in g?g[k]:ini;});
   return[v,x=>{setV(x);history.replaceState(Object.assign({},_passo(),{g:Object.assign({},_passo().g,{[k]:x})}),"");}];
 }
-function voltar(pai){if(profundidade()>0)history.back();else ir(pai,true);}
+function voltar(pai){guardaTela();if(profundidade()>0)history.back();else ir(pai,true);}
 window.addEventListener("popstate",()=>{
-  if(_travaRota){history.pushState({d:profundidade()+1},"",_rotaVista||"#/");return;}
+  if(_travaRota){_saindo=null;history.pushState({d:profundidade()+1},"",_rotaVista||"#/");return;}
   _mudouRota();
 });
 function useRota(){
@@ -61,8 +60,38 @@ function useRota(){
 // cima da tela pronta: tudo já pode ser tocado, e nada fica escondido se ela não rodar.
 const _ABRE=".pecas,.ex,.ex>*,.papo,.papo__inicio,.pilha,.bloco,.fluxo__centro";
 function _blocos(el){return[...el.children].flatMap(f=>f.matches(_ABRE)&&!f.matches(".card")?_blocos(f):[f]);}
-function montaTela(tela,sentido){
+// O botão de voltar desfaz a chegada: a tela sai por onde entrou (`ida`) e, quando já quase sumiu,
+// a anterior chega no mesmo rumo. Ao mesmo tempo, os textos das duas se misturavam. No gesto da borda não: o iOS já anima, e ficaria dobrado.
+let _saindo=null;
+function guardaTela(){
+  const tela=document.querySelector("main.tela");_saindo=null;
   if(!tela||!tela.animate||_calmo())return;
+  const folha=document.createElement("div"),pagina=document.createElement("div"),fundo=document.querySelector(".ob-fundo--treino");
+  folha.className="sai sai--tela";folha.setAttribute("aria-hidden","true");folha.inert=true;
+  if(!document.querySelector(".nav"))folha.style.zIndex=60;// sai de uma tela sem a barra de baixo: ela chega junto com a tela anterior
+  pagina.style.top=-scrollY+"px";pagina.append(...[fundo,tela].filter(Boolean).map(copiaParada));folha.append(pagina);
+  const rola=[...tela.querySelectorAll("*")],copias=pagina.lastChild.querySelectorAll("*");
+  _saindo={folha,quando:performance.now(),rola:tela.querySelector("video")?[]:rola.flatMap((e,i)=>e.scrollLeft?[[copias[i],e.scrollLeft]]:[])};
+}
+function trocaDeVolta(tela,ida){
+  const s=_saindo;_saindo=null;if(!s||performance.now()-s.quando>900)return false;
+  const lado=ida==="dir"?1:ida==="esq"?-1:0,curva=getComputedStyle(tela).getPropertyValue("--curva").trim()||"ease-out",move=(x,y)=>"translate("+x+"px,"+y+"px)";
+  document.body.append(s.folha);s.rola.forEach(([e,x])=>{e.scrollLeft=x;});
+  s.folha.animate([{opacity:1,transform:"none"},{opacity:0,transform:move(lado*48,lado?0:36)}],{duration:150,easing:"cubic-bezier(.3,0,.8,.7)",fill:"forwards"});
+  setTimeout(()=>s.folha.remove(),160);
+  const nav=document.querySelector(".nav");if(nav&&s.folha.style.zIndex){const q=nav.animate([{opacity:0},{opacity:1}],{duration:200,delay:95,fill:"backwards"});setTimeout(()=>q.finish(),800);}
+  let n=0;
+  _blocos(tela).forEach(e=>{
+    if(e.matches(".veu,.papo__fim,.oculto"))return;
+    const r=e.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0||!r.height)return;
+    const q=e.animate([{opacity:0,transform:move(lado*-28,lado?0:-18)},{opacity:1,transform:"none"}],{duration:280,delay:95+(e.matches(".rodape,.papo__campo")?0:Math.min(n++,8)*18),easing:curva,fill:"backwards"});
+    setTimeout(()=>q.finish(),800);
+  });
+  return true;
+}
+function montaTela(tela,sentido,ida){
+  if(!tela||!tela.animate||_calmo())return;
+  if(trocaDeVolta(tela,ida))return;
   const volta=sentido==="volta",longe=28,x=sentido==="dir"?longe:sentido==="esq"?-longe:0,y=x||volta?0:18;
   const base=getComputedStyle(tela).getPropertyValue("--curva").trim()||"ease-out",alto=innerHeight;
   const chega=(e,de,atraso,dura)=>{try{
@@ -153,12 +182,16 @@ function Anfitriao(){
 }
 // Tudo o que entra com animação também sai com uma. Quando a peça deixa a tela, uma cópia parada dela
 // faz a saída e some: quem fecha não precisa esperar, e vale para qualquer jeito de fechar
-function saiDeCena(e,classe,ms){
-  if(_calmo()||!e.isConnected)return;
-  const c=e.cloneNode(true),r=e.getBoundingClientRect(),de=e.querySelectorAll("canvas"),para=c.querySelectorAll("canvas");
+function copiaParada(e){
+  const c=e.cloneNode(true),de=e.querySelectorAll("canvas"),para=c.querySelectorAll("canvas");
   de.forEach((x,i)=>{try{para[i].getContext("2d").drawImage(x,0,0);}catch(err){}});
   const ondas=c.querySelectorAll(".onda,.onda__anda");e.querySelectorAll(".onda,.onda__anda").forEach((x,i)=>{ondas[i].style.transform=getComputedStyle(x).transform;});// a cópia para onde a onda estava
   c.querySelectorAll("video").forEach(x=>x.remove());
+  return c;
+}
+function saiDeCena(e,classe,ms){
+  if(_calmo()||!e.isConnected)return;
+  const c=copiaParada(e),r=e.getBoundingClientRect();
   c.removeAttribute("role");c.removeAttribute("aria-modal");c.setAttribute("aria-hidden","true");c.inert=true;c.classList.add("sai",classe);
   if(getComputedStyle(e).position!=="fixed")Object.assign(c.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",margin:0,zIndex:90});
   const rola=[e,...e.querySelectorAll(".folha,.fluxo,.ob__meio")],rolaC=[c,...c.querySelectorAll(".folha,.fluxo,.ob__meio")];
