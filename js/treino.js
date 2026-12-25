@@ -5,22 +5,20 @@ let _entrySeq=0;// desempata ids de séries salvas no mesmo milissegundo
 const nomeDe=id=>(EX.find(x=>x.id===id)||{n:"outro exercício"}).n;
 
 // ── Ficha ─────────────────────────────────────────────────────────
-// Quantos quilos a carga subiu nesta ficha, em média, por exercício
+// O exercício desta ficha que mais subiu: nome, carga de agora, quanto ganhou e a curva dele. Abre a evolução dele
 function CartaoCarga({exs,log}){
-  const{pontos:ps,comCarga}=useMemo(()=>progressaoDaFicha(exs,log),[exs.map(x=>x.id).join(),log]),tem=ps.length>1;
-  const L=170,A=74,f=6,vs=ps.map(q=>q.valor),mn=Math.min(0,...vs),mx=Math.max(.5,...vs);
-  const X=q=>f+(q.ts-ps[0].ts)/(ps[ps.length-1].ts-ps[0].ts)*(L-2*f),Y=v=>f+(mx-v)/(mx-mn)*(A-2*f);
-  const u=tem&&ps[ps.length-1],n=tem?num1(u.valor):0,un=comCarga?"kg":"reps",nome=comCarga?"Carga":"Repetições",desde=tem&&"desde "+fmtDia(ps[0].ts);
-  const linha=tem&&ps.map((q,i)=>(i?"L":"M")+X(q).toFixed(1)+" "+Y(q.valor).toFixed(1)).join("");
-  return h("button",{className:"card carga",onClick:()=>ir(["coach","movimentos"]),
-      "aria-label":nome+": "+(tem?(n>0?"+":"")+fmtNum(n)+" "+un+" em média por exercício, "+desde:"o gráfico aparece no segundo treino")+". Ver evolução"},
-    h("p",{className:"peq sec"},nome),
-    h("div",{className:"num"},tem?(n>0?"+":n<0?"−":"")+fmtNum(Math.abs(n)):"–",tem&&h("small",null," "+un)),
-    h("p",{className:"peq ter"},tem?h(Fragment,null,"por exercício,",h("br"),desde):"aparece no 2º treino"),
-    h("svg",{viewBox:"0 0 "+L+" "+A,"aria-hidden":true},
-      h("path",{className:"carga__zero",d:"M"+f+" "+(tem?Y(0):A-f)+"H"+(L-f),strokeDasharray:tem?null:"3 5"}),
-      tem&&h(Fragment,null,h("path",{className:"carga__area",d:linha+"L"+X(u)+" "+Y(0)+"L"+f+" "+Y(0)+"Z"}),h("path",{className:"carga__linha",d:linha}),
-        h("circle",{cx:X(u),cy:Y(u.valor),r:4.5}))));
+  const d=useMemo(()=>destaqueDaFicha(exs,log),[exs.map(x=>x.id).join(),log]),L=170,A=60,f=6;
+  if(!d)return h("button",{className:"card carga",onClick:()=>ir(["coach","movimentos"])},h("p",{className:"peq sec"},"Maior evolução"),h("div",{className:"num"},"–"),
+    h("p",{className:"peq ter"},"aparece no 2º treino"),h("svg",{viewBox:"0 0 "+L+" "+A,"aria-hidden":true},h("path",{className:"carga__zero",d:"M"+f+" "+(A-f)+"H"+(L-f),strokeDasharray:"3 5"})));
+  const{pontos:ps,comCarga,recorde}=d.h,u=ps[ps.length-1],vs=ps.map(q=>q.valor),mn=Math.min(...vs),mx=Math.max(...vs),t0=ps[0].ts,vao=u.ts-t0||1;
+  const X=q=>f+(q.ts-t0)/vao*(L-2*f),Y=v=>mx===mn?A/2:f+(mx-v)/(mx-mn)*(A-2*f-8),linha="M"+ps.map(q=>X(q).toFixed(1)+" "+Y(q.valor).toFixed(1)).join("L");
+  const desde="desde "+cola(fmtDia(t0)),nota=d.ganho>0?fmtGanho(d.ganho,comCarga)+" "+desde:recorde.valor>u.valor?"sua maior foi "+cola(fmtMarca(recorde.valor,comCarga)):"igual "+desde;
+  return h("button",{className:"card carga",onClick:()=>ir(["coach","movimento",String(d.ex.id)])},
+    h("p",{className:"peq sec"},d.ganho>0?"Maior evolução":"Última vez"),
+    h("h3",null,nomeCurto(d.ex.n)),
+    h("div",{className:"num"},fmtNum(u.valor),h("small",null,comCarga?" kg":" reps")),
+    h("p",{className:"peq "+(d.ganho>0?"carga__ganho":"ter")},nota),
+    h("svg",{viewBox:"0 0 "+L+" "+A,"aria-hidden":true},h("path",{className:"carga__area",d:linha+"L"+(L-f)+" "+A+"L"+f+" "+A+"Z"}),h("path",{className:"carga__linha",d:linha}),h("circle",{cx:X(u),cy:Y(u.valor),r:4.5})));
 }
 // As mesmas ondas cinza da ficha pronta, só no alto da tela. Ficam fora do <main>: não rolam nem entram na montagem
 const FundoDoTreino=()=>h("div",{ref:useSaida("sai--some",240),className:"ob-fundo ob-fundo--cinza ob-fundo--treino","aria-hidden":true},h(Ondas,{tom:"ferro"}));
