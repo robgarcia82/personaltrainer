@@ -116,11 +116,6 @@ function useAgora(){
   },[]);
   return t;
 }
-function useMidia(q){
-  const[v,setV]=useState(()=>matchMedia(q).matches);
-  useEffect(()=>{const m=matchMedia(q),f=()=>setV(m.matches);m.addEventListener("change",f);return()=>m.removeEventListener("change",f);},[q]);
-  return v;
-}
 function useTexto(k,padrao,validos){
   const[v,setV]=useState(()=>{let x=null;try{x=localStorage.getItem(k);}catch(e){}return validos.includes(x)?x:padrao;});
   return[v,useCallback(n=>{try{localStorage.setItem(k,n);}catch(e){}setV(n);},[k])];
