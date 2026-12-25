@@ -131,6 +131,8 @@ function TrocaAqui({ex,sessao,log,agora,bloco,encerrados,fechar,vai}){
 }
 function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar,encerrados}){
   const[etapa,setEtapa]=useState(null),[dur,setDur]=useState(0),[editando,setEditando]=useState(null),[trocando,setTrocando]=useState(false),[novaId,setNovaId]=useState(null);
+  // Com a câmera, a série abre direto nela; quem preferir segue no cronômetro
+  const cam=_temCamera()?cameraDe(ex):null,[camLigada,ligaCam]=useCameraLigada(),[exec,setExec]=useState(null);
   const relogio=Math.max(agora,Date.now());
   const p=progressoSessao(sessao,bloco,log,relogio),i=p.linhas.findIndex(l=>l.ex.id===ex.id),linha=p.linhas[i];
   const ultima=ultimaSerie(ex,log),antes=seriesAnteriores(ex,log,relogio),sug=getSugestao(ex,referencia(ex,log,relogio),bloco,relogio);
@@ -146,11 +148,11 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar,ence
   // Depois deste: o próximo aberto da ficha, dando a volta (cobre exercício pulado)
   const depois=p.linhas.slice(i+1).concat(p.linhas.slice(0,i)).find(l=>!l.completo);
   const resumo=()=>{encerrar(sessao);ir(["treino",sessao,"resumo"],true);};
-  const comeca=()=>{preparaAudio();setEtapa("contagem");};
+  const comeca=()=>{preparaAudio();setExec(null);if(cam&&camLigada){chamaCamera(cam);setEtapa("camera");}else setEtapa("contagem");};
   const salva=v=>{
     const id=Date.now()+"-"+(++_entrySeq);
     const nova={id,ts:Date.now(),date:new Date().toLocaleDateString("pt-BR"),session:sessao,exerciseId:trackId(ex),exerciseName:ex.n,
-      duration:dur,reps:v.reps,pse:v.pse,carga:v.carga,block:bloco,setNumber:n,restSeconds:descanso,...(ex.trocaDe?{trocaDe:ex.trocaDe}:{})};
+      duration:dur,reps:v.reps,pse:v.pse,carga:v.carga,block:bloco,setNumber:n,restSeconds:descanso,...(ex.trocaDe?{trocaDe:ex.trocaDe}:{}),...(exec?{exec}:{})};
     if(!addSet(nova)){toast("A série não foi salva: o aparelho está sem espaço. Libere espaço e toque em Salvar de novo.","erro");return;}
     setNovaId(id);
     // Última série do exercício: se saiu marca nova, é a hora da festa. Série extra só festeja se passou das outras
@@ -173,7 +175,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar,ence
   };
   // Peso do corpo não tem coluna de carga, a não ser que já tenha sido feito com peso
   const comPeso=!["corporal","elastico"].includes(ex.eq)||sug.carga>0||linha.feitas.concat(antes).some(e=>Number(e.carga)>0);
-  const anota=()=>{preparaAudio();setDur(0);setEtapa("registro");};
+  const anota=()=>{preparaAudio();setDur(0);setExec(null);setEtapa("registro");};
   const alvoReps=sug.rMin?faixa(sug.rMin,sug.rMax)+" reps":sug.guarda?"máximo menos "+sug.guarda:"máximo de reps";
   return h(Fragment,null,
     h("main",{className:"tela tela--sem-nav",key:ex.id},
@@ -186,6 +188,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar,ence
         h("h1",null,ex.n),
         h("p",{className:"sec",style:{margin:"6px 0 22px"}},linha.feitas.length+" de "+linha.planejadas+" séries feitas")),
       h("div",null,h(TabelaSeries,{linha,antes,sug,comPeso,novaId:etapa?null:novaId,editar:setEditando,anota}),
+      cam&&h(ChaveCamera,{c:cam,ligada:camLigada,mudar:ligaCam}),
       antes.length>0&&h(UltimaVez,{antes,hist,alvo:sug.rMax,agora:relogio}),
       marcos.length>1&&h(Marcas,{marcos,comCarga:hist.comCarga}),
       h("section",{style:{marginTop:20}},h("h2",{style:{marginBottom:10}},"Descanso entre séries"),
@@ -206,7 +209,8 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar,ence
     etapa&&h(Camada,{rotulo:ex.n},
       etapa==="contagem"&&h(Contagem,{ex,sug,alvoReps,pronto:()=>setEtapa("serie"),cancela:()=>setEtapa(null)}),
       etapa==="serie"&&h(EmSerie,{ex,n,planejadas:linha.planejadas,sug,terminou:s=>{setDur(s);setEtapa("registro");}}),
-      etapa==="registro"&&h(Registro,{ex,n,dur,sug,log,salva,descarta:()=>setEtapa(null)}),
+      etapa==="camera"&&h(EmSerieCamera,{ex,c:cam,n,planejadas:linha.planejadas,sug,terminou:(s,e)=>{setDur(s);setExec(e);setEtapa("registro");},semCamera:sempre=>{calaAlto();if(sempre)ligaCam(false);setEtapa("contagem");},cancela:()=>setEtapa(null)}),
+      etapa==="registro"&&h(Registro,{ex,n,dur,sug,log,exec,cam,salva,descarta:()=>setEtapa(null)}),
       etapa==="descanso"&&h(Descanso,{segundos:descanso,destino:linha.completo&&depois?"Ir para "+nomeCurto(depois.ex.n):"Voltar ao exercício",posicao:(i+1)+" de "+p.linhas.length,seguir,acabou:fimDoDescanso,fechar:()=>setEtapa(null)})),
     trocando&&h(TrocaAqui,{ex,sessao,log,agora:relogio,bloco,encerrados,fechar:()=>setTrocando(false),vai}),
     editando&&h(EditorSerie,{serie:editando,alvo:[sug.pMin,sug.pMax],fechar:()=>setEditando(null)}));
@@ -251,14 +255,15 @@ function EmSerie({ex,n,planejadas,sug,terminou}){
       sug.pMin>0&&h("span",{className:"chip"},"PSE "+faixa(sug.pMin,sug.pMax))),
     h("button",{className:"btn btn--acao btn--fim",onClick:()=>terminou(Math.round((Date.now()-ini.current)/1000))},"Terminei a série"));
 }
-function Registro({ex,n,dur,sug,log,salva,descarta}){
-  const[v,setV]=useState(()=>Object.assign(valoresIniciais(ex,log,sug),{pse:null}));
+function Registro({ex,n,dur,sug,log,exec,cam,salva,descarta}){
+  const[v,setV]=useState(()=>Object.assign(valoresIniciais(ex,log,sug),{pse:null},exec?{reps:exec.reps}:{}));
   const atual=useRef(v);// a régua muda o valor entre um desenho e outro da tela
   const muda=p=>{const novo=atual.current=Object.assign({},atual.current,p);setV(novo);if(!("pse" in p))guardaDigitado(ex,novo);};
   const sai=async()=>{if(await confirmar({titulo:"Descartar a série?",texto:"Ela não será salva no histórico.",acao:"Descartar série",perigo:true}))descarta();};
   return h("div",{className:"fluxo__in"},
     h("h1",null,"Como foi a série "+n+"?"),
     h("p",{className:"sec",style:{margin:"6px 0 16px"}},ex.n+(dur?", "+fmtRelogio(dur):"")),
+    h(NotaExecucao,{c:cam,e:exec}),
     h(CamposSerie,{v,mudar:muda,alvo:[sug.pMin,sug.pMax]}),
     h("div",{style:{marginTop:"auto",paddingTop:16}},
       h("button",{className:"btn btn--acao",disabled:!v.pse,onClick:()=>salva(v)},v.pse?"Salvar série":"Escolha o esforço para salvar"),

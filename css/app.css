@@ -559,6 +559,42 @@ button.card{width:100%;transition:transform .12s ease}
 .serie__tempo{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:12px 0 24px}
 .serie__tempo .chip{margin-top:6px;padding:6px 12px;border-radius:10px;font-size:15px;line-height:20px}
 .btn--fim{min-height:88px;font-size:24px;border-radius:26px}
+/* Série com a câmera: a pessoa em cima, a contagem embaixo, grande para ler a 2 metros */
+.olho{height:100dvh;min-height:0;padding-top:0}
+.olho__cena{position:relative;flex:1;min-height:0;margin:0 calc(var(--margem)*-1);overflow:hidden;background:var(--card);border-radius:0 0 28px 28px}
+.olho__espelho{position:absolute;inset:0;transform:scaleX(-1)}
+.olho__espelho :is(video,canvas){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.olho__cena::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--topo) + 90px);background:linear-gradient(rgba(5,5,5,.6),transparent);pointer-events:none}
+.olho__barra{position:absolute;z-index:2;top:calc(var(--topo) + 4px);left:var(--margem);right:var(--margem);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.olho__barra .vidro{background:rgba(5,5,5,.5)}
+.olho__regua{position:absolute;z-index:2;right:var(--margem);top:calc(var(--topo) + 76px);bottom:24px;width:12px;border-radius:6px;background:rgba(5,5,5,.5);overflow:hidden}
+.olho__regua i{position:absolute;inset:0;border-radius:6px;background:var(--lima);transform:scaleY(0);transform-origin:bottom}
+.olho__toque{position:absolute;z-index:2;left:var(--margem);right:calc(var(--margem) + 28px);bottom:24px;display:flex}
+.olho__fala{display:flex;align-items:center;gap:10px;padding:14px 18px;border-radius:20px;background:rgba(5,5,5,.82);font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.2;animation:entra .2s ease-out,apaga .2s ease-in 4s forwards}
+.olho__fala--bom{animation-delay:0s,2s}
+.olho__fala--fica{animation:entra .2s ease-out}
+@keyframes apaga{to{opacity:0;transform:translateY(8px)}}
+.olho__fala svg{flex-shrink:0;color:var(--ambar)}
+.olho__fala--bom svg{color:var(--lima)}
+.olho__pe{flex-shrink:0;padding-top:20px}
+.olho__pe h1{font-size:28px;margin-bottom:8px}
+.olho__pe .btn--acao{margin-top:16px}
+.olho__status{margin:16px 0 4px;padding:14px 16px;border-radius:16px;background:var(--card);font-weight:500}
+.olho__conta{display:flex;align-items:flex-end;gap:14px}
+.olho__conta .num{font-size:clamp(96px,30vw,150px);font-weight:700;letter-spacing:-.06em;line-height:.82}
+.olho__conta .bate{animation:bate .28s var(--curva)}
+.olho__conta p{font-size:20px;line-height:1.25}
+.olho__conta p span{display:block;color:var(--texto-3)}
+@keyframes bate{from{transform:scale(1.14);color:var(--lima)}}
+.chave{display:flex;align-items:center;gap:14px;margin-top:12px;padding:14px 16px;text-align:left}
+.chave b{display:block;font-weight:600}
+.chave small{display:block;font-size:13px;color:var(--texto-2);margin-top:2px}
+.chave__bola{flex-shrink:0;width:50px;height:30px;border-radius:15px;background:var(--linha);padding:3px;transition:background .2s}
+.chave__bola::after{content:"";display:block;width:24px;height:24px;border-radius:50%;background:#FFF;transition:transform .2s var(--curva)}
+.chave[aria-checked=true] .chave__bola{background:var(--lima)}
+.chave[aria-checked=true] .chave__bola::after{transform:translateX(20px);background:#050505}
+.nota-exec{margin-bottom:12px}
+.nota-exec>p{margin-top:12px}
 .campo{background:var(--card);border-radius:20px;padding:16px}
 /* Título a 16px do alto e da esquerda do card, medido na letra e não na caixa da linha */
 .campo__titulo{color:var(--texto-2);line-height:1;text-box:trim-both cap alphabetic}

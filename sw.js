@@ -1,8 +1,8 @@
 // Offline: o app abre e registra treino sem internet.
-const V = '186';
+const V = '187';
 const CACHE_NAME = 'guia-treino-v' + V;
 const CACHE_IMAGENS = 'guia-treino-imagens';// sobrevive a versões: fotos e fonte não mudam
-const JS = ['data', 'config', 'log', 'conta', 'sync', 'regras', 'perfil', 'conquistas', 'boneco', 'corpo', 'movimentos', 'video', 'carga', 'ui', 'home', 'treino', 'bichinho', 'voz', 'conversa', 'montador', 'aparelhos', 'evolucao', 'calendario', 'plano', 'movimento', 'coach', 'dia', 'medalhas', 'dieta', 'ajustes', 'entrada', 'onboarding', 'app'];
+const JS = ['data', 'config', 'log', 'conta', 'sync', 'regras', 'perfil', 'conquistas', 'boneco', 'corpo', 'movimentos', 'video', 'carga', 'ui', 'home', 'treino', 'bichinho', 'voz', 'execucao', 'camera', 'conversa', 'montador', 'aparelhos', 'evolucao', 'calendario', 'plano', 'movimento', 'coach', 'dia', 'medalhas', 'dieta', 'ajustes', 'entrada', 'onboarding', 'app'];
 const CORPO = './modelos/corpo-1.bin';// o corpo do boneco: mudou, troca o número no nome
 const LOCAIS = ['./index.html', './manifest.json', './icons/kettlebell-192.png', './css/app.css?v=' + V].concat(JS.map(n => './js/' + n + '.js?v=' + V));
 const REACT = 'https://cdnjs.cloudflare.com/ajax/libs/';
@@ -43,7 +43,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || e.request.headers.has('range')) return;
   const url = new URL(e.request.url);
   if (e.request.mode === 'navigate') return e.respondWith(pagina(e.request));
-  if (url.pathname.includes('/modelos/') || url.pathname.includes('/videos/')) return e.respondWith(cachePrimeiro(e.request, CACHE_IMAGENS));
+  if (['/modelos/', '/videos/', '/visao/'].some(p => url.pathname.includes(p))) return e.respondWith(cachePrimeiro(e.request, CACHE_IMAGENS));
   if (url.origin === self.location.origin || url.hostname === 'cdnjs.cloudflare.com') return e.respondWith(cachePrimeiro(e.request, CACHE_NAME));
   if (url.hostname === 'raw.githubusercontent.com') return e.respondWith(cachePrimeiro(e.request, CACHE_IMAGENS));
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') return e.respondWith(cachePrimeiro(e.request, CACHE_IMAGENS));
