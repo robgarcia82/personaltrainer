@@ -14,10 +14,10 @@ function Dia({chave,log,agora,bloco,programa,descanso,encerrados}){
   };
   const ini=dias[0].ts,fim=dias[6].ts,mesmoMes=new Date(ini).getMonth()===new Date(fim).getMonth();
   return h("main",{className:"tela "+(doDia.length?"tela--dia":"tela--luz")},
-    h(Topo,{pai:["treino"],titulo:h("span",{className:"oculto",role:"status"},(mesmoMes?new Date(ini).getDate():fmtDia(ini))+" a "+fmtDiaAno(fim,agora))},
-      h("button",{className:"btn-ic","aria-label":"Semana anterior",onClick:()=>pula(-1)},h(Icone,{nome:"voltar",t:18})),
-      h("button",{className:"btn-ic","aria-label":"Próxima semana",disabled:dias[0].futuro,onClick:()=>pula(1)},h(Icone,{nome:"avancar",t:18}))),
-    h(Semana,{dias,sel:chave,abre,marcados}),
+    // O dedo troca de semana arrastando a faixa; quem usa leitor de tela tem estes dois botões
+    h("div",{className:"oculto"},h("span",{role:"status"},(mesmoMes?new Date(ini).getDate():fmtDia(ini))+" a "+fmtDiaAno(fim,agora)),
+      h("button",{onClick:()=>pula(-1)},"Semana anterior"),h("button",{disabled:dias[0].futuro,onClick:()=>pula(1)},"Próxima semana")),
+    h(Semana,{dias,sel:chave,abre,marcados,pula}),
     doDia.length
       ?doDia.map((t,i)=>h(TreinoDoDia,{key:t.key,data:dias.some(d=>d.hoje)?null:fmtDiaAno(t.ini,agora),seguinte:i>0,t,treinos,log,bloco,agora,ativo:ativo&&ativo.sessao===t.sessao?ativo:null}))
       :chave>=hoje?h(DiaQueVem,{key:chave,chave,agora,bloco,descanso,abre,v:previsaoDoDia(programa,log,agora,chave,correndo)})

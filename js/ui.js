@@ -61,7 +61,7 @@ function montaTela(tela,sentido){
   let n=0;
   _blocos(tela).slice(sentido!=="aba"?0:tela.querySelector(".heroi")?1:2).forEach(e=>{
     if(e.matches(".rodape,.papo__campo"))return chega(e,{opacity:0,transform:"translateY(28px)"},volta?0:90,240);
-    if(e.matches(".veu,.papo__fim"))return;
+    if(e.matches(".veu,.papo__fim,.oculto,.semana"))return;// a semana fica no mesmo lugar na Home e no dia
     const r=e.getBoundingClientRect();if(r.top>alto||r.left>innerWidth+longe||!r.height)return;
     if(volta)return chega(e,{opacity:0},0,160);
     chega(e,{opacity:0,transform:"translate("+x+"px,"+y+"px)"},Math.min(n++,8)*26,260);

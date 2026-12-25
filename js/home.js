@@ -9,9 +9,32 @@ function nomeSessao(s){
 }
 
 // A faixa da semana. O dia que passou abre o que foi feito nele; o que vem, o que está programado.
-function Semana({dias,sel,abre,marcados}){
+// Com `pula`, arrastar a faixa para o lado troca de semana.
+function Semana({dias,sel,abre,marcados,pula}){
+  const ref=useRef(null),dedo=useRef(null),leva=x=>{ref.current.style.transform=x?"translateX("+x+"px)":"";};
+  const solta=e=>{
+    const d=dedo.current;if(!d||!d.foi||d.fim)return;d.fim=true;
+    setTimeout(()=>{if(dedo.current===d)dedo.current=null;},60);// só o clique do próprio gesto é ignorado
+    const n=d.x<0?1:-1,f=ref.current,troca=e.type==="pointerup"&&Math.abs(d.x)>44&&(n<0||!dias[0].futuro),aqui=f.style.transform||"none";leva(0);
+    if(_calmo()||!f.animate){if(troca)pula(n);return;}
+    if(!troca){f.animate([{transform:aqui},{transform:"none"}],{duration:220,easing:"ease-out"});return;}
+    vibra(8);f.animate([{transform:aqui},{transform:"translateX("+-n*90+"px)",opacity:0}],{duration:110,easing:"ease-in",fill:"forwards"});
+    setTimeout(()=>{pula(n);if(ref.current){f.getAnimations().forEach(a=>a.cancel());f.animate([{transform:"translateX("+n*60+"px)",opacity:0},{transform:"none",opacity:1}],{duration:240,easing:"ease-out"});}},110);
+  };
+  const arrasta=pula?{
+    // Rente à borda, o gesto é o de voltar do iOS
+    onPointerDown:e=>{dedo.current=e.clientX<16||!e.isPrimary?null:{x0:e.clientX,y0:e.clientY,x:0,foi:false};},
+    onPointerMove:e=>{
+      const d=dedo.current;if(!d||d.fim||!e.buttons)return;
+      const x=e.clientX-d.x0;if(!d.foi&&(Math.abs(x)<10||Math.abs(x)<Math.abs(e.clientY-d.y0)))return;
+      if(!d.foi){d.foi=true;try{ref.current.setPointerCapture(e.pointerId);}catch(_){}}
+      d.x=x;leva(x<0&&dias[0].futuro?x*.2:x*.7);
+    },
+    onPointerUp:solta,onPointerCancel:solta,
+    onClickCapture:e=>{if(dedo.current&&dedo.current.foi){e.preventDefault();e.stopPropagation();dedo.current=null;}}
+  }:null;
   const marca=d=>marcados.includes(d.key),ponto=d=>marca(d)||(sel&&d.feito);// na tela do dia, o que já foi treinado também leva a bolinha
-  return h("ul",{className:"semana"+(sel?" semana--dia":""),"aria-label":"Dias da semana"},dias.map((d,i)=>
+  return h("ul",Object.assign({ref,className:"semana"+(sel?" semana--dia":""),"aria-label":"Dias da semana"},arrasta),dias.map((d,i)=>
     h("li",{key:d.key},h("button",{"aria-current":sel===d.key?"date":undefined,onClick:()=>abre(d.key),
         className:(d.feito?"feito ":"")+(d.hoje?"hoje ":"")+(!d.feito&&!d.hoje&&!d.futuro?"passou":"")+(ponto(d)?" marcado":""),
         "aria-label":DIAS_LONGOS[i]+", dia "+d.num+(d.hoje?", hoje":"")+(d.feito?", treino feito":marca(d)?", dia de treino":"")},
