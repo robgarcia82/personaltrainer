@@ -29,10 +29,21 @@ function caminho(partes){return"#/"+partes.map(encodeURIComponent).join("/");}
 function profundidade(){return(history.state&&history.state.d)||0;}
 let _rotaVista=location.hash;
 function _mudouRota(){_rotaVista=location.hash;window.dispatchEvent(new Event("guia:rota"));}
-function ir(partes,trocar){
-  if(trocar)history.replaceState({d:profundidade()},"",caminho(partes));
-  else history.pushState({d:profundidade()+1},"",caminho(partes));
+// Cada passo do histórico guarda `de` (a tela do atalho que trouxe até aqui; vazio pela barra de baixo),
+// `y` (a rolagem de quando se saiu) e `g` (o que estava escolhido): voltar devolve a tela como estava
+const _passo=()=>history.state||{};
+function ir(partes,trocar,pelaBarra){
+  if(trocar)history.replaceState({d:profundidade(),de:_passo().de},"",caminho(partes));
+  else{
+    history.replaceState(Object.assign({},_passo(),{y:window.scrollY}),"");
+    history.pushState({d:profundidade()+1,de:pelaBarra?"":rotaAtual().join("/")||"treino"},"",caminho(partes));
+  }
   _mudouRota();
+}
+// Um estado que sobrevive a sair da tela e voltar
+function useDoPasso(k,ini){
+  const[v,setV]=useState(()=>{const g=_passo().g;return g&&k in g?g[k]:ini;});
+  return[v,x=>{setV(x);history.replaceState(Object.assign({},_passo(),{g:Object.assign({},_passo().g,{[k]:x})}),"");}];
 }
 function voltar(pai){if(profundidade()>0)history.back();else ir(pai,true);}
 window.addEventListener("popstate",()=>{

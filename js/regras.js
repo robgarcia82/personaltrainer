@@ -53,7 +53,7 @@ function seriesPlanejadas(ex,bloco){const m=String((ex&&ex[bloco])||"").match(/(
 function fmtPrescricao(ex,bloco){
   const ate=(a,b)=>a===b?String(a):a+" a "+b;
   const p=parseBloco(ex[bloco]);
-  if(!p){const n=seriesPlanejadas(ex,bloco),g=guardaReps(ex,bloco);return n?{series:n+" × máximo"+(g?" menos "+g:""),texto:plural(n,"série","séries")+(g?", parando "+g+" antes do máximo":" até o máximo"),pse:""}:{series:"",texto:"",pse:""};}
+  if(!p){const n=seriesPlanejadas(ex,bloco),g=guardaReps(ex,bloco),mais=/\+peso/.test(ex[bloco]);return n?{series:n+" × máximo"+(g?" menos "+g:mais?" com peso":""),texto:plural(n,"série","séries")+(g?", parando "+g+" antes do máximo":" até o máximo"+(mais?", com peso extra":"")),pse:""}:{series:"",texto:"",pse:""};}
   return{series:faixa(p.seriesMin,p.seriesMax)+" × "+faixa(p.rMin,p.rMax)+p.cada,
     texto:ate(p.seriesMin,p.seriesMax)+(p.seriesMax===1?" série de ":" séries de ")+ate(p.rMin,p.rMax),pse:"PSE "+faixa(p.pMin,p.pMax)};
 }
@@ -73,7 +73,7 @@ function getSugestao(ex,ultima,bloco,agora){
   const liga=!!ex&&ex.eq==="elastico",semPeso=ex&&(ex.eq==="corporal"||liga)&&!(ultima&&Number(ultima.carga)>0);
   const guarda=guardaReps(ex,bloco);
   if(!p)return{carga:ultima?Number(ultima.carga)||0:0,rMin:0,rMax:0,pMin:0,pMax:0,guarda,
-    motivo:guarda?"Pare quando ainda der para fazer mais "+guarda+" repetições com boa técnica.":"Faça o máximo de repetições com boa técnica e pare antes de perder a forma.",status:"first_time"};
+    motivo:guarda?"Pare quando ainda der para fazer mais "+guarda+" repetições com boa técnica.":/\+peso/.test(ex&&ex[bloco])?"Prenda um peso leve e faça o máximo de repetições com boa técnica.":"Faça o máximo de repetições com boa técnica e pare antes de perder a forma.",status:"first_time"};
   const base={carga:0,rMin:p.rMin,rMax:p.rMax,pMin:p.pMin,pMax:p.pMax};
   if(!ultima){
     const inicio=!deload&&!semPeso?cargaDePartida(ex):0;
@@ -123,6 +123,9 @@ function getSugestao(ex,ultima,bloco,agora){
   return com(carga,"Você passou da faixa de repetições. Se a técnica está boa, suba a carga na próxima.","progressing");
 }
 
+// Coach e dia só mostram o voltar para quem chegou por um atalho. O dia aberto pela home fica sem:
+// o calendário está no mesmo lugar nas duas telas
+function mostraVoltar(aba,de){return aba==="dia"?/^coach/.test(de||""):!!de;}
 // ── Sessão de hoje ────────────────────────────────────────────────
 const _fichas={};
 function exerciciosDa(sessao){

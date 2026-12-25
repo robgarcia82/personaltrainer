@@ -15,7 +15,7 @@ function App(){
   const chave=rota.join("/");
   const vista=useRef(null);
   useLayoutEffect(()=>{
-    const nova={rota,d:profundidade()};window.scrollTo(0,0);
+    const nova={rota,d:profundidade()};window.scrollTo(0,_passo().y||0);
     montaTela(document.querySelector("main.tela"),sentidoDaTela(vista.current,nova,sessao?fichaDoDia(sessao,log,agora).map(x=>String(x.id)):[]));
     vista.current=nova;
   },[chave]);
@@ -36,11 +36,11 @@ function App(){
   else if(aba==="dieta")tela=h(Dieta,comum);
   else if(aba==="ajustes")tela=h(Ajustes,Object.assign({volta:!!b},comum));
   else tela=h(Home,comum);
-  const ativa=ABAS.some(a=>a[0]===aba)?aba:"treino";
+  const ativa=ABAS.some(a=>a[0]===aba)?aba:aba==="dia"&&mostraVoltar("dia",_passo().de)?"coach":"treino";
   const conta=getConta(),venceu=!!conta&&!!conta.expirada;
   return h(Fragment,null,tela,
     nav&&h("nav",{className:"nav","aria-label":"Principal"},ABAS.map(([id,l,icone])=>
-      h("button",{key:id,className:id==="ajustes"&&venceu?"alerta":"","aria-label":id==="ajustes"&&venceu?l+", entre de novo na conta":undefined,"aria-current":ativa===id?"page":undefined,onClick:()=>{if(chave!==id)ir([id]);}},h(Icone,{nome:icone||id,t:24}),l))),
+      h("button",{key:id,className:id==="ajustes"&&venceu?"alerta":"","aria-label":id==="ajustes"&&venceu?l+", entre de novo na conta":undefined,"aria-current":ativa===id?"page":undefined,onClick:()=>{if(chave!==id)ir([id],false,true);}},h(Icone,{nome:icone||id,t:24}),l))),
     h(Anfitriao,null),h(Festeiro,{medalhas}));
 }
 // Decide entre a entrada e o app. Voltando do Google, conclui o login antes.

@@ -125,7 +125,7 @@ function LinhaMovimento({m}){
 const cola=t=>t.replace(/ /g,"\u00a0");// número e unidade não se separam na quebra de linha
 function AbaMovimentos({log}){
   const movs=useMemo(()=>listaMovimentos(log),[log]),grupos=useMemo(()=>evolucaoPorGrupo(movs,log),[movs]);
-  const[nome,setNome]=useState("Todos"),[sel,setSel]=useState(null),[max,setMax]=useState(8);
+  const[nome,setNome]=useDoPasso("grupo","Todos"),[sel,setSel]=useState(null),[max,setMax]=useDoPasso("max",8);
   const g=grupos.find(x=>x.nome===nome)||grupos[0];
   const luz=useMemo(()=>{
     if(g.nome==="Todos")return calorDosMusculos(movs,id=>(MOVIMENTOS[id]||{}).musculos);

@@ -104,6 +104,12 @@ regulável, sandbag de 10 e 20 kg. Não há extensora nem flexora.
 **Limite:** no máximo 3 séries por exercício, em todos os blocos, por escolha do dono do app. A
 intensidade sobe pelas repetições e pelo PSE, não por mais séries. Um teste confere.
 
+**Fases:** Volume, Intensidade e Carga nunca pedem a mesma repetição. Intensidade e Carga têm o mesmo PSE de propósito: o esforço
+é igual, mas com menos repetições o peso sobe. Onde o peso não tem como subir (24 kg, peso do corpo), sobem as repetições. Um teste confere.
+
+**Voltar:** quem chega ao Coach ou a um dia por um atalho (gráfico da ficha, cartões da home, marca de um exercício) vê o voltar no
+topo; pela barra de baixo, não. `ir()` em `js/ui.js` guarda no histórico de onde se veio, a rolagem e o que estava escolhido.
+
 | Critério | Aplicação | Fonte |
 |---|---|---|
 | Mais séries semanais, mais crescimento, com retorno decrescente | 18 séries de dorsais por ciclo (eram 12) | [Pelland](https://sportrxiv.org/index.php/server/preprint/view/460), [ACSM 2026](https://acsm.org/resistance-training-guidelines-update-2026/) |

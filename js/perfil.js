@@ -290,23 +290,23 @@ const _BLOCOS4=["b1","b2","b3","dl"];
 const comCuidado=p=>p.nivel==="comecando"||(p.dores||[]).length>0;
 const DOSES={
   magro:{
-    reps:x=>NO_LIMITE.includes(x.id)?null:PESADOS.includes(x.id)?["12-15","12-15","10-12","12-15"]:["12-15","15-20","15-20","12-15"],pse:["7-8","7-8","8-9","5-6"],
-    plano:()=>["12-15 / 12-15","12-15 / 15-20","10-12 / 15-20","12-15 / 12-15"],
+    reps:x=>NO_LIMITE.includes(x.id)?null:PESADOS.includes(x.id)?["12-15","15-20","10-12","12-15"]:["12-15","15-20","15-20","12-15"],pse:["7-8","7-8","8-9","5-6"],
+    plano:()=>["12-15 / 12-15","15-20 / 15-20","10-12 / 15-20","12-15 / 12-15"],
     foco:["Pegar ritmo, com pausas curtas","Mais repetições sem alongar o descanso","Um pouco mais de carga para segurar o músculo","Recuperação: uma série a menos e carga leve"],
     descanso:[["Exercícios principais",45,75],["Acessórios",30,60],["Abdômen",30,45]],resumo:"12 a 15"},
   definido:{
-    reps:x=>NO_LIMITE.includes(x.id)?null:PESADOS.includes(x.id)?["10-12","10-12","8-10","10-12"]:["12-15","12-15","12-15","12-15"],pse:["7-8","8-9","8-9","5-6"],
-    plano:()=>["10-12 / 12-15","10-12 / 12-15","8-10 / 12-15","10-12 / 12-15"],
+    reps:x=>NO_LIMITE.includes(x.id)?null:PESADOS.includes(x.id)?["10-12","10-12","8-10","10-12"]:["12-15","12-15","10-12","12-15"],pse:["7-8","8-9","8-9","5-6"],
+    plano:()=>["10-12 / 12-15","10-12 / 12-15","8-10 / 10-12","10-12 / 12-15"],
     foco:["Aprender os movimentos em ritmo firme","Subir a carga sem alongar o descanso","Manter a carga alta para segurar o músculo","Recuperação: uma série a menos e carga leve"],
     descanso:[["Exercícios principais",60,90],["Acessórios",45,60],["Abdômen",45,60]],resumo:"10 a 15"},
   musculoso:{
-    reps:x=>NO_LIMITE.includes(x.id)?null:PESADOS.includes(x.id)?["8-10","8-10","6-8","8-10"]:["10-12","10-12","8-12","10-12"],pse:p=>comCuidado(p)?["7-8","8-9","8-9","5-6"]:["8-9","8-9","8-9","5-6"],
-    plano:()=>["8-10 / 10-12","8-10 / 10-12","6-8 / 8-12","8-10 / 10-12"],
-    foco:["Carga alta desde o começo, com o movimento limpo","Subir a carga sempre que fechar as repetições","As cargas mais altas do ciclo","Recuperação: uma série a menos e carga leve"],
-    descanso:[["Exercícios principais",90,150],["Acessórios",60,90],["Abdômen",60,60]],resumo:"8 a 12"},
+    reps:x=>NO_LIMITE.includes(x.id)?null:PESADOS.includes(x.id)?["10-12","8-10","6-8","10-12"]:["12-15","10-12","8-10","12-15"],pse:p=>comCuidado(p)?["7-8","8-9","8-9","5-6"]:["8-9","8-9","8-9","5-6"],
+    plano:()=>["10-12 / 12-15","8-10 / 10-12","6-8 / 8-10","10-12 / 12-15"],
+    foco:["Bastante volume, com o movimento limpo","Subir a carga sempre que fechar as repetições","As cargas mais altas do ciclo","Recuperação: uma série a menos e carga leve"],
+    descanso:[["Exercícios principais",90,150],["Acessórios",60,90],["Abdômen",60,60]],resumo:"10 a 12"},
   forca:{
-    reps:(x,p)=>!PESADOS.includes(x.id)?null:comCuidado(p)?["8-10","6-8","6-8","8-10"]:["6-8","5-6","4-6","6-8"],pse:["7-8","8-9","8-9","5-6"],
-    plano:p=>comCuidado(p)?["8-10 / 12-15","6-8 / 10-12","6-8 / 10-12","8-10 / 12-15"]:["6-8 / 12-15","5-6 / 10-12","4-6 / 10-12","6-8 / 12-15"],
+    reps:(x,p)=>!PESADOS.includes(x.id)?null:comCuidado(p)?["10-12","8-10","6-8","10-12"]:["6-8","5-6","4-6","6-8"],pse:["7-8","8-9","8-9","5-6"],
+    plano:p=>comCuidado(p)?["10-12 / 12-15","8-10 / 10-12","6-8 / 8-10","10-12 / 12-15"]:["6-8 / 12-15","5-6 / 10-12","4-6 / 8-10","6-8 / 12-15"],
     foco:["Acertar o movimento com carga já alta","Subir a carga e manter a execução limpa","As cargas mais altas do ciclo, com descanso longo","Recuperação: uma série a menos e carga leve"],
     descanso:[["Exercícios principais",120,180],["Acessórios",60,90],["Abdômen",60,60]],resumo:"6 a 8"},
   resistencia:{
@@ -316,7 +316,7 @@ const DOSES={
     descanso:[["Todos os exercícios",45,60]],resumo:"12 a 15"},
   voltar:{
     reps:x=>NO_LIMITE.includes(x.id)||!PESADOS.includes(x.id)?null:["10-12","10-12","8-10","10-12"],pse:["6-7","7-8","7-8","5-6"],
-    plano:()=>["10-12 / 12-15","10-12 / 10-12","8-10 / 10-12","10-12 / 12-15"],
+    plano:()=>["10-12 / 12-15","10-12 / 10-12","8-10 / 8-10","10-12 / 12-15"],
     foco:["Aprender os movimentos sem chegar perto do limite","Subir a carga aos poucos","Um pouco mais de carga, ainda com folga","Recuperação: uma série a menos e carga leve"],
     descanso:[["Exercícios principais",90,120],["Acessórios",60,90],["Abdômen",60,60]],resumo:"10 a 12"}
 };

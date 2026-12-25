@@ -14,6 +14,7 @@ function Dia({chave,log,agora,bloco,programa,descanso,encerrados}){
   };
   const ini=dias[0].ts,fim=dias[6].ts,mesmoMes=new Date(ini).getMonth()===new Date(fim).getMonth();
   return h("main",{className:"tela "+(doDia.length?"tela--dia":"tela--luz")},
+    mostraVoltar("dia",_passo().de)&&h(Topo,{pai:["coach","treinos"]}),
     // O dedo troca de semana arrastando a faixa; quem usa leitor de tela tem estes dois botões
     h("div",{className:"oculto"},h("span",{role:"status"},(mesmoMes?new Date(ini).getDate():fmtDia(ini))+" a "+fmtDiaAno(fim,agora)),
       h("button",{onClick:()=>pula(-1)},"Semana anterior"),h("button",{disabled:dias[0].futuro,onClick:()=>pula(1)},"Próxima semana")),

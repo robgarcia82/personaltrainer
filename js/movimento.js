@@ -46,7 +46,7 @@ function TreinoDoMovimento({t,comCarga,teto,recorde,agora,editar}){
 }
 function Movimento({id,log,agora}){
   const ex=EX.find(x=>x.id===id),d=useMemo(()=>historicoMovimento(id,log),[id,log]),marcos=useMemo(()=>marcosDe(d.pontos),[d]);
-  const[ed,setEd]=useState(null),[sel,setSel]=useState(null),[max,setMax]=useState(6);
+  const[ed,setEd]=useState(null),[sel,setSel]=useState(null),[max,setMax]=useDoPasso("max",6);
   const nome=ex?ex.n:(d.dias[0]&&d.dias[0].series[0].exerciseName)||"Exercício";
   const p=d.pontos,fim=p.length-1,i=sel===null||sel>fim?fim:sel,q=p[i],ganho=p.length?num1(p[fim].valor-p[0].valor):0;
   const vs=p.map(x=>x.valor),mn=Math.min(...vs),mx=Math.max(...vs),teto=Math.max(1,...d.dias.flatMap(t=>t.series.map(e=>Number(e.reps)||0)));
