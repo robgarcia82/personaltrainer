@@ -67,8 +67,8 @@ sem nuvem configurada, para dar para trabalhar nela.
 
 - **Treino do dia:** segue o ciclo do programa a partir do último treino. Um descanso vale um
   dia; depois disso o próximo treino é liberado. Não há menu de programa: a sugestão segue o
-  programa do último treino que a pessoa começou, e os treinos de todos ficam numa fila só na Home, começando pelo programa atual.
-  O nome do programa vai num chip sobre a foto (o mesmo do PSE), no canto de cima à esquerda: a capa não pode ter o rosto ali.
+  programa do último treino que a pessoa começou, e os treinos de todos ficam numa fila só na Home, com o Split primeiro (é a ficha principal) e depois o programa atual.
+  O nome do programa vai num chip (o mesmo do PSE) na base do card, à esquerda.
 - **Grupos:** pula o músculo que já recebeu na semana ao menos metade das séries da ficha dele,
   em qualquer programa. Com os cinco feitos, o ciclo recomeça.
 - **Em andamento:** até completar a ficha, tocar em encerrar ou passar 3 horas sem série.
