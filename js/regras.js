@@ -46,12 +46,14 @@ function parseBloco(str){
   return{seriesMin:+se[1],seriesMax:+(se[2]||se[1]),rMin:+re[1],rMax:+(re[2]||re[1]),
     pMin:ps?+ps[1]:6,pMax:ps?+(ps[2]||ps[1]):8,cada:/\/perna/i.test(s)?" por perna":/\/braço/i.test(s)?" por braço":""};
 }
+// "3× máx, guarda 2": até perto do máximo, parando 2 repetições antes
+function guardaReps(ex,bloco){const m=String((ex&&ex[bloco])||"").match(/guarda (\d+)/);return m?+m[1]:0;}
 function seriesPlanejadas(ex,bloco){const m=String((ex&&ex[bloco])||"").match(/(\d+)/);return m?+m[1]:0;}
 // `series` é a forma curta, com "por perna/braço" (contexto do Coach); `texto`, a que se lê na ficha
 function fmtPrescricao(ex,bloco){
   const ate=(a,b)=>a===b?String(a):a+" a "+b;
   const p=parseBloco(ex[bloco]);
-  if(!p){const n=seriesPlanejadas(ex,bloco);return n?{series:n+" × máximo",texto:plural(n,"série","séries")+" até o máximo",pse:""}:{series:"",texto:"",pse:""};}
+  if(!p){const n=seriesPlanejadas(ex,bloco),g=guardaReps(ex,bloco);return n?{series:n+" × máximo"+(g?" menos "+g:""),texto:plural(n,"série","séries")+(g?", parando "+g+" antes do máximo":" até o máximo"),pse:""}:{series:"",texto:"",pse:""};}
   return{series:faixa(p.seriesMin,p.seriesMax)+" × "+faixa(p.rMin,p.rMax)+p.cada,
     texto:ate(p.seriesMin,p.seriesMax)+(p.seriesMax===1?" série de ":" séries de ")+ate(p.rMin,p.rMax),pse:"PSE "+faixa(p.pMin,p.pMax)};
 }
@@ -69,8 +71,9 @@ function getSugestao(ex,ultima,bloco,agora){
   const nome=BLOCO_NOME[bloco]||"bloco",deload=bloco==="dl",b1=bloco==="b1",b3=bloco==="b3";
   const p=parseBloco(ex&&ex[bloco]);
   const liga=!!ex&&ex.eq==="elastico",semPeso=ex&&(ex.eq==="corporal"||liga)&&!(ultima&&Number(ultima.carga)>0);
-  if(!p)return{carga:ultima?Number(ultima.carga)||0:0,rMin:0,rMax:0,pMin:0,pMax:0,
-    motivo:"Faça o máximo de repetições com boa técnica e pare antes de perder a forma.",status:"first_time"};
+  const guarda=guardaReps(ex,bloco);
+  if(!p)return{carga:ultima?Number(ultima.carga)||0:0,rMin:0,rMax:0,pMin:0,pMax:0,guarda,
+    motivo:guarda?"Pare quando ainda der para fazer mais "+guarda+" repetições com boa técnica.":"Faça o máximo de repetições com boa técnica e pare antes de perder a forma.",status:"first_time"};
   const base={carga:0,rMin:p.rMin,rMax:p.rMax,pMin:p.pMin,pMax:p.pMax};
   if(!ultima){
     const inicio=!deload&&!semPeso?cargaDePartida(ex):0;
@@ -635,7 +638,7 @@ function analisaTreino(t,treinos,bloco,emAndamento){
     if(ex&&EM_USO.has(m.id)&&!emAndamento&&!depois.some(x=>tem(x,m.id))){// sugestão velha só confunde
       const u=m.series[m.series.length-1],med=k=>Math.round(media(m.series.map(e=>Number(e[k])||0).filter(Boolean)));
       const s=getSugestao(ex,Object.assign({},u,{reps:med("reps"),pse:med("pse")}),bloco,u.ts);
-      proxima={carga:s.carga,reps:s.rMin?faixa(s.rMin,s.rMax)+" reps":"máximo de reps",motivo:s.motivo,muda:num1(s.carga-(Number(u.carga)||0))};
+      proxima={carga:s.carga,reps:s.rMin?faixa(s.rMin,s.rMax)+" reps":s.guarda?"máximo menos "+s.guarda:"máximo de reps",motivo:s.motivo,muda:num1(s.carga-(Number(u.carga)||0))};
     }
     return Object.assign({},m,c,{antes:p?{ts:ta.fim,series:p.series}:null,cargaAntes:p?p.carga:0,proxima});
   });

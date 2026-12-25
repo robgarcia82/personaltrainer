@@ -122,7 +122,7 @@ function TrocaAqui({ex,sessao,log,agora,fechar,vai}){
     l.length>0&&h("p",{className:"peq ter",style:{marginTop:16}},"A troca vale para um treino. Depois a ficha volta ao normal."));
 }
 function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
-  const[etapa,setEtapa]=useState(null),[dur,setDur]=useState(0),[editando,setEditando]=useState(null),[trocando,setTrocando]=useState(false),[novaId,setNovaId]=useState(null);
+  const[etapa,setEtapa]=useState(null),[dur,setDur]=useState(0),[editando,setEditando]=useState(null),[trocando,setTrocando]=useState(false),[vendo,setVendo]=useState(false),largo=useMidia("(min-width:744px)"),[novaId,setNovaId]=useState(null);
   const relogio=Math.max(agora,Date.now());
   const p=progressoSessao(sessao,bloco,log,relogio),i=p.linhas.findIndex(l=>l.ex.id===ex.id),linha=p.linhas[i];
   const ultima=ultimaSerie(ex,log),antes=seriesAnteriores(ex,log,relogio),sug=getSugestao(ex,referencia(ex,log,relogio),bloco,relogio);
@@ -132,6 +132,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
   useLayoutEffect(()=>{if(etapa)montaTela(document.querySelector(".fluxo__in"),"entra");},[etapa]);
   useEffect(()=>{_travaRota=etapa;return()=>{_travaRota=null;};},[etapa]);
   const vai=id=>ir(["treino",sessao,String(id)],true);
+  const vizinho=(d,classe)=>{const l=p.linhas[i+d];return h("button",{className:classe,"aria-label":d<0?"Exercício anterior":"Próximo exercício",disabled:!l,onClick:()=>vai(l.ex.id)},h(Icone,{nome:d<0?"voltar":"avancar",t:18}));};
   // Com o exercício pela metade, nenhuma festa: ela espera a última série
   const noMeio=linha.feitas.length>0&&!linha.completo;
   useEffect(()=>{_noMeio=noMeio;return()=>{_noMeio=false;};},[noMeio]);
@@ -166,17 +167,19 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
   // Peso do corpo não tem coluna de carga, a não ser que já tenha sido feito com peso
   const comPeso=!["corporal","elastico"].includes(ex.eq)||sug.carga>0||linha.feitas.concat(antes).some(e=>Number(e.carga)>0);
   const anota=()=>{preparaAudio();setDur(0);setEtapa("registro");};
-  const alvoReps=sug.rMin?faixa(sug.rMin,sug.rMax)+" reps":"máximo de reps";
+  const alvoReps=sug.rMin?faixa(sug.rMin,sug.rMax)+" reps":sug.guarda?"máximo menos "+sug.guarda:"máximo de reps";
   return h(Fragment,null,
     h("main",{className:"tela tela--sem-nav",key:ex.id},
       h("div",{className:"ex"},h("div",{className:"ex__lado"},
-        h(Palco,{ex,classe:"palco--ex",controles:true,parado:!!etapa,barra:h(Fragment,null,
+        largo?h(Palco,{ex,classe:"palco--ex",controles:true,parado:!!etapa,barra:h(Fragment,null,
           h("button",{className:"vidro","aria-label":"Voltar para a ficha",onClick:()=>voltar(["treino",sessao])},h(Icone,{nome:"voltar"})),
-          h("div",{className:"linha",style:{gap:8}},
-            h("button",{className:"vidro","aria-label":"Exercício anterior",disabled:i===0,onClick:()=>vai(p.linhas[i-1].ex.id)},h(Icone,{nome:"voltar",t:18})),
-            h("button",{className:"vidro","aria-label":"Próximo exercício",disabled:i===p.linhas.length-1,onClick:()=>vai(p.linhas[i+1].ex.id)},h(Icone,{nome:"avancar",t:18}))))}),
-        h("h1",null,ex.n),
-        h("p",{className:"sec",style:{margin:"6px 0 22px"}},linha.feitas.length+" de "+linha.planejadas+" séries feitas")),
+          h("div",{className:"linha",style:{gap:8}},vizinho(-1,"vidro"),vizinho(1,"vidro")))})
+          :h(Topo,{pai:["treino",sessao]},vizinho(-1,"btn-ic"),vizinho(1,"btn-ic")),
+        // No celular as séries vêm primeiro: a demonstração fica na miniatura e abre com um toque
+        h("div",{className:"ex__nome"+(largo?"":" toca")},
+          h("div",{className:"cresce"},h("h1",null,ex.n),h("p",{className:"sec"},linha.feitas.length+" de "+linha.planejadas+" séries feitas")),
+          !largo&&h("button",{className:"toca__alvo ex__mini","aria-label":"Ver a demonstração de "+ex.n,onClick:()=>setVendo(true)},
+            h("div",{className:"peca__foto"},h(Cena,{ex}),h("span",{className:"ex__tocar"},h(Icone,{nome:"tocar",t:14})))))),
       h("div",null,h(TabelaSeries,{linha,antes,sug,comPeso,novaId:etapa?null:novaId,editar:setEditando,anota}),
       antes.length>0&&h(UltimaVez,{antes,hist,alvo:sug.rMax,agora:relogio}),
       marcos.length>1&&h(Marcas,{marcos,comCarga:hist.comCarga}),
@@ -200,13 +203,14 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar}){
       etapa==="serie"&&h(EmSerie,{ex,n,planejadas:linha.planejadas,sug,terminou:s=>{setDur(s);setEtapa("registro");}}),
       etapa==="registro"&&h(Registro,{ex,n,dur,sug,log,salva,descarta:()=>setEtapa(null)}),
       etapa==="descanso"&&h(Descanso,{segundos:descanso,destino:linha.completo&&depois?"Ir para "+nomeCurto(depois.ex.n):"Voltar ao exercício",posicao:(i+1)+" de "+p.linhas.length,seguir,acabou:fimDoDescanso,fechar:()=>setEtapa(null)})),
+    vendo&&!etapa&&h(Folha,{titulo:nomeCurto(ex.n),fechar:()=>setVendo(false)},h("div",{className:"palco palco--folha"},h("div",{className:"palco__cena"},h(Demonstracao,{ex,controles:true})))),
     trocando&&h(TrocaAqui,{ex,sessao,log,agora:relogio,fechar:()=>setTrocando(false),vai}),
     editando&&h(EditorSerie,{serie:editando,alvo:[sug.pMin,sug.pMax],fechar:()=>setEditando(null)}));
 }
 
 // Uma linha por série. Feita: toque para corrigir. A da vez: toque para anotar sem o cronômetro.
 function TabelaSeries({linha,antes,sug,comPeso,novaId,editar,anota}){
-  const total=Math.max(linha.planejadas,linha.feitas.length),reps=sug.rMin?faixa(sug.rMin,sug.rMax):"máx.",pse=sug.pMin>0?faixa(sug.pMin,sug.pMax):"–";
+  const total=Math.max(linha.planejadas,linha.feitas.length),reps=sug.rMin?faixa(sug.rMin,sug.rMax):sug.guarda?"máx−"+sug.guarda:"máx.",pse=sug.pMin>0?faixa(sug.pMin,sug.pMax):"–";
   const tab="tab"+(comPeso?"":" tab--corpo"),peso=c=>[fmtNum(c),h("small",{key:"u"},"kg")];
   return h("div",null,
     h("div",{className:tab+" tab--cab","aria-hidden":true},h("span",null,"Série"),comPeso&&h("span",null,"Carga"),h("span",null,"Repetições"),h("span",null,"PSE"),h("span")),
