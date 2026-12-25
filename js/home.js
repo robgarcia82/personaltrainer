@@ -48,10 +48,10 @@ function rotuloDoDia(rec,ativo){
     :rec.ultimo?"":"Treino de hoje";
 }
 // O treino do dia numa cena só: a semana no alto, a pessoa treinando e, sobre ela, o nome e o botão
-function CenaDeHoje({s,rotulo,ativo,bloco,descanso,semana}){
+function CenaDeHoje({s,exs,rotulo,ativo,bloco,descanso,semana}){
   const n=exerciciosDa(s).length;
   return h("section",{className:"palco heroi toca"},
-    h("div",{className:"palco__cena"},h(Demonstracao,{key:capaDa(s).id,ex:capaDa(s)})),semana,
+    h("div",{className:"palco__cena"},h(Rodizio,{key:s+exs.map(x=>x.id),exs})),semana,
     rotulo&&h("p",{className:"heroi__rotulo"},rotulo),
     h("div",{className:"heroi__pe"},
       h("div",{className:"cresce"},h("h1",null,nomeSessao(s).titulo),
@@ -93,7 +93,7 @@ function Home({log,agora,programa,bloco,setBloco,descanso,encerrados}){
   const ultimaVez=useMemo(()=>{const u={};log.forEach(e=>{u[e.session]=Math.max(u[e.session]||0,e.ts);});return u;},[log]);
   const c=m.carga,tem=m.treinos28>0,historico=()=>ir(["coach","treinos"]);
   return h("main",{className:"tela"},
-    h(CenaDeHoje,{s,rotulo:rotuloDoDia(rec,ativo),ativo,bloco,descanso,semana:h(Semana,{dias:m.semana,marcados,abre:k=>ir(["dia",k])})}),
+    h(CenaDeHoje,{s,exs:fichaDoDia(s,log,agora),rotulo:rotuloDoDia(rec,ativo),ativo,bloco,descanso,semana:h(Semana,{dias:m.semana,marcados,abre:k=>ir(["dia",k])})}),
     emCurso&&!ativo&&h(OutroEmAndamento,{ativo:emCurso}),
     h(AvisoBackup,{agora}),
     aviso&&h("div",{className:"nota",style:{marginTop:12}},

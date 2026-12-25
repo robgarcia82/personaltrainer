@@ -62,3 +62,34 @@ function Demonstracao({ex,controles,parado}){
     url&&controles&&h("button",{className:"demo-troca peq",onClick:()=>{vibra(10);setModo(video?"3d":"video");}},video?"Ver em 3D":"Ver vídeo"),
     video?h(Fragment,{key:url},h(Capa,{url,falhou:()=>setErro(true)}),h(VideoEx,{ex,url,controles,parado,falhou:()=>setErro(true)})):h(Boneco,{ex,vivo:true,clima:true,controles,parado}));
 }
+// Na Home, os exercícios do treino passam um a um, em ordem sorteada. O próximo só entra com o vídeo já no
+// aparelho, por cima do atual: a tela nunca fica vazia, e sem internet o que está passando continua
+const _PASSA=4000,_FUNDE=900;
+function sorteia(l){const r=[...l];for(let i=r.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[r[i],r[k]]=[r[k],r[i]];}return r;}
+function Rodizio({exs}){
+  const lista=exs.filter(videoDe),ref=useRef(null),fila=useRef([]);
+  const proximo=atual=>{
+    if(!fila.current.length){fila.current=sorteia(lista);if(atual&&fila.current[0].id===atual.id)fila.current.push(fila.current.shift());}
+    return fila.current.shift();
+  };
+  const[cenas,setCenas]=useState(()=>lista.length?[proximo(null)]:[]),atual=cenas[cenas.length-1];
+  useEffect(()=>{
+    if(lista.length<2||_calmo()||(navigator.connection&&navigator.connection.saveData))return;
+    let vivo=true,relogio;const espera=ms=>new Promise(ok=>{relogio=setTimeout(ok,ms);});
+    const aVista=()=>!document.hidden&&ref.current&&ref.current.getBoundingClientRect().bottom>80;
+    (async()=>{
+      const minimo=espera(_PASSA);let x=null;
+      await abreVideo(videoDe(atual)).catch(()=>{});
+      for(let i=0;vivo&&!x&&i<lista.length;i++){const c=proximo(atual);if(c.id===atual.id)continue;adiantaCapas([c]);if(await abreVideo(videoDe(c)).then(()=>true,()=>false))x=c;}
+      await minimo;
+      while(vivo&&!aVista())await espera(500);
+      if(vivo&&x)setCenas([atual,x]);
+    })();
+    return()=>{vivo=false;clearTimeout(relogio);};
+  },[atual&&atual.id]);
+  // Terminada a passagem, o de baixo sai
+  useEffect(()=>{if(cenas.length<2)return;const t=setTimeout(()=>setCenas(c=>c.slice(-1)),_FUNDE+100);return()=>clearTimeout(t);},[cenas]);
+  if(!atual)return h(Boneco,{ex:exs[0],vivo:true,clima:true});
+  return h("div",{ref,className:"rodizio"},cenas.map(ex=>{const url=videoDe(ex),nada=()=>{};
+    return h("div",{key:ex.id,className:"rodizio__cena"},h(Capa,{url,falhou:nada}),h(VideoEx,{ex,url,falhou:nada}));}));
+}

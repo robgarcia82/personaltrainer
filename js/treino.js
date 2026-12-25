@@ -22,6 +22,8 @@ function CartaoCarga({exs,log}){
       tem&&h(Fragment,null,h("path",{className:"carga__area",d:linha+"L"+X(u)+" "+Y(0)+"L"+f+" "+Y(0)+"Z"}),h("path",{className:"carga__linha",d:linha}),
         h("circle",{cx:X(u),cy:Y(u.valor),r:4.5}))));
 }
+// As mesmas ondas cinza da ficha pronta, só no alto da tela. Ficam fora do <main>: não rolam nem entram na montagem
+const FundoDoTreino=()=>h("div",{ref:useSaida("sai--some",240),className:"ob-fundo ob-fundo--cinza ob-fundo--treino","aria-hidden":true},h(Ondas,{tom:"ferro"}));
 function Ficha({sessao,log,agora,bloco,setBloco,descanso,encerrar}){
   const p=progressoSessao(sessao,bloco,log,agora),n=nomeSessao(sessao),naFicha=p.linhas.map(l=>l.ex.id).join();
   useEffect(()=>{adiantaVideos(p.linhas.map(l=>l.ex));},[naFicha]);
@@ -30,7 +32,7 @@ function Ficha({sessao,log,agora,bloco,setBloco,descanso,encerrar}){
     if(!p.completo&&!await confirmar({titulo:"Encerrar o treino?",texto:"Faltam "+plural(p.total-p.feitas,"série","séries")+". O que você já fez continua salvo.",acao:"Encerrar treino"}))return;
     encerrar(sessao);ir(["treino",sessao,"resumo"],true);
   };
-  return h("main",{className:"tela tela--sem-nav"},
+  return h(Fragment,null,h(FundoDoTreino),h("main",{className:"tela tela--sem-nav"},
     h(Topo,{pai:["treino"]},h("button",{className:"btn-ic","aria-label":"Perfil e ajustes",onClick:()=>ir(["ajustes","voltar"])},h(Icone,{nome:"ajustes",t:20}))),
     h("div",{style:{marginBottom:20}},h("h1",null,n.titulo),n.detalhe&&h("p",{className:"sec",style:{marginTop:4}},n.detalhe)),
     h("div",{className:"painel"},
@@ -54,7 +56,7 @@ function Ficha({sessao,log,agora,bloco,setBloco,descanso,encerrar}){
       p.completo
         ?h("button",{className:"btn btn--acao",onClick:finaliza},"Ver resumo do treino")
         :h("button",{className:"btn btn--acao",onClick:()=>ir(["treino",sessao,String(p.proximo.id)])},(p.comecou?"Continuar: ":"Começar: ")+nomeCurto(p.proximo.n)),
-      p.comecou&&!p.completo&&h("button",{className:"btn btn--texto",onClick:finaliza},"Encerrar treino"))));
+      p.comecou&&!p.completo&&h("button",{className:"btn btn--texto",onClick:finaliza},"Encerrar treino")))));
 }
 
 // Dois cartões abaixo das séries: a maior carga por treino, em barras do primeiro ao mais

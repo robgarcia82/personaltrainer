@@ -146,6 +146,7 @@ function saiDeCena(e,classe,ms){
   if(_calmo()||!e.isConnected)return;
   const c=e.cloneNode(true),r=e.getBoundingClientRect(),de=e.querySelectorAll("canvas"),para=c.querySelectorAll("canvas");
   de.forEach((x,i)=>{try{para[i].getContext("2d").drawImage(x,0,0);}catch(err){}});
+  const ondas=c.querySelectorAll(".onda,.onda__anda");e.querySelectorAll(".onda,.onda__anda").forEach((x,i)=>{ondas[i].style.transform=getComputedStyle(x).transform;});// a cópia para onde a onda estava
   c.querySelectorAll("video").forEach(x=>x.remove());
   c.removeAttribute("role");c.removeAttribute("aria-modal");c.setAttribute("aria-hidden","true");c.inert=true;c.classList.add("sai",classe);
   if(getComputedStyle(e).position!=="fixed")Object.assign(c.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",margin:0,zIndex:90});
