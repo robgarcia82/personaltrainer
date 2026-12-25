@@ -226,6 +226,7 @@ fica no aparelho.
 
 Na tela do treino, o kettlebell ao lado de Começar (`CoachDoTreino`, em `js/conversa.js`) abre uma conversa pequena sobre
 aquela ficha. Cada ficha tem o seu fio (`fioDe`, chave `coach_treinos`), que vale 12 horas e não se mistura com a aba Coach.
+O tamanho das respostas é pedido pelo app em `JEITO_DO_COACH` (1 ou 2 frases), que segue escondido na última pergunta.
 O contexto ganha a ficha aberta e o passo a passo dos exercícios dela (`foco`). A função do servidor é a mesma.
 
 Na tela do exercício, "Trocar este exercício" abre uma folha ali mesmo (`TrocaAqui`, em `js/treino.js`), com o Coach e
