@@ -12,8 +12,8 @@ function abre(nuvem,conta){
     setTimeout,clearTimeout,AbortController,URLSearchParams,TextEncoder,crypto:globalThis.crypto,btoa,APP_VERSION:"t",toast(){},
     fetch:async(u,o)=>nuvem(u,Object.assign({method:"GET"},o))};
   vm.createContext(ctx);
-  const nomes="programaDoDia,destaqueDaFicha,mostraVoltar,diasComTreino,previsaoDoDia,fotosDaCarga,VIDEOS,tituloDoTreino,faixaDeTempo,MODELOS,sessaoInfo,descansoDe,diasMarcados,diasColados,SEMANA_PADRAO,montaPlano,montaFicha,podeFazer,motivosDoPlano,valeComprar,seriesDaSemana,metaDePeso,limitesDaMeta,imcDe,pesoParaCarga,TECNICOS,DOSES,CORPOS,aplicaPerfil,perfilPessoal,lePerfil,salvaPerfil,enviaPerfil,reconheceQuemJaUsa,alternativas,limiteDe,cargaDePartida,PADROES,PRECISA,EVITA,ITENS,ITENS_DO_LUGAR,LOCAIS,OBJETIVOS,NIVEIS,GRUPOS_FOCO,treinosDe,marcaBatida,medalhasDe,medalhasNovas,proximaMedalha,FAMILIAS,ESPECIAIS,linhaDoTempo,marcosDe,semanasDoMovimento,luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
-  const js=["data","config","log","conta","sync","regras","perfil","conquistas","video","carga","conversa"].map(f=>ler("js/"+f+".js")).join("\n")
+  const nomes="pedidoDaFicha,confereFicha,montaComClaude,treinoDoPlano,programaDoDia,destaqueDaFicha,mostraVoltar,diasComTreino,previsaoDoDia,fotosDaCarga,VIDEOS,tituloDoTreino,faixaDeTempo,MODELOS,sessaoInfo,descansoDe,diasMarcados,diasColados,SEMANA_PADRAO,montaPlano,montaFicha,podeFazer,motivosDoPlano,valeComprar,seriesDaSemana,metaDePeso,limitesDaMeta,imcDe,pesoParaCarga,TECNICOS,DOSES,CORPOS,aplicaPerfil,perfilPessoal,lePerfil,salvaPerfil,enviaPerfil,reconheceQuemJaUsa,alternativas,limiteDe,cargaDePartida,PADROES,PRECISA,EVITA,ITENS,ITENS_DO_LUGAR,LOCAIS,OBJETIVOS,NIVEIS,GRUPOS_FOCO,treinosDe,marcaBatida,medalhasDe,medalhasNovas,proximaMedalha,FAMILIAS,ESPECIAIS,linhaDoTempo,marcosDe,semanasDoMovimento,luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,fioDe,apagaFio,limpaConversa,FIOS_KEY,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
+  const js=["data","config","log","conta","sync","regras","perfil","conquistas","video","carga","conversa","montador"].map(f=>ler("js/"+f+".js")).join("\n")
     .replace(/NUVEM_URL="[^"]*"/,'NUVEM_URL="'+(nuvem?"https://n":"")+'"').replace(/NUVEM_CHAVE="[^"]*"/,'NUVEM_CHAVE="'+(nuvem?"pub":"")+'"');
   vm.runInContext(js+"\nthis.A={"+nomes+"}",ctx);
   return Object.assign(ctx.A,{ls,ctx});
@@ -127,8 +127,8 @@ test("boneco 3D: a execução respeita a técnica",()=>{
   faixa([1,2,13,82],passos,"vertical",0,25);                               // peso em cima do cotovelo
   faixa([1,2,82],[0],"braco",40,70);                                       // cotovelo nem colado nem a 90° do tronco
   faixa([4],[0],"cotovelo",85,100);                                        // paralelas: não descer além de 90°
-  fixo([3,10,15,17,18,51,54,86,87],"cotovelo");                            // crucifixos, elevações e pullover: só o ombro gira
-  faixa([3,10,15,17,18,51,54,86,87],[0],"cotovelo",140,175);
+  fixo([3,10,15,17,18,51,54,86,87,121],"cotovelo");                            // crucifixos, elevações e pullover: só o ombro gira
+  faixa([3,10,15,17,18,51,54,86,87,121],[0],"cotovelo",140,175);
   fixo([5,6,11,12,52,53],"braco");                                         // roscas e tríceps: só o cotovelo gira
   faixa([10],[1],"braco",0,15);faixa([10],[0],"braco",125,150);            // pulldown: de cima da cabeça até as coxas
   faixa([10],passos,"cotovelo",150,168);                                   // cotovelo levemente flexionado, nunca travado
@@ -207,7 +207,7 @@ test("boneco 3D: o cabo da polia cai no ângulo da máquina de verdade",()=>{
   vm.runInContext(["data","regras","boneco","movimentos"].map(f=>ler("js/"+f+".js")).join("\n")+"\nthis.A={EX,Motor3D,MOVIMENTOS}",ctx);
   const{EX,Motor3D:{V,monta},MOVIMENTOS}=ctx.A,passos=[0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1];
   // Graus entre o cabo e a vertical: 0 = polia bem em cima da mão, 90 = na mesma altura, 180 = embaixo dela
-  const faixas={7:[0,12],76:[0,22],5:[0,18],10:[0,30],42:[0,25],52:[60,90],18:[50,80],3:[80,100],16:[70,100],8:[85,115],77:[85,115],15:[115,140],17:[115,140]};
+  const faixas={7:[0,12],76:[0,22],5:[0,18],10:[0,30],42:[0,25],52:[60,90],18:[50,80],3:[80,100],16:[70,100],8:[85,115],77:[85,115],15:[115,140],17:[115,140],121:[30,75]};
   EX.forEach(x=>passos.forEach(k=>{
     const M=monta(MOVIMENTOS[x.id],k),cabo=M.barras.filter(b=>b.fora&&b[2]<.0065).pop();if(!cabo)return;
     const d=V.n(V.d(cabo[1],cabo[0])),g=Math.round(Math.acos(Math.max(-1,Math.min(1,d[1])))*180/Math.PI),f=faixas[x.id];
@@ -521,6 +521,28 @@ test("o Coach sabe o que há em casa e o que só existe em academia",()=>{
   const c=abre().contextoDoCoach({programa:"split",bloco:"b1",log:[],encerrados:{},agora:T(10)});
   [/em casa, salvo/,/MC-1000/,/halteres de 2,5 a 24 kg/,/banco regulável/,/sandbags de 10 e 20 kg/,/79 Leg Press.*só em academia/,/82 Supino Reto.*só em academia/,/  9 Remada.*em casa ou academia/].forEach(r=>assert.match(c,r));
 });
+test("conversa do treino: um fio por ficha, sabe de qual treino se fala e não toca na conversa principal",()=>{
+  const a=abre(null,CONTA),fio=a.fioDe("Superiores 1"),agora=Date.now();
+  a._papo.msgs=[{p:"eu",t:"oi",ts:agora}];
+  a.ls.setItem(a.FIOS_KEY,JSON.stringify({"Superiores 1":[{p:"eu",t:"de ontem",ts:agora-20*36e5}],"Inferiores 1":[{p:"eu",t:"de agora",ts:agora-6e4}]}));
+  assert.equal(a._papoMsgs(fio).length,0,"treino de ontem não volta");assert.equal(a._papoMsgs(a.fioDe("Inferiores 1"))[0].t,"de agora");
+  assert.equal(a.fioDe("Superiores 1"),fio);assert.equal(a.fioDe(),a._papo);assert.equal(a._papoMsgs().length,1);
+  a.apagaFio(a.fioDe("Inferiores 1"));assert.deepEqual(JSON.parse(a.ls.getItem(a.FIOS_KEY)),{});assert.equal(a._papoMsgs().length,1);
+  a.limpaConversa();assert.equal(a.ls.getItem(a.FIOS_KEY),null);
+  const base={programa:"split",bloco:"b1",log:[],encerrados:{},agora:T(10)},c=a.contextoDoCoach(Object.assign({foco:"Superiores 1"},base));
+  assert.match(c,/dentro da ficha "Superiores 1"/);a.exerciciosDa("Superiores 1").forEach(x=>assert.ok(c.includes(x.n+": "+x.st[0])));
+  assert.doesNotMatch(c,/undefined|NaN/);assert.doesNotMatch(a.contextoDoCoach(base),/dentro da ficha/);assert.ok(c.length<40000);
+  // Ficha de outro programa entra na lista mesmo assim
+  const outra=a.SESSIONS.map(s=>s.s).find(s=>!a.PROGRAMS.split.sessions.includes(s));assert.ok(a.contextoDoCoach(Object.assign({foco:outra},base)).includes('Ficha "'+outra+'"'));
+});
+test("crossover: duas polias só com ele; o monocrossover faz todos os outros da MC-1000",()=>{
+  const A=abre(),com=itens=>A.podeFazer(RESP({locais:["casa"],itens:{casa:itens},nivel:"treina"}),"casa");
+  const mono=com(["mono"]),cross=com(["cross"]),polia=com(["polia"]);
+  assert.ok(cross.has(121)&&!mono.has(121)&&!polia.has(121));[mono,cross,polia].forEach(p=>[3,5,7,8,10,15,16,17,18,42,52,76,77].forEach(id=>assert.ok(p.has(id),id)));
+  assert.ok(A.podeFazer(RESP({locais:["academia"],nivel:"treina"}),"academia").has(121));
+  ["casa","predio"].forEach(l=>["cross","mono"].forEach(i=>assert.ok(A.ITENS_DO_LUGAR[l].includes(i))));
+  const nome=id=>A.EX.find(x=>x.id===id).n;assert.equal(nome(3),"Crucifixo no Monocross");assert.equal(nome(121),"Crucifixo no Cross");
+});
 test("o Coach recebe ficha, catálogo e cargas, sem nome nem e-mail",()=>{
   const a=abre(null,CONTA),log=[serie(T(9),"Superiores 1",1,{carga:42.5})],c=a.contextoDoCoach({programa:"split",bloco:"b1",log,encerrados:{},agora:T(10)});
   a.EX.forEach(x=>assert.ok(c.includes("  "+x.id+" "+x.n)));assert.match(c,/42,5 kg/);assert.doesNotMatch(c,/undefined|NaN|\[object|Ana|a@x\.com/);
@@ -566,10 +588,10 @@ test("Coach: função que falta não se passa por queda de rede",async()=>{
 function funcao(env,claude){
   class APIError extends Error{}
   const E={};["AuthenticationError","PermissionDeniedError","RateLimitError","InternalServerError","APIConnectionError"].forEach(n=>E[n]=class extends APIError{});
-  const F={pedidos:[]};class Anthropic{constructor(){this.beta={messages:{create:async p=>{F.pedidos.push(p);return claude(E);}}};}}
+  const F={pedidos:[],contas:[]};class Anthropic{constructor(){this.beta={messages:{create:async p=>{F.pedidos.push(p);return claude(E);}}};}}
   Object.assign(Anthropic,E,{APIError});let atende;
   const Deno={env:{get:k=>env[k]},serve:f=>{atende=f;}},src=ler("supabase/functions/coach/index.ts").replace(/^import .*$/m,"");
-  new Function("Anthropic","Deno","fetch","console",src)(Anthropic,Deno,async(u,o)=>({ok:/Bearer t/.test(o.headers.Authorization),json:async()=>({email:o.headers.Authorization.slice(7)==="t1"?"Dono@x.com":"outro@x.com",email_confirmed_at:"2026"})}),{log(){},error(){}});
+  new Function("Anthropic","Deno","fetch","console",src)(Anthropic,Deno,async(u,o)=>u.includes("/admin/")?(F.contas.push(JSON.parse(o.body)),{ok:!F.semConta,status:500}):({ok:/Bearer t/.test(o.headers.Authorization),json:async()=>({id:"i",app_metadata:{fichas:F.feitas},email:o.headers.Authorization.slice(7)==="t1"?"Dono@x.com":"outro@x.com",email_confirmed_at:"2026"})}),{log(){},error(){}});
   F.pede=async(token,corpo,metodo)=>{const r=await atende(new Request("https://n/coach",{method:metodo||"POST",headers:{Authorization:"Bearer "+token,Origin:"https://robgarcia82.github.io"},body:metodo?undefined:JSON.stringify(corpo)}));return[r.status,r.status===204?null:await r.json(),r];};
   return F;
 }
@@ -588,6 +610,49 @@ test("função do Coach: só o dono usa, e cada falha tem nome",async()=>{
   assert.deepEqual(await erro(funcao(AMB,E=>{throw new E.AuthenticationError("x");}).pede("t1",PERG)),[503,"chave"]);
   assert.deepEqual(await erro(funcao(AMB,E=>{throw new E.RateLimitError("x");}).pede("t1",PERG)),[429,"ocupado"]);
   assert.deepEqual(await erro(funcao(AMB,E=>{throw new (Object.getPrototypeOf(E.RateLimitError))("Your credit balance is too low");}).pede("t1",PERG)),[402,"creditos"]);
+});
+// A resposta do Claude de mentira: a semana das regras, escrita no formato dele
+const FICHA_P=o=>Object.assign({sexo:"homem",objetivo:"recompor",corpo:"atletico",prioridade:["Peito","Braços"],locais:["casa"],itens:{casa:["halter","banco","polia"]},halterMax:{casa:24},dias:4,semana:[0,1,3,4],minutos:45,nivel:"voltando",dores:[],peso:79,altura:175,gordura:null,meta:null},o);
+const FICHA_R=()=>({porque:"Peito e braços vêm primeiro.",treinos:[[["Peito","Tríceps"],[1,2,3,5,6]],[["Costas","Bíceps"],[7,8,9,11,53]],[["Pernas"],[27,21,19,23]],[["Peito","Braços"],[2,3,12,52,15]]].map(([musculos,exercicios])=>({musculos,corpo_inteiro:false,fichas:[{lugar:"casa",exercicios}]}))});
+test("função da ficha: serve a quem entrou, conta por dia e não passa do limite",async()=>{
+  const amb={...AMB,SUPABASE_SERVICE_ROLE_KEY:"s"},R=FICHA_R(),erro=async f=>{const[s,j]=await f;return[s,j.erro];},ok=funcao(amb,fala(R));
+  const[s,j]=await ok.pede("t2",{ficha:"respostas"});assert.equal(s,200,"não precisa estar em COACH_EMAILS");assert.deepEqual(j,{treinos:R.treinos,porque:R.porque});
+  assert.equal(ok.contas.length,1);assert.equal(ok.contas[0].app_metadata.fichas.n,1);
+  assert.deepEqual(await erro(ok.pede("x",{ficha:"a"})),[401,"login"]);
+  for(const ficha of["",5,null,"x".repeat(30001)])assert.equal((await ok.pede("t2",{ficha}))[0],400);
+  ok.feitas={dia:new Date().toISOString().slice(0,10),n:10};assert.deepEqual(await erro(ok.pede("t2",{ficha:"a"})),[429,"limite"]);
+  ok.feitas={dia:"2020-01-01",n:10};assert.equal((await ok.pede("t2",{ficha:"a"}))[0],200,"no outro dia começa de novo");
+  assert.equal(ok.pedidos.length,2);ok.semConta=true;assert.equal((await ok.pede("t2",{ficha:"a"}))[0],502,"sem contar, não gasta");assert.equal(ok.pedidos.length,2);
+  assert.deepEqual(await erro(funcao(AMB,fala(R)).pede("t2",{ficha:"a"})),[503,"desligado"]);
+  for(const fim of["refusal","max_tokens","schema_enforcement_failed"])assert.equal((await funcao(amb,fala(R,fim)).pede("t2",{ficha:"a"}))[0],502,fim);
+});
+test("ficha do Claude: o pedido leva todas as respostas e só o que a pessoa pode fazer",()=>{
+  const A=abre(),t=A.pedidoDaFicha(FICHA_P({dores:["ombro"],meta:74,gordura:20}));
+  for(const x of[/homem/,/perder gordura/,/atlético/i,/Peito e Braços/,/voltando/i,/segunda, terça, quinta e sexta/,/45 minutos/,/Dores: ombro/,/79 kg/,/175 cm/,/20%/,/74 kg/,/halteres até 24 kg/])assert.match(t,x);
+  assert.doesNotMatch(t,/undefined|NaN|null|@/);assert.doesNotMatch(t,/^(82|14|79) \|/m,"sem barra, com dor no ombro e sem leg press");assert.match(t,/^7 \| /m);
+  // a maior lista possível cabe no limite do servidor
+  const tudo={};Object.keys(A.ITENS_DO_LUGAR).forEach(l=>{tudo[l]=A.ITENS_DO_LUGAR[l];});
+  assert.ok(A.pedidoDaFicha(FICHA_P({nivel:"treina",locais:["casa","predio","academia","parque"],itens:tudo})).length<23500);
+});
+test("ficha do Claude: o app confere e recusa o que a pessoa não pode fazer",()=>{
+  const A=abre(),p=FICHA_P(),c=f=>{const r=FICHA_R();f&&f(r);return A.confereFicha(p,r);},ids=(r,i)=>r.treinos[i].fichas[0].exercicios;
+  assert.deepEqual(J([c().grave,c().leve]),[[],[]]);
+  for(const[f,x]of[[r=>r.treinos.pop(),/São 4 treinos/],[r=>ids(r,2).push(79),/não está na lista/],[r=>ids(r,2).push(9999),/id 9999/],[r=>ids(r,0).push(1),/repetido/],[r=>ids(r,0).splice(0,3),/2 exercícios/],
+    [r=>{r.treinos[3].musculos=["Peito","Tríceps"];},/Dois treinos/],[r=>{r.treinos[0].fichas=[];},/0 exercícios/],[r=>{r.treinos[0].musculos=[];},/sem músculos/],[r=>ids(r,0).push(7,8,9),/segundos/]])assert.match(c(f).grave.join(),x);
+  assert.match(c(r=>{r.treinos[2].musculos=["Pernas","Glúteos"];}).leve.join(),/glúteos/);
+  assert.match(c(r=>{ids(r,0).splice(1,2,15,16);ids(r,3).splice(0,2,17,18);}).leve.join(),/peito é prioridade/);
+  assert.ok(A.confereFicha(p,null).grave.length&&A.confereFicha(p,{}).grave.length);
+});
+test("ficha do Claude: erro volta para ele uma vez, e sem resposta não há ficha",async()=>{
+  const roda=async lista=>{const pedidos=[],a=abre(async(u,o)=>{pedidos.push(JSON.parse(o.body).ficha);const r=lista.shift();return r.erro?{ok:false,status:r.status||503,json:async()=>r}:{ok:true,status:200,json:async()=>r};},CONTA);
+    try{return[await a.montaComClaude(FICHA_P()),pedidos,a];}catch(e){return[e.message,pedidos,a];}};
+  const ruim=FICHA_R();ruim.treinos[2].fichas[0].exercicios.push(79);const leve=FICHA_R();leve.treinos[2].musculos=["Pernas","Glúteos"];
+  let[x,l,a]=await roda([FICHA_R()]);assert.equal(l.length,1);assert.deepEqual(J(x.plano.casa[0]),[1,2,3,5,6]);
+  assert.ok(a.salvaPerfil(x));assert.deepEqual(J(a.PROGRAMS.casa.sessions),["Peito e tríceps","Costas e bíceps","Pernas","Peito e braços"]);assert.equal(a.sessaoInfo("Pernas").area,"Inferiores");assert.equal(a.motivosDoPlano(x).quer,x.porque);
+  [x,l]=await roda([ruim,FICHA_R()]);assert.equal(l.length,2);assert.match(l[1],/não está na lista/);assert.ok(x.plano);
+  [x,l]=await roda([ruim,ruim]);assert.equal(x,"falhou");assert.equal(l.length,2);
+  [x,l]=await roda([leve,{erro:"ocupado"}]);assert.ok(x.plano,"a primeira já servia");
+  for(const e of["limite","ocupado","desligado"]){[x,l]=await roda([{erro:e}]);assert.equal(x,e);assert.equal(l.length,1);}
 });
 test("a tela chega do lado certo",()=>{
   const{sentidoDaTela:s}=abre(),r=(d,...rota)=>({d,rota}),o=["1","2","3"];
@@ -743,7 +808,7 @@ test("meta de peso: prazo, percentual de chegada e limites",()=>{
 test("ficha montada: só o que a pessoa tem, sem o que dói, sem repetir, até 3 séries",()=>{
   const A=abre(),{EX,PRECISA,EVITA,ITENS_DO_LUGAR,montaPlano,seriesPlanejadas,BLOCOS}=A,porId={};EX.forEach(x=>{porId[x.id]=x;});
   Object.values(A.PADROES).forEach(p=>p.ids.forEach(id=>assert.ok(porId[id],"padrão pede "+id)));
-  Object.keys(PRECISA).forEach(id=>{assert.ok(porId[id],id);PRECISA[id].forEach(i=>assert.ok(A.ITENS[i],i));});
+  Object.keys(PRECISA).forEach(id=>{assert.ok(porId[id],id);PRECISA[id].forEach(i=>assert.ok(A.ITENS[i]||i==="cabo",i));});
   EX.forEach(x=>{if(x.eq!=="corporal")assert.ok((PRECISA[x.id]||[]).length||x.id===3||x.trackAs,x.n+" não diz do que precisa");});
   for(const local of["casa","predio","parque"])for(let b=0;b<1<<ITENS_DO_LUGAR[local].length;b+=local==="predio"?37:local==="casa"?5:1)
     for(const[dias,nivel,dores,foco,minutos]of[[2,"comecando",["ombro","lombar","joelho"],[],20],[3,"voltando",[],["Glúteos","Costas"],45],[4,"treina",["joelho"],["Braços"],60],[5,"voltando",["ombro"],["Abdômen","Peito"],30],[6,"comecando",["lombar"],["Pernas"],90]]){
@@ -751,7 +816,7 @@ test("ficha montada: só o que a pessoa tem, sem o que dói, sem repetir, até 3
       const l=montaPlano(p)[local],fora=new Set(dores.flatMap(d=>EVITA[d]));assert.equal(l.length,dias);
       l.forEach(ids=>{
         assert.ok(ids.length>=3&&ids.length<=9,onde+ids);assert.equal(new Set(ids).size,ids.length,onde);
-        ids.forEach(id=>{assert.ok((PRECISA[id]||[]).every(i=>itens.includes(i)),porId[id].n+" sem equipamento "+onde);assert.ok(!fora.has(id),porId[id].n+" força a dor");BLOCOS.forEach(k=>assert.ok(seriesPlanejadas(porId[id],k)<=3));});
+        ids.forEach(id=>{assert.ok((PRECISA[id]||[]).every(i=>itens.includes(i)||i==="cabo"&&["polia","cross","mono"].some(c=>itens.includes(c))),porId[id].n+" sem equipamento "+onde);assert.ok(!fora.has(id),porId[id].n+" força a dor");BLOCOS.forEach(k=>assert.ok(seriesPlanejadas(porId[id],k)<=3));});
       });
     }
 });

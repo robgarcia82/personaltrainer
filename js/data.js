@@ -19,7 +19,7 @@ t:"Prefira o banco a 30°. Quanto mais inclinado, mais o deltóide participa.",
 e:"Não subir o banco acima de 45°.",
 b1:"3x10-12 | PSE 7-8",b2:"3x8-10 | PSE 8-9",b3:"3x6-8 | PSE 8-9",dl:"2x10-12 | PSE 5-6",video:"assets/videos/supino-inclinado-halteres.mp4"},
 
-{id:3,n:"Voador na Polia",m:"Peitoral — contração constante",f:"Peito",eq:"mc1000",
+{id:3,n:"Crucifixo no Monocross",m:"Peitoral — contração constante",f:"Peito",eq:"mc1000",
 st:["Polia na altura do peito ou levemente acima. Fique de lado para a MC-1000.","Segure o cabo com a mão do lado da máquina, braço aberto — cotovelo levemente flexionado e fixo.","Traga o cabo em arco na frente do peito até cruzar levemente a linha central.","Pause 1s na contração máxima — aperte o peitoral.","Retorne controlando em 2-3 segundos. Complete a série e troque o lado."],
 t:"A polia mantém tensão no fim do movimento, onde o halter quase não pesa. Use carga leve e controle a volta.",
 e:"Não deixar o cotovelo dobrar mais durante o movimento — ele fica fixo. Não usar impulso do tronco. Não subir o braço acima da altura do ombro.",
@@ -45,13 +45,13 @@ b1:"3x12-15 | PSE 7-8",b2:"3x10-12 | PSE 8-9",b3:"3x8-10 | PSE 8-9",dl:"2x12-15 
 
 // ── SUPERIORES 2 — COSTAS + BÍCEPS ──────────────────────────────
 {id:7,n:"Lat Pulldown na Polia",m:"Dorsais, redondo maior, bíceps",f:"Costas",eq:"mc1000",
-st:["Sente sob a polia alta da MC-1000. Use o pad de apoio de joelhos.","Segure a barra com pegada pronada, mais larga que os ombros.","Puxe a barra em direção ao peito — cotovelos para baixo e para trás.","Aperte as costas no ponto mais baixo por 1s.","Retorne controlando até estender completamente os braços."],
+st:["Sente sob a polia alta da MC-1000. Use o pad de apoio de joelhos. Se não houver assento, ajoelhe no chão.","Segure a barra com pegada pronada, mais larga que os ombros.","Puxe a barra em direção ao peito — cotovelos para baixo e para trás.","Aperte as costas no ponto mais baixo por 1s.","Retorne controlando até estender completamente os braços."],
 t:"Pense em puxar com os cotovelos, não com as mãos. Pegada mais larga ou mais fechada muda pouco: vale mais esticar os braços por completo na volta.",
 e:"Não puxar atrás da cabeça — lesão de ombro. Não balançar o tronco.",
 b1:"3x10-12 | PSE 7-8",b2:"3x8-10 | PSE 8-9",b3:"3x6-8 | PSE 8-9",dl:"2x10-12 | PSE 5-6"},
 
 {id:8,n:"Cable Row — Remada Polia Baixa",m:"Dorsais, romboides, trapézio",f:"Costas",eq:"mc1000",
-st:["Polia no ponto mais baixo. Sente com os pés no suporte da MC-1000.","Segure o puxador, braços completamente estendidos — sinta o alongamento.","Puxe em direção ao abdômen, cotovelos para trás.","Aperte as escápulas juntas por 1s.","Retorne controlando — permita leve inclinação do tronco à frente."],
+st:["Polia no ponto mais baixo. Sente com os pés no suporte da MC-1000. Se não houver suporte, sente no chão e firme os pés.","Segure o puxador, braços completamente estendidos — sinta o alongamento.","Puxe em direção ao abdômen, cotovelos para trás.","Aperte as escápulas juntas por 1s.","Retorne controlando — permita leve inclinação do tronco à frente."],
 t:"Puxe para o umbigo com os cotovelos rentes ao corpo para dar prioridade aos dorsais. Tronco reto, sem balançar.",
 e:"Não inclinar excessivamente para trás. Não arredondar a lombar no retorno.",
 b1:"3x10-12 | PSE 7-8",b2:"3x8-10 | PSE 8-9",b3:"3x6-8 | PSE 8-9",dl:"2x10-12 | PSE 5-6"},
@@ -291,6 +291,12 @@ t:"O ângulo do cotovelo não muda: quem se move é o ombro.",
 e:"Não dobrar os cotovelos para empurrar. Não deixar o peso puxar o ombro para trás de uma vez.",
 b1:"3x12-15 | PSE 7-8",b2:"3x10-12 | PSE 8-9",b3:"3x8-10 | PSE 8-9",dl:"2x12-15 | PSE 5-6"},
 
+{id:121,n:"Crucifixo no Cross",m:"Peito, isolado",f:"Peito",eq:"maquina",passo:2.5,
+st:["Ponha as duas polias um pouco acima dos ombros, com o mesmo peso de cada lado, e segure uma alça em cada mão.","Dê um passo à frente do aparelho, um pé adiante do outro, e incline o tronco de leve, com a coluna reta.","Abra os braços com os cotovelos levemente dobrados, até sentir o peito alongar.","Junte as mãos à frente do peito, como num abraço, e aperte por 1 segundo.","Volte em 3 segundos, sem deixar o peso puxar os braços."],
+t:"O cotovelo fica no mesmo ângulo do começo ao fim. Com as polias mais altas, o esforço vai para a parte de baixo do peito; com elas embaixo, para a de cima.",
+e:"Não empurrar como num supino. Não balançar o tronco para ajudar. Não deixar as mãos passarem para trás dos ombros.",
+b1:"3x12-15 | PSE 7-8",b2:"3x10-12 | PSE 8-9",b3:"3x8-10 | PSE 8-9",dl:"2x12-15 | PSE 5-6"},
+
 {id:87,n:"Crucifixo Inverso na Máquina",m:"Ombro posterior e meio das costas",f:"Ombro",eq:"maquina",passo:5,
 st:["Sente de frente para o encosto, com o peito apoiado.","Segure as alças na altura dos ombros, com os braços à frente.","Abra os braços para trás, com os cotovelos levemente dobrados.","Pare na linha do corpo e volte em 3 segundos."],
 t:"Use pouca carga e controle a volta. O ombro posterior é pequeno e cansa rápido.",
@@ -512,7 +518,7 @@ const EX_IMGS={
 };
 
 Object.assign(EX_IMGS,{
-  120:BASE+"Barbell_Hip_Thrust/0.jpg",
+  120:BASE+"Barbell_Hip_Thrust/0.jpg",121:BASE+"Cable_Crossover/0.jpg",
   27:BASE+"Goblet_Squat/0.jpg",36:BASE+"Barbell_Hip_Thrust/0.jpg",42:BASE+"Cable_Crunch/0.jpg",44:BASE+"Dumbbell_Rear_Lunge/0.jpg",
   51:BASE+"Bent-Arm_Dumbbell_Pullover/0.jpg",52:BASE+"Cable_Rope_Overhead_Triceps_Extension/0.jpg",53:BASE+"Hammer_Curls/0.jpg",54:BASE+"Side_Lateral_Raise/0.jpg",
   76:BASE+"One_Arm_Lat_Pulldown/0.jpg",77:BASE+"Seated_One-arm_Cable_Pulley_Rows/0.jpg",78:BASE+"Platform_Hamstring_Slides/1.jpg"

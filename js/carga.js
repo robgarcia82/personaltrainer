@@ -10,7 +10,7 @@ async function pega(url){
 const _daPasta=(de,nomes)=>nomes.map(n=>"videos/"+de+"/"+n+"-1");
 function fotosDaCarga(){
   const pessoas=["homem","mulher"];
-  return["videos/abertura-1"].concat(_daPasta("pessoas",pessoas),_daPasta("corpos",pessoas.flatMap(q=>Object.keys(CORPOS).map(c=>q+"-"+c))),
+  return["videos/abertura-2"].concat(_daPasta("pessoas",pessoas),_daPasta("corpos",pessoas.flatMap(q=>Object.keys(CORPOS).map(c=>q+"-"+c))),
     _daPasta("lugares",Object.keys(LOCAIS)),_daPasta("aparelhos",Object.keys(ITENS).concat("nivel1","nivel2","nivel3")),
     pessoas.flatMap(q=>Object.keys(VIDEOS[q]).map(id=>"videos/"+q+"/"+id+"-"+VIDEOS[q][id])));
 }

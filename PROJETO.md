@@ -82,7 +82,9 @@ sem nuvem configurada, para dar para trabalhar nela.
 - **Troca de exercício:** vale só no próximo treino daquela ficha, ou por 7 dias (`trocas`, no
   aparelho). O substituto usa as próprias repetições e o número de séries do original, e cada um
   mantém o seu histórico. `fichaDoDia` devolve a ficha com as trocas; `exerciciosDa`, a original.
-- **Aparelhos de academia** (ids 79 a 90) estão no catálogo só para trocas, em nenhuma ficha.
+- **Aparelhos de academia** (ids 79 a 90) e o Crucifixo no Cross (121) estão no catálogo para trocas e para as fichas montadas, fora da ficha original.
+- **Cabos:** `polia` (estação com assento), `cross` (duas polias) e `mono` (uma polia ajustável). Em `PRECISA`, "cabo" vale para qualquer um dos três:
+  todos os exercícios de cabo da MC-1000 saem em qualquer um. `cross` sozinho é só para o Crucifixo no Cross. O Crucifixo no Monocross é o id 3, antigo "Voador na Polia".
 
 ## Como as fichas foram montadas
 
@@ -132,6 +134,12 @@ puxada unilateral como superior: ela entrou por variar o estímulo e trabalhar u
 
 - Quem já tinha treinos, ou já estava na conta antes da v156, recebe `perfil = {original:true}` e continua
   com as fichas de `data.js`. Quem chega novo responde às perguntas e ganha um `plano` só seu.
+- **Toda ficha nova é pensada pelo Claude** (`js/montador.js` e a parte `ficha` da função `coach`), para qualquer pessoa que entrar.
+  Não há ficha de reserva: sem internet, sem conta ou com erro, as respostas ficam guardadas e a tela oferece tentar de novo.
+  `pedidoDaFicha` manda as respostas e só os exercícios que a pessoa pode fazer; `confereFicha` confere a volta (lista, tempo, nomes,
+  prioridade) e devolve os erros ao Claude uma vez. O perfil guarda `treinos` (músculos de cada dia), `plano` e `porque`.
+  Séries, repetições e descanso continuam vindo de `DOSES`. Limite: `MAX_FICHAS` por pessoa e por dia, no `app_metadata`.
+- As regras antigas (`montaPlano`, `MODELOS`) servem só para conferir a prioridade e para ler fichas anteriores à v183.
 - O plano é guardado pronto (ids por lugar e por treino). Mudar o gerador não muda a ficha de ninguém:
   só refazer as perguntas, no Perfil.
 - `aplicaPerfil` troca o conteúdo de `PROGRAMS`, `SESSIONS` e `FICHAS`. Cada lugar é um programa, e
@@ -216,6 +224,10 @@ o login, responde só aos e-mails autorizados e devolve texto e propostas de tro
 vira botão se o app consegue cumpri-la, e a ficha só muda quando a pessoa toca em Trocar. A conversa
 fica no aparelho.
 
+Na tela do treino, o kettlebell ao lado de Começar (`CoachDoTreino`, em `js/conversa.js`) abre uma conversa pequena sobre
+aquela ficha. Cada ficha tem o seu fio (`fioDe`, chave `coach_treinos`), que vale 12 horas e não se mistura com a aba Coach.
+O contexto ganha a ficha aberta e o passo a passo dos exercícios dela (`foco`). A função do servidor é a mesma.
+
 Na tela do exercício, "Trocar este exercício" abre uma folha ali mesmo (`TrocaAqui`, em `js/treino.js`), com o Coach e
 as opções para o mesmo músculo em casa ou em uma academia. Quem escolhe as opções são regras do app
 (`alternativas`, em `js/perfil.js`), não a IA: aparecem na hora, sem internet, conta nem custo.
@@ -228,7 +240,9 @@ as opções para o mesmo músculo em casa ou em uma academia. Quem escolhe as op
 3. **Supabase, Edge Functions:** crie a função `coach` com o conteúdo de
    `supabase/functions/coach/index.ts`. Deixe *Verify JWT* ligado: ele aceita o login do app.
 4. **Supabase, Edge Functions > Secrets:** crie `ANTHROPIC_API_KEY` com a chave e `COACH_EMAILS` com
-   os e-mails que podem usar, separados por vírgula. Sem os dois, a função não responde.
+   os e-mails que podem conversar, separados por vírgula. A ficha não depende dessa lista: é para todo
+   mundo que entra, então ponha um limite de gasto mensal no workspace do Claude Console.
+5. **Mudou `index.ts`?** Cole o arquivo novo no painel do Supabase e publique a função antes de publicar o app.
 
 ## Publicar
 

@@ -21,10 +21,10 @@ function Bichinho({humor,olha,parado,tam}){
 }
 // Fala do Coach: o rosto ao lado do balão. A resposta que acabou de chegar aparece palavra por
 // palavra; o texto inteiro já ocupa o lugar dele, para a tela não pular. Tocar mostra tudo.
-function FalaDoCoach({m,ultima,children}){
-  const partes=useMemo(()=>String(m.t||"").match(/\s*\S+\s*/g)||[],[m.t]),nova=_papo.nova===m.ts&&!_calmo();
+function FalaDoCoach({m,fio,ultima,children}){
+  const partes=useMemo(()=>String(m.t||"").match(/\s*\S+\s*/g)||[],[m.t]),nova=fio.nova===m.ts&&!_calmo();
   const[n,setN]=useState(nova?0:partes.length),falando=n<partes.length;
-  useEffect(()=>{if(_papo.nova===m.ts)_papo.nova=0;},[]);
+  useEffect(()=>{if(fio.nova===m.ts)fio.nova=0;},[]);
   useEffect(()=>{
     if(!falando)return;
     const t=setTimeout(()=>setN(x=>x+Math.max(1,Math.ceil(partes.length/90))),45);

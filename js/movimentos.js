@@ -242,7 +242,7 @@ const MOV={
 81:{musculos:["posterior"],camera:[1.75,.25],pose:k=>{const a=mix(-84,28,k),q=[0,.68,0];return{quadril:q,inclina:90*G,olhar:[0,-.25,1],mao:s=>({g:[s*.17,.5,.62],pol:[0,0,1],polo:[s,-.4,-.2],raio:.016}),
   pe:s=>({coxa:[s*.03,-.03,-1],canela:V.n([0,Math.sin((a+84)*G),-Math.cos((a+84)*G)]),dir:V.n([0,-Math.cos((a+84)*G),-Math.sin((a+84)*G)])}),aparelho:m=>{const b=(a+84)*G,j=V.mix(m[-1].pe,m[1].pe,.5),t=V.s(j,V.s(V.m([0,Math.cos(b),Math.sin(b)],.08),V.m([0,Math.sin(b),-Math.cos(b)],-.05))),e=m[1].joelho;
     return[caixa([0,.52,.12],[.2,.045,.52]),barra([0,.48,.45],[0,.03,.45],.03),barra([0,.48,-.25],[0,.03,-.25],.03),...pes(.45,.24),...pes(-.25,.24),barra(V.s(t,[-.2,0,0]),V.s(t,[.2,0,0]),.045),barra([.27,e[1],e[2]],[.27,t[1],t[2]],.018),barra([.27,t[1],t[2]],[.18,t[1],t[2]],.014),alca(m,-1),alca(m,1)];}};}},
-82:{musculos:["peito"],camera:[1.05,.4],pose:k=>{const y=mix(.73,1.15,k),z=mix(-.33,-.45,k);return{quadril:SENTADO,inclina:-90*G,cabeca:0,mao:s=>({g:[s*.36,y,z],pol:pronada(s),raio:.015,polo:[s,-.75,.85]}),pe:sentado,
+82:{musculos:["peito"],camera:[1.05,.4],pose:k=>{const y=mix(.73,1.115,k),z=mix(-.33,-.45,k);return{quadril:SENTADO,inclina:-90*G,cabeca:0,mao:s=>({g:[s*.42,y,z],pol:pronada(s),raio:.015,polo:[s,-.75,.85]}),pe:sentado,
   aparelho:()=>[...banco(-.8,.2),...barraLivre([0,y,z]),...[-1,1].map(s=>barra([s*.56,.03,-.62],[s*.56,1.1,-.62],.025,true))]};}},
 83:{musculos:["peito"],camera:[1.0,.25],pose:k=>{const y=.93,z=mix(.2,.53,k);return{quadril:SENTADO,inclina:-7*G,cabeca:.8,mao:s=>({g:[s*mix(.37,.29,k),y,z],pol:pronada(s),raio:.016,polo:[s,-.45,-.3]}),pe:sentado,
   aparelho:m=>[...cadeira(SENTADO,-7,-.55),...[-1,1].flatMap(s=>[barra([m[s].mao[0]-s*.07,y,z],[s*.44,y,z],.016),barra([s*.44,y,z],[s*.44,1.42,-.42],.02),barra([s*.44,1.42,-.42],[0,1.42,-.5],.02,true)])]};}},
@@ -252,6 +252,8 @@ const MOV={
   mao:s=>({g:[s*.27,y,z],pol:pronada(s),raio:.015,polo:[s*.35,.5,-1]}),pe:s=>emPe(s,0,.13),aparelho:()=>barraLivre([0,y,z])};}},
 86:{musculos:["peito"],camera:[.75,.3],pose:k=>{const t=mix(2,76,k),d=(x,s)=>[s*Math.cos(x*G),-.06,Math.sin(x*G)];return{quadril:SENTADO,inclina:-5*G,cabeca:.8,mao:s=>({cima:d(t,s),ante:d(t+18,s),pol:[0,1,0],raio:.016}),pe:sentado,
   aparelho:m=>[...cadeira(SENTADO,-5,-.55),...[-1,1].flatMap(s=>[alca(m,s),barra(V.s(m[s].mao,[0,.07,0]),[m[s].mao[0],1.42,m[s].mao[2]],.014),barra([m[s].mao[0],1.42,m[s].mao[2]],[s*.2,1.42,-.1],.018)])]};}},
+121:{musculos:["peito"],camera:[.05,.16],pose:k=>{const t=mix(-4,97,k),y=mix(.02,-.2,k),d=(x,s)=>[s*Math.cos(x*G),y,Math.sin(x*G)];return{quadril:[0,.945,0],inclina:12*G,cabeca:.7,mao:s=>({cima:d(t,s),ante:d(t+18,s),pol:[0,1,0]}),pe:s=>emPe(s,s*-.15,.12),
+  aparelho:m=>[-1,1].flatMap(s=>puxador(m[s],polia(s*1.2,1.72,-.4)))};}},
 87:{musculos:["ombroTras"],camera:[2.5,.25],pose:k=>{const t=mix(82,-4,k),d=(x,s)=>[s*Math.cos(x*G),-.04,Math.sin(x*G)];return{quadril:[0,.56,-.05],inclina:4*G,cabeca:.8,mao:s=>({cima:d(t,s),ante:d(t+12,s),pol:[0,1,0],raio:.016}),pe:s=>({p:[s*.2,.08,.38],polo:[s*.2,1,.5]}),
   aparelho:m=>[caixa([0,.41,-.03],[.16,.045,.17]),barra([0,.38,-.03],[0,.03,-.03],.03),caixa([0,.88,.17],[.12,.2,.035]),caixa([0,.75,.75],[.2,.75,.09],0,true),...pes(-.03,.2),...[-1,1].flatMap(s=>[alca(m,s),barra(V.s(m[s].mao,[0,.07,0]),[m[s].mao[0],1.45,m[s].mao[2]],.014),barra([m[s].mao[0],1.45,m[s].mao[2]],[s*.12,1.45,.3],.018)])]};}},
 88:{musculos:["ombroFrente","ombroLateral"],camera:[FRENTE,.15],pose:k=>{const y=mix(1.2,1.64,k),z=mix(.12,.05,k);return{quadril:SENTADO,inclina:-7*G,ombro:mix(0,.03,k),cabeca:.8,mao:s=>({g:[s*mix(.37,.29,k),y,z],pol:pronada(s),raio:.016,polo:[s,-1,.2]}),pe:sentado,
@@ -265,6 +267,6 @@ const MOV={
 // Empurrar o peso: ele fica na base da palma, em cima do antebraço (ver maoEm, em boneco.js)
 [1,2,4,5,13,14,82,83,88,104,106,109,115,116,118].forEach(id=>{MOV[id].empurra=true;});
 // Alças, cordas e elásticos que se ajeitam na mão. Barra fixa e barra reta não giram
-[3,15,16,17,18,42,52,76,77,79,80,81,90,102,103,104,106,107,108,109,110,111].forEach(id=>{MOV[id].gira=true;});
+[3,121,15,16,17,18,42,52,76,77,79,80,81,90,102,103,104,106,107,108,109,110,111].forEach(id=>{MOV[id].gira=true;});
 return MOV;
 })();

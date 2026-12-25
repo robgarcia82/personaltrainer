@@ -1,13 +1,13 @@
 // Conversa com o Coach: monta o que ele precisa saber, fala com a função do
 // servidor (supabase/functions/coach) e aplica as trocas que a pessoa aceitar.
-const CONVERSA_KEY="coach_conversa",RASCUNHO_COACH="coach_rascunho";
+const CONVERSA_KEY="coach_conversa",FIOS_KEY="coach_treinos",RASCUNHO_COACH="coach_rascunho";
 const CASA="Polia MC-1000 regulável com barra fixa, paralelas, apoio de joelhos e de pés; halteres de 2,5 a 24 kg; banco regulável; sandbags de 10 e 20 kg. Sem extensora, flexora nem barra com anilhas.";
 const EQUIPAMENTO={mc1000:"Polia MC-1000",halter:"Halteres",sandbag:"Sandbag",corporal:"Peso do corpo",elastico:"Elástico",kettlebell:"Kettlebell",maquina:"Máquina de academia",barra:"Barra"};
 // Fora da MC-1000, polia, barra fixa e paralelas são iguais às de qualquer academia
 const soNaAcademia=ex=>ex.eq==="maquina"||ex.eq==="barra";
 const equipamentoGeral=ex=>ex.eq==="mc1000"?"polia, barra fixa ou paralelas":(EQUIPAMENTO[ex.eq]||"").toLowerCase();
 
-function contextoDoCoach({programa,bloco,log,encerrados,agora}){
+function contextoDoCoach({programa,bloco,log,encerrados,agora,foco}){
   const ativo=treinoAtivo(log,bloco,encerrados,agora),r=recomendacao(programa,log,agora,ativo),l=[],diz=t=>l.push(t);
   const nome=id=>(EX.find(x=>x.id===id)||{}).n;
   diz("Hoje: "+new Date(agora).toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+".");
@@ -28,10 +28,16 @@ function contextoDoCoach({programa,bloco,log,encerrados,agora}){
   diz(ativo?"Treino em andamento: "+ativo.sessao+", "+ativo.feitas+" de "+ativo.total+" séries feitas.":"Próximo treino: "+r.sessao+(r.status==="descanso"?" (hoje é descanso no ciclo)":r.status==="feito"?" (o de hoje, "+r.feito+", já foi feito)":"")+".");
   if(eu)diz("O app mostra à pessoa o nome entre parênteses de cada ficha. Use esse nome na resposta e o nome entre aspas só em \"sessao\".");
   diz("\nFichas do programa (id, exercício, séries × repetições e PSE no bloco atual):");
-  PROGRAMS[programa].sessions.forEach(s=>{
+  const fichas=PROGRAMS[programa].sessions;
+  (foco&&!fichas.includes(foco)?[foco]:[]).concat(fichas).forEach(s=>{
     diz("Ficha \""+s+"\" ("+sessaoInfo(s).sub+"):");
     fichaDoDia(s,log,agora).forEach(x=>{const p=fmtPrescricao(x,bloco);diz("  "+x.id+" "+x.n+", "+p.series+(p.pse?", "+p.pse:"")+(x.trocaDe?" (no lugar de "+nome(x.trocaDe)+")":""));});
   });
+  if(foco){
+    diz("\nA pessoa abriu esta conversa dentro da ficha \""+foco+"\". As perguntas são sobre este treino, e as trocas são nesta ficha, a não ser que ela cite outra. Ela pode estar no meio do treino: respostas de poucas frases.");
+    diz("Como o app ensina os exercícios desta ficha:");
+    fichaDoDia(foco,log,agora).forEach(x=>diz("  "+x.id+" "+x.n+": "+x.st.join(" ")+(x.e?" Evitar: "+x.e:"")));
+  }
   diz("\nCatálogo para trocas (id, exercício, músculo, equipamento, onde dá para fazer):");
   EX.forEach(x=>diz("  "+x.id+" "+x.n+", "+x.m.replace(/ — /g,", ")+", "+equipamentoGeral(x)+(da?", "+(da.filter(d=>d[1].has(x.id)).map(d=>d[0]).join(" ou ")||"em nenhum dos lugares da pessoa"):soNaAcademia(x)?", só em academia":", em casa ou academia")));
   const mov=listaMovimentos(log);
@@ -66,16 +72,18 @@ const ERROS_COACH={
   chave:"O servidor não conseguiu entrar no Claude. Confira a chave no Supabase.",
   creditos:"Os créditos do Claude acabaram. Eles voltam no próximo ciclo da assinatura.",
   ocupado:"O Coach está ocupado agora. Tente de novo em um minuto.",
-  falhou:"A resposta não chegou. Tente de novo."
+  falhou:"A resposta não chegou. Tente de novo.",
+  limite:"Você já montou muitas fichas hoje. Tente amanhã."
 };
-async function perguntaAoCoach(falas,contexto){
+const perguntaAoCoach=(falas,contexto)=>chamaCoach({falas,contexto});
+async function chamaCoach(pedido){
   if(navigator.onLine===false)throw new Error("offline");
   let token;try{token=await tokenDeAcesso();}catch(e){throw new Error("falhou");}
   if(!token)throw new Error("login");
   // Pensar leva mais que os segundos do cloudFetch
   const corte=new AbortController(),t=setTimeout(()=>corte.abort(),130000);
   try{
-    const r=await fetch(NUVEM_URL+"/functions/v1/coach",{method:"POST",signal:corte.signal,headers:{apikey:NUVEM_CHAVE,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({falas,contexto})});
+    const r=await fetch(NUVEM_URL+"/functions/v1/coach",{method:"POST",signal:corte.signal,headers:{apikey:NUVEM_CHAVE,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(pedido)});
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(ERROS_COACH[j.erro]?j.erro:r.status===404?"desligado":r.status===401?"login":"falhou");
     return j;
@@ -97,20 +105,43 @@ function falasParaEnviar(msgs){
 
 // A conversa vive fora da tela: a resposta chega mesmo se a pessoa for olhar a ficha.
 const _papo={msgs:null,pensando:false,erro:"",vez:0,nova:0};// nova: a resposta que ainda não foi "falada"
-function _papoMsgs(){if(!_papo.msgs)_papo.msgs=leJSON(CONVERSA_KEY,[]);return _papo.msgs;}
-function _papoMuda(p){Object.assign(_papo,p);if(p.msgs)gravaJSON(CONVERSA_KEY,_papo.msgs=p.msgs.slice(-60));window.dispatchEvent(new Event("guia:papo"));}
-function limpaConversa(){_guarda.tira(CONVERSA_KEY);_papoMuda({pensando:false,erro:"",vez:_papo.vez+1});_papo.msgs=null;window.dispatchEvent(new Event("guia:papo"));}
-async function mandaAoCoach(texto,dados){
-  if(_papo.pensando)return;
-  const vez=_papo.vez+1,msgs=texto?_papoMsgs().concat({p:"eu",t:texto,ts:Date.now()}):_papoMsgs();
-  _papoMuda({msgs,pensando:true,erro:"",vez});
+// Dentro de um treino, cada ficha tem a sua conversa. Ela vale para aquele treino: horas depois, começa outra.
+const _fios={},VALE_FIO=12*36e5;
+const _fioVivo=l=>Array.isArray(l)&&l.length&&Date.now()-l[l.length-1].ts<VALE_FIO?l:[];
+function fioDe(sessao){
+  if(!sessao)return _papo;
+  const f=_fios[sessao]||(_fios[sessao]={sessao,msgs:null,pensando:false,erro:"",vez:0,nova:0});
+  if(f.msgs&&f.msgs.length&&!f.pensando&&!_fioVivo(f.msgs).length)Object.assign(f,{msgs:[],erro:""});
+  return f;
+}
+const _avisaPapo=()=>window.dispatchEvent(new Event("guia:papo"));
+function _papoMsgs(f=_papo){if(!f.msgs)f.msgs=f.sessao?_fioVivo((leJSON(FIOS_KEY,null)||{})[f.sessao]):leJSON(CONVERSA_KEY,[]);return f.msgs;}
+function _papoMuda(p,f=_papo){
+  Object.assign(f,p);
+  if(p.msgs){
+    f.msgs=p.msgs.slice(-60);
+    if(!f.sessao)gravaJSON(CONVERSA_KEY,f.msgs);
+    else{const t=leJSON(FIOS_KEY,null)||{},vivos={};Object.keys(t).forEach(k=>{if(_fioVivo(t[k]).length)vivos[k]=t[k];});if(f.msgs.length)vivos[f.sessao]=f.msgs;else delete vivos[f.sessao];gravaJSON(FIOS_KEY,vivos);}
+  }
+  _avisaPapo();
+}
+// Ao sair da conta, vão todas
+function limpaConversa(){
+  _guarda.tira(CONVERSA_KEY);_guarda.tira(FIOS_KEY);
+  [_papo].concat(Object.values(_fios)).forEach(f=>Object.assign(f,{msgs:null,pensando:false,erro:"",vez:f.vez+1}));_avisaPapo();
+}
+const apagaFio=f=>_papoMuda({msgs:[],pensando:false,erro:"",vez:f.vez+1},f);
+async function mandaAoCoach(texto,dados,f=_papo){
+  if(f.pensando)return;
+  const vez=f.vez+1,msgs=texto?_papoMsgs(f).concat({p:"eu",t:texto,ts:Date.now()}):_papoMsgs(f);
+  _papoMuda({msgs,pensando:true,erro:"",vez},f);
   try{
-    const agora=Date.now(),r=await perguntaAoCoach(falasParaEnviar(msgs),contextoDoCoach(Object.assign({},dados,{log:getWorkoutLog(),agora})));
-    if(vez!==_papo.vez)return;// apagou a conversa enquanto esperava
+    const agora=Date.now(),r=await perguntaAoCoach(falasParaEnviar(msgs),contextoDoCoach(Object.assign({},dados,{log:getWorkoutLog(),agora,foco:f.sessao})));
+    if(vez!==f.vez)return;// apagou a conversa enquanto esperava
     const trocas=trocasValidas(r.trocas,getWorkoutLog(),agora,dados.bloco,dados.encerrados);
     const ts=Date.now();
-    _papoMuda({pensando:false,nova:ts,msgs:msgs.concat({p:"coach",t:r.resposta,ts,trocas,barradas:(r.trocas||[]).length-trocas.length})});
-  }catch(e){if(vez===_papo.vez)_papoMuda({pensando:false,erro:e.message});}
+    _papoMuda({pensando:false,nova:ts,msgs:msgs.concat({p:"coach",t:r.resposta,ts,trocas,barradas:(r.trocas||[]).length-trocas.length})},f);
+  }catch(e){if(vez===f.vez)_papoMuda({pensando:false,erro:e.message},f);}
 }
 
 function CartaoTroca({t,log,agora,bloco,encerrados,atual}){
@@ -128,24 +159,27 @@ function CartaoTroca({t,log,agora,bloco,encerrados,atual}){
       :h("button",{className:"btn",style:{marginTop:12,minHeight:48},onClick:troca},"Trocar"));
 }
 // O Coach grande, com o balão de boas-vindas. Tocar nele faz ele pular.
-function Apresenta({titulo,texto,humor,olha}){
+function Apresenta({titulo,texto,humor,olha,tam}){
   const[pulos,setPulos]=useState(0);
   return h("div",{className:"apresenta"},
-    h("button",{type:"button",className:"apresenta__bicho"+(pulos?" pulou":""),key:pulos,"aria-label":"Cumprimentar o Coach",onClick:()=>setPulos(pulos+1)},h(Bichinho,{humor,olha,tam:128})),
+    h("button",{type:"button",className:"apresenta__bicho"+(pulos?" pulou":""),key:pulos,"aria-label":"Cumprimentar o Coach",onClick:()=>setPulos(pulos+1)},h(Bichinho,{humor,olha,tam:tam||128})),
     h("div",{className:"balao"},h("h2",null,titulo),h("p",{className:"sec"},texto)));
 }
 const IDEIAS=["Hoje vou treinar em outra academia","Tenho só 30 minutos. O que eu priorizo?","Minha carga parou de subir. O que eu mudo?"];
+// O que se pergunta de dentro de um treino: fala do exercício da vez, com o nome dele
+const ideiasDoTreino=x=>["Não consigo fazer "+nomeCurto(x.n)+" aqui. O que entra no lugar?","Como faço "+nomeCurto(x.n)+" do jeito certo?","Tenho pouco tempo hoje. O que eu priorizo?"];
+// `treino`: a versão pequena, dentro da ficha: {sessao, ex}
 function Conversa(p){
-  const{log,agora,bloco,programa,encerrados}=p,[,muda]=useState(0);
+  const{log,agora,bloco,programa,encerrados,treino}=p,[,muda]=useState(0),fio=fioDe(treino&&treino.sessao);
   useEffect(()=>{const f=()=>muda(x=>x+1);window.addEventListener("guia:papo",f);return()=>window.removeEventListener("guia:papo",f);},[]);
   const[texto,setTexto]=useState(()=>_guarda.le(RASCUNHO_COACH)||""),campo=useRef(null),fim=useRef(null),chegou=useRef(false);
-  const msgs=_papoMsgs(),{pensando,erro}=_papo,dados={programa,bloco,encerrados};
+  const msgs=_papoMsgs(fio),{pensando,erro}=fio,dados={programa,bloco,encerrados};
   const ajusta=()=>{const c=campo.current;if(c){c.style.height="auto";c.style.height=Math.min(140,c.scrollHeight)+"px";}};
   useEffect(ajusta,[texto]);
   useEffect(()=>{
     if((msgs.length||pensando)&&fim.current){
       // Resposta maior que a tela: começa pelo começo dela
-      const u=fim.current.previousElementSibling.lastElementChild,longa=chegou.current&&!pensando&&!erro&&u&&u.offsetHeight>window.innerHeight*.55;
+      const u=fim.current.previousElementSibling.lastElementChild,longa=chegou.current&&!pensando&&!erro&&u&&u.offsetHeight>window.innerHeight*(treino?.4:.55);
       (longa?u:fim.current).scrollIntoView({block:longa?"start":"end",behavior:_calmo()||!chegou.current?"auto":"smooth"});
     }
     chegou.current=true;
@@ -162,7 +196,7 @@ function Conversa(p){
       try{localStorage.setItem(RASCUNHO_COACH,t);}catch(e){}
       ir(["treino"],true);abreEntrada();entrarComGoogle().catch(e=>toast(e.message,"erro"));return;
     }
-    setTexto("");mandaAoCoach(t,dados);
+    setTexto("");mandaAoCoach(t,dados,fio);
   };
   // Voz: {t} enquanto ouve (t é null até o microfone abrir). Quando a pessoa para de falar, a pergunta segue sozinha
   const[voz,setVoz]=useState(null),[avisoVoz,setAvisoVoz]=useState(""),escuta=useRef(null),mandaRef=useRef(manda);mandaRef.current=manda;
@@ -177,18 +211,18 @@ function Conversa(p){
     const some=()=>{if(document.hidden&&escuta.current)calaVoz(true);};document.addEventListener("visibilitychange",some);
     return()=>{document.removeEventListener("visibilitychange",some);if(escuta.current)escuta.current.cancela();};
   },[]);
-  const apaga=async()=>{if(await confirmar({titulo:"Apagar a conversa?",texto:"As trocas que você já fez continuam valendo.",acao:"Apagar conversa",perigo:true}))limpaConversa();};
-  return h("section",{className:"papo","aria-label":"Conversa com o Coach"},
+  const apaga=async()=>{if(await confirmar({titulo:"Apagar a conversa?",texto:"As trocas que você já fez continuam valendo.",acao:"Apagar conversa",perigo:true}))apagaFio(fio);};
+  return h("section",{className:"papo"+(treino?" papo--treino":""),"aria-label":"Conversa com o Coach"},
     msgs.length?h("div",{className:"papo__falas",role:"log","aria-live":"polite"},
         h("button",{className:"btn btn--texto papo__apaga",onClick:apaga},"Apagar conversa"),
-        msgs.map((m,i)=>m.p==="eu"?h("div",{key:m.ts+m.p,className:"fala fala--eu"},h("p",null,m.t)):h(FalaDoCoach,{key:m.ts+m.p,m,ultima:i===msgs.length-1},
+        msgs.map((m,i)=>m.p==="eu"?h("div",{key:m.ts+m.p,className:"fala fala--eu"},h("p",null,m.t)):h(FalaDoCoach,{key:m.ts+m.p,m,fio,ultima:i===msgs.length-1},
           (m.trocas||[]).map(t=>h(CartaoTroca,{key:t.sessao+t.de,t,log,agora:Math.max(agora,m.ts),bloco,encerrados,atual:i===msgs.length-1})),
           m.barradas>0&&h("p",{className:"peq ter",style:{marginTop:10}},m.barradas===1?"Uma troca sugerida não cabe na sua ficha agora. Peça outra opção.":m.barradas+" trocas sugeridas não cabem na sua ficha agora. Peça outras opções."))),
         pensando&&h("div",{className:"fala fala--coach"},h(Bichinho,{humor:"pensa",tam:46}),h("div",{className:"balao pensa"},h("span",{className:"oculto"},"Pensando"),[0,1,2].map(i=>h("i",{key:i})))),
-        erro&&h("div",{className:"fala fala--coach"},h(Bichinho,{humor:"triste",tam:46}),h("div",{className:"balao"},h("p",null,ERROS_COACH[erro]||ERROS_COACH.falhou),h("button",{className:"btn",style:{marginTop:10,minHeight:44},onClick:()=>mandaAoCoach("",dados)},"Tentar de novo"))))
-      :h("div",{className:"papo__inicio"},h(Apresenta,{titulo:"Oi"+(conta&&conta.nome?", "+conta.nome.split(" ")[0]:"")+"! Como posso ajudar?",texto:"Conheço sua ficha e suas cargas. Se faltar um aparelho, sugiro outro exercício.",
+        erro&&h("div",{className:"fala fala--coach"},h(Bichinho,{humor:"triste",tam:46}),h("div",{className:"balao"},h("p",null,ERROS_COACH[erro]||ERROS_COACH.falhou),h("button",{className:"btn",style:{marginTop:10,minHeight:44},onClick:()=>mandaAoCoach("",dados,fio)},"Tentar de novo"))))
+      :h("div",{className:"papo__inicio"},h(Apresenta,{tam:treino?84:128,titulo:treino?"Alguma dúvida neste treino?":"Oi"+(conta&&conta.nome?", "+conta.nome.split(" ")[0]:"")+"! Como posso ajudar?",texto:treino?"Explico os exercícios e troco o que você não puder fazer.":"Conheço sua ficha e suas cargas. Se faltar um aparelho, sugiro outro exercício.",
           humor:texto||voz?"ouve":"calmo",olha:texto?(texto.length%32)/16-1:0}),
-        h("div",{className:"pilha",style:{gap:8}},IDEIAS.map(t=>h("button",{key:t,className:"ideia",onClick:()=>manda(t)},h("span",{className:"cresce"},t),h(Icone,{nome:"avancar",t:18}))))),
+        h("div",{className:"pilha",style:{gap:8}},(treino?ideiasDoTreino(treino.ex):IDEIAS).map(t=>h("button",{key:t,className:"ideia",onClick:()=>manda(t)},h("span",{className:"cresce"},t),h(Icone,{nome:"avancar",t:18}))))),
     h("div",{ref:fim,className:"papo__fim"}),
     voz?h("div",{className:"papo__campo papo__campo--voz"},
       h("button",{type:"button",className:"papo__manda papo__manda--cinza","aria-label":"Cancelar a gravação",onClick:calaVoz},h(Icone,{nome:"fechar",t:20})),
@@ -200,4 +234,19 @@ function Conversa(p){
         onChange:e=>{setTexto(e.target.value);if(avisoVoz)setAvisoVoz("");},onKeyDown:e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();manda(texto);}}}),
       !texto.trim()&&temVoz()?h("button",{key:"voz",type:"button",className:"papo__manda papo__manda--voz","aria-label":"Falar com o Coach",disabled:pensando,onClick:fala},h(Icone,{nome:"microfone",t:22}))
         :h("button",{key:"envia",type:"submit",className:"papo__manda","aria-label":"Enviar pergunta",disabled:!texto.trim()||pensando},h(Icone,{nome:"enviar",t:22}))));
+}
+
+// O Coach dentro do treino: um botão pequeno ao lado de Começar abre a conversa sobre aquela ficha
+function CoachDoTreino(p){
+  const[aberto,setAberto]=useState(false),n=nomeSessao(p.sessao);
+  // No iPhone o teclado cobre a página sem encolher a tela: a folha sobe junto com ele
+  useEffect(()=>{
+    const v=window.visualViewport;if(!aberto||!v)return;
+    const r=document.documentElement,mede=()=>{r.style.setProperty("--teclado",Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop))+"px");r.style.setProperty("--visivel",Math.round(v.height)+"px");};
+    mede();v.addEventListener("resize",mede);v.addEventListener("scroll",mede);
+    return()=>{v.removeEventListener("resize",mede);v.removeEventListener("scroll",mede);r.style.removeProperty("--teclado");r.style.removeProperty("--visivel");};
+  },[aberto]);
+  return h(Fragment,null,
+    h("button",{className:"coach-aqui","aria-label":"Falar com o Coach sobre este treino",onClick:()=>{vibra(10);setAberto(true);}},h(Bichinho,{humor:"calmo",tam:38})),
+    aberto&&h(Folha,{titulo:n.titulo,classe:"folha--papo",fechar:()=>setAberto(false)},h(Conversa,Object.assign({},p,{treino:{sessao:p.sessao,ex:p.ex}}))));
 }

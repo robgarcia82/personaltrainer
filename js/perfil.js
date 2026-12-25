@@ -30,21 +30,23 @@ const DORES={ombro:"Ombro",lombar:"Lombar",joelho:"Joelho"};
 const GRUPOS_FOCO=["Peito","Costas","Ombro","Braços","Abdômen","Glúteos","Pernas"];
 // O que se pode ter em cada lugar. Na academia completa há de tudo, e ninguém precisa marcar
 const ITENS={
-  halter:"Halteres",elastico:"Elástico",banco:"Banco",barraFixa:"Barra fixa",kettlebell:"Kettlebell",paralelas:"Paralelas",polia:"Polia",barra:"Barra e anilhas",sandbag:"Sandbag",
+  halter:"Halteres",elastico:"Elástico",banco:"Banco",barraFixa:"Barra fixa",kettlebell:"Kettlebell",paralelas:"Paralelas",polia:"Polia",cross:"Crossover",mono:"Monocrossover",barra:"Barra e anilhas",sandbag:"Sandbag",
   legpress:"Leg press",extensora:"Cadeira extensora",flexora:"Mesa flexora",maqPeito:"Supino máquina",maqRemada:"Remada máquina",maqOmbro:"Ombro máquina",peckdeck:"Voador",smith:"Smith"
 };
 const ITENS_DO_LUGAR={
-  casa:["halter","elastico","banco","barraFixa","kettlebell","paralelas","polia","barra","sandbag"],
-  predio:["halter","banco","polia","legpress","extensora","flexora","maqPeito","maqRemada","peckdeck","smith","barra","kettlebell","barraFixa","elastico"],
+  casa:["halter","elastico","banco","barraFixa","kettlebell","paralelas","polia","mono","cross","barra","sandbag"],
+  predio:["halter","banco","polia","cross","mono","legpress","extensora","flexora","maqPeito","maqRemada","peckdeck","smith","barra","kettlebell","barraFixa","elastico"],
   parque:["barraFixa","paralelas","elastico","kettlebell"]
 };
 const JA_MARCADOS={casa:[],predio:["halter","banco","polia"],parque:["barraFixa"]};
+// "cabo" é qualquer polia: a estação, o crossover ou o monocrossover. Só a estação tem assento para puxada e remada
+const COM_CABO=["polia","cross","mono"],temCabo=l=>COM_CABO.some(i=>l.includes(i));
 const PRECISA={
-  1:["halter","banco"],2:["halter","banco"],3:["polia"],4:["paralelas"],5:["polia"],6:["halter","banco"],7:["polia"],8:["polia"],9:["halter","banco"],10:["polia"],
-  11:["halter","banco"],12:["halter","banco"],13:["halter","banco"],14:["halter","banco"],15:["polia"],16:["polia"],17:["polia"],18:["polia"],19:["halter","banco"],20:["halter"],
-  21:["halter"],22:["sandbag"],23:["halter"],24:["barraFixa"],25:["barraFixa"],26:["barraFixa"],27:["halter"],36:["sandbag","banco"],42:["polia"],44:["halter"],
-  51:["halter","banco"],52:["polia"],53:["halter"],54:["halter"],76:["polia"],77:["polia"],
-  79:["legpress"],80:["extensora"],81:["flexora"],82:["barra","banco"],83:["maqPeito"],84:["maqRemada"],85:["barra"],86:["peckdeck"],87:["peckdeck"],88:["maqOmbro"],89:["smith"],90:["smith"],120:["barra","banco"],
+  1:["halter","banco"],2:["halter","banco"],3:["cabo"],4:["paralelas"],5:["cabo"],6:["halter","banco"],7:["cabo"],8:["cabo"],9:["halter","banco"],10:["cabo"],
+  11:["halter","banco"],12:["halter","banco"],13:["halter","banco"],14:["halter","banco"],15:["cabo"],16:["cabo"],17:["cabo"],18:["cabo"],19:["halter","banco"],20:["halter"],
+  21:["halter"],22:["sandbag"],23:["halter"],24:["barraFixa"],25:["barraFixa"],26:["barraFixa"],27:["halter"],36:["sandbag","banco"],42:["cabo"],44:["halter"],
+  51:["halter","banco"],52:["cabo"],53:["halter"],54:["halter"],76:["cabo"],77:["cabo"],
+  79:["legpress"],80:["extensora"],81:["flexora"],82:["barra","banco"],83:["maqPeito"],84:["maqRemada"],85:["barra"],121:["cross"],86:["peckdeck"],87:["peckdeck"],88:["maqOmbro"],89:["smith"],90:["smith"],120:["barra","banco"],
   102:["elastico"],103:["elastico"],104:["elastico"],105:["elastico"],106:["elastico"],107:["elastico"],108:["elastico"],109:["elastico"],110:["elastico"],111:["elastico"],
   112:["kettlebell"],113:["kettlebell"],114:["kettlebell"],115:["kettlebell"],116:["halter"],117:["halter"],118:["halter"],119:["halter"]
 };// os que faltam aqui só pedem o corpo
@@ -57,7 +59,7 @@ const EVITA={
 const TECNICOS=[4,14,19,24,25,26,82,85,89,99,112];// pedem prática: não entram na ficha de quem começa
 // Cada passo da ficha pede um movimento, e a lista vai do melhor para o que dá para fazer com menos
 const PADROES={
-  peito:{g:"Peito",ids:[82,1,83,116,104,91,92]},peitoAlto:{g:"Peito",ids:[2,83,3,116,104,91,92]},peitoIso:{g:"Peito",ids:[86,3,51,104,100]},
+  peito:{g:"Peito",ids:[82,1,83,116,104,91,92]},peitoAlto:{g:"Peito",ids:[2,83,3,116,104,91,92]},peitoIso:{g:"Peito",ids:[86,121,3,51,104,100]},
   puxada:{g:"Costas",ids:[7,102,26,25,101]},remada:{g:"Costas",ids:[8,84,9,117,85,114,103,101]},dorsal:{g:"Costas",ids:[76,10,77,51,102,103,114]},
   agacha:{g:"Pernas",ids:[79,89,27,113,105,93]},umaPerna:{g:"Pernas",ids:[19,44,80,94,113,105,93]},coxaTras:{g:"Pernas",ids:[21,81,111,112,78,95]},flexora:{g:"Pernas",ids:[81,78,21,111,95]},
   gluteo:{g:"Glúteos",ids:[120,36,22,20,112,95]},panturrilha:{g:"Pernas",ids:[90,23,96]},
@@ -97,9 +99,9 @@ const divisaoDe=n=>n<=3?"Corpo inteiro em cada treino, com folga no meio.":n===4
 const itensDe=(p,local)=>local==="academia"?Object.keys(ITENS).filter(i=>i!=="elastico"&&i!=="sandbag"):((p.itens||{})[local]||[]);
 const foraPelaDor=p=>new Set((p.dores||[]).flatMap(d=>EVITA[d]||[]));
 function podeFazer(p,local){
-  const tem=new Set(itensDe(p,local)),fora=foraPelaDor(p),novato=p.nivel==="comecando",simples=novato||p.objetivo==="voltar",firme=p.nivel==="treina"&&!simples;
+  const meus=itensDe(p,local),tem=new Set(temCabo(meus)?meus.concat("cabo"):meus),fora=foraPelaDor(p),novato=p.nivel==="comecando",simples=novato||p.objetivo==="voltar",firme=p.nivel==="treina"&&!simples;
   const cabe=id=>{
-    if(simples&&TECNICOS.includes(id)&&!(id===25&&!tem.has("polia")&&!tem.has("elastico")))return false;// só com barra fixa, a descida lenta é o caminho
+    if(simples&&TECNICOS.includes(id)&&!(id===25&&!tem.has("cabo")&&!tem.has("elastico")))return false;// só com barra fixa, a descida lenta é o caminho
     if(id===91)return !novato;// flexão
     if([100,99,4,26].includes(id))return firme;// flexões difíceis, paralelas e barra fixa pedem mais de um ano de treino
     return true;
@@ -116,7 +118,7 @@ function ordemDe(padrao,p,local){
   return ids;
 }
 function escolhe(padrao,p,local,pode,naFicha,usos){
-  const temPeso=itensDe(p,local).length>0,cabo=itensDe(p,local).includes("polia");let melhor=null,menor=1e9;
+  const temPeso=itensDe(p,local).length>0,cabo=temCabo(itensDe(p,local));let melhor=null,menor=1e9;
   ordemDe(padrao,p,local).forEach((id,i)=>{
     if(!pode.has(id)||naFicha.includes(id)||id===93&&naFicha.some(x=>[27,79,89,105,113].includes(x)))return;// agachar sem peso depois de agachar com peso não soma
     const x=EX.find(e=>e.id===id),custo=i+(usos[id]||0)*2.5+(temPeso&&x.eq==="corporal"?6:0)+(cabo&&x.eq==="elastico"?4:0);
@@ -165,6 +167,19 @@ function tituloDoTreino(modelo,ids){
 }
 // Os exercícios que dão nome ao treino: são os músculos deles que acendem na figura
 const doTitulo=(modelo,ids)=>{const M=MODELOS[modelo],l=M.area?ids.filter(id=>{const m=_musculoDe(id);return M.musculos.includes(m)||/ceps$/.test(m)&&M.musculos.includes("Braços");}):ids;return l.length?l:ids;};
+// ── A ficha que o Claude montou (montador.js) ─────────────────────
+// `p.treinos` traz os músculos de cada dia; sem ele, a ficha é de uma versão antiga, montada por regras.
+// O nome é também a chave do histórico, por isso não leva número nem letra: "Peito e braços" é sempre peito e braços
+const _doMusculo=(m,id)=>{const x=_musculoDe(id);return x===m||m==="Abdômen"&&x==="Core"||m==="Braços"&&/ceps$/.test(x);};
+function nomeDoTreino(t){const n=_junta(t.musculos).toLowerCase();return t.corpoInteiro?"Corpo inteiro: "+n:n.replace(/^./,c=>c.toUpperCase());}
+const areaDoTreino=t=>t.corpoInteiro?"":t.musculos.every(m=>DE_BAIXO.includes(m))?"Inferiores":t.musculos.some(m=>DE_BAIXO.includes(m)&&m!=="Abdômen")?"":"Superiores";
+// O treino da posição `i`: nome guardado no histórico, o que a pessoa lê, a área e os exercícios que acendem a figura
+function treinoDoPlano(p,i,ids){
+  const t=p.treinos&&p.treinos[i];
+  if(!t){const m=treinosDe(p.dias)[i];return{nome:MODELOS[m].nome,titulo:tituloDoTreino(m,ids),area:MODELOS[m].area,titulares:doTitulo(m,ids)};}
+  const nome=nomeDoTreino(t),l=t.corpoInteiro?ids:ids.filter(id=>t.musculos.some(m=>_doMusculo(m,id)));
+  return{nome,titulo:nome,area:areaDoTreino(t),titulares:l.length?l:ids};
+}
 // Quanto dura, em minutos, com folga de 10: ninguém troca de aparelho sempre no mesmo tempo
 function faixaDeTempo(ids,descanso){
   const m=ids.reduce((a,id)=>a+segundosDe(EX.find(x=>x.id===id),descanso),0)/60,de=Math.max(5,Math.round((m-5)/5)*5);return[de,de+10];
@@ -225,11 +240,11 @@ function motivosDoPlano(p){
   const sem=foco.length?seriesDaSemana(Object.assign({},p,{plano:montaPlano(Object.assign({},p,{prioridade:[]}))})):{};
   const sobra=corpoDe(p)==="musculoso"&&!comCuidado(p)?"só der para fazer mais 1 ou 2":"ainda der para fazer mais "+(p.objetivo==="voltar"?"3 ou 4":"2 ou 3");
   return{
-    quer:q.quer,
+    quer:p.porque||q.quer,
     prioridade:foco.length?{nome:_junta(foco.map((g,i)=>i?g.toLowerCase():g)),series:foco.map(g=>{const s=series[g]||0,mais=s-(sem[g]||0);
-      return{grupo:g,n:s,texto:!s?"Sem exercício só para "+g.toLowerCase()+" com o que você tem.":"séries de "+g.toLowerCase()+" por semana"+(mais>0?", "+mais+" a mais por ser prioridade":"")};})}:null,
+      return{grupo:g,n:s,texto:!s?"Sem exercício só para "+g.toLowerCase()+" com o que você tem.":"séries de "+g.toLowerCase()+" por semana"+(mais>0&&!p.treinos?", "+mais+" a mais por ser prioridade":"")};})}:null,
     blocos:[
-      {rotulo:"Dias por semana",valor:p.dias,texto:divisaoDe(n)},
+      {rotulo:"Dias por semana",valor:p.dias,texto:p.treinos?"Cada dia com o seu foco, na ordem que dá tempo de recuperar.":divisaoDe(n)},
       {rotulo:"Exercícios",valor:todos.size,texto:cabe+(p.locais.length>1?", com uma versão para cada lugar.":!meus.length?", com o que há na academia.":itens.length?" e no que você tem.":", só com o peso do corpo.")},
       {rotulo:"Descanso",valor:fmtRelogio(descansoDe(p)),texto:q.descanso},
       {rotulo:"Repetições",valor:p.objetivo==="forca"&&comCuidado(p)?"8 a 10":(doseDe(p)||{resumo:"10 a 15"}).resumo,texto:p.objetivo==="forca"&&comCuidado(p)?"Nos exercícios principais. Ficam mais pesadas com as semanas.":q.reps}],
@@ -241,7 +256,7 @@ function motivosDoPlano(p){
 }
 // O equipamento barato que mais abre a ficha de quem treina em casa sem nada para puxar
 function valeComprar(p){
-  if(!p.locais.includes("casa")||p.locais.some(l=>["polia","elastico","barraFixa","maqRemada"].some(i=>itensDe(p,l).includes(i))))return null;
+  if(!p.locais.includes("casa")||p.locais.some(l=>["polia","cross","mono","elastico","barraFixa","maqRemada"].some(i=>itensDe(p,l).includes(i))))return null;
   const mais=Object.assign({},p,{itens:Object.assign({},p.itens,{casa:itensDe(p,"casa").concat("elastico")})}),antes=podeFazer(p,"casa");
   return{item:"elastico",quantos:[...podeFazer(mais,"casa")].filter(id=>!antes.has(id)).length};
 }
@@ -277,7 +292,7 @@ function limitesDaMeta(p){
 }
 function cargaDePartida(ex){
   const p=lePerfil();if(!p||p.original||!p.peso||!PARTIDA[ex.eq])return 0;
-  let f=PARTIDA[ex.eq][ex.f]||0;if([54,107].includes(ex.id))f=.04;
+  let f=PARTIDA[ex.eq][ex.f]||0;if([54,107].includes(ex.id))f=.04;if(ex.id===121)f=.08;
   const passo=Math.max(1,getLoadStep(ex)),bruto=pesoParaCarga(p)*f*({comecando:.8,voltando:1,treina:1.3})[p.nivel],lim=limiteDe(ex.eq);
   return Math.min(lim||1e9,Math.max(passo,Math.round(bruto/passo)*passo));
 }
@@ -339,7 +354,7 @@ const fimDaReguaDeReps=()=>_perfilAtivo&&(_perfilAtivo.objetivo==="resistencia"|
 // ── Aplicar ───────────────────────────────────────────────────────
 const _DE_FABRICA={programas:Object.assign({},PROGRAMS),sessoes:SESSIONS.slice(),fichas:Object.assign({},FICHAS),desde:FICHAS_DESDE};
 let _perfilAtivo=null;
-const nomeNoLugar=(modelo,local,p)=>MODELOS[modelo].nome+(p.locais.length>1?" ("+LOCAIS[local].curto+")":"");
+const nomeNoLugar=(nome,local,p)=>nome+(p.locais.length>1?" ("+LOCAIS[local].curto+")":"");
 // Troca o conteúdo de PROGRAMS, SESSIONS e FICHAS, que o app inteiro já lê
 function aplicaPerfil(p){
   const troca=(o,n)=>{Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,n);};
@@ -348,12 +363,12 @@ function aplicaPerfil(p){
   if(!_perfilAtivo){
     troca(PROGRAMS,_DE_FABRICA.programas);troca(FICHAS,_DE_FABRICA.fichas);SESSIONS.splice(0,SESSIONS.length,..._DE_FABRICA.sessoes);FICHAS_DESDE=_DE_FABRICA.desde;
   }else{
-    const programas={},fichas={},sessoes=[],semana=SEMANAS[p.dias],modelos=treinosDe(p.dias);
+    const programas={},fichas={},sessoes=[],semana=SEMANAS[p.dias];
     p.locais.forEach(local=>{
-      const nomes=modelos.map(m=>nomeNoLugar(m,local,p)),iguais={};
-      modelos.forEach((m,i)=>{
-        fichas[nomes[i]]=p.plano[local][i];sessoes.push({s:nomes[i],sub:tituloDoTreino(m,p.plano[local][i]),titulares:doTitulo(m,p.plano[local][i]),area:MODELOS[m].area,capa:p.plano[local][i][0]});
-        p.locais.forEach(l=>{iguais[nomeNoLugar(m,l,p)]=nomes[i];});
+      const treinos=p.plano[local].map((ids,i)=>treinoDoPlano(p,i,ids)),nomes=treinos.map(t=>nomeNoLugar(t.nome,local,p)),iguais={};
+      treinos.forEach((t,i)=>{
+        fichas[nomes[i]]=p.plano[local][i];sessoes.push({s:nomes[i],sub:t.titulo,titulares:t.titulares,area:t.area,capa:p.plano[local][i][0]});
+        p.locais.forEach(l=>{iguais[nomeNoLugar(t.nome,l,p)]=nomes[i];});
       });
       let k=0;programas[local]={id:local,dias:diasMarcados(p),label:LOCAIS[local].curto,sessions:nomes,iguais,cycle:semana.map(m=>m?{type:"workout",session:nomes[k++]}:{type:"rest"})};
     });
@@ -386,12 +401,12 @@ function alternativas(ex,sessao,local,ficha){
   const pode=podeFazer(p,local),tem=itensDe(p,local),naFicha=ficha||FICHAS[sessao]||[];
   const padroes=_PARENTES[ex.id]||Object.keys(PADROES).filter(k=>PADROES[k].ids.includes(ex.id)),ids=[...new Set(padroes.flatMap(k=>PADROES[k].ids))];
   // Com peso à mão, o que só usa o corpo ou o elástico vai para o fim
-  const custo=x=>ids.indexOf(x.id)+(tem.length&&x.eq==="corporal"?20:0)+(tem.includes("polia")&&x.eq==="elastico"?10:0);
+  const custo=x=>ids.indexOf(x.id)+(tem.length&&x.eq==="corporal"?20:0)+(temCabo(tem)&&x.eq==="elastico"?10:0);
   return ids.filter(id=>id!==ex.id&&pode.has(id)&&!naFicha.includes(id)).map(id=>EX.find(x=>x.id===id)).sort((a,b)=>custo(a)-custo(b));
 }
 
 // ── Guardar: no aparelho e, com conta, junto do login ─────────────
-function lePerfil(){const p=leJSON(PERFIL_KEY,null);return p&&(p.original||p.plano&&p.locais&&SEMANAS[p.dias]&&p.locais.every(l=>LOCAIS[l]&&Array.isArray(p.plano[l])))?p:null;}
+function lePerfil(){const p=leJSON(PERFIL_KEY,null);return p&&(p.original||p.plano&&p.locais&&SEMANAS[p.dias]&&p.locais.every(l=>LOCAIS[l]&&Array.isArray(p.plano[l])&&p.plano[l].length===p.dias)&&(!p.treinos||p.treinos.length===p.dias))?p:null;}
 function gravaPerfil(p){if(!gravaJSON(PERFIL_KEY,p))return false;aplicaPerfil(p);avisaLogMudou();return true;}
 function salvaPerfil(p){const ok=gravaPerfil(Object.assign({},p,{v:1,ts:Date.now(),pendente:true}));if(ok)enviaPerfil();return ok;}
 // Quem mostra os exercícios. Não mexe na ficha nem na data em que ela começou

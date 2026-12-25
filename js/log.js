@@ -178,7 +178,7 @@ async function resetAppData(){
     "currentBlock","training_cycle","activeProgram","guia_treino_settings",
     "guia_user_id","guia_user_id_override","workout_synced_ids","workout_deleted_ids",
     "workout_finished","restSeconds","diet_checks","backup_exported_at","backup_notice_until",
-    "workout_last_cloud_ok","trocas","coach_conversa","coach_rascunho","ultimo_digitado"
+    "workout_last_cloud_ok","trocas","coach_conversa","coach_treinos","coach_rascunho","ultimo_digitado"
   ];
   APP_KEYS.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
   if(!getConta())try{localStorage.removeItem("conta_dono");}catch(e){}// aparelho vazio e sem conta não é mais de ninguém

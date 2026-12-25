@@ -1,8 +1,8 @@
 // Offline: o app abre e registra treino sem internet.
-const V = '182';
+const V = '183';
 const CACHE_NAME = 'guia-treino-v' + V;
 const CACHE_IMAGENS = 'guia-treino-imagens';// sobrevive a versões: fotos e fonte não mudam
-const JS = ['data', 'config', 'log', 'conta', 'sync', 'regras', 'perfil', 'conquistas', 'boneco', 'corpo', 'movimentos', 'video', 'carga', 'ui', 'home', 'treino', 'bichinho', 'voz', 'conversa', 'evolucao', 'calendario', 'plano', 'movimento', 'coach', 'dia', 'medalhas', 'dieta', 'ajustes', 'entrada', 'onboarding', 'app'];
+const JS = ['data', 'config', 'log', 'conta', 'sync', 'regras', 'perfil', 'conquistas', 'boneco', 'corpo', 'movimentos', 'video', 'carga', 'ui', 'home', 'treino', 'bichinho', 'voz', 'conversa', 'montador', 'evolucao', 'calendario', 'plano', 'movimento', 'coach', 'dia', 'medalhas', 'dieta', 'ajustes', 'entrada', 'onboarding', 'app'];
 const CORPO = './modelos/corpo-1.bin';// o corpo do boneco: mudou, troca o número no nome
 const LOCAIS = ['./index.html', './manifest.json', './icons/kettlebell-192.png', './css/app.css?v=' + V].concat(JS.map(n => './js/' + n + '.js?v=' + V));
 const REACT = 'https://cdnjs.cloudflare.com/ajax/libs/';
