@@ -8,19 +8,18 @@ function nomeSessao(s){
   return{titulo:sub,detalhe:s};
 }
 
-// Os dias no alto, sete à vista, para arrastar de lado. O que passou abre o que foi feito nele; o que vem, o
-// que está programado. O dia aberto fica no meio (na Home, hoje), e a faixa desliza até ele a partir de onde
-// estava: Home e tela do dia dividem a mesma posição, guardada em `_faixa`.
+// Os dias no alto, uma semana à vista: cada arrasto leva à semana seguinte ou à anterior. O dia que passou
+// abre o que foi feito nele; o que vem, o que está programado. A faixa desliza até a semana do dia aberto (na
+// Home, a de hoje) a partir de onde estava: as duas telas dividem a mesma posição, guardada em `_faixa`.
 let _faixa=null;
 function Semana({dias,sel,abre,marcados}){
-  const ref=useRef(null),ini=dias[0].ts,n=dias.findIndex(d=>sel?d.key===sel:d.hoje);
+  const ref=useRef(null),ini=dias[0].ts,qual=Math.floor(Math.max(0,dias.findIndex(d=>sel?d.key===sel:d.hoje))/7);
   useLayoutEffect(()=>{
-    const f=ref.current,li=f.children[Math.max(0,n)],passo=f.children[1].offsetLeft-f.children[0].offsetLeft;
-    const meio=li.offsetLeft-(f.clientWidth-li.offsetWidth)/2,pulo=_faixa?Math.round((_faixa.ini-ini)/DIA):99;
-    if(Math.abs(pulo)<15)f.scrollLeft=_faixa.x+pulo*passo;
+    const f=ref.current,larg=f.clientWidth,pulo=_faixa?Math.round((_faixa.ini-ini)/DIA/7):9,perto=Math.abs(pulo)<3;
+    if(perto)f.scrollLeft=_faixa.x+pulo*larg;
     _faixa={ini,x:f.scrollLeft};
-    f.scrollTo({left:meio,behavior:Math.abs(pulo)<15&&!_calmo()?"smooth":"auto"});
-  },[n,ini]);
+    f.scrollTo({left:qual*larg,behavior:perto&&!_calmo()?"smooth":"auto"});
+  },[qual,ini]);
   const marca=d=>marcados.includes(d.key),ponto=d=>marca(d)||(sel&&d.feito);// na tela do dia, o que já foi treinado também leva a bolinha
   return h("ul",{ref,className:"semana"+(sel?" semana--dia":""),"aria-label":"Dias",onScroll:e=>{_faixa={ini,x:e.currentTarget.scrollLeft};}},dias.map(d=>{
     const s=(new Date(d.ts).getDay()+6)%7;

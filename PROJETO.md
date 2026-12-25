@@ -78,6 +78,7 @@ sem nuvem configurada, para dar para trabalhar nela.
   que acabou de sair. Sobe, mantém ou reduz conforme repetições e PSE do bloco, e alivia
   depois de uma pausa longa.
 
+- **Dias no alto** (`Semana`, em `js/home.js`): três semanas cheias (`tresSemanas`), uma à vista; o arrasto para sempre numa semana inteira. Home e tela do dia dividem a posição.
 - **Vídeo da home** (`Rodizio`, em `js/video.js`): passa pelos exercícios do treino do dia, em ordem sorteada, um a cada 4 s.
 - **Tela do treino** (`Ficha`): sem foto no topo, porque repetia a da home. Atrás do título passam as ondas cinza (`FundoDoTreino`).
 - **Troca de exercício:** vale só no próximo treino daquela ficha, ou por 7 dias (`trocas`, no

@@ -3,7 +3,7 @@ function dataDe(chave){const[a,m,d]=chave.split("-").map(Number);return new Date
 
 function Dia({chave,log,agora,bloco,programa,descanso,encerrados}){
   const treinos=useMemo(()=>agrupaTreinos(log),[log]),data=dataDe(chave),hoje=diaKey(agora);
-  const dias=quinzenaDe(+data,log,agora),doDia=treinos.filter(t=>diaKey(t.ini)===chave).reverse();
+  const dias=tresSemanas(+data,log,agora),doDia=treinos.filter(t=>diaKey(t.ini)===chave).reverse();
   const ativo=chave===hoje?treinoAtivo(log,bloco,encerrados,agora):null;
   const correndo=treinoAtivo(log,bloco,encerrados,agora),marcados=useMemo(()=>diasComTreino(programa,log,agora,dias,correndo),[programa,log,dias[0].key,hoje]);
   const abre=k=>{if(k!==chave)ir(["dia",k],true);};
@@ -179,7 +179,7 @@ function EvolucaoDaFicha({ev,titulo,agora}){
       h("div",{className:"feitio__dia"},h("strong",null,fmtDiaAno(p[i].ts,agora)),h("p",{className:"sec"},"desde "+fmtDia(p[0].ts)))),
     h(Curva,{pontos:p,i,mudar:setSel,rotulo:"Evolução de "+titulo}));
 }
-// `data` só vem fora dos dias em volta de hoje, quando os números da faixa não dizem o mês
+// `data` só vem fora das três semanas em volta de hoje, quando os números da faixa não dizem o mês
 function TreinoDoDia({data,t,treinos,log,bloco,agora,ativo,seguinte}){
   const a=useMemo(()=>analisaTreino(t,treinos,bloco,!!ativo),[t,treinos,bloco,!!ativo]),n=nomeSessao(t.sessao);
   const[ed,setEd]=useState(null);
