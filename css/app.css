@@ -224,7 +224,9 @@ button.card{width:100%;transition:transform .12s ease}
 .painel__lado{display:grid;gap:10px}
 .painel__lado .num{font-size:28px;margin-top:8px}
 .carga{display:flex;flex-direction:column}
-.carga .num{font-size:34px;margin:8px 0 3px}
+.carga h3{font-size:16px;margin-top:3px}
+.carga .num{font-size:34px;margin:10px 0 4px}
+.carga__ganho{color:var(--lima)}
 .carga svg{display:block;width:100%;margin-top:auto;padding-top:8px;overflow:visible}
 .carga path{fill:none}
 .carga .carga__zero{stroke:var(--linha);stroke-width:1.5}

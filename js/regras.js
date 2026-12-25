@@ -523,6 +523,13 @@ function listaMovimentos(log){
 function amostra(l,n){return l.length>n?Array.from({length:n},(_,i)=>l[Math.round(i*(l.length-1)/(n-1))]):l;}
 // Quanto um movimento subiu do primeiro treino ao mais recente; null com um treino só
 function ganhoDo(m){const p=m.h.pontos;return p.length>1?num1(p[p.length-1].valor-p[0].valor):null;}
+// O exercício que conta a história da ficha: o que mais subiu (em quilos; senão, em repetições). Se nenhum subiu, o que
+// tem mais treinos. Uma média de todos não dizia de quem era o número. null antes do segundo treino.
+function destaqueDaFicha(exs,log){
+  const l=exs.map(ex=>{const m={ex,h:historicoMovimento(ex.id,log)};return Object.assign(m,{ganho:ganhoDo(m)});}).filter(m=>m.ganho!==null);
+  const sobe=m=>m.ganho>0?1:0;
+  return l.sort((a,b)=>(sobe(b)-sobe(a))||(b.h.comCarga-a.h.comCarga)||(sobe(a)?b.ganho-a.ganho:b.h.pontos.length-a.h.pontos.length))[0]||null;
+}
 // A aba Evolução: o corpo todo e cada grupo, com a curva do ganho médio por exercício. Exercício
 // feito uma vez só não tem com o que comparar e fica fora da média.
 function evolucaoPorGrupo(movs,log){
