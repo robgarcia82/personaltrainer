@@ -143,7 +143,7 @@ button.card{width:100%;transition:transform .12s ease}
 .capa~video{opacity:0;transition:opacity .25s ease}
 .capa~video.on{opacity:1}
 .esqueleto{position:absolute;inset:0;overflow:hidden;background:var(--card-2);opacity:0;animation:esq-vem .2s ease .12s forwards}
-.palco__cena>.esqueleto,.ob-abre>.esqueleto{background:none}
+.palco__cena .esqueleto,.ob-abre>.esqueleto{background:none}
 .esqueleto::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 25%,rgba(255,255,255,.08) 50%,transparent 75%);animation:esq-passa 1.3s linear infinite}
 @keyframes esq-vem{to{opacity:1}}
 @keyframes esq-passa{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
@@ -168,6 +168,9 @@ button.card{width:100%;transition:transform .12s ease}
 .heroi .palco__cena{z-index:-1;inset:0;padding-top:var(--chao)}
 .heroi .palco__cena:has(video) :is(img,video){top:var(--chao);height:var(--foto)}
 .heroi .palco__cena::after{background:linear-gradient(transparent calc(var(--chao) + var(--foto)*.5),rgba(5,5,5,.86) calc(var(--chao) + var(--foto)*.84),var(--fundo) calc(var(--chao) + var(--foto)*.98))}
+/* Os exercícios do dia passando: o novo aparece devagar por cima do anterior */
+.rodizio,.rodizio__cena{position:absolute;inset:0}
+.rodizio__cena+.rodizio__cena{animation:surge .9s ease-in-out}
 .heroi .semana{position:relative;z-index:2;margin:0 0 auto}
 .semana button:not(.passou) span{background:var(--vidro)}
 .semana .passou,.semana .passou:not([aria-current]) span{color:#A6A6A6}
@@ -1106,6 +1109,11 @@ body:has(.fluxo) .avisos{bottom:auto;top:calc(var(--topo) + 72px)}
 .ob-fundo--cinza::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 20%,var(--fundo) 47%)}
 .ob-fundo--cinza .ondas{transform:translateY(-26%)}
 .ob-fundo--cinza .ondas__luz{display:none}
+/* Na tela do treino ele fica atrás da página: o preto vem do html, senão o do body o cobriria */
+body:has(.ob-fundo--treino){background:none}
+.ob-fundo--treino{position:absolute;bottom:auto;height:100vh;z-index:-1!important}
+.ob-fundo--treino .ondas{position:absolute}
+.ob-fundo--treino::after{background:linear-gradient(transparent 12%,var(--fundo) 43%)}
 .ob--fim:not(.ob--lendo)>:is(.ob__topo,.ob__pe){animation:surge .4s ease-out .16s backwards}
 .ob--fim .ob__tela--vai{animation-delay:.16s;animation-fill-mode:backwards}
 .ob-treinos{display:grid;gap:12px}
