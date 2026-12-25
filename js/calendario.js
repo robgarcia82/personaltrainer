@@ -23,7 +23,7 @@ function Retrato({luz,perto,lado}){
   },[chave,lado]);
   return h("canvas",{ref,className:"boneco","aria-hidden":true});
 }
-const _musculosDe=id=>(MOVIMENTOS[id]||{}).musculos;
+const _musculosDe=id=>(MOVIMENTOS[id]||EX.find(x=>x.id===id)||{}).musculos;
 const MESES_LONGOS=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 function CartaoTreino({t,placar,agora,abre}){
   const n=nomeSessao(t.sessao),d=new Date(t.ini),comp=placar.comparados,semana=DIAS_CURTOS[(d.getDay()+6)%7];

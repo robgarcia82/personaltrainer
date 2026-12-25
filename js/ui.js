@@ -13,6 +13,7 @@ const TRACOS={
   coach:["M4 19V5M4 19h16","M7.5 14.5l4-4.5 3 3L20 7"],
   sair:["M14 4.5H7a2 2 0 00-2 2v11a2 2 0 002 2h7","M10.5 12H20M16.500 8.500L20 12l-3.500 3.500"],
   microfone:["M12 3.500a3 3 0 00-3 3v5a3 3 0 006 0v-5a3 3 0 00-3-3z","M5.500 11.500a6.500 6.500 0 0013 0M12 18v3"],
+  camera:["M4.500 8h3l1.500-2.500h6L16.500 8h3a1.500 1.500 0 011.500 1.500v8a1.500 1.500 0 01-1.500 1.500h-15A1.500 1.500 0 013 17.500v-8A1.500 1.500 0 014.500 8z","M12 10a3.250 3.250 0 100 6.500 3.250 3.250 0 000-6.500z"],
   enviar:["M12 19V5M5.5 11.5L12 5l6.500 6.500"],
   dieta:["M7 4v7a2.5 2.5 0 005 0V4M9.5 13.5V20M9.5 4v5","M17 20v-6c-1.5 0-2.5-1-2.5-4.500S15.500 4 17 4z"]
 };
@@ -316,7 +317,7 @@ function Boneco({ex,vivo,controles,parado,clima}){
   return h(Fragment,null,tela,dica&&h("span",{className:"boneco__dica peq","aria-hidden":true},"Arraste para girar"),
     h("button",{className:"btn-ic boneco__pausa","aria-label":pausa?"Tocar a demonstração":"Pausar a demonstração",onClick:()=>setPausa(!pausa)},h(Icone,{nome:pausa?"tocar":"pausa",t:20})));
 }
-// Fotos: só aparecem no aparelho que não consegue desenhar o boneco
+// Fotos: no aparelho que não consegue desenhar o boneco, e nos exercícios que nasceram da foto de uma máquina
 const _some=e=>{e.target.style.display="none";};
 function Foto({ex,movimento}){
   const url=EX_IMGS[ex.id];

@@ -12,8 +12,8 @@ function abre(nuvem,conta){
     setTimeout,clearTimeout,AbortController,URLSearchParams,TextEncoder,crypto:globalThis.crypto,btoa,APP_VERSION:"t",toast(){},
     fetch:async(u,o)=>nuvem(u,Object.assign({method:"GET"},o))};
   vm.createContext(ctx);
-  const nomes="pedidoDaFicha,confereFicha,montaComClaude,treinoDoPlano,programaDoDia,destaqueDaFicha,mostraVoltar,diasComTreino,previsaoDoDia,fotosDaCarga,VIDEOS,tituloDoTreino,faixaDeTempo,MODELOS,sessaoInfo,descansoDe,diasMarcados,diasColados,SEMANA_PADRAO,montaPlano,montaFicha,podeFazer,motivosDoPlano,valeComprar,seriesDaSemana,metaDePeso,limitesDaMeta,imcDe,pesoParaCarga,TECNICOS,DOSES,CORPOS,aplicaPerfil,perfilPessoal,lePerfil,salvaPerfil,enviaPerfil,reconheceQuemJaUsa,alternativas,limiteDe,cargaDePartida,PADROES,PRECISA,EVITA,ITENS,ITENS_DO_LUGAR,LOCAIS,OBJETIVOS,NIVEIS,GRUPOS_FOCO,treinosDe,marcaBatida,medalhasDe,medalhasNovas,proximaMedalha,FAMILIAS,ESPECIAIS,linhaDoTempo,marcosDe,semanasDoMovimento,luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,fioDe,apagaFio,limpaConversa,FIOS_KEY,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
-  const js=["data","config","log","conta","sync","regras","perfil","conquistas","video","carga","conversa","montador"].map(f=>ler("js/"+f+".js")).join("\n")
+  const nomes="mudaFicha,recusaMudanca,voltaFicha,fichaMudou,mudancasValidas,cadastraMaquina,tiraMaquina,fotoDaMaquina,ondeCabe,confereFoto,listaParaFoto,quemTreina,lugaresDe,grupoDe,FOTOS_KEY,MUSCULOS_DO_PADRAO,PADROES,pedidoDaFicha,confereFicha,montaComClaude,treinoDoPlano,programaDoDia,destaqueDaFicha,mostraVoltar,diasComTreino,previsaoDoDia,fotosDaCarga,VIDEOS,tituloDoTreino,faixaDeTempo,MODELOS,sessaoInfo,descansoDe,diasMarcados,diasColados,SEMANA_PADRAO,montaPlano,montaFicha,podeFazer,motivosDoPlano,valeComprar,seriesDaSemana,metaDePeso,limitesDaMeta,imcDe,pesoParaCarga,TECNICOS,DOSES,CORPOS,aplicaPerfil,perfilPessoal,lePerfil,salvaPerfil,enviaPerfil,reconheceQuemJaUsa,alternativas,limiteDe,cargaDePartida,PADROES,PRECISA,EVITA,ITENS,ITENS_DO_LUGAR,LOCAIS,OBJETIVOS,NIVEIS,GRUPOS_FOCO,treinosDe,marcaBatida,medalhasDe,medalhasNovas,proximaMedalha,FAMILIAS,ESPECIAIS,linhaDoTempo,marcosDe,semanasDoMovimento,luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,fioDe,apagaFio,limpaConversa,FIOS_KEY,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,semanaDe,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
+  const js=["data","config","log","conta","sync","regras","perfil","conquistas","video","carga","conversa","montador","aparelhos"].map(f=>ler("js/"+f+".js")).join("\n")
     .replace(/NUVEM_URL="[^"]*"/,'NUVEM_URL="'+(nuvem?"https://n":"")+'"').replace(/NUVEM_CHAVE="[^"]*"/,'NUVEM_CHAVE="'+(nuvem?"pub":"")+'"');
   vm.runInContext(js+"\nthis.A={"+nomes+"}",ctx);
   return Object.assign(ctx.A,{ls,ctx});
@@ -517,6 +517,73 @@ test("troca com o nome da ficha escrito por extenso ainda vira botão",()=>{
   assert.deepEqual(v("Superiores 2, Dorsais + Bíceps"),["Superiores 2"]);assert.deepEqual(v('"Superiores 2"'),["Superiores 2"]);
   assert.deepEqual(v("Superiores 22"),[]);assert.deepEqual(v("Outra"),[]);assert.deepEqual(v(null),[]);
 });
+test("mudar a ficha de vez: troca, inclui, tira, desfaz e volta à original",()=>{
+  const a=abre(),S="Superiores 1",n=T(10),ids=s=>J(a.exerciciosDa(s).map(x=>x.id)),base=ids(S),muda=(d,p)=>a.mudaFicha(S,d,p,[],n,"b1",{}),razao=(d,p)=>a.recusaMudanca(S,d,p,[],n,"b1",{});
+  assert.ok(!a.fichaMudou(S));assert.ok(muda(1,83));assert.deepEqual(ids(S),[83,...base.slice(1)]);assert.ok(a.fichaMudou(S));
+  assert.ok(muda(83,82));assert.equal(ids(S)[0],82);assert.ok(muda(82,1));assert.deepEqual(ids(S),base);assert.deepEqual(J(a.lePerfil().mudancas),{},"voltou ao começo: não sobra nada");
+  muda(0,121);assert.deepEqual(ids(S),[...base,121]);muda(121,86);assert.deepEqual(ids(S),[...base,86]);muda(86,0);assert.deepEqual(ids(S),base);
+  muda(2,0);assert.ok(!ids(S).includes(2));muda(0,2);assert.deepEqual(ids(S),base,"volta para o lugar em que estava");
+  muda(1,83);muda(83,0);assert.deepEqual(ids(S),base.slice(1));muda(0,83);assert.deepEqual(ids(S),[...base.slice(1),83]);
+  assert.ok(a.voltaFicha(S));assert.deepEqual(ids(S),base);assert.deepEqual(ids("Superiores 2"),J(abre().exerciciosDa("Superiores 2").map(x=>x.id)));
+  assert.match(razao(999,1),/não está mais/);assert.match(razao(1,2),/já está/);assert.match(razao(0,9999),/não tem/);[121,86,83].forEach(x=>muda(0,x));assert.match(razao(0,82),/já tem 9/);assert.equal(razao(1,82),"");
+  // o app reaberto lê a mesma ficha, e o Coach sabe qual era a original
+  const b=abre();b.ls.setItem("perfil",a.ls.getItem("perfil"));b.aplicaPerfil(b.lePerfil());assert.deepEqual(J(b.exerciciosDa(S).map(x=>x.id)),ids(S));assert.ok(b.perfilPessoal()===null);
+  assert.match(b.contextoDoCoach({programa:"split",bloco:"b1",log:[],encerrados:{},agora:n}),/já mudada pela pessoa; a original tinha 1 /);
+});
+test("mudar a ficha de vez: não mexe no que já foi feito, nem no treino de hoje depois de pronto",()=>{
+  const a=abre(),S="Superiores 1",n=T(10),ontem=T(8),ids=l=>J(l.map(x=>x.id)),base=ids(a.exerciciosDa(S));
+  const velho=base.flatMap(id=>[1,2,3].map(k=>serie(ontem+k*6e4+id*1e3,S,id))),hoje=base.flatMap(id=>[1,2,3].map(k=>serie(n-36e5+k*6e4+id*1e3,S,id))),log=velho.concat(hoje);
+  assert.match(a.recusaMudanca(S,1,83,[serie(n-6e4,S,1)],n,"b1",{}),/já começou/);
+  a.trocaExercicio(S,1,82,[],n-1e3);assert.match(a.recusaMudanca(S,1,83,[serie(n-6e4,S,82,{trocaDe:1})],n,"b1",{}),/já começou/,"quem está no lugar dele também conta");
+  assert.ok(a.mudaFicha(S,1,83,log,n,"b1",{}));
+  assert.deepEqual(ids(a.fichaDoDia(S,log,n)),base,"o treino pronto continua pronto");assert.ok(a.progressoSessao(S,"b1",log,n).completo);
+  assert.equal(a.fichaDoDia(S,log,n+864e5)[0].id,83,"no próximo, a ficha nova");
+  const t=a.agrupaTreinos(log);t.forEach(x=>assert.equal(a.analisaTreino(x,t,"b1",false).faltou.length,0));
+  // no meio do treino, o que ainda não começou muda na hora
+  const b=abre(),meio=[serie(n-6e4,S,1)];assert.ok(b.mudaFicha(S,2,83,meio,n,"b1",{}));assert.deepEqual(ids(b.fichaDoDia(S,meio,n)),[1,83,...base.slice(2)]);
+  // a mudança de vez vence a troca de um treino só
+  const c=abre();c.trocaExercicio(S,1,82,[],n);c.mudaFicha(S,1,83,[],n,"b1",{});assert.equal(c.fichaDoDia(S,[],n)[0].id,83);c.mudaFicha(S,83,1,[],n,"b1",{});assert.equal(c.fichaDoDia(S,[],n)[0].id,1);
+});
+test("Coach: incluir e tirar viram cartão só quando cabem, e a troca lembra se é de vez",()=>{
+  const a=abre(),v=l=>J(a.mudancasValidas(l,[],T(10),"b1",{}));
+  assert.deepEqual(v([{sessao:"Superiores 1",tipo:"incluir",exercicio:121,motivo:"m"},{sessao:"Superiores 1",tipo:"incluir",exercicio:121},{sessao:"Superiores 1",tipo:"tirar",exercicio:4},{sessao:"Superiores 1",tipo:"tirar",exercicio:121},{sessao:"X",tipo:"tirar",exercicio:1},{sessao:"Superiores 1",tipo:"incluir",exercicio:1},null]),
+    [{sessao:"Superiores 1",de:0,para:121,motivo:"m"},{sessao:"Superiores 1",de:4,para:0,motivo:""}]);
+  assert.deepEqual(v(undefined),[],"o servidor antigo não manda");
+  const t=s=>J(a.trocasValidas([{sessao:"Superiores 1",de:1,para:83,motivo:"",sempre:s}],[],T(10),"b1",{}))[0].sempre;assert.equal(t(true),true);assert.equal(t(false),undefined);
+});
+const FOTO_R=o=>Object.assign({tipo:"forca",nome:"Estação do prédio",certeza:"alta",itens:["peckdeck","nada"],exercicios:[83,9999,80],novos:[{nome:"Abdução na Máquina",musculo:"Glúteo médio",movimento:"gluteo",passos:["Ajuste o banco.","Abra os joelhos.","Volte devagar."],dica:"Segure 1 segundo.",evitar:"Não solte o peso."},{nome:"X",movimento:"voar",passos:["a"]}],
+  propostas:[{sessao:"Superiores 1",de:1,exercicio:83,motivo:"mais estável"},{sessao:"Inferiores",de:0,exercicio:-1,motivo:"m"},{sessao:"Inferiores",de:1,exercicio:80},{sessao:"Superiores 1",de:0,exercicio:7}],resposta:"É uma estação."},o);
+test("aparelho por foto: o app confere o que o Claude viu, cadastra e libera os exercícios",()=>{
+  const a=abre(null,CONTA),ss=a.PROGRAMS.split.sessions,c=J(a.confereFoto(FOTO_R(),ss));
+  assert.equal(c.tipo,"forca");assert.deepEqual(c.itens,["peckdeck"]);assert.deepEqual(c.exercicios,[83,80,86,87],"o que ele viu mais o que o voador faz");assert.equal(c.novos.length,1);
+  assert.deepEqual(c.propostas.map(q=>[q.sessao,q.de,q.ex]),[["Superiores 1",1,83],["Inferiores",0,-1]]);
+  assert.equal(a.confereFoto({tipo:"forca",exercicios:[],novos:[]},ss).tipo,"nenhum");assert.equal(a.confereFoto(FOTO_R({tipo:"cardio"}),ss).tipo,"cardio");assert.doesNotThrow(()=>a.confereFoto({},ss));
+  assert.ok(a.recusaMudanca("Superiores 1",1,83,[],T(10),"b1",{})==="");
+  const total=a.EX.length,r=a.cadastraMaquina({nome:"Estação",local:"predio",itens:c.itens,exercicios:c.exercicios,novos:c.novos,foto:"data:image/jpeg;base64,AA"},T(10)),id=r.novos[0];
+  assert.ok(id>1e9&&id<2**31);assert.equal(a.EX.length,total+1);assert.deepEqual(J(a.lugaresDe(a.quemTreina())),["casa","predio"]);
+  const pode=a.podeFazer(a.quemTreina(),"predio");[83,80,86,87,id].forEach(x=>assert.ok(pode.has(x),x));assert.ok(!pode.has(79)&&!a.podeFazer(a.quemTreina(),"casa").has(83));
+  // o que nasceu da foto é um exercício como os outros
+  const x=a.EX.find(e=>e.id===id);assert.equal(a.grupoDe(id),"Glúteos");assert.equal(x.f,"Pernas");assert.equal(a.EX_IMGS[id],"data:image/jpeg;base64,AA");a.BLOCOS.forEach(b=>assert.ok(a.parseBloco(x[b])&&a.seriesPlanejadas(x,b)<=3));
+  assert.ok(a.mudaFicha("Inferiores",0,id,[],T(10),"b1",{}));assert.ok(a.alternativas(a.EX.find(e=>e.id===22),"Superiores 1","predio",[]).some(e=>e.id===id));
+  assert.equal(a.ondeCabe(83,ss)[0].sessao,"Superiores 1");assert.ok(a.getSugestao(x,null,"b1",T(10)));
+  const ctx=a.contextoDoCoach({programa:"split",bloco:"b1",log:[],encerrados:{},agora:T(10)});
+  assert.match(ctx,/cadastrou no prédio: Estação, para Supino/);assert.match(ctx,/83 .*no prédio ou em academia/);assert.match(ctx,/79 Leg Press.*só em academia/);assert.match(ctx,/Abdução na Máquina.*, no prédio\n/);assert.doesNotMatch(ctx,/undefined|NaN|base64/);
+  assert.ok(ctx.length<45000);
+  // em outro aparelho não há foto, e nada quebra; a foto nunca vai com o perfil
+  const b=abre();b.ls.setItem("perfil",a.ls.getItem("perfil"));b.aplicaPerfil(b.lePerfil());assert.match(b.EX_IMGS[id],/^videos\/aparelhos\/peckdeck-1\.jpg$/);assert.doesNotMatch(a.ls.getItem("perfil"),/base64/);
+  // tirar a máquina: o que está na ficha ou no histórico fica
+  const m=a.lePerfil().maquinas[0].id;assert.ok(a.tiraMaquina(m,[]));assert.ok(a.EX.some(e=>e.id===id));assert.ok(!a.podeFazer(a.quemTreina(),"predio").has(83));
+  a.voltaFicha("Inferiores");const r2=a.cadastraMaquina({nome:"Y",local:"predio",itens:[],exercicios:[],novos:c.novos,foto:null},T(11));a.tiraMaquina(r2.id,[]);assert.ok(!a.EX.some(e=>e.id===r2.novos[0]));
+  a.aplicaPerfil(null);assert.equal(a.EX.length,total);
+});
+test("aparelho por foto: o perfil não cresce além do que cabe no login, e a lista cabe no servidor",()=>{
+  const a=abre(),novo=J(a.confereFoto(FOTO_R(),["Inferiores"])).novos,N=Array(4).fill(Object.assign({},novo[0],{st:["x".repeat(110),"y".repeat(110),"z".repeat(110)]}));let r,n=0;
+  while(!(r=a.cadastraMaquina({nome:"M",local:"predio",itens:[],exercicios:[],novos:N,foto:null},T(10)+n*1e4)).erro&&n<50)n++;
+  assert.equal(r.erro,"cheio");assert.ok(n>=1);assert.ok(a.ls.getItem("perfil").length<=4600);
+  assert.ok(a.listaParaFoto(Object.keys(a.FICHAS)).length<20000);assert.doesNotMatch(a.listaParaFoto(a.PROGRAMS.split.sessions),/undefined|NaN/);
+  Object.keys(a.PADROES).forEach(k=>assert.ok(a.MUSCULOS_DO_PADRAO[k],k));
+  assert.deepEqual([...ler("supabase/functions/coach/index.ts").match(/const MOVIMENTOS = \[(.*?)\]/)[1].matchAll(/"(\w+)"/g)].map(m=>m[1]).sort(),Object.keys(a.PADROES).sort());
+});
 test("o Coach sabe o que há em casa e o que só existe em academia",()=>{
   const c=abre().contextoDoCoach({programa:"split",bloco:"b1",log:[],encerrados:{},agora:T(10)});
   [/em casa, salvo/,/MC-1000/,/halteres de 2,5 a 24 kg/,/banco regulável/,/sandbags de 10 e 20 kg/,/79 Leg Press.*só em academia/,/82 Supino Reto.*só em academia/,/  9 Remada.*em casa ou academia/].forEach(r=>assert.match(c,r));
@@ -602,7 +669,7 @@ const AMB={ANTHROPIC_API_KEY:"k",COACH_EMAILS:"dono@x.com",SUPABASE_URL:"https:/
 const fala=(o,stop)=>()=>({stop_reason:stop||"end_turn",model:"m",usage:{},content:[{type:"thinking",thinking:""},{type:"text",text:JSON.stringify(o)}]});
 test("função do Coach: só o dono usa, e cada falha tem nome",async()=>{
   const ok=funcao(AMB,fala({resposta:"Oi",trocas:[]})),erro=async f=>{const[s,j]=await f;return[s,j.erro];};
-  const[s,j,r]=await ok.pede("t1",PERG);assert.equal(s,200);assert.deepEqual(j,{resposta:"Oi",trocas:[]});assert.equal(r.headers.get("Access-Control-Allow-Origin"),"https://robgarcia82.github.io");
+  const[s,j,r]=await ok.pede("t1",PERG);assert.equal(s,200);assert.deepEqual(j,{resposta:"Oi",trocas:[],mudancas:[]});assert.equal(r.headers.get("Access-Control-Allow-Origin"),"https://robgarcia82.github.io");
   assert.equal((await ok.pede("t1",null,"OPTIONS"))[0],204);
   assert.deepEqual(await erro(ok.pede("x",PERG)),[401,"login"]);assert.deepEqual(await erro(ok.pede("t2",PERG)),[403,"acesso"]);
   for(const p of[null,{},{contexto:"c",falas:[]},{contexto:"c",falas:[{p:"coach",t:"a"}]},{contexto:"x".repeat(60001),falas:PERG.falas},{contexto:"c",falas:[{p:"eu",t:"x".repeat(2001)}]}])assert.equal((await ok.pede("t1",p))[0],400);
@@ -613,6 +680,15 @@ test("função do Coach: só o dono usa, e cada falha tem nome",async()=>{
   assert.deepEqual(await erro(funcao(AMB,E=>{throw new E.AuthenticationError("x");}).pede("t1",PERG)),[503,"chave"]);
   assert.deepEqual(await erro(funcao(AMB,E=>{throw new E.RateLimitError("x");}).pede("t1",PERG)),[429,"ocupado"]);
   assert.deepEqual(await erro(funcao(AMB,E=>{throw new (Object.getPrototypeOf(E.RateLimitError))("Your credit balance is too low");}).pede("t1",PERG)),[402,"creditos"]);
+});
+test("função da foto: só JPEG, serve a quem entrou, conta à parte e não passa do limite",async()=>{
+  const amb={...AMB,SUPABASE_SERVICE_ROLE_KEY:"s"},R={tipo:"forca",nome:"Estação",certeza:"alta",itens:[],exercicios:[7],novos:[],propostas:[],resposta:"Oi"},foto="/9j/"+"A".repeat(400),ok=funcao(amb,fala(R));
+  const[s,j]=await ok.pede("t2",{foto,lista:"l"});assert.equal(s,200);assert.deepEqual(j,R);
+  assert.equal(ok.contas[0].app_metadata.fotos.n,1);assert.equal(ok.contas[0].app_metadata.fichas,undefined,"não gasta o limite das fichas");
+  const c=ok.pedidos[0].messages[0].content;assert.equal(c[0].source.data,foto);assert.equal(c[0].source.media_type,"image/jpeg");
+  for(const p of[{foto:"iVBORw0KGgo",lista:"l"},{foto:5,lista:"l"},{foto,lista:""},{foto},{foto:"/9j/"+"A".repeat(1500000),lista:"l"},{foto,lista:"x".repeat(40001)}])assert.equal((await ok.pede("t2",p))[0],400);
+  assert.equal((await ok.pede("x",{foto,lista:"l"}))[0],401);assert.equal(ok.pedidos.length,1,"recusa antes de gastar");
+  assert.equal((await funcao(amb,fala(R,"refusal")).pede("t2",{foto,lista:"l"}))[0],502);assert.equal((await funcao(AMB,fala(R)).pede("t2",{foto,lista:"l"}))[0],503);
 });
 // A resposta do Claude de mentira: a semana das regras, escrita no formato dele
 const FICHA_P=o=>Object.assign({sexo:"homem",objetivo:"recompor",corpo:"atletico",prioridade:["Peito","Braços"],locais:["casa"],itens:{casa:["halter","banco","polia"]},halterMax:{casa:24},dias:4,semana:[0,1,3,4],minutos:45,nivel:"voltando",dores:[],peso:79,altura:175,gordura:null,meta:null},o);
