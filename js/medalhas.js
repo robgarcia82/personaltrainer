@@ -1,5 +1,5 @@
 // As medalhas na tela: o desenho, a coleção e a festa de quando uma sai.
-const _MATERIAL={ferro:["#A9ADA2","#5B5F55","#2B2D27","#DDE0D6"],aco:["#FFFFFF","#C4C8BE","#6F7369",null],lima:["#F1FFB4","#C6FF00","#739900",null],falta:["#2E302A","#24261F","#1B1C18","#62665A"]};
+const _MATERIAL={ferro:["#ABABAB","#5D5D5D","#2C2C2C","#DFDFDF"],aco:["#FFFFFF","#C6C6C6","#717171",null],lima:["#F1FFB4","#C6FF00","#739900",null],falta:["#2F2F2F","#252525","#1B1B1B","#646464"]};
 const materialDe=m=>m.nivel<2?"ferro":m.nivel<4?"aco":"lima";
 const _GRADE=[-11,0,11].map(y=>[-11,0,11].map(x=>"M"+(x-2)+" "+(y-3.5)+"h4q1.500 0 1.500 1.500v4q0 1.500-1.500 1.500h-4q-1.500 0-1.500-1.500v-4q0-1.500 1.500-1.500z").join("")).join("");
 const _EMBLEMA={
@@ -35,7 +35,7 @@ function Medalha({m,tam,falta,verso}){
     h("defs",null,
       h("linearGradient",{id:id+"a",x1:.15,y1:0,x2:.85,y2:1},tons([[0,clara],[.45,cor],[1,escura]])),
       h("linearGradient",{id:id+"b",x1:.85,y1:1,x2:.15,y2:0},tons([[0,clara],[.5,cor],[1,escura]])),
-      h("radialGradient",{id:id+"d",cx:.4,cy:.25,r:.9},tons(falta?[[0,"#121310"],[1,"#121310"]]:[[0,"#2B2D27"],[1,"#0D0E0B"]]))),
+      h("radialGradient",{id:id+"d",cx:.4,cy:.25,r:.9},tons(falta?[[0,"#131313"],[1,"#131313"]]:[[0,"#2C2C2C"],[1,"#0E0E0E"]]))),
     h("path",{d:f,fill:u("a"),stroke:u("a"),strokeWidth:5,strokeLinejoin:"round"}),
     h("path",{d:f,fill:u("b"),transform:_naEscala(.89)}),
     h("path",{d:f,fill:u("d"),stroke:u("d"),strokeWidth:4,strokeLinejoin:"round",transform:_naEscala(.76)}),

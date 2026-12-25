@@ -78,9 +78,9 @@ float claro(){vec3 q=vl.xyz/vl.w*.5+.5;if(q.x<.01||q.x>.99||q.y<.01||q.y>.99)ret
 void main(){vec3 n=normalize(vn),rd=normalize(vp-olho),L1=normalize(-w*.42+v*.95-r*.75),L2=normalize(w*.35+v*.25+r*.9);
   float dif=clamp((dot(n,L1)+.3)/1.3,0.,1.),con=max(dot(n,L2),0.),ceu=.5+.5*n.y,bor=pow(1.-max(dot(n,-rd),0.),3.5),ao=1.,aceso=0.,pele=modo<.5?1.:0.;vec3 base=cor;
   if(modo<.5){vec4 m=mix(texture2D(mapa,vec2(.5+vu.x*.5,vu.y)),texture2D(mapa,vec2(vu.x*.5,vu.y)),smoothstep(-.48,.48,vz));
-    aceso=m.r*(.85+.15*forca);base=mix(mix(vec3(.97,.97,.98),vec3(.17,.18,.17),smoothstep(-.02,.02,vb)),vec3(.68,1.05,0.),aceso);ao=mix(1.,clamp(m.g*2.,0.,1.15),.8-.7*(1.-(1.-max(gordo,0.))*(1.-max(gordo,0.)))-.5*min(gordo,0.));}
+    aceso=m.r*(.85+.15*forca);base=mix(mix(vec3(.97,.97,.98),vec3(.175),smoothstep(-.02,.02,vb)),vec3(.68,1.05,0.),aceso);ao=mix(1.,clamp(m.g*2.,0.,1.15),.8-.7*(1.-(1.-max(gordo,0.))*(1.-max(gordo,0.)))-.5*min(gordo,0.));}
   dif*=mix(.45,1.,claro());
-  vec3 k=base*((mix(.15,.2,pele)+mix(.24,.26,pele)*ceu)*ao+.74*dif*(.55+.45*ao)+.2*con*ao)+vec3(1.)*bor*mix(.12,.16,pele)*ao+vec3(.7,.72,.66)*clima*(bor*.4+con*.06)*ao;
+  vec3 k=base*((mix(.15,.2,pele)+mix(.24,.26,pele)*ceu)*ao+.74*dif*(.55+.45*ao)+.2*con*ao)+vec3(1.)*bor*mix(.12,.16,pele)*ao+vec3(.71)*clima*(bor*.4+con*.06)*ao;
   k=mix(k,vec3(.72,1.05,.02)*mix(1.,ao,.55),aceso*.42);k=k*1.12/(1.+k*.2);gl_FragColor=vec4(pow(k,vec3(.92)),1.);}`;
 const FRAG_SOMBRA=`precision highp float;void main(){vec4 c=fract(gl_FragCoord.z*vec4(1.,255.,65025.,16581375.));c-=c.yzww*vec4(1./255.,1./255.,1./255.,0.);gl_FragColor=c;}`;
 const TELA_CHEIA="attribute vec2 p;varying vec2 q;void main(){q=p;gl_Position=vec4(p,.9999,1.);}";

@@ -596,6 +596,10 @@ test("a tela chega do lado certo",()=>{
   assert.equal(s(r(1,"coach"),r(1,"coach","treinos")),"aba");assert.equal(s(r(1,"coach","movimentos"),r(2,"coach","movimento","7")),"entra");
   assert.equal(s(r(2,"treino","S","1"),r(2,"treino","S","2"),o),"dir");assert.equal(s(r(2,"treino","S","3"),r(2,"treino","S","2"),o),"esq");assert.equal(s(r(2,"treino","S","3"),r(2,"treino","S","resumo"),o),"entra");
 });
+test("os cinzas dos cards são neutros",()=>{
+  const css=fs.readFileSync(path.join(__dirname,"../css/app.css"),"utf8");
+  for(const v of ["fundo","card","card-2","linha","texto","texto-2","texto-3"])assert.match(css.match(new RegExp("--"+v+":#(\\w{6})"))[1],/^(\w\w)\1\1$/,v);
+});
 test("o voltar aparece para quem chegou por um atalho",()=>{
   const{mostraVoltar:v}=abre();
   assert.ok(v("coach","treino/Foco Costas")&&v("coach","treino")&&v("dia","coach/treinos")&&v("dia","coach/movimento/7"));
