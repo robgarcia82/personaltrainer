@@ -165,6 +165,19 @@ function tituloDoTreino(modelo,ids){
 }
 // Os exercícios que dão nome ao treino: são os músculos deles que acendem na figura
 const doTitulo=(modelo,ids)=>{const M=MODELOS[modelo],l=M.area?ids.filter(id=>{const m=_musculoDe(id);return M.musculos.includes(m)||/ceps$/.test(m)&&M.musculos.includes("Braços");}):ids;return l.length?l:ids;};
+// ── A ficha que o Claude montou (montador.js) ─────────────────────
+// `p.treinos` traz os músculos de cada dia; sem ele, a ficha é de uma versão antiga, montada por regras.
+// O nome é também a chave do histórico, por isso não leva número nem letra: "Peito e braços" é sempre peito e braços
+const _doMusculo=(m,id)=>{const x=_musculoDe(id);return x===m||m==="Abdômen"&&x==="Core"||m==="Braços"&&/ceps$/.test(x);};
+function nomeDoTreino(t){const n=_junta(t.musculos).toLowerCase();return t.corpoInteiro?"Corpo inteiro: "+n:n.replace(/^./,c=>c.toUpperCase());}
+const areaDoTreino=t=>t.corpoInteiro?"":t.musculos.every(m=>DE_BAIXO.includes(m))?"Inferiores":t.musculos.some(m=>DE_BAIXO.includes(m)&&m!=="Abdômen")?"":"Superiores";
+// O treino da posição `i`: nome guardado no histórico, o que a pessoa lê, a área e os exercícios que acendem a figura
+function treinoDoPlano(p,i,ids){
+  const t=p.treinos&&p.treinos[i];
+  if(!t){const m=treinosDe(p.dias)[i];return{nome:MODELOS[m].nome,titulo:tituloDoTreino(m,ids),area:MODELOS[m].area,titulares:doTitulo(m,ids)};}
+  const nome=nomeDoTreino(t),l=t.corpoInteiro?ids:ids.filter(id=>t.musculos.some(m=>_doMusculo(m,id)));
+  return{nome,titulo:nome,area:areaDoTreino(t),titulares:l.length?l:ids};
+}
 // Quanto dura, em minutos, com folga de 10: ninguém troca de aparelho sempre no mesmo tempo
 function faixaDeTempo(ids,descanso){
   const m=ids.reduce((a,id)=>a+segundosDe(EX.find(x=>x.id===id),descanso),0)/60,de=Math.max(5,Math.round((m-5)/5)*5);return[de,de+10];
@@ -225,11 +238,11 @@ function motivosDoPlano(p){
   const sem=foco.length?seriesDaSemana(Object.assign({},p,{plano:montaPlano(Object.assign({},p,{prioridade:[]}))})):{};
   const sobra=corpoDe(p)==="musculoso"&&!comCuidado(p)?"só der para fazer mais 1 ou 2":"ainda der para fazer mais "+(p.objetivo==="voltar"?"3 ou 4":"2 ou 3");
   return{
-    quer:q.quer,
+    quer:p.porque||q.quer,
     prioridade:foco.length?{nome:_junta(foco.map((g,i)=>i?g.toLowerCase():g)),series:foco.map(g=>{const s=series[g]||0,mais=s-(sem[g]||0);
-      return{grupo:g,n:s,texto:!s?"Sem exercício só para "+g.toLowerCase()+" com o que você tem.":"séries de "+g.toLowerCase()+" por semana"+(mais>0?", "+mais+" a mais por ser prioridade":"")};})}:null,
+      return{grupo:g,n:s,texto:!s?"Sem exercício só para "+g.toLowerCase()+" com o que você tem.":"séries de "+g.toLowerCase()+" por semana"+(mais>0&&!p.treinos?", "+mais+" a mais por ser prioridade":"")};})}:null,
     blocos:[
-      {rotulo:"Dias por semana",valor:p.dias,texto:divisaoDe(n)},
+      {rotulo:"Dias por semana",valor:p.dias,texto:p.treinos?"Cada dia com o seu foco, na ordem que dá tempo de recuperar.":divisaoDe(n)},
       {rotulo:"Exercícios",valor:todos.size,texto:cabe+(p.locais.length>1?", com uma versão para cada lugar.":!meus.length?", com o que há na academia.":itens.length?" e no que você tem.":", só com o peso do corpo.")},
       {rotulo:"Descanso",valor:fmtRelogio(descansoDe(p)),texto:q.descanso},
       {rotulo:"Repetições",valor:p.objetivo==="forca"&&comCuidado(p)?"8 a 10":(doseDe(p)||{resumo:"10 a 15"}).resumo,texto:p.objetivo==="forca"&&comCuidado(p)?"Nos exercícios principais. Ficam mais pesadas com as semanas.":q.reps}],
@@ -339,7 +352,7 @@ const fimDaReguaDeReps=()=>_perfilAtivo&&(_perfilAtivo.objetivo==="resistencia"|
 // ── Aplicar ───────────────────────────────────────────────────────
 const _DE_FABRICA={programas:Object.assign({},PROGRAMS),sessoes:SESSIONS.slice(),fichas:Object.assign({},FICHAS),desde:FICHAS_DESDE};
 let _perfilAtivo=null;
-const nomeNoLugar=(modelo,local,p)=>MODELOS[modelo].nome+(p.locais.length>1?" ("+LOCAIS[local].curto+")":"");
+const nomeNoLugar=(nome,local,p)=>nome+(p.locais.length>1?" ("+LOCAIS[local].curto+")":"");
 // Troca o conteúdo de PROGRAMS, SESSIONS e FICHAS, que o app inteiro já lê
 function aplicaPerfil(p){
   const troca=(o,n)=>{Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,n);};
@@ -348,12 +361,12 @@ function aplicaPerfil(p){
   if(!_perfilAtivo){
     troca(PROGRAMS,_DE_FABRICA.programas);troca(FICHAS,_DE_FABRICA.fichas);SESSIONS.splice(0,SESSIONS.length,..._DE_FABRICA.sessoes);FICHAS_DESDE=_DE_FABRICA.desde;
   }else{
-    const programas={},fichas={},sessoes=[],semana=SEMANAS[p.dias],modelos=treinosDe(p.dias);
+    const programas={},fichas={},sessoes=[],semana=SEMANAS[p.dias];
     p.locais.forEach(local=>{
-      const nomes=modelos.map(m=>nomeNoLugar(m,local,p)),iguais={};
-      modelos.forEach((m,i)=>{
-        fichas[nomes[i]]=p.plano[local][i];sessoes.push({s:nomes[i],sub:tituloDoTreino(m,p.plano[local][i]),titulares:doTitulo(m,p.plano[local][i]),area:MODELOS[m].area,capa:p.plano[local][i][0]});
-        p.locais.forEach(l=>{iguais[nomeNoLugar(m,l,p)]=nomes[i];});
+      const treinos=p.plano[local].map((ids,i)=>treinoDoPlano(p,i,ids)),nomes=treinos.map(t=>nomeNoLugar(t.nome,local,p)),iguais={};
+      treinos.forEach((t,i)=>{
+        fichas[nomes[i]]=p.plano[local][i];sessoes.push({s:nomes[i],sub:t.titulo,titulares:t.titulares,area:t.area,capa:p.plano[local][i][0]});
+        p.locais.forEach(l=>{iguais[nomeNoLugar(t.nome,l,p)]=nomes[i];});
       });
       let k=0;programas[local]={id:local,dias:diasMarcados(p),label:LOCAIS[local].curto,sessions:nomes,iguais,cycle:semana.map(m=>m?{type:"workout",session:nomes[k++]}:{type:"rest"})};
     });
@@ -391,7 +404,7 @@ function alternativas(ex,sessao,local,ficha){
 }
 
 // ── Guardar: no aparelho e, com conta, junto do login ─────────────
-function lePerfil(){const p=leJSON(PERFIL_KEY,null);return p&&(p.original||p.plano&&p.locais&&SEMANAS[p.dias]&&p.locais.every(l=>LOCAIS[l]&&Array.isArray(p.plano[l])))?p:null;}
+function lePerfil(){const p=leJSON(PERFIL_KEY,null);return p&&(p.original||p.plano&&p.locais&&SEMANAS[p.dias]&&p.locais.every(l=>LOCAIS[l]&&Array.isArray(p.plano[l])&&p.plano[l].length===p.dias)&&(!p.treinos||p.treinos.length===p.dias))?p:null;}
 function gravaPerfil(p){if(!gravaJSON(PERFIL_KEY,p))return false;aplicaPerfil(p);avisaLogMudou();return true;}
 function salvaPerfil(p){const ok=gravaPerfil(Object.assign({},p,{v:1,ts:Date.now(),pendente:true}));if(ok)enviaPerfil();return ok;}
 // Quem mostra os exercícios. Não mexe na ficha nem na data em que ela começou

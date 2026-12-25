@@ -2,7 +2,7 @@
 // As respostas ficam em `r` e num rascunho no aparelho: fechar o app no meio não perde nada.
 const RASCUNHO_KEY="onboarding";
 const _R0={sexo:null,objetivo:null,corpo:null,prioridade:[],locais:[],itens:{},halterMax:{},dias:3,minutos:45,nivel:null,dores:[],peso:70,altura:170,gordura:18,meta:70,naoSei:{peso:true,altura:true,gordura:true,meta:true}};
-let _refazendo=false;
+let _refazendo=!!(leJSON(RASCUNHO_KEY,null)||{}).refaz;// foi entrar na conta no meio de refazer
 function refazPerfil(){_refazendo=true;_guarda.tira(RASCUNHO_KEY);avisaLogMudou();}
 const querRefazer=()=>_refazendo;
 // O perfil salvo de volta em respostas, para refazer sem começar do zero
@@ -176,7 +176,7 @@ function ObRotina({r,muda}){
       h("h3",{id:"ob-dias"},"Quantos dias por semana?"),
       h("div",{className:"ob-numeros",role:"radiogroup","aria-labelledby":"ob-dias"},[2,3,4,5,6].map(x=>h("button",{key:x,role:"radio","aria-checked":r.dias===x,"aria-label":x+" dias",onClick:()=>{vibra(10);muda({dias:x});}},x))),
       h(SemanaTipo,{r,muda}),
-      h("p",{className:"peq sec",role:"status"},divisaoDe(r.dias))),
+      h("p",{className:"peq sec",role:"status"},"O Coach divide os músculos entre esses dias.")),
     h("div",{className:"card ob-tempo"},h(Mostrador,{valor:r.minutos,min:20,max:90,passo:5,mudar:v=>muda({minutos:v})}),
       h("p",{className:"sec",role:"status"},r.dias+" treinos por semana, com cerca de "+n+" exercícios cada.")));
 }
@@ -249,14 +249,14 @@ function ObPartida({r,muda}){
 }
 function ReguaSolta(p){const pega=useRef(null);return h(Regua,Object.assign({pega},p));}
 function ObFinal({p,muda}){
-  const[local,setLocal]=useState(p.locais[0]),mods=treinosDe(p.dias),compra=valeComprar(p),motivos=useMemo(()=>motivosDoPlano(p),[p.plano]),pausa=descansoDe(p);
+  const[local,setLocal]=useState(p.locais[0]),compra=valeComprar(p),motivos=useMemo(()=>motivosDoPlano(p),[p.plano]),pausa=descansoDe(p);
   const numeros=ids=>{const[a,b]=faixaDeTempo(ids,pausa);return[["treino",ids.length,"exercícios",ids.length+" exercícios"],["relogio",a+"–"+b,"minutos","De "+a+" a "+b+" minutos"],["pausa",fmtRelogio(pausa),"descanso",pausa+" segundos de descanso entre as séries"]];};
   return h(Fragment,null,
     p.locais.length>1&&h("div",{style:{marginBottom:14}},h(Segmentado,{rotulo:"Lugar",opcoes:p.locais.map(l=>[l,LOCAIS[l].curto]),valor:local,mudar:setLocal})),
     h(SemanaTipo,{r:p,muda,fim:true}),
-    h("ol",{className:"ob-treinos",key:local,"aria-label":"Seus treinos"},p.plano[local].map((ids,i)=>h("li",{key:i,className:"card",style:{animationDelay:260+i*110+"ms"}},
-      h("div",{className:"ob-treinos__cena"},["frente","costas"].map(lado=>h("div",{key:lado},h(Retrato,{luz:luzDoTreino({movimentos:doTitulo(mods[i],ids).map(id=>({id}))},_musculosDe),lado})))),
-      h("div",{className:"ob-treinos__nome"},h("h3",null,tituloDoTreino(mods[i],ids)),h("span",null,_diaDaSemana(_semanaDas(p)[i]))),h("dl",{className:"ob-treinos__n"},numeros(ids).map(([icone,v,l,dito])=>h("div",{key:l},h("dt",{"aria-hidden":true},l),h("dd",{className:"num","aria-label":dito},v),h(Icone,{nome:icone,t:16}))))))),
+    h("ol",{className:"ob-treinos",key:local,"aria-label":"Seus treinos"},p.plano[local].map((ids,i)=>[ids,i,treinoDoPlano(p,i,ids)]).map(([ids,i,t])=>h("li",{key:i,className:"card",style:{animationDelay:260+i*110+"ms"}},
+      h("div",{className:"ob-treinos__cena"},["frente","costas"].map(lado=>h("div",{key:lado},h(Retrato,{luz:luzDoTreino({movimentos:t.titulares.map(id=>({id}))},_musculosDe),lado})))),
+      h("div",{className:"ob-treinos__nome"},h("h3",null,t.titulo),h("span",null,_diaDaSemana(_semanaDas(p)[i]))),h("dl",{className:"ob-treinos__n"},numeros(ids).map(([icone,v,l,dito])=>h("div",{key:l},h("dt",{"aria-hidden":true},l),h("dd",{className:"num","aria-label":dito},v),h(Icone,{nome:icone,t:16}))))))),
     h("section",{className:"bloco"},h("h2",null,"Por que ficou assim"),h("p",{className:"sec ob-porque__quer"},motivos.quer),
       h("div",{className:"ob-porque"},
         motivos.prioridade&&h("div",{className:"card ob-porque__foco"},
@@ -283,22 +283,32 @@ function leituraDe(p){
     itens.length&&["no equipamento que você tem",junta(itens)],["na sua rotina",p.dias+" dias por semana, "+p.minutos+" minutos"],["na sua experiência",NIVEIS[p.nivel].nome],
     p.dores.length&&["nos cuidados que você precisa",_junta(p.dores.map(d=>DORES[d]))]].filter(Boolean);
 }
-// Uma frase só: o começo fica e o final troca a cada resposta lida
-function ObLendo({p,aoFim}){
-  const itens=useMemo(()=>leituraDe(p),[]),[n,setN]=useState(0),[lado,setLado]=useState(-1),pronta=n>=itens.length,ref=useSaida("sai--some",240),fim=useRef(aoFim);fim.current=aoFim;
-  const conta=useMemo(()=>[new Set(Object.values(p.plano).flat(2)).size,new Set(p.locais.flatMap(l=>[...podeFazer(p,l)])).size],[]);
+// Uma frase só: o começo fica e o final troca a cada resposta lida. As respostas dão a volta até o Claude terminar
+function ObLendo({p,aoFim,voltar}){
+  const itens=useMemo(()=>leituraDe(p),[]),[n,setN]=useState(0),[lado,setLado]=useState(-1),[ficha,setFicha]=useState(null),[erro,setErro]=useState(null),pronta=!!ficha&&n>=itens.length,ref=useSaida("sai--some",240),fim=useRef(aoFim);fim.current=aoFim;
+  const conta=useMemo(()=>ficha?[new Set(Object.values(ficha.plano).flat(2)).size,new Set(p.locais.flatMap(l=>[...podeFazer(p,l)])).size]:[0,0],[ficha]);
+  const vivo=useRef(true),pede=()=>{setErro(null);montaComClaude(p).then(x=>vivo.current&&setFicha(x),e=>vivo.current&&setErro(e));};
+  useEffect(()=>{vivo.current=true;pede();return()=>{vivo.current=false;};},[]);
   useEffect(()=>{
-    if(pronta){vibra([30,50,60]);const t=setTimeout(()=>fim.current(),2100);return()=>clearTimeout(t);}
+    if(erro)return;
+    if(pronta){vibra([30,50,60]);const t=setTimeout(()=>fim.current(ficha),2100);return()=>clearTimeout(t);}
     setLado(-1);const a=setTimeout(()=>setLado(1),450),b=setTimeout(()=>{vibra(8);setN(n+1);},n?1150:1900);return()=>{clearTimeout(a);clearTimeout(b);};
-  },[n]);
+  },[n,pronta,erro]);
+  const passou=Math.max(0,n-itens.length);
+  if(erro)return h("div",{ref,key:"erro",className:"ob-lendo"},
+    h(Bichinho,{humor:"calmo",olha:0,tam:132}),
+    h("div",{role:"alert"},h("h1",null,"Sua ficha ainda não ficou pronta"),h("p",{className:"sec"},erroDaFicha(erro))),
+    h("div",{className:"pilha",style:{marginTop:26}},
+      erro.message==="login"?h("button",{className:"btn btn--acao",onClick:abreConta},"Entrar com o Google"):h("button",{className:"btn btn--acao",onClick:pede},"Tentar de novo"),
+      h("button",{className:"btn btn--texto",onClick:voltar},"Voltar às respostas")));
   return h("div",{ref,className:"ob-lendo"+(pronta?" pronta":"")},
     h("div",{key:pronta,className:pronta?"pulou":""},h(Bichinho,{humor:pronta?"calmo":"ouve",olha:pronta?0:lado,tam:132})),
     h("div",{className:"ob-lendo__pilha"},
       h("div",{className:pronta?"foi":"","aria-hidden":pronta},
-        h("h1",{"aria-label":"Calculando o seu treino",role:"status"},"Nosso Coach com inteligência artificial está calculando o seu treino com base"),
-        h("div",{className:"ob-lendo__pilha ob-lendo__troca","aria-hidden":true},itens.map(([a,b],i)=>(i===n||i===n-1)&&h("div",{key:i,className:i<n?"foi":"vem"},h("strong",null,a),h("p",{className:"sec"},b))))),
+        h("h1",{"aria-label":"Calculando o seu treino",role:"status"},"Montando seu treino com base"),
+        h("div",{className:"ob-lendo__pilha ob-lendo__troca","aria-hidden":true},[n-1,n].filter(i=>i>=0).map(i=>{const[a,b]=itens[i%itens.length];return h("div",{key:i,className:i<n?"foi":"vem"},h("strong",null,a),h("p",{className:"sec"},b));}))),
       pronta&&h("div",{className:"vem"},h("h1",{role:"status"},"Sua ficha está pronta"),h("p",{className:"sec"},conta[0]+" exercícios escolhidos entre "+conta[1]+" que cabem nas suas respostas."))),
-    h("div",{className:"ob-lendo__barra","aria-hidden":true},h("i",{style:{transform:"scaleX("+Math.min(1,(n+(pronta?0:.5))/itens.length)+")"}})));
+    h("div",{className:"ob-lendo__barra","aria-hidden":true},h("i",{style:{transform:"scaleX("+(pronta?1:.8*Math.min(1,(n+.5)/itens.length)+.18*(1-Math.pow(.93,passou)))+")"}})));
 }
 
 // ── A sequência ───────────────────────────────────────────────────
@@ -312,7 +322,7 @@ const _PASSOS_OB={
   rotina:{titulo:"Quanto tempo você tem?",texto:"Melhor pouco e sempre do que muito e parar.",Tela:ObRotina},
   nivel:{titulo:"Você já treina?",texto:"Para começar no ponto certo.",Tela:ObNivel,pronto:r=>!!r.nivel},
   dores:{titulo:"Alguma dor?",texto:"Os exercícios que forçam essa região ficam de fora.",Tela:ObDores},
-  partida:{titulo:"Seu ponto de partida",texto:"Arraste as réguas. Tudo aqui é opcional.",Tela:ObPartida,acao:"Montar minha ficha"},
+  partida:{titulo:"Seu ponto de partida",texto:"Arraste as réguas. Tudo aqui é opcional.",Tela:ObPartida,acao:()=>nuvemLigada()?"Montar minha ficha":"Entrar e montar minha ficha"},
   final:{titulo:"Com base nos seus objetivos, este é o seu treino",texto:"",Tela:ObFinal,acao:"Começar a treinar"}
 };
 const _TITULO_ITENS={casa:["O que você tem em casa?","Toque em tudo que der para usar."],predio:["O que tem no prédio?","Já marquei o mais comum. Tire o que não tiver."],parque:["O que tem por lá?","E o que você leva com você."]};
@@ -326,13 +336,16 @@ function Onboarding({refaz,pronto,fechar}){
   const saida=useSaida("sai--some",240);
   useEffect(()=>{gravaJSON(RASCUNHO_KEY,{passo,r});},[passo,r]);
   useLayoutEffect(()=>{if(corpo.current)corpo.current.scrollTop=0;const t=corpo.current&&corpo.current.querySelector("h1");if(t)t.focus({preventScroll:true});},[passo]);
-  // Mudar o dia não muda a ficha: remontar tudo travava a tela bem na hora de soltar
-  const feita=JSON.stringify(Object.assign({},r,{semana:0})),ficha=useMemo(()=>{if(passo!=="final")return null;const x=_perfilDe(r);x.plano=montaPlano(x);return x;},[passo,feita]);
-  const p=useMemo(()=>ficha&&Object.assign({},ficha,{semana:_perfilDe(r).semana}),[ficha,r]);
+  // A ficha que o Claude montou. Mudar o dia na última tela não muda a ficha
+  const[ficha,setFicha]=useState(null);
+  const p=useMemo(()=>passo==="final"&&ficha&&Object.assign({},ficha,{semana:_perfilDe(r).semana}),[passo,ficha,r]);
   const anda=n=>{const x=seq[i+n];if(x){setDir(n>0?"vai":"vem");setPasso(x);}},muda=o=>setR(a=>Object.assign({},a,o));
   const[lendo,setLendo]=useState(null),[verde,setVerde]=useState(false);
   const segue=()=>{
-    if(passo==="partida"){const x=_perfilDe(r);x.plano=montaPlano(x);vibra(12);saiDeCena(saida.current,"sai--some",240);setVerde(true);setLendo(x);return;}
+    if(passo==="partida"){
+      vibra(12);if(!nuvemLigada()){gravaJSON(RASCUNHO_KEY,{passo,r,refaz});abreConta();return;}
+      const x=_perfilDe(r);saiDeCena(saida.current,"sai--some",240);setVerde(true);setLendo(x);return;
+    }
     if(passo!=="final"){vibra(12);anda(1);return;}
     if(!salvaPerfil(p)){toast("O aparelho não deixou salvar. Libere espaço e tente de novo.","erro");return;}
     try{localStorage.setItem("restSeconds",String(descansoDe(p)));localStorage.setItem("activeProgram",p.locais[0]);localStorage.setItem("currentBlock","b1");}catch(e){}
@@ -344,7 +357,7 @@ function Onboarding({refaz,pronto,fechar}){
   // A leitura e a ficha dividem a mesma tela: trocar tudo fazia o fundo apagar e voltar. O verde da leitura
   // se desfaz por cima do cinza da ficha, que é mais calmo para ler
   const ondas=[(lendo||verde)&&h("div",{key:"verde",className:"ob-fundo"+(lendo?"":" vai")},h(Ondas)),!lendo&&h("div",{key:"cinza",className:"ob-fundo ob-fundo--cinza"},h(Ondas,{tom:"ferro"}))];
-  if(lendo)return h("main",{ref:saida,className:"ob ob--fim ob--lendo"},ondas,h(ObLendo,{key:"lendo",p:lendo,aoFim:()=>{setLendo(null);anda(1);setTimeout(()=>setVerde(false),1000);}}));
+  if(lendo)return h("main",{ref:saida,className:"ob ob--fim ob--lendo"},ondas,h(ObLendo,{key:"lendo",p:lendo,voltar:()=>{setLendo(null);setVerde(false);},aoFim:x=>{setFicha(x);setLendo(null);anda(1);setTimeout(()=>setVerde(false),1000);}}));
   return h("main",{ref:saida,className:"ob"+(primeira?" ob--abre":"")+(fluido?" ob--fluido":"")+(passo==="final"?" ob--fim":"")},
     passo==="final"&&ondas,
     !primeira&&h("div",{key:"topo",className:"ob__topo"},

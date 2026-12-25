@@ -66,16 +66,18 @@ const ERROS_COACH={
   chave:"O servidor não conseguiu entrar no Claude. Confira a chave no Supabase.",
   creditos:"Os créditos do Claude acabaram. Eles voltam no próximo ciclo da assinatura.",
   ocupado:"O Coach está ocupado agora. Tente de novo em um minuto.",
-  falhou:"A resposta não chegou. Tente de novo."
+  falhou:"A resposta não chegou. Tente de novo.",
+  limite:"Você já montou muitas fichas hoje. Tente amanhã."
 };
-async function perguntaAoCoach(falas,contexto){
+const perguntaAoCoach=(falas,contexto)=>chamaCoach({falas,contexto});
+async function chamaCoach(pedido){
   if(navigator.onLine===false)throw new Error("offline");
   let token;try{token=await tokenDeAcesso();}catch(e){throw new Error("falhou");}
   if(!token)throw new Error("login");
   // Pensar leva mais que os segundos do cloudFetch
   const corte=new AbortController(),t=setTimeout(()=>corte.abort(),130000);
   try{
-    const r=await fetch(NUVEM_URL+"/functions/v1/coach",{method:"POST",signal:corte.signal,headers:{apikey:NUVEM_CHAVE,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({falas,contexto})});
+    const r=await fetch(NUVEM_URL+"/functions/v1/coach",{method:"POST",signal:corte.signal,headers:{apikey:NUVEM_CHAVE,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(pedido)});
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(ERROS_COACH[j.erro]?j.erro:r.status===404?"desligado":r.status===401?"login":"falhou");
     return j;
