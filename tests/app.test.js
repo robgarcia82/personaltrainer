@@ -12,8 +12,8 @@ function abre(nuvem,conta){
     setTimeout,clearTimeout,AbortController,URLSearchParams,TextEncoder,crypto:globalThis.crypto,btoa,APP_VERSION:"t",toast(){},
     fetch:async(u,o)=>nuvem(u,Object.assign({method:"GET"},o))};
   vm.createContext(ctx);
-  const nomes="cameraDe,enquadra,abreLeitor,comentaExecucao,CAMERA_EX,TIPOS_CAMERA,_corpo,mudaFicha,recusaMudanca,voltaFicha,fichaMudou,mudancasValidas,cadastraMaquina,tiraMaquina,fotoDaMaquina,ondeCabe,confereFoto,listaParaFoto,quemTreina,lugaresDe,grupoDe,FOTOS_KEY,MUSCULOS_DO_PADRAO,PADROES,pedidoDaFicha,confereFicha,montaComClaude,treinoDoPlano,programaDoDia,destaqueDaFicha,mostraVoltar,diasComTreino,previsaoDoDia,fotosDaCarga,VIDEOS,tituloDoTreino,faixaDeTempo,MODELOS,sessaoInfo,descansoDe,diasMarcados,diasColados,SEMANA_PADRAO,montaPlano,montaFicha,podeFazer,motivosDoPlano,valeComprar,seriesDaSemana,metaDePeso,limitesDaMeta,imcDe,pesoParaCarga,TECNICOS,DOSES,CORPOS,aplicaPerfil,perfilPessoal,lePerfil,salvaPerfil,enviaPerfil,reconheceQuemJaUsa,alternativas,limiteDe,cargaDePartida,PADROES,PRECISA,EVITA,ITENS,ITENS_DO_LUGAR,LOCAIS,OBJETIVOS,NIVEIS,GRUPOS_FOCO,treinosDe,marcaBatida,medalhasDe,medalhasNovas,proximaMedalha,FAMILIAS,ESPECIAIS,linhaDoTempo,marcosDe,semanasDoMovimento,luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,fioDe,apagaFio,limpaConversa,FIOS_KEY,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,tresSemanas,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
-  const js=["data","config","log","conta","sync","regras","perfil","conquistas","video","carga","execucao","conversa","montador","aparelhos"].map(f=>ler("js/"+f+".js")).join("\n")
+  const nomes="abreRitmo,CAMERA_EX,_melhorVoz,abreLente,cameraDe,enquadra,abreLeitor,comentaExecucao,CAMERA_EX,TIPOS_CAMERA,_corpo,mudaFicha,recusaMudanca,voltaFicha,fichaMudou,mudancasValidas,cadastraMaquina,tiraMaquina,fotoDaMaquina,ondeCabe,confereFoto,listaParaFoto,quemTreina,lugaresDe,grupoDe,FOTOS_KEY,MUSCULOS_DO_PADRAO,PADROES,pedidoDaFicha,confereFicha,montaComClaude,treinoDoPlano,programaDoDia,destaqueDaFicha,mostraVoltar,diasComTreino,previsaoDoDia,fotosDaCarga,VIDEOS,tituloDoTreino,faixaDeTempo,MODELOS,sessaoInfo,descansoDe,diasMarcados,diasColados,SEMANA_PADRAO,montaPlano,montaFicha,podeFazer,motivosDoPlano,valeComprar,seriesDaSemana,metaDePeso,limitesDaMeta,imcDe,pesoParaCarga,TECNICOS,DOSES,CORPOS,aplicaPerfil,perfilPessoal,lePerfil,salvaPerfil,enviaPerfil,reconheceQuemJaUsa,alternativas,limiteDe,cargaDePartida,PADROES,PRECISA,EVITA,ITENS,ITENS_DO_LUGAR,LOCAIS,OBJETIVOS,NIVEIS,GRUPOS_FOCO,treinosDe,marcaBatida,medalhasDe,medalhasNovas,proximaMedalha,FAMILIAS,ESPECIAIS,linhaDoTempo,marcosDe,semanasDoMovimento,luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,fioDe,apagaFio,limpaConversa,FIOS_KEY,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,tresSemanas,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
+  const js=["data","config","log","conta","sync","regras","perfil","conquistas","video","carga","execucao","camera","conversa","montador","aparelhos"].map(f=>ler("js/"+f+".js")).join("\n")
     .replace(/NUVEM_URL="[^"]*"/,'NUVEM_URL="'+(nuvem?"https://n":"")+'"').replace(/NUVEM_CHAVE="[^"]*"/,'NUVEM_CHAVE="'+(nuvem?"pub":"")+'"');
   vm.runInContext(js+"\nthis.A={"+nomes+"}",ctx);
   return Object.assign(ctx.A,{ls,ctx});
@@ -1124,4 +1124,53 @@ test("câmera: o Coach recebe os números da execução, e nada sai do aparelho 
   assert.doesNotMatch(ler("js/camera.js"),/MediaRecorder|toDataURL|toBlob|fetch\(|nuvem/i);
   ["LICENSE","vision_wasm_internal.wasm","pose_landmarker_lite.task"].forEach(f=>assert.ok(fs.existsSync(path.join(raiz,"visao/1.5.0",f)),f));
   assert.match(ler("sw.js"),/'\/visao\/'/);
+});
+test("câmera: usa a lente 0.5 quando o aparelho tem, e abre a normal quando não tem",async()=>{
+  // Cada câmera: id, nome, lado e, nas que juntam lentes, o zoom mínimo
+  const cel=(cams,{recusa}={})=>{
+    const A=abre(),R={pedidos:[],abertas:0};
+    A.ctx.navigator.mediaDevices={
+      enumerateDevices:async()=>cams.map(c=>({kind:"videoinput",deviceId:c.id,label:c.nome})),
+      getUserMedia:async({video:v})=>{
+        assert.equal(R.abertas,0,"o iPhone só abre uma câmera por vez");
+        const c=v.deviceId?cams.find(x=>x.id===v.deviceId.exact):cams.find(x=>x.lado===v.facingMode);R.pedidos.push(c.id);
+        if(recusa===c.id)throw new Error("ocupada");
+        let zoom=1;R.abertas++;
+        const t={stop(){R.abertas--;},getSettings:()=>({deviceId:c.id,zoom:c.min?zoom:undefined}),getCapabilities:()=>c.min?{zoom:{min:c.min,max:10}}:{},applyConstraints:async k=>{const z=k.zoom||(k.advanced&&k.advanced[0].zoom);if(z)zoom=z;R.zoom=zoom;}};
+        return{getTracks:()=>[t],getVideoTracks:()=>[t]};
+      }};
+    return{R,abre:l=>A.abreLente(l)};
+  };
+  const frente={id:"f",nome:"Câmera Frontal",lado:"user"},tripla={id:"t",nome:"Câmera Tripla Traseira",lado:"environment",min:.5},ultra={id:"u",nome:"Câmera Ultra-angular Traseira"},comum={id:"c",nome:"Câmera Traseira",lado:"environment"},selfieLarga={id:"fu",nome:"Front Ultra Wide Camera"};
+  let c=cel([frente,tripla,ultra]);assert.equal((await c.abre("tras")).larga,true);assert.equal(c.R.zoom,.5);assert.deepEqual(c.R.pedidos,["t"]);
+  c=cel([frente,comum,ultra]);assert.equal((await c.abre("tras")).larga,true);assert.deepEqual(c.R.pedidos,["c","u"]);assert.equal(c.R.abertas,1);
+  c=cel([frente,comum]);assert.equal((await c.abre("tras")).larga,false);assert.deepEqual(c.R.pedidos,["c"]);
+  c=cel([frente,comum,ultra],{recusa:"u"});assert.equal((await c.abre("tras")).larga,false);assert.deepEqual(c.R.pedidos,["c","u","c"]);assert.equal(c.R.abertas,1);
+  c=cel([frente,tripla,ultra]);assert.equal((await c.abre("frente")).larga,false,"a ultra de trás não serve para a da frente");assert.deepEqual(c.R.pedidos,["f"]);
+  c=cel([frente,tripla,ultra,selfieLarga]);assert.equal((await c.abre("frente")).larga,true);assert.deepEqual(c.R.pedidos,["f","fu"]);
+});
+test("câmera: a voz nunca é uma das sintéticas antigas do iPhone",()=>{
+  const A=abre(),v=(name,lang="pt-BR",voiceURI="")=>({name,lang,voiceURI});
+  const velhas=["Eddy (Português (Brasil))","Flo (Portuguese (Brazil))","Vovó (Português (Brasil))","Rocko","Shelley"].map(n=>v(n));
+  assert.equal(A._melhorVoz([...velhas,v("Luciana")]).name,"Luciana");
+  assert.equal(A._melhorVoz([...velhas,v("Luciana"),v("Felipe (Premium)")]).name,"Felipe (Premium)");
+  assert.equal(A._melhorVoz([...velhas,v("Samantha","en-US")]),null);
+  assert.equal(A._melhorVoz([v("Qualquer","pt-BR","com.apple.eloquence.pt-BR.X"),v("Luciana","pt_BR")]).name,"Luciana");
+});
+test("bolinha: cada exercício tem ritmo, ela espera nas pontas e volta para quem se adiantou",()=>{
+  const A=abre(),ids=Object.keys(A.CAMERA_EX).map(Number);
+  ids.forEach(id=>{const c=A.cameraDe({id});assert.equal(c.ritmo.length,4,id);assert.equal(c.passos.length,3,id);
+    // a parte em que a carga desce é a mais lenta; o swing é de embalo
+    if(id!==112)assert.ok(c.exc==="ida"?c.ritmo[0]>c.ritmo[2]:c.ritmo[2]>c.ritmo[0],"descida lenta no "+id);});
+  // Uma pessoa que segue a bolinha com atraso: cada volta dura a soma do ritmo
+  const segue=(id,atraso)=>{const c=A.cameraDe({id}),r=A.abreRitmo(c),hist=[];let voltas=[],ant=-1,junto=0,n=0;
+    for(let t=0;t<40000;t+=50){const s=hist[hist.length-1-Math.round(atraso/50)]||0,x=r.anda(t,s,true,false);hist.push(x.p);if(x.parte===0&&ant!==0)voltas.push(t);ant=x.parte;n++;if(x.junto)junto++;assert.ok(x.p>=0&&x.p<=1);}
+    return{ciclo:(voltas[4]-voltas[1])/3000,junto:junto/n,soma:c.ritmo.reduce((a,b)=>a+b,0)};};
+  [27,54,7].forEach(id=>{const r=segue(id,250);assert.ok(Math.abs(r.ciclo-r.soma)<.5,id+": "+r.ciclo+" de "+r.soma);assert.ok(r.junto>.9);});
+  // Parado, ela espera no fundo antes de voltar; fora da imagem, ela congela
+  const c=A.cameraDe({id:27}),r=A.abreRitmo(c);let t=0,x,noFundo=0;for(;t<9000;t+=50){x=r.anda(t,0,true,false);if(x.p===1)noFundo+=50;}
+  assert.ok(noFundo>=2400);const p=x.p;for(;t<12000;t+=50)x=r.anda(t,0,false,false);assert.equal(x.p,p);
+  // Fechou a repetição antes dela: ela já está voltando
+  const q=A.abreRitmo(c);t=0;while(q.anda(t,.9,true,false).parte!==0||t<3500)t+=50;assert.equal(q.anda(t+50,.1,true,true).parte,2);
+  assert.equal(A.cameraDe({id:79}).exc,"ida");
 });
