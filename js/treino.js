@@ -33,7 +33,7 @@ function Ficha({sessao,log,agora,bloco,setBloco,descanso,encerrar}){
     encerrar(sessao);ir(["treino",sessao,"resumo"],true);
   };
   return h(Fragment,null,h(FundoDoTreino),h("main",{className:"tela tela--sem-nav"},
-    h(Topo,{pai:["treino"]},h("button",{className:"btn-ic","aria-label":"Perfil e ajustes",onClick:()=>ir(["ajustes","voltar"])},h(Icone,{nome:"ajustes",t:20}))),
+    h(Topo,{pai:["treino"]}),
     h("div",{style:{marginBottom:20}},h("h1",null,n.titulo),n.detalhe&&h("p",{className:"sec",style:{marginTop:4}},n.detalhe)),
     h("div",{className:"painel"},
       h(CartaoCarga,{exs:p.linhas.map(l=>l.ex),log}),

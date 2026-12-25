@@ -601,6 +601,8 @@ button.card{width:100%;transition:transform .12s ease}
 @keyframes desce-toda{to{transform:translateY(100%)}}
 .sai,.sai *{pointer-events:none!important}
 .sai *{animation:none!important}
+.sai--tela{position:fixed;inset:0;z-index:40;overflow:hidden;will-change:transform,opacity}
+.sai--tela>div{position:absolute;left:0;right:0}
 .sai--some{animation:some .24s ease-in forwards!important}
 .sai--desce{animation:desce .2s ease-in forwards!important}
 .sai--folha{animation:veu-some .2s ease-in forwards!important}

@@ -26,7 +26,7 @@ function SuaFicha({p}){
       linha("Rotina",(diasMarcados(p)?_junta(diasMarcados(p).map(d=>DIAS_CURTOS[d])):p.dias+" dias")+", "+p.minutos+" min"),p.peso&&linha("Peso",fmtNum(p.peso)+" kg"),metaDePeso(p)&&linha("Meta",fmtNum(p.meta)+" kg"),p.altura&&linha("Altura",_metros(p.altura)),imcDe(p)&&linha("IMC",_imc(imcDe(p).valor)+", "+imcDe(p).titulo.toLowerCase()),p.gordura&&linha("Gordura",p.gordura+"%"),(p.dores||[]).length>0&&linha("Evita forçar",_junta(p.dores.map(d=>DORES[d])))),
     h("button",{className:"btn",style:{marginTop:12},onClick:async()=>{if(await confirmar({titulo:"Refazer as perguntas?",texto:"A ficha muda conforme as novas respostas. Seus treinos e recordes continuam.",acao:"Refazer"}))refazPerfil();}},"Refazer as perguntas"));
 }
-function Ajustes({log,agora,volta}){
+function Ajustes({log,agora}){
   const s=situacaoNuvem(agora),[ocupado,setOcupado]=useState(false),[resultado,setResultado]=useState("");
   const sincronizaJa=async()=>{
     setOcupado(true);setResultado("");
@@ -51,7 +51,6 @@ function Ajustes({log,agora,volta}){
     location.hash="";location.reload();
   };
   return h("main",{className:"tela"},
-    volta&&h(Topo,{pai:["treino"]}),
     h(CabecaPerfil,{conta:s.conta,podeEntrar:s.podeEntrar}),
     perfilPessoal()&&h(SuaFicha,{p:perfilPessoal()}),
     escolhePessoa()&&h("section",{className:"bloco"},h("h2",null,"Quem mostra os exercícios"),

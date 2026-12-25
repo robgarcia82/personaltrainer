@@ -109,6 +109,7 @@ intensidade sobe pelas repetições e pelo PSE, não por mais séries. Um teste 
 
 **Voltar:** quem chega ao Coach ou a um dia por um atalho (gráfico da ficha, cartões da home, marca de um exercício) vê o voltar no
 topo; pela barra de baixo, não. `ir()` em `js/ui.js` guarda no histórico de onde se veio, a rolagem e o que estava escolhido.
+O botão de voltar anima a saída no sentido contrário da chegada (`trocaDeVolta`); no gesto da borda quem anima é o iOS.
 
 | Critério | Aplicação | Fonte |
 |---|---|---|
