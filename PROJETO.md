@@ -227,6 +227,8 @@ Com `js/config.js` vazio, o app publicado abre direto, sem oferecer login. Para 
 - **Privacidade**: o vídeo é lido no aparelho, não é gravado nem enviado. Ficam só números, no campo `exec` da série (`reps, limpas, desce, perda, falhas`), que sobe para a conta junto com ela e entra no que o Coach recebe. A biblioteca original manda estatística de uso ao Google; na cópia em `visao/` isso foi retirado, e um teste confere.
 - **Contagem**: cada exercício olha uma articulação, do ângulo `de` ao `ate`. Uma repetição conta quando o movimento passa de 45% do caminho e volta 75%. Os ângulos saíram dos vídeos do app.
 - **Correções**: regras fixas, sem chamar o Claude. Uma por vez, e a mesma só volta depois de duas repetições. O app orienta; não garante execução perfeita nem evita lesão, então os textos não prometem isso.
+- **Bolinha** (`abreRitmo`): `ritmo` são os segundos para ir, segurar, voltar e respirar; `passos`, o que se lê ao lado dela. Seguem o texto da ficha: mudou um, mude o outro. Nas pontas ela espera quem está atrasado (até 2,5 s).
+- **Lentes** (`abreLente`): a de trás usa a 0.5 quando o aparelho tem, por zoom ou como câmera à parte; a escolha fica guardada. Com ela a tela fica virada, e a voz é a única guia. A da frente só é larga em alguns celulares, e entra sozinha.
 - **Exercício novo**: só entra em `CAMERA_EX` se a leitura for confiável. Supinos, crucifixos e outros feitos deitado ficaram de fora porque o corpo se esconde atrás do banco ou da carga.
 - **Trocar a versão do reconhecedor**: pasta nova (`visao/x.y.z/`), retirar de novo o envio de estatística e mudar `_VISAO` em `js/camera.js`.
 

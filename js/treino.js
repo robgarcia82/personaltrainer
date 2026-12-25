@@ -148,7 +148,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar,ence
   // Depois deste: o próximo aberto da ficha, dando a volta (cobre exercício pulado)
   const depois=p.linhas.slice(i+1).concat(p.linhas.slice(0,i)).find(l=>!l.completo);
   const resumo=()=>{encerrar(sessao);ir(["treino",sessao,"resumo"],true);};
-  const comeca=()=>{preparaAudio();setExec(null);if(cam&&camLigada){chamaCamera(cam);setEtapa("camera");}else setEtapa("contagem");};
+  const comeca=()=>{preparaAudio();setExec(null);if(cam&&camLigada){chamaCamera(cam,_guarda.le("camera_lente"));setEtapa("camera");}else setEtapa("contagem");};
   const salva=v=>{
     const id=Date.now()+"-"+(++_entrySeq);
     const nova={id,ts:Date.now(),date:new Date().toLocaleDateString("pt-BR"),session:sessao,exerciseId:trackId(ex),exerciseName:ex.n,

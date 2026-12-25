@@ -4,39 +4,43 @@
 const _PONTOS_DE={ombro:[11,12],cotovelo:[13,14],punho:[15,16],quadril:[23,24],joelho:[25,26],pe:[27,28]};
 const _JUNTAS={cotovelo:["ombro","cotovelo","punho"],ombro:["quadril","ombro","cotovelo"],quadril:["ombro","quadril","joelho"],joelho:["quadril","joelho","pe"]};
 const OSSOS=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
-// exc: em que metade a carga desce, a que se faz devagar. As frases são ditas em voz alta: curtas
+// exc: em que metade a carga desce, a que se faz devagar. As frases são ditas em voz alta: curtas.
+// ritmo: segundos para ir, segurar, voltar e respirar, como na instrução de cada exercício. passos: o que se
+// lê ao lado da bolinha em cada parte. desce: a ida é para baixo, e a bolinha desce junto com o corpo
 const TIPOS_CAMERA={
-  agacha:{junta:"joelho",exc:"ida",curta:"Desça um pouco mais",rapida:"Desça mais devagar",regras:["valgo"]},
-  dobra:{junta:"quadril",exc:"ida",curta:"Quadril mais para trás",rapida:"Desça mais devagar",regras:["joelho"]},
-  eleva:{junta:"ombro",exc:"volta",curta:"Suba até a altura do ombro",rapida:"Segure a descida",regras:["alto","balanco","desigual"]},
-  rosca:{junta:"cotovelo",exc:"volta",curta:"Suba até o fim",rapida:"Segure a descida",regras:["cotovelo","balanco"]},
-  triceps:{junta:"cotovelo",exc:"volta",curta:"Estique o braço até o fim",rapida:"Volte mais devagar",regras:["cotovelo","balanco"]},
-  empurra:{junta:"ombro",exc:"volta",curta:"Estique os braços lá em cima",rapida:"Desça mais devagar",regras:["balanco"]},
-  puxa:{junta:"ombro",exc:"volta",curta:"Puxe até o peito",rapida:"Volte mais devagar",regras:["balanco"]},
-  rema:{junta:"cotovelo",exc:"volta",curta:"Leve o cotovelo mais para trás",rapida:"Volte mais devagar",regras:["balanco"]},
-  ponte:{junta:"quadril",exc:"volta",curta:"Suba mais o quadril",rapida:"Desça mais devagar",regras:[]},
-  estende:{junta:"joelho",exc:"volta",curta:"Estique até o fim",rapida:"Volte mais devagar",regras:[]},
-  abdominal:{junta:"quadril",exc:"volta",curta:"Suba um pouco mais",rapida:"Desça mais devagar",regras:[]}
+  agacha:{junta:"joelho",exc:"ida",curta:"Desça um pouco mais",rapida:"Desça mais devagar",regras:["valgo"],ritmo:[3,.3,1.5,.5],passos:["Desça","Segure","Suba"],desce:1},
+  dobra:{junta:"quadril",exc:"ida",curta:"Quadril mais para trás",rapida:"Desça mais devagar",regras:["joelho"],ritmo:[3,.3,1.5,.7],passos:["Desça","Segure","Suba"],desce:1},
+  eleva:{junta:"ombro",exc:"volta",curta:"Suba até a altura do ombro",rapida:"Segure a descida",regras:["alto","balanco","desigual"],ritmo:[1.5,1,3,.3],passos:["Suba","Segure","Desça"]},
+  rosca:{junta:"cotovelo",exc:"volta",curta:"Suba até o fim",rapida:"Segure a descida",regras:["cotovelo","balanco"],ritmo:[1.5,1,3,.3],passos:["Suba","Segure","Desça"]},
+  triceps:{junta:"cotovelo",exc:"volta",curta:"Estique o braço até o fim",rapida:"Volte mais devagar",regras:["cotovelo","balanco"],ritmo:[1.5,.5,3,.3],passos:["Estique","Segure","Volte"],desce:1},
+  empurra:{junta:"ombro",exc:"volta",curta:"Estique os braços lá em cima",rapida:"Desça mais devagar",regras:["balanco"],ritmo:[1.5,.3,3,.3],passos:["Suba","Segure","Desça"]},
+  puxa:{junta:"ombro",exc:"volta",curta:"Puxe até o peito",rapida:"Volte mais devagar",regras:["balanco"],ritmo:[1.5,1,3,.3],passos:["Puxe","Segure","Volte"],desce:1},
+  rema:{junta:"cotovelo",exc:"volta",curta:"Leve o cotovelo mais para trás",rapida:"Volte mais devagar",regras:["balanco"],ritmo:[1.5,1,3,.3],passos:["Puxe","Segure","Volte"]},
+  ponte:{junta:"quadril",exc:"volta",curta:"Suba mais o quadril",rapida:"Desça mais devagar",regras:[],ritmo:[1.5,1,3,.3],passos:["Suba","Segure","Desça"]},
+  estende:{junta:"joelho",exc:"volta",curta:"Estique até o fim",rapida:"Volte mais devagar",regras:[],ritmo:[1.5,1,3,.3],passos:["Estique","Segure","Volte"]},
+  abdominal:{junta:"quadril",exc:"volta",curta:"Suba um pouco mais",rapida:"Desça mais devagar",regras:[],ritmo:[1.5,1,3,.3],passos:["Suba","Segure","Desça"]}
 };
 const FALHAS={
   valgo:"Joelhos para fora",joelho:"Dobre menos os joelhos",alto:"Pare na altura do ombro",balanco:"Tronco parado, sem embalo",
   desigual:"Suba os dois lados juntos",cotovelo:"Cotovelos parados"
 };
 const VISTAS_CAMERA={frente:"de frente",lado:"de lado",diagonal:"na diagonal"};
+const _NABARRA={curta:"Suba até o peito chegar na barra",rapida:"Desça mais devagar",passos:["Suba","Segure","Desça"],desce:0},_PUXA_DESCE=["Puxe","Segure","Desça"];
 // tipo, vista, de, até. `junta` troca a do tipo; `um` é feito um lado por vez; `fundo` usa a profundidade
 const CAMERA_EX={
   27:["agacha","diagonal",170,52],93:["agacha","diagonal",150,88],105:["agacha","diagonal",164,78],113:["agacha","diagonal",155,50],89:["agacha","diagonal",168,95],
-  21:["dobra","lado",160,75,{fundo:1}],111:["dobra","lado",157,73,{fundo:1,regras:[]}],112:["dobra","diagonal",174,75,{regras:[]}],
+  21:["dobra","lado",160,75,{fundo:1}],111:["dobra","lado",157,73,{fundo:1,regras:[],ritmo:[3,.3,1.5,1]}],112:["dobra","diagonal",174,75,{regras:[],ritmo:[.8,0,.7,.1]}],
   54:["eleva","frente",21,94],107:["eleva","frente",22,95],15:["eleva","frente",14,99,{um:1}],17:["eleva","lado",3,79],
   11:["rosca","diagonal",172,54],53:["rosca","diagonal",166,50],108:["rosca","diagonal",174,42],12:["rosca","diagonal",163,88],
   5:["triceps","lado",95,168],109:["triceps","lado",106,171],
   13:["empurra","diagonal",72,152],14:["empurra","diagonal",32,150],88:["empurra","diagonal",58,155],106:["empurra","frente",32,165],118:["empurra","diagonal",58,168],
-  7:["puxa","diagonal",145,46],102:["puxa","diagonal",145,42],25:["puxa","diagonal",163,56],26:["puxa","lado",162,40],76:["puxa","lado",168,32,{um:1}],
+  7:["puxa","diagonal",145,46],102:["puxa","diagonal",145,42],25:["puxa","diagonal",163,56,_NABARRA],26:["puxa","lado",162,40,_NABARRA],76:["puxa","lado",168,32,{um:1}],
   8:["rema","lado",73,6,{junta:"ombro"}],103:["rema","lado",79,6,{junta:"ombro"}],84:["rema","lado",162,88],
-  9:["rema","lado",166,88,{um:1}],85:["rema","lado",168,88],114:["rema","lado",174,88,{um:1}],
-  95:["ponte","lado",129,161,{fundo:1}],120:["ponte","diagonal",94,168],
-  80:["estende","lado",89,162],78:["estende","lado",174,78],79:["estende","lado",150,75],
-  24:["abdominal","diagonal",172,98],42:["abdominal","lado",155,112,{fundo:1}]
+  9:["rema","lado",166,88,{um:1,passos:_PUXA_DESCE}],85:["rema","lado",168,88,{passos:_PUXA_DESCE}],114:["rema","lado",174,88,{um:1,passos:_PUXA_DESCE,ritmo:[1.5,.5,3,.3]}],
+  95:["ponte","lado",129,161,{fundo:1,ritmo:[1.5,2,3,.3]}],120:["ponte","diagonal",94,168],
+  80:["estende","lado",89,162],78:["estende","lado",174,78,{curta:"Dobre os joelhos até o fim",passos:["Puxe","Segure","Volte"]}],
+  79:["estende","lado",150,75,{exc:"ida",curta:"Desça um pouco mais",rapida:"Desça mais devagar",ritmo:[3,.3,1.5,.5],passos:["Desça","Segure","Suba"],desce:1}],
+  24:["abdominal","diagonal",172,98],42:["abdominal","lado",155,112,{fundo:1,curta:"Desça um pouco mais",rapida:"Volte mais devagar",passos:["Desça","Segure","Volte"],desce:1}]
 };
 function cameraDe(ex){
   const c=ex&&CAMERA_EX[ex.id];if(!c)return null;
@@ -158,6 +162,30 @@ function abreLeitor(c){
 }
 const fraseDaFalha=(c,f)=>f==="curta"?c.curta:f==="rapida"?c.rapida:FALHAS[f];
 const _meio=l=>{const o=[...l].sort((a,b)=>a-b);return o.length?o[o.length>>1]:0;};
+// A bolinha que dá o ritmo: vai de 0 a 1 e volta, no tempo certo de cada parte. Ela puxa a pessoa, mas não
+// foge: nas pontas espera quem está chegando, e quem se adiantou uma parte inteira a traz de volta.
+const _ESPERA=2.5,_JUNTO=.24;
+function abreRitmo(c){
+  const dura=c.ritmo;let parte=3,x=0,p=0,de=0,antes=null,parada=0,chegou=false,saiu=false;
+  const entra=n=>{parte=n;x=0;de=p;parada=0;chegou=false;};
+  function anda(t,s,visivel,rep){
+    const dt=antes==null?0:Math.min(.6,(t-antes)/1000);antes=t;
+    if(visivel){
+      if(rep&&(parte===0||parte===1))entra(2);
+      if(parte===0?s>=.6:parte===2&&s<=.35)chegou=true;
+      x+=dt;
+      const indo=parte===0||parte===2;
+      if(indo){
+        const alvo=parte===0?1:0,total=Math.max(.2,dura[parte]*Math.abs(alvo-de)),k=Math.min(1,x/total);
+        p=de+(alvo-de)*(k*.65+k*k*(3-2*k)*.35);
+        if(k>=1){parada+=dt;if(chegou||parada>=_ESPERA)entra(parte+1);}
+      }else if(x>=(parte===3&&!saiu?2:dura[parte])){saiu=true;entra(parte===3?0:2);}
+    }
+    return{p,parte,// pausa curta demais para ler: já mostra o que vem
+      texto:!saiu?"Prepare":c.passos[parte===3?0:parte===1&&dura[1]<.5?2:parte],junto:Math.abs(p-s)<_JUNTO};
+  }
+  return{anda};
+}
 // O que fica guardado na série: poucos números, nenhuma imagem. A descida é medida no miolo do movimento: ×1,5 dá ela inteira
 function resumeExecucao(c,reps,n){
   if(!n||!reps.length)return null;

@@ -560,31 +560,50 @@ button.card{width:100%;transition:transform .12s ease}
 .serie__tempo .chip{margin-top:6px;padding:6px 12px;border-radius:10px;font-size:15px;line-height:20px}
 .btn--fim{min-height:88px;font-size:24px;border-radius:26px}
 /* Série com a câmera: a pessoa em cima, a contagem embaixo, grande para ler a 2 metros */
+/* A câmera ocupa a tela toda; o que se lê fica por cima, com um degradê atrás */
 .olho{height:100dvh;min-height:0;padding-top:0}
-.olho__cena{position:relative;flex:1;min-height:0;margin:0 calc(var(--margem)*-1);overflow:hidden;background:var(--card);border-radius:0 0 28px 28px}
+.olho__cena{position:fixed;inset:0;overflow:hidden;background:var(--fundo)}
 .olho__espelho{position:absolute;inset:0;transform:scaleX(-1)}
+.olho__espelho--tras{transform:none}
 .olho__espelho :is(video,canvas){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .olho__cena::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--topo) + 90px);background:linear-gradient(rgba(5,5,5,.6),transparent);pointer-events:none}
-.olho__barra{position:absolute;z-index:2;top:calc(var(--topo) + 4px);left:var(--margem);right:var(--margem);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.olho__meio{position:relative;flex:1;min-height:0}
+.olho__barra{position:absolute;z-index:2;top:calc(var(--topo) + 4px);left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .olho__barra .vidro{background:rgba(5,5,5,.5)}
-.olho__regua{position:absolute;z-index:2;right:var(--margem);top:calc(var(--topo) + 76px);bottom:24px;width:12px;border-radius:6px;background:rgba(5,5,5,.5);overflow:hidden}
-.olho__regua i{position:absolute;inset:0;border-radius:6px;background:var(--lima);transform:scaleY(0);transform-origin:bottom}
-.olho__toque{position:absolute;z-index:2;left:var(--margem);right:calc(var(--margem) + 28px);bottom:24px;display:flex}
+/* A régua enche com o corpo; a bolinha dá o ritmo */
+.olho__regua{position:absolute;z-index:2;right:8px;top:calc(var(--topo) + 84px);bottom:96px;width:16px;border-radius:8px;background:rgba(5,5,5,.5)}
+.olho__regua i{position:absolute;inset:0;border-radius:8px;background:rgba(255,255,255,.5);transform:scaleY(0);transform-origin:bottom;transition:transform .06s linear,background-color .2s}
+.olho__regua--desce i{transform-origin:top}
+.olho__regua:has(.junto) i{background:var(--lima)}
+.olho__trilho{position:absolute;inset:0;pointer-events:none;will-change:transform}
+.olho__trilho b{position:absolute;top:-17px;left:-9px;width:34px;height:34px;border-radius:50%;background:#FFF;box-shadow:0 2px 14px rgba(5,5,5,.55)}
+.olho__trilho span{position:absolute;top:-22px;right:36px;height:44px;padding:0 16px;border-radius:22px;background:rgba(5,5,5,.72);font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:44px;white-space:nowrap;animation:entra .18s ease-out}
+.olho__toque{position:absolute;z-index:2;left:0;right:0;bottom:12px;display:flex}
 .olho__fala{display:flex;align-items:center;gap:10px;padding:14px 18px;border-radius:20px;background:rgba(5,5,5,.82);font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.2;animation:entra .2s ease-out,apaga .2s ease-in 4s forwards}
 .olho__fala--bom{animation-delay:0s,2s}
 .olho__fala--fica{animation:entra .2s ease-out}
 @keyframes apaga{to{opacity:0;transform:translateY(8px)}}
 .olho__fala svg{flex-shrink:0;color:var(--ambar)}
 .olho__fala--bom svg{color:var(--lima)}
-.olho__pe{flex-shrink:0;padding-top:20px}
+.olho__pe{position:relative;z-index:1;flex-shrink:0;padding-top:16px}
+.olho__pe::before{content:"";position:absolute;z-index:-1;left:50%;width:100vw;transform:translateX(-50%);top:-72px;bottom:calc((var(--base) + 20px)*-1);background:linear-gradient(to top,rgba(5,5,5,.9) 45%,transparent);pointer-events:none}
+.olho__pe .sec{color:rgba(255,255,255,.82)}
 .olho__pe h1{font-size:28px;margin-bottom:8px}
 .olho__pe .btn--acao{margin-top:16px}
-.olho__status{margin:16px 0 4px;padding:14px 16px;border-radius:16px;background:var(--card);font-weight:500}
-.olho__conta{display:flex;align-items:flex-end;gap:14px}
+.olho__status{margin:12px 0 4px;padding:14px 16px;border-radius:16px;background:var(--card);font-weight:500}
+.olho__lentes{margin-top:14px}
+.olho__obs{margin-top:8px}
+@media (min-width:744px){.olho{max-width:none}.olho__pe>*{max-width:460px}}
+.olho__conta{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
 .olho__conta .num{font-size:clamp(96px,30vw,150px);font-weight:700;letter-spacing:-.06em;line-height:.82}
 .olho__conta .bate{animation:bate .28s var(--curva)}
-.olho__conta p{font-size:20px;line-height:1.25}
-.olho__conta p span{display:block;color:var(--texto-3)}
+.olho__conta .num{transform-origin:left bottom}
+.olho__conta p{text-align:right;font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.olho__conta p span{display:block;margin-bottom:7px;color:rgba(255,255,255,.7);font-size:14px;font-weight:400;letter-spacing:0}
+.olho__passos{display:flex;gap:4px;margin:20px 0 10px}
+.olho__passos i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.34);transition:background-color .25s}
+.olho__passos .extra{background:rgba(255,255,255,.16)}
+.olho__passos .feito{background:var(--lima)}
 @keyframes bate{from{transform:scale(1.14);color:var(--lima)}}
 .chave{display:flex;align-items:center;gap:14px;margin-top:12px;padding:14px 16px;text-align:left}
 .chave b{display:block;font-weight:600}
