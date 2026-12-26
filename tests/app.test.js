@@ -12,7 +12,7 @@ function abre(nuvem,conta){
     setTimeout,clearTimeout,AbortController,URLSearchParams,TextEncoder,crypto:globalThis.crypto,btoa,APP_VERSION:"t",toast(){},
     fetch:async(u,o)=>nuvem(u,Object.assign({method:"GET"},o))};
   vm.createContext(ctx);
-  const nomes="distancia,partesQueFaltam,errosDaSerie,_curvaSuave,resumeExecucao,EX,abreRitmo,CAMERA_EX,_melhorVoz,abreFrontal,MODOS_SERIE,cameraDe,enquadra,abreLeitor,comentaExecucao,CAMERA_EX,TIPOS_CAMERA,_corpo,mudaFicha,recusaMudanca,voltaFicha,fichaMudou,mudancasValidas,cadastraMaquina,tiraMaquina,fotoDaMaquina,ondeCabe,confereFoto,listaParaFoto,quemTreina,lugaresDe,grupoDe,FOTOS_KEY,MUSCULOS_DO_PADRAO,PADROES,pedidoDaFicha,confereFicha,montaComClaude,treinoDoPlano,programaDoDia,destaqueDaFicha,mostraVoltar,diasComTreino,previsaoDoDia,fotosDaCarga,VIDEOS,tituloDoTreino,faixaDeTempo,MODELOS,sessaoInfo,descansoDe,diasMarcados,diasColados,SEMANA_PADRAO,montaPlano,montaFicha,podeFazer,motivosDoPlano,valeComprar,seriesDaSemana,metaDePeso,limitesDaMeta,imcDe,pesoParaCarga,TECNICOS,DOSES,CORPOS,aplicaPerfil,perfilPessoal,lePerfil,salvaPerfil,enviaPerfil,reconheceQuemJaUsa,alternativas,limiteDe,cargaDePartida,PADROES,PRECISA,EVITA,ITENS,ITENS_DO_LUGAR,LOCAIS,OBJETIVOS,NIVEIS,GRUPOS_FOCO,treinosDe,marcaBatida,medalhasDe,medalhasNovas,proximaMedalha,FAMILIAS,ESPECIAIS,linhaDoTempo,marcosDe,semanasDoMovimento,luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,fioDe,apagaFio,limpaConversa,FIOS_KEY,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,tresSemanas,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
+  const nomes="semMovimento,distancia,partesQueFaltam,errosDaSerie,_curvaSuave,resumeExecucao,EX,abreRitmo,CAMERA_EX,_melhorVoz,abreFrontal,MODOS_SERIE,cameraDe,enquadra,abreLeitor,comentaExecucao,CAMERA_EX,TIPOS_CAMERA,_corpo,mudaFicha,recusaMudanca,voltaFicha,fichaMudou,mudancasValidas,cadastraMaquina,tiraMaquina,fotoDaMaquina,ondeCabe,confereFoto,listaParaFoto,quemTreina,lugaresDe,grupoDe,FOTOS_KEY,MUSCULOS_DO_PADRAO,PADROES,pedidoDaFicha,confereFicha,montaComClaude,treinoDoPlano,programaDoDia,destaqueDaFicha,mostraVoltar,diasComTreino,previsaoDoDia,fotosDaCarga,VIDEOS,tituloDoTreino,faixaDeTempo,MODELOS,sessaoInfo,descansoDe,diasMarcados,diasColados,SEMANA_PADRAO,montaPlano,montaFicha,podeFazer,motivosDoPlano,valeComprar,seriesDaSemana,metaDePeso,limitesDaMeta,imcDe,pesoParaCarga,TECNICOS,DOSES,CORPOS,aplicaPerfil,perfilPessoal,lePerfil,salvaPerfil,enviaPerfil,reconheceQuemJaUsa,alternativas,limiteDe,cargaDePartida,PADROES,PRECISA,EVITA,ITENS,ITENS_DO_LUGAR,LOCAIS,OBJETIVOS,NIVEIS,GRUPOS_FOCO,treinosDe,marcaBatida,medalhasDe,medalhasNovas,proximaMedalha,FAMILIAS,ESPECIAIS,linhaDoTempo,marcosDe,semanasDoMovimento,luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,fioDe,apagaFio,limpaConversa,FIOS_KEY,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,tresSemanas,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
   const js=["data","config","log","conta","sync","regras","perfil","conquistas","video","carga","execucao","camera","conversa","montador","aparelhos"].map(f=>ler("js/"+f+".js")).join("\n")
     .replace(/NUVEM_URL="[^"]*"/,'NUVEM_URL="'+(nuvem?"https://n":"")+'"').replace(/NUVEM_CHAVE="[^"]*"/,'NUVEM_CHAVE="'+(nuvem?"pub":"")+'"');
   vm.runInContext(js+"\nthis.A={"+nomes+"}",ctx);
@@ -1105,8 +1105,36 @@ test("câmera: corrige repetição curta e rápida, uma vez, e avisa quando a pe
     const q=naCamera(A,id,[b,b,[...b,.36]]);assert.equal(q.n,2);assert.equal(q.quase,1,"meia repetição não conta, mas avisa: "+id);
   });
 });
+test("câmera: na remada de um braço, vale o braço que puxa, mesmo com o cotovelo escondido, e cada braço tem a sua conta",()=>{
+  const A=abre();
+  // Tronco deitado, visto de lado. `pende` é o quanto cada braço está abaixo das costas; `cot`, o ângulo do cotovelo; `ve`, o quanto a câmera o vê
+  const corpo=l=>{const p=Array.from({length:33},()=>({x:.5,y:.5,visibility:.9})),w=Array.from({length:33},()=>({x:0,y:0,z:0})),R=Math.PI/180;
+    l.forEach(({pende,cot,ve},i)=>{const o=[-.4,-.05],e=[o[0]+.28*Math.cos(pende*R),o[1]+.28*Math.sin(pende*R)],g=(pende+180-cot)*R,m=[e[0]+.26*Math.cos(g),e[1]+.26*Math.sin(g)];
+      [[11,o],[13,e],[15,m],[23,[.1,-.05]],[25,[.15,.35]],[27,[.15,.75]]].forEach(([k,[x,y]])=>{w[k+i]={x,y,z:i?.15:-.15};p[k+i]={x:.5+x*.5,y:.45+y*.5,visibility:k===13||k===15?ve:.9};});});return[p,w];};
+  const solto={pende:80,cot:170,ve:.95},puxa=(k,ve)=>({pende:80-85*k,cot:170-85*k,ve});
+  const faz=(id,partes)=>{const L=A.abreLeitor(A.cameraDe({id})),reps=[];let t=1000,z;partes.forEach(([n,monta])=>{for(let i=0;i<n*60;i++){const k=.5-.5*Math.cos(i/30*Math.PI);z=L.quadro(t,...corpo(monta(k)),480,480);t+=50;if(z.rep)reps.push(z.rep);}});return{L,reps,z};};
+  [9,114].forEach(id=>{
+    // O braço que puxa está do outro lado: a câmera quase não vê o cotovelo dele, e o apoiado aparece bem
+    let r=faz(id,[[4,k=>[solto,puxa(k,.4)]]]);assert.equal(r.L.n(),4,id);assert.equal(r.z.lado,1);
+    // O apoiado na coxa fica dobrado a 90 graus: parado, não pode mandar na bolinha
+    r=faz(id,[[3,k=>[puxa(k,.95),{pende:20,cot:90,ve:.95}]]]);assert.equal(r.L.n(),3,id);assert.equal(r.z.lado,0);assert.ok(r.z.s<.2,"no fim da repetição a bolinha volta");
+    // O escondido copia o visível: conta uma vez só
+    r=faz(id,[[4,k=>[puxa(k,.95),puxa(k*.9,.4)]]]);assert.equal(r.L.n(),4,id);assert.equal(r.reps.length,4);
+    // Trocou de braço: a conta recomeça, e a série guarda a maior
+    r=faz(id,[[5,k=>[puxa(k,.95),solto]],[2,()=>[solto,solto]],[3,k=>[solto,puxa(k,.95)]]]);assert.deepEqual(r.reps.map(x=>x.n),[1,2,3,4,5,1,2,3]);assert.deepEqual(r.reps.map(x=>+!!x.trocou),[0,0,0,0,0,1,0,0]);assert.equal(r.L.n(),5);
+    // Vê a pessoa e nada se mexe: não conta, e a tela pede outra posição
+    r=faz(id,[[3,()=>[solto,solto]]]);assert.equal(r.L.n(),0);assert.ok(r.z.visivel&&r.z.parado>7000);assert.match(A.semMovimento(A.cameraDe({id})),/braço que trabalha/);
+  });
+});
+test("câmera: exercício de um lado por vez tem conta por lado, e agachamento é medido em profundidade",()=>{
+  const A=abre();
+  A.EX.filter(e=>A.cameraDe(e)).forEach(e=>{const c=A.cameraDe(e);
+    if(/troque(?! de)|cada lado|\/braço|\/lado|uma mão/i.test(e.st.join(" ")+e.b1))assert.ok(c.um,e.id+" "+e.n);
+    // Na imagem, o joelho de quem está mais de frente parece dobrar menos, e o app pedia para descer mais
+    if(c.tipo==="agacha")assert.ok(c.fundo,e.id+" "+e.n);});
+});
 test("câmera: diz como se posicionar e só vale para exercício do catálogo",()=>{
-  const A=abre(),c=A.cameraDe({id:27}),l=POSES[27][8].split(",").map(Number),p=Array.from({length:33},()=>({x:0,y:0,visibility:0}));
+  const A=abre(),c=A.cameraDe({id:27}),l=POSES[27][8].split(";")[0].split(",").map(Number),p=Array.from({length:33},()=>({x:0,y:0,visibility:0}));
   _PTS.forEach((k,i)=>{p[k]={x:l[i*3]/1000,y:l[i*3+1]/1000,visibility:l[i*3+2]/10};});
   assert.equal(A.enquadra(c,p,480,480),"");assert.match(A.enquadra(c,[],480,480),/frente da câmera/);
   assert.match(A.enquadra(c,p.map((x,i)=>i>26?{...x,y:1.1}:x),480,480),/não vejo seus pés/);
