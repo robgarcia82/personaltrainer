@@ -131,18 +131,25 @@ function _desenhaCorpo(cv,pts,c,s,larg,alt,lado,longe,grosso){
     g.fillStyle=falta||longe?"#FF6B61":"#C6FF00";g.beginPath();g.arc(preso(pts[i].x,larg),preso(pts[i].y,alt),falta?r*1.35:r,0,7);g.fill();});});
 }
 
-// A pista corre da direita para a esquerda. A bolinha é a pessoa, e o rastro mostra onde ela ficou dentro ou saiu
-const _PISTA={passo:78,larga:58,bola:23,onde:.32};
-function _desenhaPista(cv,onda,r,s,rastro,desce,visivel){
+// A pista corre da direita para a esquerda. A bolinha é a pessoa, e o rastro mostra onde ela ficou dentro ou saiu.
+// A altura da onda sai do trecho mais rápido do exercício: nenhuma subida passa de uns 60 graus, por mais alta que seja a tela
+const _PISTA={larga:46,bola:21,onde:.32,ladeira:1.1};
+const _corDaPista=m=>"rgb("+[[198,255],[255,107],[0,97]].map(([a,b])=>Math.round(a+(b-a)*m)).join()+")";// 0 verde, 1 vermelho
+function _desenhaPista(cv,onda,r,s,rastro,c,visivel,cor){
   const L=cv.clientWidth,A=cv.clientHeight,k=Math.min(2.5,devicePixelRatio||1);if(!L||!A)return;
   if(cv.width!==Math.round(L*k)||cv.height!==Math.round(A*k)){cv.width=Math.round(L*k);cv.height=Math.round(A*k);}
-  const g=cv.getContext("2d"),P=_PISTA,X=L*P.onde,borda=P.larga/2+3,y=v=>borda+(desce?v:1-v)*(A-borda*2),VERDE="#C6FF00",RUIM="#FF6B61";
+  const g=cv.getContext("2d"),P=_PISTA,X=L*P.onde,passo=Math.max(96,Math.min(150,L*.28)),alto=Math.min(A-P.larga-6,P.ladeira*passo*Math.min(c.ritmo[0],c.ritmo[2])),topo=(A-alto)/2;
+  const y=v=>topo+(c.desce?v:1-v)*alto;
   g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,L,A);g.lineCap=g.lineJoin="round";
-  g.beginPath();for(let x=-P.larga;x<=L+P.larga;x+=2)g.lineTo(x,y(onda(r.x+(x-X)/P.passo)));
+  // A média da vizinhança arredonda a entrada e a saída das pausas
+  const macia=t=>(onda(t-.24)+onda(t-.12)+onda(t)+onda(t+.12)+onda(t+.24))/5;
+  g.beginPath();for(let x=-P.larga;x<=L+P.larga;x+=3)g.lineTo(x,y(macia(r.x+(x-X)/passo)));
   g.lineWidth=P.larga;g.strokeStyle="#2E2E2E";g.stroke();
+  // O rastro passa pelo meio de cada par de pontos: curva, sem quinas
+  const pt=rastro.map(q=>[X+(q[0]-r.x)*passo,y(q[1]),q[2]]).concat([[X,y(s),cor]]),meio=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
   g.lineWidth=7;
-  for(let i=1;i<rastro.length;i++){const[a,b]=[rastro[i-1],rastro[i]];g.strokeStyle=b[2]?RUIM:VERDE;g.beginPath();g.moveTo(X+(a[0]-r.x)*P.passo,y(a[1]));g.lineTo(X+(b[0]-r.x)*P.passo,y(b[1]));g.stroke();}
-  g.fillStyle=!visivel||r.x<=0?"#FFF":r.fora?RUIM:VERDE;g.beginPath();g.arc(X,y(s),P.bola,0,7);g.fill();
+  for(let i=1;i<pt.length;i++){const a=i>1?meio(pt[i-2],pt[i-1]):pt[0],b=i<pt.length-1?meio(pt[i-1],pt[i]):pt[i];g.strokeStyle=_corDaPista(pt[i][2]);g.beginPath();g.moveTo(...a);g.quadraticCurveTo(pt[i-1][0],pt[i-1][1],b[0],b[1]);g.stroke();}
+  g.fillStyle=!visivel||r.x<=0?"#FFF":_corDaPista(cor);g.beginPath();g.arc(X,y(s),P.bola,0,7);g.fill();
 }
 
 // A tela da série com a câmera. A imagem só aparece para a pessoa se posicionar e quando a câmera a perde de vista:
@@ -196,15 +203,17 @@ function EmSerieCamera({ex,c,n,planejadas,sug,terminou,semCamera,cancela}){
   // A pista tem relógio próprio: anda lisa mesmo com a câmera lendo menos quadros
   useEffect(()=>{
     if(fase!=="contando")return;
-    const ritmo=abreRitmo(c),e=estado.current,rastro=[];let q=0,dito="",antes=0,s=0;e.dentro=e.total=0;
+    const ritmo=abreRitmo(c),e=estado.current,rastro=[];let q=0,dito="",antes=0,s=0,s1=0,cor=0;e.dentro=e.total=0;
     const anda=t=>{
       q=requestAnimationFrame(anda);const dt=antes?Math.min(100,t-antes):0;antes=t;
-      s+=((e.s||0)-s)*(1-Math.exp(-dt/60));
+      // Dois filtros seguidos: a câmera entrega degraus, e a bolinha desliza
+      const f=1-Math.exp(-dt/55);s1+=((e.s||0)-s1)*f;s+=(s1-s)*f;
       const r=ritmo.anda(t,s,!!e.visivel,e.fechou);e.fechou=false;
       if(e.visivel&&r.x>0){e.total+=dt;if(!r.fora)e.dentro+=dt;}
-      const u=rastro[rastro.length-1];if(e.visivel&&(!u||r.x-u[0]>.03||Math.abs(s-u[1])>.015||u[2]!==r.fora))rastro.push([r.x,s,r.fora]);
+      cor+=((r.fora?1:0)-cor)*(1-Math.exp(-dt/110));
+      const u=rastro[rastro.length-1];if(e.visivel&&(!u||r.x-u[0]>.04||Math.abs(s-u[1])>.03))rastro.push([r.x,s,cor]);
       while(rastro.length&&rastro[0][0]<r.x-5)rastro.shift();
-      if(pista.current)_desenhaPista(pista.current,ritmo.onda,r,s,rastro,c.desce,!!e.visivel);
+      if(pista.current)_desenhaPista(pista.current,ritmo.onda,r,s,rastro,c,!!e.visivel,cor);
       if(r.texto!==dito){dito=r.texto;setPasso(dito);}
     };
     q=requestAnimationFrame(anda);return()=>cancelAnimationFrame(q);
