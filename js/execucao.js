@@ -26,20 +26,22 @@ const FALHAS={
   valgo:"Joelhos para fora",joelho:"Dobre menos os joelhos",alto:"Pare na altura do ombro",balanco:"Tronco parado, sem embalo",
   desigual:"Suba os dois lados juntos",cotovelo:"Cotovelos parados"
 };
-const VISTAS_CAMERA={frente:"de frente",lado:"de lado",diagonal:"na diagonal"};
+const VISTAS_CAMERA={frente:"de frente",lado:"de lado",diagonal:"na diagonal",braco:"de lado, com o braço que trabalha virado"};
 const _NABARRA={curta:"Suba até o peito chegar na barra",rapida:"Desça mais devagar",passos:["Suba","Segure","Desça"],desce:0},_PUXA_DESCE=["Puxe","Segure","Desça"];
-// tipo, vista, de, até. `junta` troca a do tipo; `um` é feito um lado por vez; `fundo` usa a profundidade
+// tipo, vista, de, até. `junta` troca a do tipo; `um` é feito um lado por vez; `fundo` usa a profundidade.
+// `ou`: quanto o braço está abaixo das costas (`pende`), em graus, no começo e no fim. Vale o que mostrar mais movimento: na remada de um braço,
+// o cotovelo some quando o braço que puxa está do outro lado do corpo, e o ombro continua aparecendo
 const CAMERA_EX={
-  27:["agacha","diagonal",170,52],93:["agacha","diagonal",150,88],105:["agacha","diagonal",164,78],113:["agacha","diagonal",155,50],89:["agacha","diagonal",168,95],
-  21:["dobra","lado",160,75,{fundo:1}],111:["dobra","lado",157,73,{fundo:1,regras:[],ritmo:[2,.1,1,.5]}],112:["dobra","diagonal",174,75,{regras:[],ritmo:[.8,0,.7,.1]}],
-  54:["eleva","frente",21,94],107:["eleva","frente",22,95],15:["eleva","frente",14,99,{um:1}],17:["eleva","lado",3,79],
-  11:["rosca","diagonal",172,54],53:["rosca","diagonal",166,50],108:["rosca","diagonal",174,42],12:["rosca","diagonal",163,88],
+  27:["agacha","diagonal",150,64,{fundo:1}],93:["agacha","diagonal",150,72,{fundo:1}],105:["agacha","diagonal",152,74,{fundo:1}],113:["agacha","diagonal",147,64,{fundo:1}],89:["agacha","diagonal",159,90,{fundo:1}],
+  21:["dobra","lado",160,75,{fundo:1}],111:["dobra","lado",157,73,{fundo:1,regras:[],ritmo:[2,.1,1,.5]}],112:["dobra","diagonal",163,72,{fundo:1,regras:[],ritmo:[.8,0,.7,.1]}],
+  54:["eleva","frente",21,94],107:["eleva","frente",22,95],15:["eleva","frente",14,99,{um:1}],17:["eleva","braco",3,79,{um:1}],
+  11:["rosca","diagonal",172,54],53:["rosca","diagonal",166,50],108:["rosca","diagonal",174,42],12:["rosca","diagonal",163,98],
   5:["triceps","lado",95,168],109:["triceps","lado",106,171],
   13:["empurra","diagonal",72,152],14:["empurra","diagonal",32,150],88:["empurra","diagonal",58,155],106:["empurra","frente",32,165],118:["empurra","diagonal",58,168],
-  7:["puxa","diagonal",145,46],102:["puxa","diagonal",145,42,{ritmo:[1,.1,2,.1]}],25:["puxa","diagonal",163,56,_NABARRA],26:["puxa","lado",162,40,_NABARRA],76:["puxa","lado",168,32,{um:1}],
+  7:["puxa","diagonal",145,46],102:["puxa","diagonal",145,42,{ritmo:[1,.1,2,.1]}],25:["puxa","diagonal",163,56,_NABARRA],26:["puxa","lado",162,40,_NABARRA],76:["puxa","braco",168,32,{um:1}],
   8:["rema","lado",73,6,{junta:"ombro"}],103:["rema","lado",79,6,{junta:"ombro"}],84:["rema","lado",162,88],
-  9:["rema","lado",166,88,{um:1,passos:_PUXA_DESCE}],85:["rema","lado",168,88,{passos:_PUXA_DESCE}],114:["rema","lado",174,88,{um:1,passos:_PUXA_DESCE,ritmo:[1,.1,2,.1]}],
-  95:["ponte","lado",129,161,{fundo:1,ritmo:[1,1.3,2,.1]}],120:["ponte","diagonal",94,168],
+  9:["rema","braco",166,88,{um:1,ou:[74,25],passos:_PUXA_DESCE}],85:["rema","lado",168,88,{passos:_PUXA_DESCE}],114:["rema","braco",174,88,{um:1,ou:[56,5],passos:_PUXA_DESCE,ritmo:[1,.1,2,.1]}],
+  95:["ponte","lado",129,161,{fundo:1,ritmo:[1,1.3,2,.1]}],120:["ponte","lado",94,158],
   80:["estende","lado",89,162],78:["estende","lado",174,78,{ritmo:[1,.1,2,.1],curta:"Dobre os joelhos até o fim",passos:["Puxe","Segure","Volte"]}],
   79:["estende","lado",150,75,{exc:"ida",curta:"Desça um pouco mais",rapida:"Desça mais devagar",ritmo:[2,.1,1,.2],passos:["Desça","Segure","Suba"],desce:1}],
   24:["abdominal","diagonal",172,98],42:["abdominal","lado",155,112,{fundo:1,curta:"Desça um pouco mais",rapida:"Volte mais devagar",passos:["Desça","Segure","Volte"],desce:1}]
@@ -69,7 +71,12 @@ function _corpo(pts,mundo,larg,alt){
   const meio=p=>{const[a,b]=_PONTOS_DE[p].map(xy);return[(a[0]+b[0])/2,(a[1]+b[1])/2];};
   const o=meio("ombro"),q=meio("quadril"),tronco=Math.hypot(o[0]-q[0],o[1]-q[1]);
   const abre=p=>{const[a,b]=_PONTOS_DE[p].map(xy);return Math.abs(a[0]-b[0]);};
-  return{ve,visto,junta,media,tronco,abre,inclina:Math.atan2(o[0]-q[0],q[1]-o[1])*180/Math.PI};
+  // Quanto o tronco está deitado, em graus, e quanto o braço pende abaixo dele: negativo quando o cotovelo passa das costas.
+  // `tam` é o tamanho do corpo: de frente e inclinado, o tronco encurta e o ombro não
+  const tira=(a,b)=>a.map((x,i)=>x-b[i]),vezes=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0),eixo=()=>{const m=p=>{const[a,b]=_PONTOS_DE[p].map(xyz);return a.map((x,i)=>(x+b[i])/2);},v=tira(m("quadril"),m("ombro")),n=Math.hypot(...v)||1;return v.map(x=>x/n);};
+  const deita=()=>Math.acos(Math.max(-1,Math.min(1,eixo()[1])))*180/Math.PI;
+  const pende=l=>{const e=eixo(),v=tira(xyz(_PONTOS_DE.cotovelo[l]),xyz(_PONTOS_DE.ombro[l])),n=Math.sqrt(Math.max(1e-6,1-e[1]*e[1]));return Math.atan2((v[1]-vezes(v,e)*e[1])/n,vezes(v,e))*180/Math.PI;};
+  return{ve,visto,junta,media,tronco,abre,deita,pende,tam:Math.max(tronco,abre("ombro")*1.3),inclina:Math.atan2(o[0]-q[0],q[1]-o[1])*180/Math.PI};
 }
 const _precisa=c=>[...new Set(_JUNTAS[c.junta].concat("ombro","quadril"))];
 const _LONGE={pe:"Afaste o celular: não vejo seus pés",joelho:"Afaste o celular: não vejo suas pernas",punho:"Afaste o celular: não vejo suas mãos",cotovelo:"Afaste o celular: não vejo seus braços",quadril:"Afaste o celular: não vejo o quadril",ombro:"Afaste o celular: não vejo os ombros"};
@@ -83,13 +90,15 @@ function distancia(c,pts,larg,alt,tronco){
   if(!pts||!pts.length)return"Fique na frente da câmera";
   const falta=partesQueFaltam(c,pts)[0];
   if(falta)return _LONGE[falta];
-  return(tronco||_corpo(pts,null,larg,alt).tronco)<alt*.09?_CHEGUE:"";
+  return(tronco||_corpo(pts,null,larg,alt).tam)<alt*.09?_CHEGUE:"";
 }
+// A câmera vê a pessoa, mas nada do que o exercício mede se mexe
+const _PARADO=7000,semMovimento=c=>c.um?"Não vejo o braço que trabalha. Vire esse braço para o celular":"Não vejo o movimento. Fique "+VISTAS_CAMERA[c.vista]+" para o celular";
 // Antes da série: além da distância, o lado do corpo virado para a câmera
 function enquadra(c,pts,larg,alt){
   const d=distancia(c,pts,larg,alt);if(d)return d;
   const b=_corpo(pts,null,larg,alt),largo=b.abre("ombro")/Math.max(1,b.tronco);
-  if(c.vista==="lado"&&largo>.85)return"Fique de lado para a câmera";
+  if((c.vista==="lado"||(c.vista==="braco"&&!c.ou))&&largo>.85)return"Fique de lado para a câmera";
   if(c.vista==="frente"&&largo<.35)return"Fique de frente para a câmera";
   return"";
 }
@@ -98,8 +107,8 @@ function enquadra(c,pts,larg,alt){
 const _IDA=.45,_VIROU=.2,_FALA_DE_NOVO=2;
 function abreLeitor(c){
   const lados=c.um?[0,1].map(l=>_conta(l)):[_conta(null)];
-  let quase=false,perdido=0,ultimoT=0,falada="",falaRep=-9,boas=0;const reps=[],tamanhos=[],trilha=[];
-  function _conta(lado){return{lado,s:null,min:null,max:null,subindo:true,trilho:[],n:0};}
+  let quase=false,perdido=0,ultimoT=0,dono=lados[0],mexeu=0,falada="",falaRep=-9,boas=0;const reps=[],tamanhos=[],trilha=[];
+  function _conta(lado){return{lado,s:null,min:null,max:null,subindo:true,trilho:[],n:0,visto:[],ve:0};}
   function medidas(b,lado){
     const m={inclina:b.inclina,ombro:lado==null?b.media("ombro"):b.junta("ombro",lado),joelho:b.media("joelho",true)};
     if(b.visto("ombro",0)>.7&&b.visto("ombro",1)>.7)m.dif=Math.abs(b.junta("ombro",0)-b.junta("ombro",1));
@@ -134,7 +143,8 @@ function abreLeitor(c){
       if(s>k.max)k.max=s;
       if(k.max-k.min>=_IDA&&s<=k.max-(k.max-k.min)*.75){
         const r=fecha(k,t);k.subindo=false;k.min=s;
-        if(r.fim-r.ini>=450){k.n++;return r;}
+        const dura=r.fim-r.ini;// curta e rápida demais ao mesmo tempo é tropeço da leitura
+        if(dura>=(r.falhas.includes("curta")&&r.falhas.includes("rapida")?900:450)){k.n++;return r;}
       }else if(k.max-k.min<_IDA&&k.max-s>_VIROU){if(k.n&&k.max-k.min>.27)quase=true;k.min=k.max=s;k.trilho=k.trilho.slice(-1);}
     }else{
       if(s<k.min){k.min=s;k.trilho=k.trilho.slice(-1);}
@@ -143,26 +153,44 @@ function abreLeitor(c){
     return null;
   }
   const n=()=>Math.max(...lados.map(k=>k.n));
+  // Quanto cada braço andou desde `de`: a bolinha é o braço que trabalha, não o que está apoiado
+  const andou=(k,de)=>{let a=9,b=-9;k.visto.forEach(x=>{if(x[0]>=de){a=Math.min(a,x[1]);b=Math.max(b,x[1]);}});return Math.max(0,b-a);};
+  // O braço apoiado balança um pouco com o corpo, e o escondido é um palpite que às vezes copia o outro
+  const imita=(k,de)=>{const a=andou(k,de);return lados.some(o=>{if(o===k)return false;const b=andou(o,de);return b>a*1.5||(o.ve>k.ve+.15&&b>=_IDA&&b>a*.7);});};
+  function _escolhe(vivos,t){
+    if(!vivos.includes(dono))dono=vivos[0];
+    vivos.forEach(k=>{if(k===dono)return;const a=andou(k,t-3000),b=andou(dono,t-3000);
+      if(imita(dono,t-3000)||(!imita(k,t-3000)&&(a<.25&&b<.25?!dono.n&&!k.n&&k.s<dono.s-.15:a>b+.15)))dono=k;});
+    return dono;
+  }
   function quadro(t,pts,mundo,larg,alt){
     const nada=()=>{perdido=perdido||t;if(t-perdido>900)lados.forEach(k=>{k.s=k.min=k.max=null;k.subindo=true;k.trilho=[];});ultimoT=t;return{visivel:false,n:n(),s:0};};
     if(!pts||!pts.length)return nada();
     const b=_corpo(pts,mundo,larg,alt);
     // Chegando perto para tocar na tela, o corpo cresce: isso não é repetição
-    const perto=tamanhos.length>5&&b.tronco>_meio(tamanhos.map(x=>x[1]))*1.8;
-    if(!tamanhos.length||t-tamanhos[tamanhos.length-1][0]>=200)tamanhos.push([t,b.tronco]);if(tamanhos.length>20)tamanhos.shift();
+    const perto=tamanhos.length>5&&b.tam>_meio(tamanhos.map(x=>x[1]))*1.8;
+    if(!tamanhos.length||t-tamanhos[tamanhos.length-1][0]>=200)tamanhos.push([t,b.tam]);if(tamanhos.length>20)tamanhos.shift();
     if(perto||!_precisa(c).every(p=>_PONTOS_DE[p].some(i=>pts[i].x>-.02&&pts[i].x<1.02&&pts[i].y>-.02&&pts[i].y<1.02)))return nada();
-    let rep=null,maior=-9,viu=false,lado=null;quase=false;
+    const vivos=[],fecharam=[];mexeu=mexeu||t;quase=false;
     lados.forEach(k=>{
       const g=k.lado==null?b.media(c.junta,c.fundo):b.visto(c.junta,k.lado)>_VE?b.junta(c.junta,k.lado,c.fundo):null;
-      if(g==null)return;viu=true;
-      const antes=n(),r=anda(k,(g-c.de)/(c.ate-c.de),t,medidas(b,k.lado));if(k.s>maior){maior=k.s;lado=k.lado;}
-      if(r){r.nova=n()>antes;reps.push(r);r.n=n();rep=r;}
+      // Em pé, o braço solto teria o mesmo ângulo do fim da remada: o ombro só vale com o tronco inclinado
+      const o=c.ou&&mundo&&b.ve(_PONTOS_DE.ombro[k.lado])>_VE&&b.ve(_PONTOS_DE.cotovelo[k.lado])>.3&&b.deita()>25?(b.pende(k.lado)-c.ou[0])/(c.ou[1]-c.ou[0]):null;
+      if(g==null&&o==null)return;vivos.push(k);
+      const antes=n(),r=anda(k,Math.max(g==null?-9:(g-c.de)/(c.ate-c.de),o==null?-9:Math.min(1.1,o)),t,medidas(b,k.lado));
+      k.visto.push([t,k.s]);while(k.visto[0][0]<t-9000)k.visto.shift();
+      k.ve+=((k.lado==null?1:b.visto("cotovelo",k.lado))-k.ve)*.1;
+      if(r)fecharam.push([k,r,antes]);
     });
-    if(!viu)return nada();
+    if(!vivos.length)return nada();
+    _escolhe(vivos,t);const lado=dono.lado;let rep=null;
+    // Cada braço tem a sua conta, e vale a do que está trabalhando
+    fecharam.forEach(([k,r,antes])=>{if(imita(k,r.ini)){k.n--;return;}r.n=k.n;r.nova=true;r.trocou=k.n===1&&antes>2;reps.push(r);rep=r;});
+    if(andou(dono,t-3000)>=_IDA)mexeu=t;
     perdido=0;ultimoT=t;
     if(rep)rep.dica=dica(rep);
-    const s=Math.max(0,Math.min(1,maior));if(!trilha.length||t-trilha[trilha.length-1][0]>=60)trilha.push([t,s]);
-    return{visivel:true,tronco:Math.max(...tamanhos.map(x=>x[1])),n:n(),s,lado,rep,quase:quase&&!rep};
+    const s=Math.max(0,Math.min(1,dono.s));if(!trilha.length||t-trilha[trilha.length-1][0]>=60)trilha.push([t,s]);
+    return{visivel:true,tronco:Math.max(...tamanhos.map(x=>x[1])),n:n(),s,lado,rep,parado:t-mexeu,quase:quase&&!rep};
   }
   // Um toque por vez: a mesma correção só volta depois de duas repetições, e quem corrigiu ouve que acertou
   function dica(r){

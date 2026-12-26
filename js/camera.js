@@ -51,7 +51,7 @@ function dizAlto(texto,espera){
 }
 const calaAlto=()=>{try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(_){}};
 // Dentro do toque: já pede a posição, enquanto a câmera abre
-const chamaCamera=c=>dizAlto("Apoie o celular e fique "+VISTAS_CAMERA[c.vista]+".");
+const chamaCamera=c=>dizAlto("Apoie o celular e fique "+VISTAS_CAMERA[c.vista]+" para ele.");
 
 // ── Câmera da frente ──
 // Em alguns celulares ela tem uma lente mais aberta, que pega o corpo inteiro de mais perto. Quando existe, entra sozinha.
@@ -182,7 +182,8 @@ function EmSerieCamera({ex,c,n,planejadas,sug,terminou,semCamera,cancela}){
         if(tela.current&&(e.some||e.avisou))_desenhaCorpo(tela.current,pts,c,r.s,larg,alt,r.lado,e.longe===_CHEGUE);
         if(mini.current)_desenhaCorpo(mini.current,pts,c,r.s,320,320*alt/larg,r.lado,e.longe===_CHEGUE,2.4);
         // O aviso só troca quando o problema dura: no meio de um movimento, um ponto some e volta
-        const longe=distancia(c,pts,larg,alt,r.tronco);
+        // Quem ainda não fez nenhuma pode estar se ajeitando: 7 segundos sem movimento pedem outra posição
+        const longe=distancia(c,pts,larg,alt,r.tronco)||(r.visivel&&!r.n&&r.parado>_PARADO?semMovimento(c):"");
         if(longe===e.longe)e.mudou=0;
         else if(t-(e.mudou=e.mudou||t)>(longe?800:400)){e.longe=longe;e.mudou=0;setAviso(longe);if(longe&&r.visivel&&t-e.disse>7000){e.disse=t;dizAlto(longe+".");}}
         e.s=r.s;e.visivel=r.visivel;e.fechou=e.fechou||!!(r.rep&&r.rep.nova);
@@ -190,11 +191,12 @@ function EmSerieCamera({ex,c,n,planejadas,sug,terminou,semCamera,cancela}){
         // Foi e voltou sem completar: não conta, e a pessoa precisa saber por quê
         if(r.quase){setToque({k:t,bom:false,texto:c.curta});dizAlto("Essa não contou. "+c.curta+".");}
         if(!r.rep)return;
-        setReps(r.n);if(r.rep.nova)vibra(20);
+        setReps(r.rep.n);if(r.rep.nova)vibra(20);
         e.seguidas=r.rep.falhas.length?0:(e.seguidas||0)+(r.rep.nova?1:0);setSeguidas(e.seguidas);
-        const d=r.rep.dica,faltam=alvo-r.n;
+        const d=r.rep.dica,faltam=alvo-r.rep.n;
         if(d)setToque(Object.assign({k:t},d));
-        const fala=(r.rep.nova?String(r.n)+". ":"")+(d?d.texto+".":r.rep.nova&&alvo&&faltam===2?"Faltam duas.":r.rep.nova&&alvo&&faltam===0?"Meta batida.":"");
+        if(r.rep.trocou)e.trocou=true;
+        const fala=(r.rep.trocou?"Outro braço. ":"")+(r.rep.nova?String(r.rep.n)+". ":"")+(d?d.texto+".":r.rep.nova&&alvo&&faltam===2?"Faltam duas.":r.rep.nova&&alvo&&faltam===0?"Meta batida."+(c.um&&!e.trocou?" Agora o outro braço, virado para o celular.":""):"");
         if(fala)dizAlto(fala.trim());
       }
     });
