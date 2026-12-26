@@ -133,12 +133,12 @@ function _desenhaCorpo(cv,pts,c,s,larg,alt,lado,longe,grosso){
 
 // A pista corre da direita para a esquerda. A bolinha é a pessoa, e o rastro mostra onde ela ficou dentro ou saiu.
 // A altura da onda sai do trecho mais rápido do exercício: nenhuma subida passa de uns 60 graus, por mais alta que seja a tela
-const _PISTA={larga:46,bola:21,onde:.32,ladeira:1.1};
+const _PISTA={larga:46,bola:21,onde:.32,ladeira:1.2};
 const _corDaPista=m=>"rgb("+[[198,255],[255,107],[0,97]].map(([a,b])=>Math.round(a+(b-a)*m)).join()+")";// 0 verde, 1 vermelho
 function _desenhaPista(cv,onda,r,s,rastro,c,visivel,cor){
   const L=cv.clientWidth,A=cv.clientHeight,k=Math.min(2.5,devicePixelRatio||1);if(!L||!A)return;
   if(cv.width!==Math.round(L*k)||cv.height!==Math.round(A*k)){cv.width=Math.round(L*k);cv.height=Math.round(A*k);}
-  const g=cv.getContext("2d"),P=_PISTA,X=L*P.onde,passo=Math.max(96,Math.min(150,L*.28)),alto=Math.min(A-P.larga-6,P.ladeira*passo*Math.min(c.ritmo[0],c.ritmo[2])),topo=(A-alto)/2;
+  const g=cv.getContext("2d"),P=_PISTA,X=L*P.onde,passo=Math.max(110,Math.min(170,L*.34)),alto=Math.min(A-P.larga-6,P.ladeira*passo*Math.min(c.ritmo[0],c.ritmo[2])),topo=(A-alto)/2;
   const y=v=>topo+(c.desce?v:1-v)*alto;
   g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,L,A);g.lineCap=g.lineJoin="round";
   // A média da vizinhança arredonda a entrada e a saída das pausas
