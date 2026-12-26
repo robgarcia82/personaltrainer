@@ -3,7 +3,9 @@
 // O reconhecedor (MediaPipe, pasta visao/) só é baixado no primeiro uso e fica guardado como os vídeos.
 const _VISAO="visao/1.5.0/",_PESO_VISAO=19.92e6;
 const _temCamera=()=>!!(typeof navigator!=="undefined"&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.WebAssembly);
-const useCameraLigada=()=>{const[v,setV]=useTexto("camera_na_serie","sim",["sim","nao"]);return[v==="sim",x=>setV(x?"sim":"nao")];};
+// Como fazer a série. O cronômetro vem escolhido até a pessoa preferir o Coach; depois vale a última escolha
+const MODOS_SERIE=[["cronometro","Cronômetro"],["coach","Coach ao vivo"]];
+const useModoSerie=()=>useTexto("modo_serie","cronometro",MODOS_SERIE.map(m=>m[0]));
 const _olho={pronto:null,feito:0,solta:0};
 async function _baixa(arq,anda){
   const r=await pega(_VISAO+arq);
@@ -49,33 +51,29 @@ function dizAlto(texto,espera){
 }
 const calaAlto=()=>{try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(_){}};
 // Dentro do toque: já pede a posição, enquanto a câmera abre
-const chamaCamera=(c,lente)=>dizAlto((lente==="tras"?"Vire a câmera de trás para você e fique ":"Apoie o celular e fique ")+VISTAS_CAMERA[c.vista]+".");
+const chamaCamera=c=>dizAlto("Apoie o celular e fique "+VISTAS_CAMERA[c.vista]+".");
 
-// ── Lentes ──
-// A de trás tem a 0.5, que pega o corpo inteiro bem mais de perto, mas a tela fica virada para o outro lado.
-// A da frente só é larga em alguns celulares: quando existe, entra sozinha.
-const useLente=()=>useTexto("camera_lente","frente",["frente","tras"]);
+// ── Câmera da frente ──
+// Em alguns celulares ela tem uma lente mais aberta, que pega o corpo inteiro de mais perto. Quando existe, entra sozinha.
 // 4:3 é o quadro inteiro do sensor: 16:9 cortaria os lados. O tamanho segura a imagem na tela cheia
 const _TAMANHO={width:{ideal:960},height:{ideal:720},frameRate:{ideal:30}};
-// Uma de cada vez: trocar rápido não pode deixar duas câmeras disputando
+// Uma de cada vez: tentar de novo rápido não pode deixar duas câmeras disputando
 let _filaCamera=Promise.resolve();
-function abreLente(lente){const p=_filaCamera.then(()=>_abreLente(lente));_filaCamera=p.catch(()=>{});return p;}
-async function _abreLente(lente){
-  const m=navigator.mediaDevices,tras=lente==="tras",pede=v=>m.getUserMedia({audio:false,video:Object.assign({},_TAMANHO,v)}),solta=f=>f.getTracks().forEach(x=>x.stop());
-  const normal={facingMode:tras?"environment":"user"},f=await pede(normal),t=f.getVideoTracks()[0];
-  const zoom=()=>(t.getSettings?t.getSettings().zoom:0)||1;
-  // As câmeras de trás que juntam várias lentes abrem em 1x e aceitam zoom até 0.5
+function abreFrontal(){const p=_filaCamera.then(_abreFrontal);_filaCamera=p.catch(()=>{});return p;}
+async function _abreFrontal(){
+  const m=navigator.mediaDevices,pede=v=>m.getUserMedia({audio:false,video:Object.assign({},_TAMANHO,v)}),normal={facingMode:"user"};
+  const f=await pede(normal),t=f.getVideoTracks()[0],zoom=()=>(t.getSettings?t.getSettings().zoom:0)||1;
   let min=1;try{const z=t.getCapabilities().zoom;if(z&&z.min>0)min=z.min;}catch(_){}
   if(min<1)for(const z of[{advanced:[{zoom:min}]},{zoom:min}]){
     if(zoom()<1)break;
     try{await t.applyConstraints(Object.assign({},_TAMANHO,z));}catch(_){}
   }
   if(zoom()<1)return{fluxo:f,larga:true};
-  // Nas outras, a lente larga é uma câmera à parte. O nome vem no idioma do aparelho; "ultra" vale nos dois
-  let id="";try{const l=(await m.enumerateDevices()).filter(d=>d.kind==="videoinput"&&/ultra/i.test(d.label)&&/front/i.test(d.label)!==tras);id=l.length?l[0].deviceId:"";}catch(_){}
+  // Nas outras, a lente aberta é uma câmera à parte. O nome vem no idioma do aparelho; "ultra" e "front" valem nos dois
+  let id="";try{const l=(await m.enumerateDevices()).filter(d=>d.kind==="videoinput"&&/ultra/i.test(d.label)&&/front/i.test(d.label));id=l.length?l[0].deviceId:"";}catch(_){}
   if(!id)return{fluxo:f,larga:false};
   if(t.getSettings&&t.getSettings().deviceId===id)return{fluxo:f,larga:true};
-  solta(f);// o iPhone só abre uma câmera por vez
+  f.getTracks().forEach(x=>x.stop());// o iPhone só abre uma câmera por vez
   try{return{fluxo:await pede({deviceId:{exact:id}}),larga:true};}catch(_){return{fluxo:await pede(normal),larga:false};}
 }
 
@@ -87,13 +85,13 @@ const ERROS_CAMERA={
   falhou:["A câmera inteligente não abriu","Tente de novo, ou faça esta série sem ela."]
 };
 // Liga a câmera e entrega cada quadro lido. Devolve como desligar
-function ligaCamera(video,qual,{quadro,abriu,erro,lente}){
+function ligaCamera(video,{quadro,abriu,erro,lente}){
   let vivo=true,fluxo=null,olho=null,pedido=0,ultimo=0,relogio=0,vigia=0,t0=0;
   const para=()=>{if(fluxo)fluxo.getTracks().forEach(x=>{x.onended=null;x.stop();});fluxo=null;video.srcObject=null;};
   const falha=q=>{if(!vivo)return;vivo=false;clearTimeout(pedido);clearTimeout(vigia);para();erro(q);};
   const abre=async()=>{
     let f,larga;if(!vivo)return;
-    try{({fluxo:f,larga}=await abreLente(qual));}
+    try{({fluxo:f,larga}=await abreFrontal());}
     catch(e){return falha(e.name==="NotAllowedError"||e.name==="SecurityError"?"negada":"sem");}
     if(!vivo)return f.getTracks().forEach(x=>x.stop());
     lente(larga);fluxo=f;f.getVideoTracks()[0].onended=()=>{if(!document.hidden)falha("sem");};
@@ -128,16 +126,31 @@ function _desenhaCorpo(cv,pts,c,s,larg,alt,lado){
   forte.forEach(i=>{if(!ve(i))return;g.fillStyle="#fff";g.beginPath();g.arc(pts[i].x*larg,pts[i].y*alt,5*k,0,7);g.fill();});
 }
 
-// A tela da série com a câmera. `terminou(segundos, execucao)` como no cronômetro; `semCamera` volta para ele
+// A pista corre da direita para a esquerda. A bolinha é a pessoa, e o rastro mostra onde ela ficou dentro ou saiu
+const _PISTA={passo:78,larga:58,bola:23,onde:.32};
+function _desenhaPista(cv,onda,r,s,rastro,desce,visivel){
+  const L=cv.clientWidth,A=cv.clientHeight,k=Math.min(2.5,devicePixelRatio||1);if(!L||!A)return;
+  if(cv.width!==Math.round(L*k)||cv.height!==Math.round(A*k)){cv.width=Math.round(L*k);cv.height=Math.round(A*k);}
+  const g=cv.getContext("2d"),P=_PISTA,X=L*P.onde,borda=P.larga/2+3,y=v=>borda+(desce?v:1-v)*(A-borda*2),VERDE="#C6FF00",RUIM="#FF6B61";
+  g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,L,A);g.lineCap=g.lineJoin="round";
+  g.beginPath();for(let x=-P.larga;x<=L+P.larga;x+=2)g.lineTo(x,y(onda(r.x+(x-X)/P.passo)));
+  g.lineWidth=P.larga;g.strokeStyle="#2E2E2E";g.stroke();
+  g.lineWidth=7;
+  for(let i=1;i<rastro.length;i++){const[a,b]=[rastro[i-1],rastro[i]];g.strokeStyle=b[2]?RUIM:VERDE;g.beginPath();g.moveTo(X+(a[0]-r.x)*P.passo,y(a[1]));g.lineTo(X+(b[0]-r.x)*P.passo,y(b[1]));g.stroke();}
+  g.fillStyle=!visivel||r.x<=0?"#FFF":r.fora?RUIM:VERDE;g.beginPath();g.arc(X,y(s),P.bola,0,7);g.fill();
+}
+
+// A tela da série com a câmera. A imagem só aparece para a pessoa se posicionar e quando a câmera a perde de vista:
+// contando, a tela é toda da pista. `terminou(segundos, execucao)` como no cronômetro; `semCamera` volta para ele
 function EmSerieCamera({ex,c,n,planejadas,sug,terminou,semCamera,cancela}){
-  const video=useRef(null),tela=useRef(null),barra=useRef(null),leitor=useRef(null),bola=useRef(null),abriu=useRef(Date.now()),estado=useRef({bom:0,fase:"posicao"});
-  const[fase,setFase]=useState("abrindo"),[falta,setFalta]=useState(""),[reps,setReps]=useState(0),[toque,setToque]=useState(null),[erro,setErro]=useState(""),[some,setSome]=useState(false),[vez,setVez]=useState(0),[voz,setVoz]=useState(_vozLigada),[pct,setPct]=useState(0),[lente,setLente]=useLente(),[larga,setLarga]=useState(null),[passo,setPasso]=useState("Prepare");
+  const video=useRef(null),tela=useRef(null),pista=useRef(null),leitor=useRef(null),abriu=useRef(Date.now()),estado=useRef({bom:0,fase:"posicao"});
+  const[fase,setFase]=useState("abrindo"),[falta,setFalta]=useState(""),[reps,setReps]=useState(0),[toque,setToque]=useState(null),[erro,setErro]=useState(""),[some,setSome]=useState(false),[vez,setVez]=useState(0),[voz,setVoz]=useState(_vozLigada),[pct,setPct]=useState(0),[larga,setLarga]=useState(null),[passo,setPasso]=useState("Prepare"),[seguidas,setSeguidas]=useState(0);
   const alvo=sug.rMax||0;
   useEffect(()=>{
     setErro("");setFase("abrindo");const e=estado.current={bom:0,fase:"posicao",falta:"",disse:0,some:0};leitor.current=null;
     const barraDaCarga=setInterval(()=>setPct(Math.floor(_olho.feito*100)),200);
     setLarga(null);
-    const desliga=ligaCamera(video.current,lente,{
+    const desliga=ligaCamera(video.current,{
       lente:setLarga,
       abriu:()=>{clearInterval(barraDaCarga);setFase("posicao");},
       erro:q=>{clearInterval(barraDaCarga);calaAlto();setErro(q);},
@@ -148,17 +161,17 @@ function EmSerieCamera({ex,c,n,planejadas,sug,terminou,semCamera,cancela}){
           if(f){e.bom=0;if(f!==e.falta){e.falta=f;e.desde=t;setFalta(f);}else if(t-e.desde>2500&&t-e.disse>7000){e.disse=t;dizAlto(f,true);}return;}
           e.bom=e.bom||t;if(e.falta){e.falta="";setFalta("");}
           if(t-e.bom<1300)return;
-          e.fase="contando";leitor.current=abreLeitor(c);setFase("contando");vibra(60);setPasso("Prepare");dizAlto(lente==="tras"?"Pode começar.":"Pode começar. Siga a bolinha.");return;
+          e.fase="contando";leitor.current=abreLeitor(c);setFase("contando");vibra(60);setPasso("Prepare");dizAlto("Pode começar. Fique dentro da pista.");return;
         }
         const r=leitor.current.quadro(t,pts,mundo,larg,alt);
-        if(tela.current)_desenhaCorpo(tela.current,r.visivel?pts:null,c,r.s,larg,alt,r.lado);
-        if(barra.current)barra.current.style.transform="scaleY("+r.s.toFixed(3)+")";
+        if(tela.current&&(e.some||e.avisou))_desenhaCorpo(tela.current,r.visivel?pts:null,c,r.s,larg,alt,r.lado);
         e.s=r.s;e.visivel=r.visivel;e.fechou=e.fechou||!!(r.rep&&r.rep.nova);
         if(!r.visivel){e.some=e.some||t;if(t-e.some>1500&&!e.avisou){e.avisou=true;setSome(true);dizAlto("Não vejo você. A contagem parou.");}}else if(e.some){e.some=0;if(e.avisou){e.avisou=false;setSome(false);dizAlto("Voltei a ver você.");}}
         // Foi e voltou sem completar: não conta, e a pessoa precisa saber por quê
         if(r.quase){setToque({k:t,bom:false,texto:c.curta});dizAlto("Essa não contou. "+c.curta+".");}
         if(!r.rep)return;
         setReps(r.n);if(r.rep.nova)vibra(20);
+        e.seguidas=r.rep.falhas.length?0:(e.seguidas||0)+(r.rep.nova?1:0);setSeguidas(e.seguidas);
         const d=r.rep.dica,faltam=alvo-r.n;
         if(d)setToque(Object.assign({k:t},d));
         const fala=(r.rep.nova?String(r.n)+". ":"")+(d?d.texto+".":r.rep.nova&&alvo&&faltam===2?"Faltam duas.":r.rep.nova&&alvo&&faltam===0?"Meta batida.":"");
@@ -166,14 +179,19 @@ function EmSerieCamera({ex,c,n,planejadas,sug,terminou,semCamera,cancela}){
       }
     });
     return()=>{clearInterval(barraDaCarga);desliga();};
-  },[vez,lente]);
-  // A bolinha tem relógio próprio: anda lisa mesmo com a câmera lendo menos quadros
+  },[vez]);
+  // A pista tem relógio próprio: anda lisa mesmo com a câmera lendo menos quadros
   useEffect(()=>{
     if(fase!=="contando")return;
-    const ritmo=abreRitmo(c),e=estado.current;let q=0,dito="";
+    const ritmo=abreRitmo(c),e=estado.current,rastro=[];let q=0,dito="",antes=0,s=0;e.dentro=e.total=0;
     const anda=t=>{
-      q=requestAnimationFrame(anda);const r=ritmo.anda(t,e.s||0,!!e.visivel,e.fechou);e.fechou=false;
-      if(bola.current){bola.current.style.transform="translateY("+((c.desce?r.p:1-r.p)*100).toFixed(2)+"%)";bola.current.classList.toggle("junto",r.junto);}
+      q=requestAnimationFrame(anda);const dt=antes?Math.min(100,t-antes):0;antes=t;
+      s+=((e.s||0)-s)*(1-Math.exp(-dt/60));
+      const r=ritmo.anda(t,s,!!e.visivel,e.fechou);e.fechou=false;
+      if(e.visivel&&r.x>0){e.total+=dt;if(!r.fora)e.dentro+=dt;}
+      const u=rastro[rastro.length-1];if(e.visivel&&(!u||r.x-u[0]>.03||Math.abs(s-u[1])>.015||u[2]!==r.fora))rastro.push([r.x,s,r.fora]);
+      while(rastro.length&&rastro[0][0]<r.x-5)rastro.shift();
+      if(pista.current)_desenhaPista(pista.current,ritmo.onda,r,s,rastro,c.desce,!!e.visivel);
       if(r.texto!==dito){dito=r.texto;setPasso(dito);}
     };
     q=requestAnimationFrame(anda);return()=>cancelAnimationFrame(q);
@@ -182,27 +200,28 @@ function EmSerieCamera({ex,c,n,planejadas,sug,terminou,semCamera,cancela}){
   useEffect(()=>()=>calaAlto(),[]);
   const fim=()=>{
     const l=leitor.current,q=l&&l.reps,seg=q&&q.length?(q[q.length-1].fim-q[0].ini)/1000:(Date.now()-abriu.current)/1000;
-    calaAlto();terminou(Math.max(1,Math.round(seg)),l?l.resumo():null);
+    calaAlto();const r=l?l.resumo():null,{dentro,total}=estado.current;
+    if(r&&total>3000)r.ritmo=Math.round(dentro/total*100);
+    terminou(Math.max(1,Math.round(seg)),r);
   };
   const mudaVoz=()=>{const v=!voz;try{localStorage.setItem("camera_voz",v?"sim":"nao");}catch(_){}setVoz(v);if(v)dizAlto("Voz ligada.");else calaAlto();};
-  // Trocar de lente recomeça a posição. Com a tela virada, a voz é a única guia: ela liga junto
-  const trocaLente=l=>{if(l===lente)return;vibra(10);if(l==="tras"&&!voz)mudaVoz();setLente(l);chamaCamera(c,l);};
-  const tras=lente==="tras",meta=sug.rMin?faixa(sug.rMin,sug.rMax):"",contando=fase==="contando"&&!erro;
+  const meta=sug.rMin?faixa(sug.rMin,sug.rMax):"",contando=fase==="contando"&&!erro;
   return h("div",{className:"fluxo__in olho"},
-    h("div",{className:"olho__cena"},
-      h("div",{key:lente+vez,className:tras?"olho__espelho olho__espelho--tras":"olho__espelho"},h("video",{ref:video,muted:true,playsInline:true,autoPlay:true,"aria-hidden":true}),h("canvas",{ref:tela,"aria-hidden":true}))),
+    h("div",{className:"olho__cena"+(contando&&!some?" olho__cena--oculta":"")},
+      h("div",{key:vez,className:"olho__espelho"},h("video",{ref:video,muted:true,playsInline:true,autoPlay:true,"aria-hidden":true}),h("canvas",{ref:tela,"aria-hidden":true}))),
     h("div",{className:"olho__meio"},
-      contando&&h("div",{className:"olho__regua"+(c.desce?" olho__regua--desce":""),"aria-hidden":true},h("i",{ref:barra}),
-        h("div",{className:"olho__trilho",ref:bola},h("b",null),h("span",{key:passo},passo))),
+      contando&&h("canvas",{ref:pista,className:"olho__pista","aria-hidden":true}),
+      contando&&h("div",{className:"olho__guia"},
+        h("div",null,h("div",{"aria-live":"polite"},some?h("p",{key:"some",className:"olho__fala"},"Não vejo você inteiro. A contagem está parada.")
+          :toque&&h("p",{key:toque.k,className:"olho__fala"+(toque.bom?" olho__fala--bom":"")},h(Icone,{nome:toque.bom?"certo":"dica",t:24}),toque.texto)),
+          !some&&!toque&&h("b",{key:passo,"aria-hidden":true},passo)),
+        !some&&seguidas>1&&h("span",{key:seguidas,className:"olho__seguidas","aria-hidden":true},seguidas+" seguidas")),
       h("div",{className:"olho__barra"},
         h("button",{className:"vidro","aria-label":"Cancelar a série",onClick:async()=>{if(!reps||await confirmar({titulo:"Descartar a série?",texto:"Ela não será salva no histórico.",acao:"Descartar série",perigo:true})){calaAlto();cancela();}}},h(Icone,{nome:"fechar",t:20})),
         h("span",{className:"vidro vidro--texto"},(n<=planejadas?"Série "+n+" de "+planejadas:"Série extra")+(sug.carga>0?", "+fmtKg(sug.carga):"")),
-        h("button",{className:"vidro",role:"switch","aria-checked":voz,"aria-label":"Voz do Coach",onClick:mudaVoz},h(Icone,{nome:voz?"som":"mudo",t:20}))),
-      h("div",{className:"olho__toque","aria-live":"polite"},
-        contando&&some?h("p",{key:"some",className:"olho__fala olho__fala--fica"},"Não vejo você inteiro. A contagem está parada.")
-          :contando&&toque&&h("p",{key:toque.k,className:"olho__fala"+(toque.bom?" olho__fala--bom":"")},h(Icone,{nome:toque.bom?"certo":"dica",t:22}),toque.texto))),
+        h("button",{className:"vidro",role:"switch","aria-checked":voz,"aria-label":"Voz do Coach",onClick:mudaVoz},h(Icone,{nome:voz?"som":"mudo",t:20})))),
     erro?h("div",{className:"olho__pe",role:"alert"},h("h1",null,ERROS_CAMERA[erro][0]),h("p",{className:"sec"},ERROS_CAMERA[erro][1]),
-        h("button",{className:"btn btn--acao",onClick:()=>setVez(vez+1)},"Tentar de novo"),h("button",{className:"btn btn--texto",onClick:()=>semCamera(false)},"Fazer esta série sem a câmera"))
+        h("button",{className:"btn btn--acao",onClick:()=>setVez(vez+1)},"Tentar de novo"),h("button",{className:"btn btn--texto",onClick:()=>semCamera(false)},"Usar o cronômetro nesta série"))
     :contando?h("div",{className:"olho__pe"},
         h("div",{className:"olho__conta"},h("div",{key:reps,className:"num"+(reps?" bate":""),role:"status","aria-label":reps+" repetições"},reps),
           meta&&h("p",null,h("span",null,"Meta"),meta)),
@@ -211,22 +230,47 @@ function EmSerieCamera({ex,c,n,planejadas,sug,terminou,semCamera,cancela}){
         h("button",{className:"btn btn--acao btn--fim",onClick:fim},"Terminei a série"))
     :h("div",{className:"olho__pe"},
         h("h1",null,"Fique "+VISTAS_CAMERA[c.vista]+" para a câmera"),
-        h("p",{className:"sec"},tras?"Vire a tela para o outro lado, com o celular em pé"+(larga?", a cerca de 1 metro":", a uns 2 metros")+". A voz guia e conta.":"Apoie o celular em pé, a uns "+(larga?"1 metro e meio":"2 metros")+". Depois é só seguir a bolinha."),
-        h("div",{className:"olho__lentes"},h(Segmentado,{rotulo:"Câmera",opcoes:[["frente","Da frente"],["tras",tras&&larga===false?"De trás":"De trás, 0.5×"]],valor:lente,mudar:trocaLente})),
-        tras&&larga===false&&h("p",{className:"sec olho__obs"},"Este celular não liberou a lente 0.5. A de trás fica no zoom normal."),
+        h("p",{className:"sec"},"Apoie o celular em pé, a uns "+(larga?"1 metro e meio":"2 metros")+", e mantenha a bolinha dentro da pista. O vídeo não sai do aparelho."),
         h("p",{className:"olho__status",role:"status"},fase==="abrindo"?(pct<100&&pct>0?"Preparando a câmera, "+pct+"%. Só na primeira vez.":"Abrindo a câmera…"):falta||"Achei você. Fique assim um instante."),
-        h("button",{className:"btn btn--texto",onClick:()=>semCamera(true)},"Fazer sem a câmera")));
-}
-// Na tela do exercício: liga e desliga a câmera para as séries
-function ChaveCamera({c,ligada,mudar}){
-  return h("button",{className:"card chave",role:"switch","aria-checked":ligada,onClick:()=>{vibra(10);mudar(!ligada);}},
-    h(Icone,{nome:"camera",t:24}),h("span",{className:"cresce"},h("b",null,"Câmera na série"),h("small",null,ligada?"Dá o ritmo, conta e corrige você. O vídeo não sai do aparelho.":"Desligada. A série usa o cronômetro.")),
-    h("i",{className:"chave__bola","aria-hidden":true}));
+        h("button",{className:"btn btn--texto",onClick:()=>semCamera(true)},"Usar o cronômetro")));
 }
 // Depois da série: como ela saiu
 function NotaExecucao({c,e}){
   if(!c||!e)return null;
-  const fatos=[[e.reps,e.reps===1?"repetição":"repetições"],[e.limpas,"bem feitas"],[fmtNum(e.desce)+" s","na descida"]];
+  const fatos=[[e.reps,e.reps===1?"repetição":"repetições"],[e.limpas,"bem feitas"],e.ritmo==null?[fmtNum(e.desce)+" s","na descida"]:[e.ritmo+"%","no ritmo"]];
   return h("div",{className:"card nota-exec"},h("div",{className:"fato"},fatos.map(([v,l])=>h("div",{key:l},h("div",{className:"num"},v),h("span",{className:"peq sec"},l)))),
     h("p",{className:"sec"},comentaExecucao(c,e)));
+}
+// Curva que passa por todos os pontos sem inventar picos entre eles: devolve um trecho por intervalo
+function _curvaSuave(v){
+  const n=v.length,d=v.slice(1).map((y,i)=>y-v[i]),m=v.map((_,i)=>!i?d[0]:i===n-1?d[n-2]:d[i-1]*d[i]<=0?0:2*d[i-1]*d[i]/(d[i-1]+d[i])),f=x=>+x.toFixed(2);
+  return d.map((_,i)=>[i+1/3,v[i]+m[i]/3,i+2/3,v[i+1]-m[i+1]/3,i+1,v[i+1]].map(f));
+}
+// Uma série desenhada, subindo e descendo como o corpo: verde onde foi bem, vermelha nas repetições a corrigir
+function LinhaDaSerie({c,e}){
+  const v=[...e.linha].map(x=>{const y=parseInt(x,36)/35*100;return c.desce?y:100-y;}),ruim=i=>e.porRep.some(x=>x[2]&&i>=x[3]-1&&i<=x[4]),partes=[];
+  _curvaSuave(v).forEach((p,i)=>{const cor=ruim(i)?"ruim":"",u=partes[partes.length-1];if(u&&u.cor===cor)u.d+="C"+p.join(" ");else partes.push({cor,d:"M"+i+" "+v[i].toFixed(2)+"C"+p.join(" ")});});
+  return h("svg",{viewBox:"0 0 "+(v.length-1)+" 100",preserveAspectRatio:"none","aria-hidden":true},partes.map((p,i)=>h("path",{key:i,className:p.cor,d:p.d})));
+}
+// "Repetições 6 e 9: desça um pouco mais"
+function errosDaSerie(c,e){
+  const por={};e.porRep.forEach((x,i)=>{if(x[2])(por[x[2]]=por[x[2]]||[]).push(i+1);});
+  return Object.keys(por).map(f=>{const t=fraseDaFalha(c,f),l=por[f],u=l[l.length-1];return(l.length>1?"Repetições "+l.slice(0,-1).join(", ")+" e "+u:"Repetição "+u)+": "+t.charAt(0).toLowerCase()+t.slice(1)+".";});
+}
+// Na tela do exercício, para quem treina com o Coach ao vivo: as séries de hoje ou, antes da primeira, as da última vez.
+// A média fica nos números; as linhas ficam separadas, porque juntas esconderiam em qual série a execução caiu
+function SuaExecucao({c,feitas,antes}){
+  const tem=l=>l.filter(e=>e.exec&&e.exec.linha&&e.exec.porRep),hoje=tem(feitas),l=hoje.length?hoje:tem(antes),[aberta,setAberta]=useState(null);
+  if(!l.length)return null;
+  const soma=f=>l.reduce((a,e)=>a+f(e.exec),0),reps=soma(e=>e.reps),desce=soma(e=>e.desce*e.reps)/reps,embalo=c.ritmo[c.exc==="ida"?0:2]<1.5;
+  return h("section",{className:"execucao"},h("h2",null,"Sua execução"),
+    h("div",{className:"card"},
+      h("p",{className:"execucao__total"},h("b",{className:"num"},soma(e=>e.limpas)),"de "+reps+" bem feitas"),
+      h("p",{className:"peq sec"},[!hoje.length&&"Na última vez, "+fmtDiaAno(l[0].ts),!embalo&&(hoje.length?"Média de ":"média de ")+fmtNum(Math.round(desce*10)/10)+" s na descida"].filter(Boolean).join(", ")),
+      h("div",{className:"execucao__series"},l.map((e,i)=>{const x=e.exec,n=e.setNumber||i+1,sim=aberta===e.id,erros=errosDaSerie(c,x);
+        return h("div",{key:e.id,className:"execucao__serie"+(sim?" aberta":"")},
+          h("button",{type:"button","aria-expanded":sim,"aria-label":"Série "+n+": "+x.limpas+" de "+x.reps+" bem feitas",onClick:()=>{vibra(8);setAberta(sim?null:e.id);}},
+            h("span",{className:"sec"},n),h(LinhaDaSerie,{c,e:x}),h("span",{className:"execucao__placar"},x.limpas,h("i",null," / "+x.reps))),
+          h("div",{className:"execucao__mais","aria-hidden":!sim},h("div",null,(erros.length?erros:["Todas bem feitas."]).map(t=>h("p",{key:t,className:"sec"},t)))));})),
+      h("p",{className:"sec"},comentaExecucao(c,l[l.length-1].exec))));
 }

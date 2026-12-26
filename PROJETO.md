@@ -223,12 +223,14 @@ Com `js/config.js` vazio, o app publicado abre direto, sem oferecer login. Para 
 5. Preencha `NUVEM_URL` e `NUVEM_CHAVE` (a chave *publishable*) em `js/config.js` e publique.
 
 ## Série com a câmera
-"Começar série" abre a câmera nos exercícios de `CAMERA_EX` (`js/execucao.js`); nos outros, e para quem desligar a chave "Câmera na série", segue o cronômetro.
-- **Privacidade**: o vídeo é lido no aparelho, não é gravado nem enviado. Ficam só números, no campo `exec` da série (`reps, limpas, desce, perda, falhas`), que sobe para a conta junto com ela e entra no que o Coach recebe. A biblioteca original manda estatística de uso ao Google; na cópia em `visao/` isso foi retirado, e um teste confere.
+Acima de "Começar série" a pessoa escolhe entre **Cronômetro** (vem marcado) e **Coach ao vivo**, que usa a câmera da frente. A última escolha fica guardada em `modo_serie`. Fora de `CAMERA_EX` (`js/execucao.js`) o seletor não aparece e a série usa o cronômetro.
+- **Privacidade**: o vídeo é lido no aparelho, não é gravado nem enviado. Ficam só números, no campo `exec` da série (`reps, limpas, desce, perda, falhas, porRep, linha, ritmo`), que sobe para a conta junto com ela e entra no que o Coach recebe. A biblioteca original manda estatística de uso ao Google; na cópia em `visao/` isso foi retirado, e um teste confere.
 - **Contagem**: cada exercício olha uma articulação, do ângulo `de` ao `ate`. Uma repetição conta quando o movimento passa de 45% do caminho e volta 75%. Os ângulos saíram dos vídeos do app.
 - **Correções**: regras fixas, sem chamar o Claude. Uma por vez, e a mesma só volta depois de duas repetições. O app orienta; não garante execução perfeita nem evita lesão, então os textos não prometem isso.
-- **Bolinha** (`abreRitmo`): `ritmo` são os segundos para ir, segurar, voltar e respirar; `passos`, o que se lê ao lado dela. Seguem o texto da ficha: mudou um, mude o outro. Nas pontas ela espera quem está atrasado (até 2,5 s).
-- **Lentes** (`abreLente`): a de trás usa a 0.5 quando o aparelho tem, por zoom ou como câmera à parte; a escolha fica guardada. Com ela a tela fica virada, e a voz é a única guia. A da frente só é larga em alguns celulares, e entra sozinha.
+- **Imagem**: aparece só para a pessoa se posicionar e quando a câmera a perde de vista. Contando, um véu a cobre e a tela é da pista.
+- **Pista** (`abreRitmo`, `_desenhaPista`): uma onda no ritmo do exercício corre da direita para a esquerda, e a bolinha é a pessoa. `ritmo` são os segundos para ir, segurar, voltar e respirar; `passos`, o que se lê no alto. Seguem o texto da ficha: mudou um, mude o outro. A descida é de 2 s, ou 3 s em `_DESCE_EM_3`. Nas pontas a pista espera quem está atrasado (até 1,2 s). O rastro fica vermelho fora dela, e a parte do tempo dentro vira `ritmo` (%) no `exec`.
+- **Sua execução** (`SuaExecucao`): fica na tela do exercício, abaixo da tabela, só com o Coach ao vivo escolhido. Soma as séries do dia nos números e mostra uma linha por série. `linha` é o caminho da série num texto de até 200 letras; `porRep` guarda, por repetição, quanto do movimento foi feito (%), os segundos na descida, o que corrigir e onde ela começa e acaba em `linha`.
+- **Câmera** (`abreFrontal`): só a da frente, porque a pessoa precisa ver a pista. Se o celular tem uma frontal mais aberta, ela entra sozinha.
 - **Exercício novo**: só entra em `CAMERA_EX` se a leitura for confiável. Supinos, crucifixos e outros feitos deitado ficaram de fora porque o corpo se esconde atrás do banco ou da carga.
 - **Trocar a versão do reconhecedor**: pasta nova (`visao/x.y.z/`), retirar de novo o envio de estatística e mudar `_VISAO` em `js/camera.js`.
 

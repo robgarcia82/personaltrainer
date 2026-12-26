@@ -12,7 +12,7 @@ function abre(nuvem,conta){
     setTimeout,clearTimeout,AbortController,URLSearchParams,TextEncoder,crypto:globalThis.crypto,btoa,APP_VERSION:"t",toast(){},
     fetch:async(u,o)=>nuvem(u,Object.assign({method:"GET"},o))};
   vm.createContext(ctx);
-  const nomes="abreRitmo,CAMERA_EX,_melhorVoz,abreLente,cameraDe,enquadra,abreLeitor,comentaExecucao,CAMERA_EX,TIPOS_CAMERA,_corpo,mudaFicha,recusaMudanca,voltaFicha,fichaMudou,mudancasValidas,cadastraMaquina,tiraMaquina,fotoDaMaquina,ondeCabe,confereFoto,listaParaFoto,quemTreina,lugaresDe,grupoDe,FOTOS_KEY,MUSCULOS_DO_PADRAO,PADROES,pedidoDaFicha,confereFicha,montaComClaude,treinoDoPlano,programaDoDia,destaqueDaFicha,mostraVoltar,diasComTreino,previsaoDoDia,fotosDaCarga,VIDEOS,tituloDoTreino,faixaDeTempo,MODELOS,sessaoInfo,descansoDe,diasMarcados,diasColados,SEMANA_PADRAO,montaPlano,montaFicha,podeFazer,motivosDoPlano,valeComprar,seriesDaSemana,metaDePeso,limitesDaMeta,imcDe,pesoParaCarga,TECNICOS,DOSES,CORPOS,aplicaPerfil,perfilPessoal,lePerfil,salvaPerfil,enviaPerfil,reconheceQuemJaUsa,alternativas,limiteDe,cargaDePartida,PADROES,PRECISA,EVITA,ITENS,ITENS_DO_LUGAR,LOCAIS,OBJETIVOS,NIVEIS,GRUPOS_FOCO,treinosDe,marcaBatida,medalhasDe,medalhasNovas,proximaMedalha,FAMILIAS,ESPECIAIS,linhaDoTempo,marcosDe,semanasDoMovimento,luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,fioDe,apagaFio,limpaConversa,FIOS_KEY,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,tresSemanas,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
+  const nomes="errosDaSerie,_curvaSuave,resumeExecucao,EX,abreRitmo,CAMERA_EX,_melhorVoz,abreFrontal,MODOS_SERIE,cameraDe,enquadra,abreLeitor,comentaExecucao,CAMERA_EX,TIPOS_CAMERA,_corpo,mudaFicha,recusaMudanca,voltaFicha,fichaMudou,mudancasValidas,cadastraMaquina,tiraMaquina,fotoDaMaquina,ondeCabe,confereFoto,listaParaFoto,quemTreina,lugaresDe,grupoDe,FOTOS_KEY,MUSCULOS_DO_PADRAO,PADROES,pedidoDaFicha,confereFicha,montaComClaude,treinoDoPlano,programaDoDia,destaqueDaFicha,mostraVoltar,diasComTreino,previsaoDoDia,fotosDaCarga,VIDEOS,tituloDoTreino,faixaDeTempo,MODELOS,sessaoInfo,descansoDe,diasMarcados,diasColados,SEMANA_PADRAO,montaPlano,montaFicha,podeFazer,motivosDoPlano,valeComprar,seriesDaSemana,metaDePeso,limitesDaMeta,imcDe,pesoParaCarga,TECNICOS,DOSES,CORPOS,aplicaPerfil,perfilPessoal,lePerfil,salvaPerfil,enviaPerfil,reconheceQuemJaUsa,alternativas,limiteDe,cargaDePartida,PADROES,PRECISA,EVITA,ITENS,ITENS_DO_LUGAR,LOCAIS,OBJETIVOS,NIVEIS,GRUPOS_FOCO,treinosDe,marcaBatida,medalhasDe,medalhasNovas,proximaMedalha,FAMILIAS,ESPECIAIS,linhaDoTempo,marcosDe,semanasDoMovimento,luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,fioDe,apagaFio,limpaConversa,FIOS_KEY,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,tresSemanas,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
   const js=["data","config","log","conta","sync","regras","perfil","conquistas","video","carga","execucao","camera","conversa","montador","aparelhos"].map(f=>ler("js/"+f+".js")).join("\n")
     .replace(/NUVEM_URL="[^"]*"/,'NUVEM_URL="'+(nuvem?"https://n":"")+'"').replace(/NUVEM_CHAVE="[^"]*"/,'NUVEM_CHAVE="'+(nuvem?"pub":"")+'"');
   vm.runInContext(js+"\nthis.A={"+nomes+"}",ctx);
@@ -1125,7 +1125,7 @@ test("câmera: o Coach recebe os números da execução, e nada sai do aparelho 
   ["LICENSE","vision_wasm_internal.wasm","pose_landmarker_lite.task"].forEach(f=>assert.ok(fs.existsSync(path.join(raiz,"visao/1.5.0",f)),f));
   assert.match(ler("sw.js"),/'\/visao\/'/);
 });
-test("câmera: usa a lente 0.5 quando o aparelho tem, e abre a normal quando não tem",async()=>{
+test("câmera: só a da frente, na lente mais aberta que ela tiver",async()=>{
   // Cada câmera: id, nome, lado e, nas que juntam lentes, o zoom mínimo
   const cel=(cams,{recusa}={})=>{
     const A=abre(),R={pedidos:[],abertas:0};
@@ -1139,15 +1139,15 @@ test("câmera: usa a lente 0.5 quando o aparelho tem, e abre a normal quando nã
         const t={stop(){R.abertas--;},getSettings:()=>({deviceId:c.id,zoom:c.min?zoom:undefined}),getCapabilities:()=>c.min?{zoom:{min:c.min,max:10}}:{},applyConstraints:async k=>{const z=k.zoom||(k.advanced&&k.advanced[0].zoom);if(z)zoom=z;R.zoom=zoom;}};
         return{getTracks:()=>[t],getVideoTracks:()=>[t]};
       }};
-    return{R,abre:l=>A.abreLente(l)};
+    return{R,abre:()=>A.abreFrontal()};
   };
   const frente={id:"f",nome:"Câmera Frontal",lado:"user"},tripla={id:"t",nome:"Câmera Tripla Traseira",lado:"environment",min:.5},ultra={id:"u",nome:"Câmera Ultra-angular Traseira"},comum={id:"c",nome:"Câmera Traseira",lado:"environment"},selfieLarga={id:"fu",nome:"Front Ultra Wide Camera"};
-  let c=cel([frente,tripla,ultra]);assert.equal((await c.abre("tras")).larga,true);assert.equal(c.R.zoom,.5);assert.deepEqual(c.R.pedidos,["t"]);
-  c=cel([frente,comum,ultra]);assert.equal((await c.abre("tras")).larga,true);assert.deepEqual(c.R.pedidos,["c","u"]);assert.equal(c.R.abertas,1);
-  c=cel([frente,comum]);assert.equal((await c.abre("tras")).larga,false);assert.deepEqual(c.R.pedidos,["c"]);
-  c=cel([frente,comum,ultra],{recusa:"u"});assert.equal((await c.abre("tras")).larga,false);assert.deepEqual(c.R.pedidos,["c","u","c"]);assert.equal(c.R.abertas,1);
-  c=cel([frente,tripla,ultra]);assert.equal((await c.abre("frente")).larga,false,"a ultra de trás não serve para a da frente");assert.deepEqual(c.R.pedidos,["f"]);
-  c=cel([frente,tripla,ultra,selfieLarga]);assert.equal((await c.abre("frente")).larga,true);assert.deepEqual(c.R.pedidos,["f","fu"]);
+  const abertaPorZoom={id:"fz",nome:"Câmera Frontal",lado:"user",min:.5};
+  let c=cel([frente,tripla,ultra]);assert.equal((await c.abre()).larga,false,"a ultra de trás não serve");assert.deepEqual(c.R.pedidos,["f"]);
+  c=cel([frente,tripla,ultra,selfieLarga]);assert.equal((await c.abre()).larga,true);assert.deepEqual(c.R.pedidos,["f","fu"]);assert.equal(c.R.abertas,1);
+  c=cel([abertaPorZoom,comum]);assert.equal((await c.abre()).larga,true);assert.equal(c.R.zoom,.5);assert.deepEqual(c.R.pedidos,["fz"]);
+  c=cel([frente,selfieLarga],{recusa:"fu"});assert.equal((await c.abre()).larga,false);assert.deepEqual(c.R.pedidos,["f","fu","f"]);assert.equal(c.R.abertas,1);
+  assert.doesNotMatch(ler("js/camera.js"),/environment/);
 });
 test("câmera: a voz nunca é uma das sintéticas antigas do iPhone",()=>{
   const A=abre(),v=(name,lang="pt-BR",voiceURI="")=>({name,lang,voiceURI});
@@ -1157,20 +1157,48 @@ test("câmera: a voz nunca é uma das sintéticas antigas do iPhone",()=>{
   assert.equal(A._melhorVoz([...velhas,v("Samantha","en-US")]),null);
   assert.equal(A._melhorVoz([v("Qualquer","pt-BR","com.apple.eloquence.pt-BR.X"),v("Luciana","pt_BR")]).name,"Luciana");
 });
-test("bolinha: cada exercício tem ritmo, ela espera nas pontas e volta para quem se adiantou",()=>{
-  const A=abre(),ids=Object.keys(A.CAMERA_EX).map(Number);
-  ids.forEach(id=>{const c=A.cameraDe({id});assert.equal(c.ritmo.length,4,id);assert.equal(c.passos.length,3,id);
-    // a parte em que a carga desce é a mais lenta; o swing é de embalo
-    if(id!==112)assert.ok(c.exc==="ida"?c.ritmo[0]>c.ritmo[2]:c.ritmo[2]>c.ritmo[0],"descida lenta no "+id);});
-  // Uma pessoa que segue a bolinha com atraso: cada volta dura a soma do ritmo
-  const segue=(id,atraso)=>{const c=A.cameraDe({id}),r=A.abreRitmo(c),hist=[];let voltas=[],ant=-1,junto=0,n=0;
-    for(let t=0;t<40000;t+=50){const s=hist[hist.length-1-Math.round(atraso/50)]||0,x=r.anda(t,s,true,false);hist.push(x.p);if(x.parte===0&&ant!==0)voltas.push(t);ant=x.parte;n++;if(x.junto)junto++;assert.ok(x.p>=0&&x.p<=1);}
-    return{ciclo:(voltas[4]-voltas[1])/3000,junto:junto/n,soma:c.ritmo.reduce((a,b)=>a+b,0)};};
-  [27,54,7].forEach(id=>{const r=segue(id,250);assert.ok(Math.abs(r.ciclo-r.soma)<.5,id+": "+r.ciclo+" de "+r.soma);assert.ok(r.junto>.9);});
-  // Parado, ela espera no fundo antes de voltar; fora da imagem, ela congela
-  const c=A.cameraDe({id:27}),r=A.abreRitmo(c);let t=0,x,noFundo=0;for(;t<9000;t+=50){x=r.anda(t,0,true,false);if(x.p===1)noFundo+=50;}
-  assert.ok(noFundo>=2400);const p=x.p;for(;t<12000;t+=50)x=r.anda(t,0,false,false);assert.equal(x.p,p);
-  // Fechou a repetição antes dela: ela já está voltando
-  const q=A.abreRitmo(c);t=0;while(q.anda(t,.9,true,false).parte!==0||t<3500)t+=50;assert.equal(q.anda(t+50,.1,true,true).parte,2);
+test("pista: cada exercício tem ritmo, ela espera nas pontas e avisa quem sai dela",()=>{
+  const A=abre(),ids=Object.keys(A.CAMERA_EX).map(Number),texto=id=>{const e=A.EX.find(x=>x.id===id);return[...(e.st||[]),e.m,e.t].join(" ");};
+  ids.forEach(id=>{const c=A.cameraDe({id}),desce=c.exc==="ida"?0:2,soma=c.ritmo.reduce((a,b)=>a+b,0);assert.equal(c.ritmo.length,4,id);assert.equal(c.passos.length,3,id);
+    if(id===112)return;// o swing é de embalo
+    assert.ok(c.ritmo[desce]>c.ritmo[2-desce],"descida lenta no "+id);assert.ok(soma<=5.3,id+" lento demais: "+soma);
+    // a bolinha faz o que a instrução diz
+    if(/(desça|volte|desce)[^.]{0,60}?\bem 3( segundos|\.|$)/i.test(texto(id)))assert.equal(c.ritmo[desce],3,"o texto do "+id+" pede 3 segundos");else assert.equal(c.ritmo[desce],2,id);});
+  // Uma pessoa que segue a bolinha com atraso de reação: cada volta dura a soma do ritmo e nada fica vermelho
+  const segue=(id,atraso)=>{const c=A.cameraDe({id}),r=A.abreRitmo(c),hist=[];let voltas=[],ant=-1,fora=0;
+    for(let t=0;t<40000;t+=50){const s=hist[hist.length-1-Math.round(atraso/50)]||0,x=r.anda(t,s,true,false);hist.push(x.p);if(x.parte===0&&ant!==0)voltas.push(t);ant=x.parte;if(x.fora)fora++;assert.ok(x.p>=0&&x.p<=1);}
+    return{ciclo:(voltas[4]-voltas[1])/3000,fora,soma:c.ritmo.reduce((a,b)=>a+b,0)};};
+  ids.filter(id=>id!==112).forEach(id=>{const r=segue(id,300);assert.ok(Math.abs(r.ciclo-r.soma)<.5,id+": "+r.ciclo+" de "+r.soma);assert.equal(r.fora,0,"vermelho à toa no "+id);});
+  // Parado, ela espera no fundo antes de voltar e avisa; fora da imagem, ela congela e o aviso some
+  const c=A.cameraDe({id:27}),r=A.abreRitmo(c);let t=0,x,noFundo=0,fora=0;for(;t<6000;t+=50){x=r.anda(t,0,true,false);if(x.p===1)noFundo+=50;if(x.fora)fora+=50;}
+  assert.ok(noFundo>=1200);assert.ok(fora>1000);const p=x.x;for(;t<9000;t+=50)x=r.anda(t,0,false,false);assert.equal(x.x,p);assert.equal(x.fora||x.junto,false);
+  // Cansado, subindo devagar mas subindo: a pista espera e não fica vermelha à toa
+  const w=A.abreRitmo(c);let s=0,ver=0;t=0;for(;t<12000;t+=50){const y=w.anda(t,s,true,false);s=y.parte===0||y.parte===1?Math.min(1,y.p):Math.max(0,s-.05/1.7);if(y.fora)ver+=50;}assert.ok(ver<=600,"vermelho de cansaço: "+ver);
+  // Fechou a repetição antes dela: a pista corre até o próximo começo, sem voltar atrás nem pular a onda seguinte
+  const q=A.abreRitmo(c);t=0;while(q.anda(t,.9,true,false).x<1.4)t+=50;let ant=q.anda(t+=50,.1,true,true).x,n=0,y;
+  do{y=q.anda(t+=50,0,true,false);assert.ok(y.x>=ant);assert.equal(y.fora,false);ant=y.x;n+=50;}while(y.x<c.ritmo[0]+c.ritmo[1]+c.ritmo[2]);assert.ok(n<900,"demorou "+n);assert.ok(y.x<3.5);
+  // A onda desenhada é contínua
+  for(let k=0;k<14;k+=.02)assert.ok(Math.abs(q.onda(k+.02)-q.onda(k))<.05);
   assert.equal(A.cameraDe({id:79}).exc,"ida");
+});
+test("série: o cronômetro vem primeiro e já escolhido",()=>{
+  const A=abre();assert.equal(A.MODOS_SERIE[0][0],"cronometro");assert.match(ler("js/camera.js"),/useTexto\("modo_serie","cronometro"/);
+  assert.doesNotMatch(ler("js/treino.js"),/camera_na_serie|camera_lente/);
+});
+test("gráfico da execução: um valor por repetição, com o que corrigir, e os dois lados juntos",()=>{
+  const A=abre(),c=A.cameraDe({id:27}),r=(topo,ida,volta,falhas=[],lado=null)=>({topo,ida,volta,falhas,lado,amp:topo});
+  const e=A.resumeExecucao(c,[r(1.04,1.4,.7),r(.58,.5,.7,["curta"]),r(.96,1.2,.7)],3);
+  assert.deepEqual(JSON.parse(JSON.stringify(e.porRep)),[[100,2.1,""],[58,.8,"curta"],[96,1.8,""]]);
+  const u=A.cameraDe({id:9}),d=A.resumeExecucao(u,[r(.9,.6,1.4,[],0),r(.8,.6,1.2,["rapida"],1),r(.95,.6,1.4,[],0),r(.97,.6,1.4,[],1)],2);
+  assert.deepEqual(JSON.parse(JSON.stringify(d.porRep)),[[80,1.8,"rapida"],[95,2.1,""]]);
+  assert.ok(JSON.stringify(e.porRep).length<80,"poucos números por série");
+  assert.deepEqual([...A.errosDaSerie(c,{porRep:[[97,2,""],[58,1,"curta"],[55,1,"curta"],[90,.3,"rapida"]]})],["Repetições 2 e 3: desça um pouco mais.","Repetição 4: desça mais devagar."]);
+  const v=[10,50,50,20],p=A._curvaSuave(v);assert.equal(p.length,3);
+  p.forEach((n,i)=>[1,3].forEach(k=>assert.ok(n[k]>=Math.min(v[i],v[i+1])-.01&&n[k]<=Math.max(v[i],v[i+1])+.01,"pico inventado")));
+  // A linha da série: vai ao fundo e volta em cada repetição, no lugar certo, e a curta não chega lá
+  const g=naCamera(A,27,[[1700,1000],[1700,1000],[1700,1000,.6],[1700,1000]]).resumo,n=[...g.linha].map(x=>parseInt(x,36)/35);
+  assert.equal(g.porRep.length,4);assert.equal(g.porRep[2][2],"curta");assert.ok(g.linha.length<=200&&JSON.stringify(g).length<400,"pesado demais");
+  g.porRep.forEach((x,i)=>{assert.ok(x[4]>x[3]&&(!i||x[3]>=g.porRep[i-1][4]-1),"ordem");const alto=Math.max(...n.slice(x[3],x[4]+1));assert.ok(Math.abs(alto-x[0]/100)<.12,i+": "+alto+" de "+x[0]);});
+  const comPausa=naCamera(A,27,[[1700,1000],[1700,1000]],{depois:q=>{for(let i=0;i<200;i++)q(0);}}).resumo;assert.ok(/[w-z]/.test(comPausa.linha.slice(comPausa.porRep[1][3],comPausa.porRep[1][4]+1)));
+  const grande=naCamera(A,27,Array(30).fill([1700,1000])).resumo;assert.equal(grande.linha.length,200);assert.ok(JSON.stringify(grande).length<1000);
 });
