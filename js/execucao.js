@@ -5,20 +5,21 @@ const _PONTOS_DE={ombro:[11,12],cotovelo:[13,14],punho:[15,16],quadril:[23,24],j
 const _JUNTAS={cotovelo:["ombro","cotovelo","punho"],ombro:["quadril","ombro","cotovelo"],quadril:["ombro","quadril","joelho"],joelho:["quadril","joelho","pe"]};
 const OSSOS=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
 // exc: em que metade a carga desce, a que se faz devagar. As frases são ditas em voz alta: curtas.
-// ritmo: segundos para ir, segurar, voltar e respirar, como na instrução de cada exercício. passos: o que se
+// ritmo: segundos para ir, segurar, voltar e respirar, como na instrução de cada exercício:
+// 2 na descida, ou 3 nos de `_DESCE_EM_3`. passos: o que se
 // lê ao lado da bolinha em cada parte. desce: a ida é para baixo, e a bolinha desce junto com o corpo
 const TIPOS_CAMERA={
-  agacha:{junta:"joelho",exc:"ida",curta:"Desça um pouco mais",rapida:"Desça mais devagar",regras:["valgo"],ritmo:[3,.3,1.5,.5],passos:["Desça","Segure","Suba"],desce:1},
-  dobra:{junta:"quadril",exc:"ida",curta:"Quadril mais para trás",rapida:"Desça mais devagar",regras:["joelho"],ritmo:[3,.3,1.5,.7],passos:["Desça","Segure","Suba"],desce:1},
-  eleva:{junta:"ombro",exc:"volta",curta:"Suba até a altura do ombro",rapida:"Segure a descida",regras:["alto","balanco","desigual"],ritmo:[1.5,1,3,.3],passos:["Suba","Segure","Desça"]},
-  rosca:{junta:"cotovelo",exc:"volta",curta:"Suba até o fim",rapida:"Segure a descida",regras:["cotovelo","balanco"],ritmo:[1.5,1,3,.3],passos:["Suba","Segure","Desça"]},
-  triceps:{junta:"cotovelo",exc:"volta",curta:"Estique o braço até o fim",rapida:"Volte mais devagar",regras:["cotovelo","balanco"],ritmo:[1.5,.5,3,.3],passos:["Estique","Segure","Volte"],desce:1},
-  empurra:{junta:"ombro",exc:"volta",curta:"Estique os braços lá em cima",rapida:"Desça mais devagar",regras:["balanco"],ritmo:[1.5,.3,3,.3],passos:["Suba","Segure","Desça"]},
-  puxa:{junta:"ombro",exc:"volta",curta:"Puxe até o peito",rapida:"Volte mais devagar",regras:["balanco"],ritmo:[1.5,1,3,.3],passos:["Puxe","Segure","Volte"],desce:1},
-  rema:{junta:"cotovelo",exc:"volta",curta:"Leve o cotovelo mais para trás",rapida:"Volte mais devagar",regras:["balanco"],ritmo:[1.5,1,3,.3],passos:["Puxe","Segure","Volte"]},
-  ponte:{junta:"quadril",exc:"volta",curta:"Suba mais o quadril",rapida:"Desça mais devagar",regras:[],ritmo:[1.5,1,3,.3],passos:["Suba","Segure","Desça"]},
-  estende:{junta:"joelho",exc:"volta",curta:"Estique até o fim",rapida:"Volte mais devagar",regras:[],ritmo:[1.5,1,3,.3],passos:["Estique","Segure","Volte"]},
-  abdominal:{junta:"quadril",exc:"volta",curta:"Suba um pouco mais",rapida:"Desça mais devagar",regras:[],ritmo:[1.5,1,3,.3],passos:["Suba","Segure","Desça"]}
+  agacha:{junta:"joelho",exc:"ida",curta:"Desça um pouco mais",rapida:"Desça mais devagar",regras:["valgo"],ritmo:[2,.2,1,.3],passos:["Desça","Segure","Suba"],desce:1},
+  dobra:{junta:"quadril",exc:"ida",curta:"Quadril mais para trás",rapida:"Desça mais devagar",regras:["joelho"],ritmo:[2,.2,1,.3],passos:["Desça","Segure","Suba"],desce:1},
+  eleva:{junta:"ombro",exc:"volta",curta:"Suba até a altura do ombro",rapida:"Segure a descida",regras:["alto","balanco","desigual"],ritmo:[1,1,2,.2],passos:["Suba","Segure","Desça"]},
+  rosca:{junta:"cotovelo",exc:"volta",curta:"Suba até o fim",rapida:"Segure a descida",regras:["cotovelo","balanco"],ritmo:[1,1,2,.2],passos:["Suba","Segure","Desça"]},
+  triceps:{junta:"cotovelo",exc:"volta",curta:"Estique o braço até o fim",rapida:"Volte mais devagar",regras:["cotovelo","balanco"],ritmo:[1,.3,2,.2],passos:["Estique","Segure","Volte"],desce:1},
+  empurra:{junta:"ombro",exc:"volta",curta:"Estique os braços lá em cima",rapida:"Desça mais devagar",regras:["balanco"],ritmo:[1,.2,2,.2],passos:["Suba","Segure","Desça"]},
+  puxa:{junta:"ombro",exc:"volta",curta:"Puxe até o peito",rapida:"Volte mais devagar",regras:["balanco"],ritmo:[1,1,2,.2],passos:["Puxe","Segure","Volte"],desce:1},
+  rema:{junta:"cotovelo",exc:"volta",curta:"Leve o cotovelo mais para trás",rapida:"Volte mais devagar",regras:["balanco"],ritmo:[1,1,2,.2],passos:["Puxe","Segure","Volte"]},
+  ponte:{junta:"quadril",exc:"volta",curta:"Suba mais o quadril",rapida:"Desça mais devagar",regras:[],ritmo:[1,1,2,.2],passos:["Suba","Segure","Desça"]},
+  estende:{junta:"joelho",exc:"volta",curta:"Estique até o fim",rapida:"Volte mais devagar",regras:[],ritmo:[1,1,2,.2],passos:["Estique","Segure","Volte"]},
+  abdominal:{junta:"quadril",exc:"volta",curta:"Suba um pouco mais",rapida:"Desça mais devagar",regras:[],ritmo:[1,1,2,.2],passos:["Suba","Segure","Desça"]}
 };
 const FALHAS={
   valgo:"Joelhos para fora",joelho:"Dobre menos os joelhos",alto:"Pare na altura do ombro",balanco:"Tronco parado, sem embalo",
@@ -29,23 +30,27 @@ const _NABARRA={curta:"Suba até o peito chegar na barra",rapida:"Desça mais de
 // tipo, vista, de, até. `junta` troca a do tipo; `um` é feito um lado por vez; `fundo` usa a profundidade
 const CAMERA_EX={
   27:["agacha","diagonal",170,52],93:["agacha","diagonal",150,88],105:["agacha","diagonal",164,78],113:["agacha","diagonal",155,50],89:["agacha","diagonal",168,95],
-  21:["dobra","lado",160,75,{fundo:1}],111:["dobra","lado",157,73,{fundo:1,regras:[],ritmo:[3,.3,1.5,1]}],112:["dobra","diagonal",174,75,{regras:[],ritmo:[.8,0,.7,.1]}],
+  21:["dobra","lado",160,75,{fundo:1}],111:["dobra","lado",157,73,{fundo:1,regras:[],ritmo:[2,.2,1,1]}],112:["dobra","diagonal",174,75,{regras:[],ritmo:[.8,0,.7,.1]}],
   54:["eleva","frente",21,94],107:["eleva","frente",22,95],15:["eleva","frente",14,99,{um:1}],17:["eleva","lado",3,79],
   11:["rosca","diagonal",172,54],53:["rosca","diagonal",166,50],108:["rosca","diagonal",174,42],12:["rosca","diagonal",163,88],
   5:["triceps","lado",95,168],109:["triceps","lado",106,171],
   13:["empurra","diagonal",72,152],14:["empurra","diagonal",32,150],88:["empurra","diagonal",58,155],106:["empurra","frente",32,165],118:["empurra","diagonal",58,168],
   7:["puxa","diagonal",145,46],102:["puxa","diagonal",145,42],25:["puxa","diagonal",163,56,_NABARRA],26:["puxa","lado",162,40,_NABARRA],76:["puxa","lado",168,32,{um:1}],
   8:["rema","lado",73,6,{junta:"ombro"}],103:["rema","lado",79,6,{junta:"ombro"}],84:["rema","lado",162,88],
-  9:["rema","lado",166,88,{um:1,passos:_PUXA_DESCE}],85:["rema","lado",168,88,{passos:_PUXA_DESCE}],114:["rema","lado",174,88,{um:1,passos:_PUXA_DESCE,ritmo:[1.5,.5,3,.3]}],
-  95:["ponte","lado",129,161,{fundo:1,ritmo:[1.5,2,3,.3]}],120:["ponte","diagonal",94,168],
+  9:["rema","lado",166,88,{um:1,passos:_PUXA_DESCE}],85:["rema","lado",168,88,{passos:_PUXA_DESCE}],114:["rema","lado",174,88,{um:1,passos:_PUXA_DESCE,ritmo:[1,.2,2,.2]}],
+  95:["ponte","lado",129,161,{fundo:1,ritmo:[1,2,2,.2]}],120:["ponte","diagonal",94,168],
   80:["estende","lado",89,162],78:["estende","lado",174,78,{curta:"Dobre os joelhos até o fim",passos:["Puxe","Segure","Volte"]}],
-  79:["estende","lado",150,75,{exc:"ida",curta:"Desça um pouco mais",rapida:"Desça mais devagar",ritmo:[3,.3,1.5,.5],passos:["Desça","Segure","Suba"],desce:1}],
+  79:["estende","lado",150,75,{exc:"ida",curta:"Desça um pouco mais",rapida:"Desça mais devagar",ritmo:[2,.2,1,.3],passos:["Desça","Segure","Suba"],desce:1}],
   24:["abdominal","diagonal",172,98],42:["abdominal","lado",155,112,{fundo:1,curta:"Desça um pouco mais",rapida:"Volte mais devagar",passos:["Desça","Segure","Volte"],desce:1}]
 };
+// Nestes a instrução pede a descida em 3 segundos
+const _DESCE_EM_3=new Set([93,105,113,89,107,108,109,88,106,118,102,103,84,114,120,80,78,79]);
 function cameraDe(ex){
   const c=ex&&CAMERA_EX[ex.id];if(!c)return null;
   const o=c[4]||{},t=TIPOS_CAMERA[c[0]];
-  return Object.assign({tipo:c[0],vista:c[1],de:c[2],ate:c[3]},t,o,{junta:o.junta||t.junta});
+  const r=Object.assign({tipo:c[0],vista:c[1],de:c[2],ate:c[3]},t,o,{junta:o.junta||t.junta}),ritmo=[...r.ritmo];
+  if(_DESCE_EM_3.has(ex.id))ritmo[r.exc==="ida"?0:2]=3;
+  return Object.assign(r,{ritmo});
 }
 
 const _VE=.5;// abaixo disso o ponto é palpite
@@ -85,7 +90,7 @@ function enquadra(c,pts,larg,alt){
 const _IDA=.45,_VIROU=.2,_FALA_DE_NOVO=2;
 function abreLeitor(c){
   const lados=c.um?[0,1].map(l=>_conta(l)):[_conta(null)];
-  let quase=false,perdido=0,ultimoT=0,falada="",falaRep=-9,boas=0;const reps=[],tamanhos=[];
+  let quase=false,perdido=0,ultimoT=0,falada="",falaRep=-9,boas=0;const reps=[],tamanhos=[],trilha=[];
   function _conta(lado){return{lado,s:null,min:null,max:null,subindo:true,trilho:[],n:0};}
   function medidas(b,lado){
     const m={inclina:b.inclina,ombro:lado==null?b.media("ombro"):b.junta("ombro",lado),joelho:b.media("joelho",true)};
@@ -148,7 +153,8 @@ function abreLeitor(c){
     if(!viu)return nada();
     perdido=0;ultimoT=t;
     if(rep)rep.dica=dica(rep);
-    return{visivel:true,n:n(),s:Math.max(0,Math.min(1,maior)),lado,rep,quase:quase&&!rep};
+    const s=Math.max(0,Math.min(1,maior));if(!trilha.length||t-trilha[trilha.length-1][0]>=60)trilha.push([t,s]);
+    return{visivel:true,n:n(),s,lado,rep,quase:quase&&!rep};
   }
   // Um toque por vez: a mesma correção só volta depois de duas repetições, e quem corrigiu ouve que acertou
   function dica(r){
@@ -158,43 +164,81 @@ function abreLeitor(c){
     if(f===falada&&reps.length-falaRep<=_FALA_DE_NOVO)return null;
     falada=f;falaRep=reps.length;return{bom:false,qual:f,texto:fraseDaFalha(c,f)};
   }
-  return{quadro,reps,n,resumo:()=>resumeExecucao(c,reps,n())};
+  return{quadro,reps,n,resumo:()=>resumeExecucao(c,reps,n(),trilha)};
 }
 const fraseDaFalha=(c,f)=>f==="curta"?c.curta:f==="rapida"?c.rapida:FALHAS[f];
 const _meio=l=>{const o=[...l].sort((a,b)=>a-b);return o.length?o[o.length>>1]:0;};
-// A bolinha que dá o ritmo: vai de 0 a 1 e volta, no tempo certo de cada parte. Ela puxa a pessoa, mas não
-// foge: nas pontas espera quem está chegando, e quem se adiantou uma parte inteira a traz de volta.
-const _ESPERA=2.5,_JUNTO=.24;
+// A pista do Coach ao vivo: uma onda que se repete no ritmo do exercício (0 = início do movimento, 1 = fim dele).
+// A bolinha é a pessoa; a pista corre por baixo dela. Nas pontas a pista espera um pouco quem está chegando, e quem
+// fechou a repetição antes não fica esperando: ela corre até o próximo começo. A forma da onda nunca muda.
+// `fora`: a bolinha saiu da pista. Um atraso natural, de reação, não conta; subir devagar enquanto a pista espera, também não.
+const _ESPERA=1.2,_LARGURA=.2,_ATRASO=.4,_PACIENCIA=.2,_PRESSA=.45,_PREPARE=1.5;
 function abreRitmo(c){
-  const dura=c.ritmo;let parte=3,x=0,p=0,de=0,antes=null,parada=0,chegou=false,saiu=false;
-  const entra=n=>{parte=n;x=0;de=p;parada=0;chegou=false;};
+  const[a,b,v,f]=c.ritmo,L=a+b+v+f,sobe=k=>k*.2+k*k*(3-2*k)*.8;
+  const onda=x=>{if(x<=0)return 0;x%=L;return x<a?sobe(x/a):x<a+b?1:x<a+b+v?1-sobe((x-a-b)/v):0;};
+  let x=-_PREPARE,antes=null,parada=0,passou=-1,alvo=0,longe=0,ref=0,mexeu=0;
   function anda(t,s,visivel,rep){
-    const dt=antes==null?0:Math.min(.6,(t-antes)/1000);antes=t;
+    const dt=antes==null?0:Math.min(.6,(t-antes)/1000);antes=t;let espera=false;
     if(visivel){
-      if(rep&&(parte===0||parte===1))entra(2);
-      if(parte===0?s>=.6:parte===2&&s<=.35)chegou=true;
-      x+=dt;
-      const indo=parte===0||parte===2;
-      if(indo){
-        const alvo=parte===0?1:0,total=Math.max(.2,dura[parte]*Math.abs(alvo-de)),k=Math.min(1,x/total);
-        p=de+(alvo-de)*(k*.65+k*k*(3-2*k)*.35);
-        if(k>=1){parada+=dt;if(chegou||parada>=_ESPERA)entra(parte+1);}
-      }else if(x>=(parte===3&&!saiu?2:dura[parte])){saiu=true;entra(parte===3?0:2);}
+      const n=Math.max(0,Math.floor(x/L)),d=x-n*L;
+      if(rep&&x>0&&d>a*.5&&d<a+b+v)alvo=n*L+a+b+v;
+      let vai=x+dt*(alvo>x?Math.max(1,(alvo-x)/_PRESSA*2):1);
+      if(alvo>x&&alvo-x<.06)vai=Math.max(vai,alvo);
+      if(alvo<=x&&x>=0){
+        // As duas pontas em que ela espera: o fim da ida e o fim da volta
+        const ponta=[[0,n*L+a,s>=.6],[1,n*L+a+b+v,s<=.35]].find(p=>x<=p[1]&&vai>p[1]&&passou!==n*2+p[0]);
+        if(ponta){if(ponta[2]||parada>=_ESPERA){passou=n*2+ponta[0];parada=0;}else{parada+=dt;vai=ponta[1];espera=true;
+          if((s-ref)*(ponta[0]?-1:1)>.02){ref=s;mexeu=t;}else if((s-ref)*(ponta[0]?-1:1)<0)ref=s;}}
+      }
+      if(!espera)ref=s;
+      x=vai;
     }
-    return{p,parte,// pausa curta demais para ler: já mostra o que vem
-      texto:!saiu?"Prepare":c.passos[parte===3?0:parte===1&&dura[1]<.5?2:parte],junto:Math.abs(p-s)<_JUNTO};
+    let perto=9;for(let k=-_ATRASO;k<=_ATRASO+.01;k+=.05)perto=Math.min(perto,Math.abs(onda(x+k)-s));
+    const conta=visivel&&x>0&&alvo<=x&&!(espera&&t-mexeu<400);
+    longe=conta&&perto>_LARGURA?longe+dt:0;
+    const d=x<0?-1:x%L,parte=d<0||d>=a+b+v?3:d<a?0:d<a+b?1:2;
+    return{x,p:onda(x),parte,// pausa curta demais para ler: já mostra o que vem
+      texto:x<0?"Prepare":c.passos[parte===3?0:parte===1&&b<.5?2:parte],fora:longe>_PACIENCIA,junto:visivel&&x>0&&longe<=_PACIENCIA};
   }
-  return{anda};
+  return{anda,onda};
 }
 // O que fica guardado na série: poucos números, nenhuma imagem. A descida é medida no miolo do movimento: ×1,5 dá ela inteira
-function resumeExecucao(c,reps,n){
+function resumeExecucao(c,reps,n,trilha){
   if(!n||!reps.length)return null;
   const conta={};reps.forEach(r=>r.falhas.forEach(f=>{conta[f]=(conta[f]||0)+1;}));
   const forca=r=>c.exc==="ida"?r.volta:r.ida,desce=r=>c.exc==="ida"?r.ida:r.volta;
   const v=reps.map(forca).filter(x=>x>0),melhor=v.length?Math.min(...v.slice(0,Math.max(1,Math.ceil(v.length/2)))):0,fim=v.slice(-2);
   const perda=v.length>=4&&melhor?Math.round((1-melhor/(fim.reduce((a,b)=>a+b,0)/fim.length))*100):0;
   return{reps:n,limpas:reps.filter(r=>!r.falhas.length).length*n/reps.length+.5|0,desce:Math.round(_meio(reps.map(desce))*15)/10,perda:Math.max(0,perda),
-    falhas:Object.keys(conta).filter(f=>conta[f]>=Math.max(2,reps.length*.25)||(reps.length<4&&conta[f])).sort((a,b)=>conta[b]-conta[a]).slice(0,2)};
+    falhas:Object.keys(conta).filter(f=>conta[f]>=Math.max(2,reps.length*.25)||(reps.length<4&&conta[f])).sort((a,b)=>conta[b]-conta[a]).slice(0,2),
+    ..._desenho(reps,_porRep(reps,desce),trilha)};
+}
+// O caminho da série inteira num texto curto: uma letra por ponto, de "0" (início do movimento) a "z" (fim dele).
+// Cada repetição ganha onde começa e onde acaba nesse texto. São uns 10 pontos por repetição, 200 no máximo,
+// e o ponto mais fundo de cada uma entra sempre: uma pausa longa no meio da série não pode encurtar o desenho
+function _desenho(reps,porRep,trilha){
+  if(!trilha||trilha.length<4)return{porRep};
+  const ini=reps[0].ini-300,fim=reps[reps.length-1].fim+300,N=Math.min(200,Math.max(12,porRep.length*10,Math.round((fim-ini)/350))),passo=(fim-ini)/(N-1);
+  let k=0;const v=[];
+  for(let i=0;i<N;i++){
+    const t=ini+i*passo;while(k<trilha.length-2&&trilha[k+1][0]<t)k++;
+    const[a,b]=[trilha[k],trilha[k+1]],f=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0])));
+    v.push(a[1]+(b[1]-a[1])*f);
+  }
+  const vez={},onde=t=>Math.max(0,Math.min(N-1,Math.round((t-ini)/passo)));
+  reps.forEach(r=>{const l=r.lado==null?"":r.lado,i=(vez[l]=(vez[l]||0)+1)-1,p=porRep[i];if(!p)return;p[3]=p[3]==null?onde(r.ini):Math.min(p[3],onde(r.ini));p[4]=p[4]==null?onde(r.fim):Math.max(p[4],onde(r.fim));});
+  reps.forEach(r=>{let p=null;trilha.forEach(x=>{if(x[0]>=r.ini&&x[0]<=r.fim&&(!p||x[1]>p[1]))p=x;});if(p)v[onde(p[0])]=p[1];});
+  return{porRep,linha:v.map(x=>Math.round(x*35).toString(36)).join("")};
+}
+// Cada repetição em três valores, para o gráfico: quanto do movimento (%), segundos na descida e o que corrigir.
+// Nos feitos um lado por vez, a repetição junta os dois lados e fica o menos completo
+function _porRep(reps,desce){
+  const soma=[],vez={};
+  reps.forEach(r=>{
+    const l=r.lado==null?"":r.lado,k=vez[l]=(vez[l]||0)+1,v=[Math.max(0,Math.min(100,Math.round(r.topo*100))),Math.round(desce(r)*15)/10,r.falhas[0]||""],a=soma[k-1];
+    soma[k-1]=a?[Math.min(a[0],v[0]),Math.min(a[1],v[1]),a[2]||v[2]]:v;
+  });
+  return soma;
 }
 // Para o Coach: o que a câmera viu nas séries de um dia
 function textoExecucao(id,series){

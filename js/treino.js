@@ -131,8 +131,8 @@ function TrocaAqui({ex,sessao,log,agora,bloco,encerrados,fechar,vai}){
 }
 function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar,encerrados}){
   const[etapa,setEtapa]=useState(null),[dur,setDur]=useState(0),[editando,setEditando]=useState(null),[trocando,setTrocando]=useState(false),[novaId,setNovaId]=useState(null);
-  // Com a câmera, a série abre direto nela; quem preferir segue no cronômetro
-  const cam=_temCamera()?cameraDe(ex):null,[camLigada,ligaCam]=useCameraLigada(),[exec,setExec]=useState(null);
+  // A pessoa escolhe entre o cronômetro e o Coach ao vivo, que usa a câmera
+  const cam=_temCamera()?cameraDe(ex):null,[modo,setModo]=useModoSerie(),[exec,setExec]=useState(null);
   const relogio=Math.max(agora,Date.now());
   const p=progressoSessao(sessao,bloco,log,relogio),i=p.linhas.findIndex(l=>l.ex.id===ex.id),linha=p.linhas[i];
   const ultima=ultimaSerie(ex,log),antes=seriesAnteriores(ex,log,relogio),sug=getSugestao(ex,referencia(ex,log,relogio),bloco,relogio);
@@ -148,7 +148,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar,ence
   // Depois deste: o próximo aberto da ficha, dando a volta (cobre exercício pulado)
   const depois=p.linhas.slice(i+1).concat(p.linhas.slice(0,i)).find(l=>!l.completo);
   const resumo=()=>{encerrar(sessao);ir(["treino",sessao,"resumo"],true);};
-  const comeca=()=>{preparaAudio();setExec(null);if(cam&&camLigada){chamaCamera(cam,_guarda.le("camera_lente"));setEtapa("camera");}else setEtapa("contagem");};
+  const comeca=()=>{preparaAudio();setExec(null);if(cam&&modo==="coach"){chamaCamera(cam);setEtapa("camera");}else setEtapa("contagem");};
   const salva=v=>{
     const id=Date.now()+"-"+(++_entrySeq);
     const nova={id,ts:Date.now(),date:new Date().toLocaleDateString("pt-BR"),session:sessao,exerciseId:trackId(ex),exerciseName:ex.n,
@@ -188,7 +188,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar,ence
         h("h1",null,ex.n),
         h("p",{className:"sec",style:{margin:"6px 0 22px"}},linha.feitas.length+" de "+linha.planejadas+" séries feitas")),
       h("div",null,h(TabelaSeries,{linha,antes,sug,comPeso,novaId:etapa?null:novaId,editar:setEditando,anota}),
-      cam&&h(ChaveCamera,{c:cam,ligada:camLigada,mudar:ligaCam}),
+      cam&&modo==="coach"&&h(SuaExecucao,{c:cam,feitas:linha.feitas,antes}),
       antes.length>0&&h(UltimaVez,{antes,hist,alvo:sug.rMax,agora:relogio}),
       marcos.length>1&&h(Marcas,{marcos,comCarga:hist.comCarga}),
       h("section",{style:{marginTop:20}},h("h2",{style:{marginBottom:10}},"Descanso entre séries"),
@@ -205,11 +205,13 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar,ence
           ?h(Fragment,null,
               h("button",{className:"btn btn--acao",onClick:depois?()=>vai(depois.ex.id):resumo},depois?"Próximo: "+nomeCurto(depois.ex.n):"Ver resumo do treino"),
               h("button",{className:"btn btn--texto",onClick:comeca},"Fazer série extra"))
-          :h("button",{className:"btn btn--acao",onClick:comeca},"Começar série "+n)))),
+          :h(Fragment,null,
+              cam&&h(Segmentado,{rotulo:"Como fazer a série",opcoes:MODOS_SERIE,valor:modo,mudar:m=>{vibra(10);setModo(m);}}),
+              h("button",{className:"btn btn--acao",onClick:comeca},"Começar série "+n))))),
     etapa&&h(Camada,{rotulo:ex.n},
       etapa==="contagem"&&h(Contagem,{ex,sug,alvoReps,pronto:()=>setEtapa("serie"),cancela:()=>setEtapa(null)}),
       etapa==="serie"&&h(EmSerie,{ex,n,planejadas:linha.planejadas,sug,terminou:s=>{setDur(s);setEtapa("registro");}}),
-      etapa==="camera"&&h(EmSerieCamera,{ex,c:cam,n,planejadas:linha.planejadas,sug,terminou:(s,e)=>{setDur(s);setExec(e);setEtapa("registro");},semCamera:sempre=>{calaAlto();if(sempre)ligaCam(false);setEtapa("contagem");},cancela:()=>setEtapa(null)}),
+      etapa==="camera"&&h(EmSerieCamera,{ex,c:cam,n,planejadas:linha.planejadas,sug,terminou:(s,e)=>{setDur(s);setExec(e);setEtapa("registro");},semCamera:sempre=>{calaAlto();if(sempre)setModo("cronometro");setEtapa("contagem");},cancela:()=>setEtapa(null)}),
       etapa==="registro"&&h(Registro,{ex,n,dur,sug,log,exec,cam,salva,descarta:()=>setEtapa(null)}),
       etapa==="descanso"&&h(Descanso,{segundos:descanso,destino:linha.completo&&depois?"Ir para "+nomeCurto(depois.ex.n):"Voltar ao exercício",posicao:(i+1)+" de "+p.linhas.length,seguir,acabou:fimDoDescanso,fechar:()=>setEtapa(null)})),
     trocando&&h(TrocaAqui,{ex,sessao,log,agora:relogio,bloco,encerrados,fechar:()=>setTrocando(false),vai}),

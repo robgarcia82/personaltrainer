@@ -504,6 +504,9 @@ button.card{width:100%;transition:transform .12s ease}
 .coach-aqui{flex:none;width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--card-2);transition:transform .16s var(--curva)}
 .coach-aqui:active{transform:scale(.93)}
 .rodape .btn--texto{margin-top:4px;margin-bottom:-8px}
+.rodape .seg{margin-bottom:10px;border-radius:20px}
+.rodape .seg button{flex:1 1 0;border-radius:16px;font-size:14px}
+.tela--sem-nav:has(.rodape .seg){padding-bottom:calc(var(--base) + 194px)}
 
 /* ── Exercício ── */
 .boneco{display:block;width:100%;height:100%}
@@ -564,35 +567,32 @@ button.card{width:100%;transition:transform .12s ease}
 .olho{height:100dvh;min-height:0;padding-top:0}
 .olho__cena{position:fixed;inset:0;overflow:hidden;background:var(--fundo)}
 .olho__espelho{position:absolute;inset:0;transform:scaleX(-1)}
-.olho__espelho--tras{transform:none}
 .olho__espelho :is(video,canvas){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .olho__cena::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--topo) + 90px);background:linear-gradient(rgba(5,5,5,.6),transparent);pointer-events:none}
 .olho__meio{position:relative;flex:1;min-height:0}
 .olho__barra{position:absolute;z-index:2;top:calc(var(--topo) + 4px);left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .olho__barra .vidro{background:rgba(5,5,5,.5)}
 /* A régua enche com o corpo; a bolinha dá o ritmo */
-.olho__regua{position:absolute;z-index:2;right:8px;top:calc(var(--topo) + 84px);bottom:96px;width:16px;border-radius:8px;background:rgba(5,5,5,.5)}
-.olho__regua i{position:absolute;inset:0;border-radius:8px;background:rgba(255,255,255,.5);transform:scaleY(0);transform-origin:bottom;transition:transform .06s linear,background-color .2s}
-.olho__regua--desce i{transform-origin:top}
-.olho__regua:has(.junto) i{background:var(--lima)}
-.olho__trilho{position:absolute;inset:0;pointer-events:none;will-change:transform}
-.olho__trilho b{position:absolute;top:-17px;left:-9px;width:34px;height:34px;border-radius:50%;background:#FFF;box-shadow:0 2px 14px rgba(5,5,5,.55)}
-.olho__trilho span{position:absolute;top:-22px;right:36px;height:44px;padding:0 16px;border-radius:22px;background:rgba(5,5,5,.72);font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:44px;white-space:nowrap;animation:entra .18s ease-out}
-.olho__toque{position:absolute;z-index:2;left:0;right:0;bottom:12px;display:flex}
-.olho__fala{display:flex;align-items:center;gap:10px;padding:14px 18px;border-radius:20px;background:rgba(5,5,5,.82);font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.2;animation:entra .2s ease-out,apaga .2s ease-in 4s forwards}
-.olho__fala--bom{animation-delay:0s,2s}
-.olho__fala--fica{animation:entra .2s ease-out}
-@keyframes apaga{to{opacity:0;transform:translateY(8px)}}
-.olho__fala svg{flex-shrink:0;color:var(--ambar)}
+/* Contando, um véu cobre a imagem: a câmera segue lendo, e a tela fica para a pista */
+.olho__cena::after{content:"";position:absolute;z-index:2;inset:0;background:var(--fundo);opacity:0;transition:opacity .4s;pointer-events:none}
+.olho__cena--oculta::after{opacity:1}
+/* Perdeu a pessoa de vista: a pista sai para ela se achar na imagem */
+.olho__cena:not(.olho__cena--oculta)~.olho__meio .olho__pista{opacity:0}
+.olho__cena--oculta~.olho__meio .vidro{background:var(--card)}
+.olho__pista{position:absolute;z-index:1;left:calc(var(--margem)*-1);width:calc(100% + var(--margem)*2);top:calc(var(--topo) + 148px);height:calc(100% - var(--topo) - 160px);pointer-events:none;transition:opacity .4s;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 22%)}
+/* Um lugar só para o texto: o passo do movimento ou, por uns segundos, a correção */
+.olho__guia{position:absolute;z-index:2;left:0;right:0;top:calc(var(--topo) + 76px);display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+.olho__guia b{display:block;font-size:40px;font-weight:600;letter-spacing:-.03em;line-height:1.1;animation:entra .18s ease-out}
+.olho__fala{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.15;animation:entra .2s ease-out}
+.olho__fala svg{flex-shrink:0;color:var(--vermelho)}
 .olho__fala--bom svg{color:var(--lima)}
+.olho__seguidas{flex-shrink:0;height:34px;padding:0 14px;border-radius:17px;background:var(--card);color:var(--lima);font-size:15px;font-weight:600;line-height:34px;white-space:nowrap;animation:entra .18s ease-out}
 .olho__pe{position:relative;z-index:1;flex-shrink:0;padding-top:16px}
 .olho__pe::before{content:"";position:absolute;z-index:-1;left:50%;width:100vw;transform:translateX(-50%);top:-72px;bottom:calc((var(--base) + 20px)*-1);background:linear-gradient(to top,rgba(5,5,5,.9) 45%,transparent);pointer-events:none}
 .olho__pe .sec{color:rgba(255,255,255,.82)}
 .olho__pe h1{font-size:28px;margin-bottom:8px}
 .olho__pe .btn--acao{margin-top:16px}
 .olho__status{margin:12px 0 4px;padding:14px 16px;border-radius:16px;background:var(--card);font-weight:500}
-.olho__lentes{margin-top:14px}
-.olho__obs{margin-top:8px}
 @media (min-width:744px){.olho{max-width:none}.olho__pe>*{max-width:460px}}
 .olho__conta{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
 .olho__conta .num{font-size:clamp(96px,30vw,150px);font-weight:700;letter-spacing:-.06em;line-height:.82}
@@ -605,15 +605,26 @@ button.card{width:100%;transition:transform .12s ease}
 .olho__passos .extra{background:rgba(255,255,255,.16)}
 .olho__passos .feito{background:var(--lima)}
 @keyframes bate{from{transform:scale(1.14);color:var(--lima)}}
-.chave{display:flex;align-items:center;gap:14px;margin-top:12px;padding:14px 16px;text-align:left}
-.chave b{display:block;font-weight:600}
-.chave small{display:block;font-size:13px;color:var(--texto-2);margin-top:2px}
-.chave__bola{flex-shrink:0;width:50px;height:30px;border-radius:15px;background:var(--linha);padding:3px;transition:background .2s}
-.chave__bola::after{content:"";display:block;width:24px;height:24px;border-radius:50%;background:#FFF;transition:transform .2s var(--curva)}
-.chave[aria-checked=true] .chave__bola{background:var(--lima)}
-.chave[aria-checked=true] .chave__bola::after{transform:translateX(20px);background:#050505}
 .nota-exec{margin-bottom:12px}
 .nota-exec>p{margin-top:12px}
+/* Sua execução: o total e uma linha por série, uma embaixo da outra. Tocar numa delas abre o que corrigir */
+.execucao{margin-top:20px}
+.execucao h2{margin-bottom:10px}
+.execucao__total{display:flex;align-items:baseline;gap:8px;color:var(--texto-2)}
+.execucao__total .num{font-size:36px;line-height:1;color:var(--texto)}
+.execucao__total+.sec{margin-top:4px}
+.execucao__series{margin:12px 0}
+.execucao__serie button{display:grid;grid-template-columns:14px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:11px 0;text-align:left}
+.execucao__serie svg{display:block;width:100%;height:36px;overflow:visible;transition:height .28s var(--curva)}
+.execucao__serie.aberta svg{height:84px}
+.execucao__serie path{fill:none;stroke:var(--lima);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.execucao__serie .ruim{stroke:var(--vermelho)}
+.execucao__placar{min-width:50px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.execucao__placar i{font-style:normal;font-weight:400;color:var(--texto-3)}
+.execucao__mais{display:grid;grid-template-rows:0fr;padding-left:26px;opacity:0;transition:grid-template-rows .28s var(--curva),opacity .2s}
+.execucao__mais>div{overflow:hidden;min-height:0}
+.execucao__mais p:last-child{padding-bottom:10px}
+.aberta .execucao__mais{grid-template-rows:1fr;opacity:1}
 .campo{background:var(--card);border-radius:20px;padding:16px}
 /* Título a 16px do alto e da esquerda do card, medido na letra e não na caixa da linha */
 .campo__titulo{color:var(--texto-2);line-height:1;text-box:trim-both cap alphabetic}
