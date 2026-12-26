@@ -72,15 +72,22 @@ function _corpo(pts,mundo,larg,alt){
 }
 const _precisa=c=>[...new Set(_JUNTAS[c.junta].concat("ombro","quadril"))];
 const _LONGE={pe:"Afaste o celular: não vejo seus pés",joelho:"Afaste o celular: não vejo suas pernas",punho:"Afaste o celular: não vejo suas mãos",cotovelo:"Afaste o celular: não vejo seus braços",quadril:"Afaste o celular: não vejo o quadril",ombro:"Afaste o celular: não vejo os ombros"};
-// Antes da série: o corpo cabe na imagem? "" quando está tudo certo, ou o que a pessoa precisa fazer
-function enquadra(c,pts,larg,alt){
+const _dentro=p=>p.x>.01&&p.x<.99&&p.y>.01&&p.y<.99&&(p.visibility==null||p.visibility>_VE);
+// As partes que o exercício usa e a câmera não está vendo. De lado, basta ver um dos dois lados
+const partesQueFaltam=(c,pts)=>_precisa(c).reverse().filter(p=>!_PONTOS_DE[p].some(i=>_dentro(pts[i])));
+const _CHEGUE="Chegue um pouco mais perto";
+// O corpo cabe na imagem? "" quando a distância está certa, ou o que a pessoa precisa fazer.
+// `tronco`: durante a série, o maior dos últimos segundos, porque inclinado ele parece menor
+function distancia(c,pts,larg,alt,tronco){
   if(!pts||!pts.length)return"Fique na frente da câmera";
-  const dentro=i=>pts[i].x>.01&&pts[i].x<.99&&pts[i].y>.01&&pts[i].y<.99&&(pts[i].visibility==null||pts[i].visibility>_VE);
-  const falta=_precisa(c).reverse().find(p=>!_PONTOS_DE[p].some(dentro));
+  const falta=partesQueFaltam(c,pts)[0];
   if(falta)return _LONGE[falta];
-  const b=_corpo(pts,null,larg,alt);
-  if(b.tronco<alt*.09)return"Chegue um pouco mais perto";
-  const largo=b.abre("ombro")/Math.max(1,b.tronco);
+  return(tronco||_corpo(pts,null,larg,alt).tronco)<alt*.09?_CHEGUE:"";
+}
+// Antes da série: além da distância, o lado do corpo virado para a câmera
+function enquadra(c,pts,larg,alt){
+  const d=distancia(c,pts,larg,alt);if(d)return d;
+  const b=_corpo(pts,null,larg,alt),largo=b.abre("ombro")/Math.max(1,b.tronco);
   if(c.vista==="lado"&&largo>.85)return"Fique de lado para a câmera";
   if(c.vista==="frente"&&largo<.35)return"Fique de frente para a câmera";
   return"";
@@ -154,7 +161,7 @@ function abreLeitor(c){
     perdido=0;ultimoT=t;
     if(rep)rep.dica=dica(rep);
     const s=Math.max(0,Math.min(1,maior));if(!trilha.length||t-trilha[trilha.length-1][0]>=60)trilha.push([t,s]);
-    return{visivel:true,n:n(),s,lado,rep,quase:quase&&!rep};
+    return{visivel:true,tronco:Math.max(...tamanhos.map(x=>x[1])),n:n(),s,lado,rep,quase:quase&&!rep};
   }
   // Um toque por vez: a mesma correção só volta depois de duas repetições, e quem corrigiu ouve que acertou
   function dica(r){

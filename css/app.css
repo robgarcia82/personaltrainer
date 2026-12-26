@@ -565,39 +565,46 @@ button.card{width:100%;transition:transform .12s ease}
 /* Série com a câmera: a pessoa em cima, a contagem embaixo, grande para ler a 2 metros */
 /* A câmera ocupa a tela toda; o que se lê fica por cima, com um degradê atrás */
 .olho{height:100dvh;min-height:0;padding-top:0}
-.olho__cena{position:fixed;inset:0;overflow:hidden;background:var(--fundo)}
-.olho__espelho{position:absolute;inset:0;transform:scaleX(-1)}
-.olho__espelho :is(video,canvas){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.olho__cena::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--topo) + 90px);background:linear-gradient(rgba(5,5,5,.6),transparent);pointer-events:none}
+/* A imagem inteira, sem corte: a borda dela é o limite do que a câmera vê. Contando ela some, mas a câmera segue lendo */
+.olho__espelho{position:absolute;inset:calc(var(--topo) + 62px) 0 0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;transform:scaleX(-1);transition:opacity .4s}
+.olho__espelho>*{grid-area:1/1;max-width:100%;max-height:100%;border-radius:24px}
+.olho--perdeu .olho__espelho{top:calc(var(--topo) + var(--guia) + 72px)}
+.olho--pista .olho__espelho{opacity:0}
 .olho__meio{position:relative;flex:1;min-height:0}
 .olho__barra{position:absolute;z-index:2;top:calc(var(--topo) + 4px);left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.olho__barra .vidro{background:rgba(5,5,5,.5)}
+.olho__barra .vidro{background:var(--card)}
 /* A régua enche com o corpo; a bolinha dá o ritmo */
-/* Contando, um véu cobre a imagem: a câmera segue lendo, e a tela fica para a pista */
-.olho__cena::after{content:"";position:absolute;z-index:2;inset:0;background:var(--fundo);opacity:0;transition:opacity .4s;pointer-events:none}
-.olho__cena--oculta::after{opacity:1}
 /* Perdeu a pessoa de vista: a pista sai para ela se achar na imagem */
-.olho__cena:not(.olho__cena--oculta)~.olho__meio .olho__pista{opacity:0}
-.olho__cena--oculta~.olho__meio .vidro{background:var(--card)}
-.olho__pista{position:absolute;z-index:1;left:calc(var(--margem)*-1);width:calc(100% + var(--margem)*2);top:calc(var(--topo) + 148px);height:calc(100% - var(--topo) - 160px);pointer-events:none;transition:opacity .4s;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 22%)}
+.olho--perdeu :is(.olho__pista,.olho__mini){opacity:0}
+.olho--perdeu .olho__mini{position:absolute;right:0}
+.olho__pista{position:absolute;z-index:1;left:calc(var(--margem)*-1);width:calc(100% + var(--margem)*2);top:calc(var(--topo) + var(--guia) + 82px);height:calc(100% - var(--topo) - var(--guia) - 94px);pointer-events:none;transition:opacity .4s;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 22%)}
 /* Um lugar só para o texto: o passo do movimento ou, por uns segundos, a correção */
-.olho__guia{position:absolute;z-index:2;left:0;right:0;top:calc(var(--topo) + 76px);display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+.olho{--guia:136px}
+.olho__guia{position:absolute;z-index:2;left:0;right:0;top:calc(var(--topo) + 68px);display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+/* O corpo como a câmera o vê. A caixa é a imagem dela: chegar na borda é sair de vista */
+.olho__mini{flex-shrink:0;width:auto;height:var(--guia);max-width:46%;border-radius:18px;background:var(--card);object-fit:contain;transform:scaleX(-1);transition:opacity .4s}
+.olho__ve{display:flex;align-items:baseline;gap:8px;margin-top:8px;font-size:17px;font-weight:500;line-height:1.25}
+.olho__ve::before{content:"";flex-shrink:0;width:11px;height:11px;border-radius:50%;background:var(--lima);transition:background-color .25s}
+.olho__ve--ruim::before{background:var(--vermelho)}
 .olho__guia b{display:block;font-size:40px;font-weight:600;letter-spacing:-.03em;line-height:1.1;animation:entra .18s ease-out}
 .olho__fala{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.15;animation:entra .2s ease-out}
 .olho__fala svg{flex-shrink:0;color:var(--vermelho)}
 .olho__fala--bom svg{color:var(--lima)}
-.olho__seguidas{flex-shrink:0;height:34px;padding:0 14px;border-radius:17px;background:var(--card);color:var(--lima);font-size:15px;font-weight:600;line-height:34px;white-space:nowrap;animation:entra .18s ease-out}
+.olho__seguidas{display:block;margin-bottom:14px;height:34px;padding:0 14px;border-radius:17px;background:var(--card);color:var(--lima);font-size:15px;font-weight:600;line-height:34px;white-space:nowrap;animation:entra .18s ease-out}
 .olho__pe{position:relative;z-index:1;flex-shrink:0;padding-top:16px}
-.olho__pe::before{content:"";position:absolute;z-index:-1;left:50%;width:100vw;transform:translateX(-50%);top:-72px;bottom:calc((var(--base) + 20px)*-1);background:linear-gradient(to top,rgba(5,5,5,.9) 45%,transparent);pointer-events:none}
 .olho__pe .sec{color:rgba(255,255,255,.82)}
 .olho__pe h1{font-size:28px;margin-bottom:8px}
 .olho__pe .btn--acao{margin-top:16px}
-.olho__status{margin:12px 0 4px;padding:14px 16px;border-radius:16px;background:var(--card);font-weight:500}
+.olho__status{margin:12px 0 4px;padding:14px 16px;border-radius:16px;background:var(--card);font-weight:500;transition:background-color .25s,color .25s}
+.olho__status--bom{background:var(--lima);color:#050505;font-weight:600}
+.olho__status--ruim{background:var(--vermelho);color:#050505;font-weight:600}
+@media (max-height:640px){.olho{--guia:92px}.olho__guia b{font-size:32px}.olho__fala{font-size:20px}}
 @media (min-width:744px){.olho{max-width:none}.olho__pe>*{max-width:460px}}
 .olho__conta{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
 .olho__conta .num{font-size:clamp(96px,30vw,150px);font-weight:700;letter-spacing:-.06em;line-height:.82}
 .olho__conta .bate{animation:bate .28s var(--curva)}
 .olho__conta .num{transform-origin:left bottom}
+.olho__conta>div:last-child{display:flex;flex-direction:column;align-items:flex-end}
 .olho__conta p{text-align:right;font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1;white-space:nowrap}
 .olho__conta p span{display:block;margin-bottom:7px;color:rgba(255,255,255,.7);font-size:14px;font-weight:400;letter-spacing:0}
 .olho__passos{display:flex;gap:4px;margin:20px 0 10px}
