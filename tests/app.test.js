@@ -1166,9 +1166,11 @@ test("pista: cada exercício tem ritmo, ela espera nas pontas e avisa quem sai d
   const A=abre(),ids=Object.keys(A.CAMERA_EX).map(Number),texto=id=>{const e=A.EX.find(x=>x.id===id);return[...(e.st||[]),e.m,e.t].join(" ");};
   ids.forEach(id=>{const c=A.cameraDe({id}),desce=c.exc==="ida"?0:2,soma=c.ritmo.reduce((a,b)=>a+b,0);assert.equal(c.ritmo.length,4,id);assert.equal(c.passos.length,3,id);
     if(id===112)return;// o swing é de embalo
-    assert.ok(c.ritmo[desce]>c.ritmo[2-desce],"descida lenta no "+id);assert.ok(soma<=5.7,id+" lento demais: "+soma);
+    assert.ok(c.ritmo[desce]>c.ritmo[2-desce],"descida lenta no "+id);assert.ok(soma<=4.5,id+" lento demais: "+soma);
     // a bolinha faz o que a instrução diz
-    if(/(desça|volte|desce)[^.]{0,60}?\bem 3( segundos|\.|$)/i.test(texto(id)))assert.equal(c.ritmo[desce],3,"o texto do "+id+" pede 3 segundos");else assert.equal(c.ritmo[desce],2,id);});
+    if(/(desça|volte|desce)[^.]{0,60}?\bem 3( segundos|\.|$)/i.test(texto(id)))assert.equal(c.ritmo[desce],3,"o texto do "+id+" pede 3 segundos");else assert.equal(c.ritmo[desce],2,id);
+    // a pausa também: o que a curva já demora perto da ponta entra na conta
+    const pausa=/(aperte|segure|pause|contraia)[^.]{0,40}?\b([12]) ?s(egundos?)?\b/i.exec(texto(id));assert.equal(c.ritmo[1],pausa?Math.round(pausa[2]*10-7)/10:.1,id+" pausa");});
   // Uma pessoa que segue a bolinha com atraso de reação: cada volta dura a soma do ritmo e nada fica vermelho
   const segue=(id,atraso)=>{const c=A.cameraDe({id}),r=A.abreRitmo(c),hist=[];let voltas=[],ant=-1,fora=0;
     for(let t=0;t<40000;t+=50){const s=hist[hist.length-1-Math.round(atraso/50)]||0,x=r.anda(t,s,true,false);hist.push(x.p);if(x.parte===0&&ant!==0)voltas.push(t);ant=x.parte;if(x.fora)fora++;assert.ok(x.p>=0&&x.p<=1);}
@@ -1176,7 +1178,7 @@ test("pista: cada exercício tem ritmo, ela espera nas pontas e avisa quem sai d
   ids.filter(id=>id!==112).forEach(id=>{const r=segue(id,300);assert.ok(Math.abs(r.ciclo-r.soma)<.5,id+": "+r.ciclo+" de "+r.soma);assert.equal(r.fora,0,"vermelho à toa no "+id);});
   // Parado, ela espera no fundo antes de voltar e avisa; fora da imagem, ela congela e o aviso some
   const c=A.cameraDe({id:27}),r=A.abreRitmo(c);let t=0,x,noFundo=0,fora=0;for(;t<6000;t+=50){x=r.anda(t,0,true,false);if(x.p===1)noFundo+=50;if(x.fora)fora+=50;}
-  assert.ok(noFundo>=950);assert.ok(fora>1000);const p=x.x;for(;t<9000;t+=50)x=r.anda(t,0,false,false);assert.equal(x.x,p);assert.equal(x.fora||x.junto,false);
+  assert.ok(noFundo>=500);assert.ok(fora>1000);const p=x.x;for(;t<9000;t+=50)x=r.anda(t,0,false,false);assert.equal(x.x,p);assert.equal(x.fora||x.junto,false);
   // Cansado, subindo devagar mas subindo: a pista espera e não fica vermelha à toa
   const w=A.abreRitmo(c);let s=0,ver=0;t=0;for(;t<12000;t+=50){const y=w.anda(t,s,true,false);s=y.parte===0||y.parte===1?Math.min(1,y.p):Math.max(0,s-.05/1.7);if(y.fora)ver+=50;}assert.ok(ver<=600,"vermelho de cansaço: "+ver);
   // Fechou a repetição antes dela: a pista corre até o próximo começo, sem voltar atrás nem pular a onda seguinte
