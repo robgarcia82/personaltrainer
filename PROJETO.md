@@ -146,7 +146,9 @@ puxada unilateral como superior: ela entrou por variar o estímulo e trabalhar u
   Séries, repetições e descanso continuam vindo de `DOSES`. Limite: `MAX_FICHAS` por pessoa e por dia, no `app_metadata`.
 - As regras antigas (`montaPlano`, `MODELOS`) servem só para conferir a prioridade e para ler fichas anteriores à v183.
 - O plano é guardado pronto (ids por lugar e por treino). Mudar o gerador não muda a ficha de ninguém:
-  só refazer as perguntas, no Perfil.
+  só refazer as perguntas, no Perfil. "Trocar lugar ou aparelhos" (`refazPerfil("lugar")`) volta só a essas telas, mantém as
+  outras respostas e o bloco do plano, e pede a ficha nova ao Claude do mesmo jeito.
+- `LOCAIS.predio` aparece como "Condomínio", mas a `chave` "Prédio" faz parte do nome das fichas no histórico e não muda.
 - `aplicaPerfil` troca o conteúdo de `PROGRAMS`, `SESSIONS` e `FICHAS`. Cada lugar é um programa, e
   `iguais` liga o mesmo treino entre lugares para o ciclo andar junto.
 - Objetivo e corpo mudam a dose (repetições, PSE, descanso): `DOSES`, `CORPOS` e `aplicaDose`, em `perfil.js`. A pergunta do

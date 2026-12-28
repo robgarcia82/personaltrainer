@@ -2,8 +2,9 @@
 // As respostas ficam em `r` e num rascunho no aparelho: fechar o app no meio não perde nada.
 const RASCUNHO_KEY="onboarding";
 const _R0={sexo:null,objetivo:null,corpo:null,prioridade:[],locais:[],itens:{},halterMax:{},dias:3,minutos:45,nivel:null,dores:[],peso:70,altura:170,gordura:18,meta:70,naoSei:{peso:true,altura:true,gordura:true,meta:true}};
-let _refazendo=!!(leJSON(RASCUNHO_KEY,null)||{}).refaz;// foi entrar na conta no meio de refazer
-function refazPerfil(){_refazendo=true;_guarda.tira(RASCUNHO_KEY);avisaLogMudou();}
+let _refazendo=(leJSON(RASCUNHO_KEY,null)||{}).refaz||false;// foi entrar na conta no meio de refazer
+// `so`: "lugar" refaz só o lugar e os aparelhos; sem ele, todas as perguntas
+function refazPerfil(so){_refazendo=so||true;_guarda.tira(RASCUNHO_KEY);avisaLogMudou();}
 const querRefazer=()=>_refazendo;
 // O perfil salvo de volta em respostas, para refazer sem começar do zero
 const _respostas=p=>p&&p.plano?Object.assign({},_R0,p,{plano:undefined,pendente:undefined,peso:p.peso||70,altura:p.altura||170,gordura:p.gordura||18,meta:p.meta||p.peso||70,naoSei:{peso:!p.peso,altura:!p.altura,gordura:!p.gordura,meta:!p.meta}}):Object.assign({},_R0);
@@ -151,7 +152,7 @@ function ObFoco({r,muda,cabeca}){
     h("p",{key:cheio,className:"peq "+(cheio?"ob-cheio":"ter"),role:"status"},cheio&&r.prioridade.length>1?"São dois no máximo. Tire um para trocar.":"Escolha até dois. Sem escolha, o corpo todo por igual."));
 }
 function ObLugar({r,muda}){
-  const t={casa:"Com o que você tiver por aí",predio:"A salinha do condomínio",academia:"Todas as máquinas e pesos",parque:"Barra, praça, praia"};
+  const t={casa:"Com o que você tiver por aí",predio:"Você marca o que tem lá",academia:"De rede, com todas as máquinas",parque:"Barra, praça, praia"};
   const toca=k=>{
     vibra(10);const tem=r.locais.includes(k),itens=Object.assign({},r.itens);if(!tem&&!itens[k]&&JA_MARCADOS[k])itens[k]=JA_MARCADOS[k].slice();
     muda({locais:tem?r.locais.filter(x=>x!==k):r.locais.concat(k),itens});
@@ -268,7 +269,7 @@ function ObFinal({p,muda}){
         motivos.dor&&h("div",{className:"card ob-porque__dor"},h("span",{className:"ob-icone"},h(Icone,{nome:"certo",t:20})),
           h("div",null,h("h3",null,motivos.dor),h("p",{className:"peq sec"},"Os exercícios que mais forçam essa região ficaram de fora."))))),
     compra&&h("section",{className:"card ob-compra"},h("div",{className:"ob-compra__cena"},h(FotoFixa,{de:"aparelhos",nome:compra.item})),
-      h("div",null,h("h3",null,"Um elástico muda muito"),h("p",{className:"peq sec"},"Com ele entram mais "+compra.quantos+" exercícios. Quando tiver um, refaça as perguntas no Perfil."))),
+      h("div",null,h("h3",null,"Um elástico muda muito"),h("p",{className:"peq sec"},"Com ele entram mais "+compra.quantos+" exercícios. Quando tiver um, marque em Trocar lugar ou aparelhos, no Perfil."))),
     h("section",{className:"card ob-compra"},h("div",{className:"ob-compra__cena ob-compra__cena--medalha"},h(Medalha,{m:{fam:"estrada",nivel:4,alvo:1,num:"1"},tam:84})),
       h("div",null,h("h3",null,"Sua primeira medalha"),h("p",{className:"peq sec"},"Sai no fim do primeiro treino."))));
 }
@@ -326,14 +327,17 @@ const _PASSOS_OB={
   partida:{titulo:"Seu ponto de partida",texto:"Arraste as réguas. Tudo aqui é opcional.",Tela:ObPartida,acao:()=>nuvemLigada()?"Montar minha ficha":"Entrar e montar minha ficha"},
   final:{titulo:"Com base nos seus objetivos, este é o seu treino",texto:"",Tela:ObFinal,acao:"Começar a treinar"}
 };
-const _TITULO_ITENS={casa:["O que você tem em casa?","Toque em tudo que der para usar."],predio:["O que tem no prédio?","Já marquei o mais comum. Tire o que não tiver."],parque:["O que tem por lá?","E o que você leva com você."]};
+const _TITULO_ITENS={casa:["O que você tem em casa?","Toque em tudo que der para usar."],predio:["O que tem no condomínio?","Já marquei o mais comum. Tire o que não tiver."],parque:["O que tem por lá?","E o que você leva com você."]};
+// Só o lugar: o resto das respostas vem do perfil e fica como estava
+const _soLugar=r=>["lugar",...Object.keys(ITENS_DO_LUGAR).filter(l=>r.locais.includes(l)).map(l=>"itens:"+l),"final"];
 const _sequencia=r=>["abertura","pessoa","objetivo",...(r.objetivo==="recompor"?["corpo"]:[]),"foco","lugar",...Object.keys(ITENS_DO_LUGAR).filter(l=>r.locais.includes(l)).map(l=>"itens:"+l),"rotina","nivel","dores","partida","final"];
 function Onboarding({refaz,pronto,fechar}){
   const salvo=useMemo(()=>leJSON(RASCUNHO_KEY,null),[]);
-  const[r,setR]=useState(()=>salvo&&salvo.r?Object.assign({},_R0,salvo.r,{naoSei:Object.assign({},_R0.naoSei,salvo.r.naoSei)}):_respostas(lePerfil())),seq=_sequencia(r);
-  const[passo,setPasso]=useState(()=>salvo&&seq.includes(salvo.passo)&&salvo.passo!=="final"?salvo.passo:refaz?seq[1]:"abertura"),[dir,setDir]=useState("vai"),corpo=useRef(null);
+  const[r,setR]=useState(()=>salvo&&salvo.r?Object.assign({},_R0,salvo.r,{naoSei:Object.assign({},_R0.naoSei,salvo.r.naoSei)}):_respostas(lePerfil())),so=refaz==="lugar",seq=so?_soLugar(r):_sequencia(r),ini=so?0:1;// `ini`: a primeira pergunta de quem refaz
+  const trocou=useMemo(()=>Object.keys((lePerfil()||{}).mudancas||{}).length>0,[]);
+  const[passo,setPasso]=useState(()=>salvo&&seq.includes(salvo.passo)&&salvo.passo!=="final"?salvo.passo:refaz?seq[ini]:"abertura"),[dir,setDir]=useState("vai"),corpo=useRef(null);
   const i=Math.max(0,seq.indexOf(passo)),local=passo.indexOf("itens:")===0?passo.slice(6):null;
-  const d=local?{titulo:_TITULO_ITENS[local][0],texto:_TITULO_ITENS[local][1],Tela:ObItens,acao:x=>(x.itens[local]||[]).length?"Continuar":"Só o peso do corpo"}:_PASSOS_OB[passo];
+  const d=local?{titulo:_TITULO_ITENS[local][0],texto:_TITULO_ITENS[local][1],Tela:ObItens,acao:x=>(x.itens[local]||[]).length?"Continuar":"Só o peso do corpo"}:so&&passo==="lugar"?Object.assign({},_PASSOS_OB.lugar,{texto:"Tire o que não vale mais e marque o certo. As outras respostas continuam."+(trocou?" As trocas que você fez na ficha recomeçam.":"")}):_PASSOS_OB[passo],ultima=seq[i+1]==="final";
   const saida=useSaida("sai--some",240);
   useEffect(()=>{gravaJSON(RASCUNHO_KEY,{passo,r});},[passo,r]);
   useLayoutEffect(()=>{if(corpo.current)corpo.current.scrollTop=0;const t=corpo.current&&corpo.current.querySelector("h1");if(t)t.focus({preventScroll:true});},[passo]);
@@ -342,18 +346,24 @@ function Onboarding({refaz,pronto,fechar}){
   const p=useMemo(()=>passo==="final"&&ficha&&Object.assign({},ficha,{semana:_perfilDe(r).semana}),[passo,ficha,r]);
   const anda=n=>{const x=seq[i+n];if(x){setDir(n>0?"vai":"vem");setPasso(x);}},muda=o=>setR(a=>Object.assign({},a,o));
   const[lendo,setLendo]=useState(null),[verde,setVerde]=useState(false);
-  const segue=()=>{
-    if(passo==="partida"){
-      vibra(12);if(!nuvemLigada()){gravaJSON(RASCUNHO_KEY,{passo,r,refaz});abreConta();return;}
-      const x=_perfilDe(r);saiDeCena(saida.current,"sai--some",240);setVerde(true);setLendo(x);return;
+  const segue=async()=>{
+    if(ultima){
+      vibra(12);
+      const antes=so&&lePerfil(),x=so?guardaOutros(_perfilDe(r),antes):_perfilDe(r);
+      if(so&&mesmoLugar(x,antes)&&!await confirmar({titulo:"Montar outra ficha?",texto:"O lugar e os aparelhos são os mesmos de antes. O Coach pode montar uma ficha nova com eles.",acao:"Montar outra"}))return;
+      if(!nuvemLigada()){gravaJSON(RASCUNHO_KEY,{passo,r,refaz});abreConta();return;}
+      saiDeCena(saida.current,"sai--some",240);setVerde(true);setLendo(x);return;
     }
     if(passo!=="final"){vibra(12);anda(1);return;}
     if(!salvaPerfil(p)){toast("O aparelho não deixou salvar. Libere espaço e tente de novo.","erro");return;}
-    try{localStorage.setItem("restSeconds",String(descansoDe(p)));localStorage.setItem("activeProgram",p.locais[0]);localStorage.setItem("currentBlock","b1");}catch(e){}
+    try{
+      localStorage.setItem("activeProgram",p.locais[0]);
+      if(!so){localStorage.setItem("restSeconds",String(descansoDe(p)));localStorage.setItem("currentBlock","b1");}// trocar de lugar não recomeça o plano
+    }catch(e){}
     _guarda.tira(RASCUNHO_KEY);_guarda.tira("trocas");_refazendo=false;vibra([30,50,60]);pronto();
   };
   const cabem=local?podeFazer(_perfilDe(Object.assign({},r,{nivel:r.nivel||"voltando"})),local).size:0;
-  const primeira=passo==="abertura",fluido=passo==="foco"||passo==="dores",acao=typeof d.acao==="function"?d.acao(r):d.acao||"Continuar";
+  const primeira=passo==="abertura",fluido=passo==="foco"||passo==="dores",acao=ultima?_PASSOS_OB.partida.acao():typeof d.acao==="function"?d.acao(r):d.acao||"Continuar";
   const cabeca=h("div",{className:"ob__titulo"},h("h1",{tabIndex:-1},d.titulo),d.texto&&h("p",{className:"sec"},d.texto));
   // A leitura e a ficha dividem a mesma tela: trocar tudo fazia o fundo apagar e voltar. O verde da leitura
   // se desfaz por cima do cinza da ficha, que é mais calmo para ler
@@ -362,7 +372,7 @@ function Onboarding({refaz,pronto,fechar}){
   return h("main",{ref:saida,className:"ob"+(primeira?" ob--abre":"")+(fluido?" ob--fluido":"")+(passo==="final"?" ob--fim":"")},
     passo==="final"&&ondas,
     !primeira&&h("div",{key:"topo",className:"ob__topo"},
-      h("button",{className:"vidro","aria-label":refaz&&i<=1?"Desistir":"Voltar",onClick:()=>refaz&&i<=1?fechar():anda(-1)},h(Icone,{nome:refaz&&i<=1?"fechar":"voltar"})),
+      h("button",{className:"vidro","aria-label":refaz&&i<=ini?"Desistir":"Voltar",onClick:()=>refaz&&i<=ini?fechar():anda(-1)},h(Icone,{nome:refaz&&i<=ini?"fechar":"voltar"})),
       h("div",{className:"ob__fio",role:"progressbar","aria-label":"Andamento","aria-valuemin":0,"aria-valuemax":seq.length-1,"aria-valuenow":i},h("i",{style:{transform:"scaleX("+i/(seq.length-1)+")"}}))),
     h("div",{key:"meio",className:"ob__meio",ref:corpo,onScroll:e=>e.currentTarget.parentNode.classList.toggle("ob--rolou",e.currentTarget.scrollTop>6)},h("div",{key:passo,className:"ob__tela ob__tela--"+dir},
       primeira&&h(d.Tela,null),

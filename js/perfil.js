@@ -3,8 +3,9 @@
 // Os outros têm `plano`, com os ids escolhidos para cada lugar. Ele é guardado pronto: uma versão nova do
 // app não troca a ficha de ninguém sem a pessoa refazer as perguntas.
 const PERFIL_KEY="perfil";
+// `chave`: o nome que ficou nas fichas e no histórico de quem treina em mais de um lugar. Não muda, mesmo que `curto` mude
 const LOCAIS={
-  casa:{nome:"Em casa",curto:"Casa",em:"em casa"},predio:{nome:"Academia do prédio",curto:"Prédio",em:"no prédio"},
+  casa:{nome:"Em casa",curto:"Casa",em:"em casa"},predio:{nome:"Academia do condomínio",curto:"Condomínio",chave:"Prédio",em:"no condomínio"},
   academia:{nome:"Academia completa",curto:"Academia",em:"na academia"},parque:{nome:"Ao ar livre",curto:"Parque",em:"ao ar livre"}
 };
 // `antigo`: saiu da tela de escolha, mas quem já escolheu continua com a ficha dele
@@ -363,7 +364,7 @@ const fimDaReguaDeReps=()=>_perfilAtivo&&(_perfilAtivo.objetivo==="resistencia"|
 const _DE_FABRICA={programas:Object.assign({},PROGRAMS),sessoes:SESSIONS.slice(),fichas:Object.assign({},FICHAS),desde:FICHAS_DESDE};
 let _perfilAtivo=null,_original=null,_mudancas={},_antes={};
 const quemTreina=()=>_perfilAtivo||_original;// quem usa a ficha original também tem lugares e aparelhos
-const nomeNoLugar=(nome,local,p)=>nome+(p.locais.length>1?" ("+LOCAIS[local].curto+")":"");
+const nomeNoLugar=(nome,local,p)=>nome+(p.locais.length>1?" ("+(LOCAIS[local].chave||LOCAIS[local].curto)+")":"");
 // Troca o conteúdo de PROGRAMS, SESSIONS e FICHAS, que o app inteiro já lê
 function aplicaPerfil(p){
   const troca=(o,n)=>{Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,n);};
@@ -393,6 +394,10 @@ function aplicaPerfil(p){
   EM_USO.clear();Object.values(FICHAS).forEach(l=>l.forEach(id=>EM_USO.add(id)));
 }
 const perfilPessoal=()=>_perfilAtivo;
+// Trocar só o lugar: `mesmoLugar` diz se o lugar e os aparelhos são os de antes
+const mesmoLugar=(a,b)=>{const q=p=>JSON.stringify(p.locais.map(l=>[l,((p.itens||{})[l]||[]).slice().sort(),(p.halterMax||{})[l]||0]));return q(a)===q(b);};
+// O que a pessoa cadastrou em lugares onde não faz ficha continua dela
+const guardaOutros=(novo,antes)=>{const itens=Object.assign({},novo.itens);Object.keys(antes.itens||{}).forEach(l=>{if(!antes.locais.includes(l)&&!novo.locais.includes(l))itens[l]=antes.itens[l];});return Object.assign({},novo,{itens});};
 const programaInicial=()=>Object.keys(PROGRAMS)[0];
 // O programa que manda no treino do dia, no calendário e no plano. Na ficha original é sempre o Split, a principal;
 // na ficha montada pelo app, o lugar em que a pessoa treinou por último
