@@ -105,7 +105,7 @@ function monta(mov,k){
 // A torre e os cabos ficam de fora da conta: podem sair pela borda.
 const _pontos=new WeakMap();
 function pontos(mov){
-  if(!_pontos.has(mov))_pontos.set(mov,[0,.35,.7,1].flatMap(k=>{const M=monta(mov,k);
+  if(!_pontos.has(mov))_pontos.set(mov,(mov.ciclo?[0,.17,.33,.5,.67,.83]:[0,.35,.7,1]).flatMap(k=>{const M=monta(mov,k);
     return[...(mov.peca?[[M.cab,.02]]:[[M.cab,.11]]),...M.cap.flatMap(c=>[[c[0],c[2]],[c[1],c[3]]]),...(mov.peca?[]:M.centros.map(c=>[c,.08])),...M.barras.filter(b=>!b.fora).flatMap(b=>[[b[0],b[2]],[b[1],b[3]]]),
       ...(mov.peca?M.caixas.flatMap(c=>[-1,1].flatMap(a=>[-1,1].map(l=>[V.s(c[0],[a*c[1][0],l*c[1][1]*Math.cos(c[2]||0),0]),.03]))):[]),...M.caixas.filter(c=>!c.fora).flatMap(c=>[-1,1].map(l=>[V.s(c[0],V.m([0,-Math.sin(c[2]||0),Math.cos(c[2]||0)],l*c[1][2])),.05]))];}));
   return _pontos.get(mov);
@@ -121,8 +121,8 @@ function camera(mov,giro,alto,asp){
   return{alvo,olho:V.d(alvo,V.m(w,D))};
 }
 
-// 1 s de força, meio segundo segurando, 2,2 s de volta, um respiro
+// 1 s de força, meio segundo segurando, 2,2 s de volta, um respiro. No cardio (`volta`, em segundos), roda sem parar
 const CICLO=4.1;
-function fase(t){const c=t%CICLO,s=x=>x*x*(3-2*x);return c<1?s(c):c<1.5?1:c<3.7?1-s((c-1.5)/2.2):0;}
+function fase(t,volta){if(volta)return t/volta%1;const c=t%CICLO,s=x=>x*x*(3-2*x);return c<1?s(c):c<1.5?1:c<3.7?1-s((c-1.5)/2.2):0;}
 return{V,monta,camera,fase,MUSCULOS};
 })();

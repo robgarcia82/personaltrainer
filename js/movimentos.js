@@ -6,6 +6,7 @@
 //   mao(s): s=-1 direita, s=1 esquerda. Por ângulos (cima, ante) ou pelo ponto segurado (g).
 //           `pol` é para onde aponta o polegar; `raio` é a grossura do que se segura.
 //   pe(s):  tornozelo em `p`, ou ângulos (coxa, canela); `dir` é a ponta do pé.
+// `ciclo` (só no cardio): o movimento dá voltas em vez de ir e voltar; são os segundos de uma volta.
 // `capa` é o k da imagem parada das listas (sem ela, 1). `lado:1` acende só o músculo do lado que trabalha.
 const MOVIMENTOS=(()=>{
 const{V}=Motor3D,G=Math.PI/180;
@@ -264,9 +265,85 @@ const MOV={
   mao:s=>({g:[s*.2,h+.5,p[2]+.27],pol:[0,1,0],polo:[s*.6,-1,-.2],raio:.018}),pe:s=>({p:[s*.1,p[1],p[2]],dir,sola}),
   aparelho:m=>[caixa([0,.062,.2],[.26,.062,.1]),caixa([0,1,.62],[.2,1,.09],0,true),...[-1,1].flatMap(s=>[barra([s*.15,h+.58,p[2]-.07],[s*.15,h+.565,p[2]+.13],.042),alca(m,s),barra(V.s(m[s].mao,V.m(m[s].pol,.07)),[s*.15,h+.565,p[2]+.2],.014),barra([s*.15,h+.565,p[2]+.13],[s*.12,h+.565,.55],.022)])]};}}
 };
+// ── Cardio ────────────────────────────────────────────────────────
+// Aqui o movimento não vai e volta: `ciclo` é quantos segundos dura uma volta, e pose(1) é igual a pose(0).
+// Uma perna faz o que a outra fez meia volta antes (`volta`). Cabos e correias têm raio .007: não são carga.
+const TAU=Math.PI*2,volta=(k,s)=>TAU*(k+(s>0?0:.5)),liso=x=>{const t=Math.max(0,Math.min(1,x));return t*t*(3-2*t);};
+const vaiVem=(k,f)=>{const c=k-Math.floor(k);return c<f?liso(c/f):1-liso((c-f)/(1-f));};// puxa em `f` da volta e retorna no resto
+const punhoFechado=(a,b,x)=>({cima:sag(a,x),ante:sag(b,-x*.5),pol:neutra(b),raio:.034});
+// O pé de apoio anda para trás com o chão e o outro passa à frente. `passo`: meio passo; `alto`: quanto o pé sobe; `rampa`: graus
+const pisa=(k,passo,alto,chao,rampa)=>s=>{const t=volta(k,s),z=passo*Math.cos(t),ar=Math.sin(t)<0?Math.sin(t)**2:0,b=c=>Math.max(0,Math.cos(t-c))**2;
+  const p=(34*b(Math.PI*1.1)-7*b(0)-(rampa||0))*G,R=Math.tan((rampa||0)*G);
+  return{p:[s*.085,chao+z*R+.08+.15*Math.max(0,Math.sin(p+(rampa||0)*G))+alto*ar*(1-.45*Math.cos(t)),z],polo:[s*.05,.1,1],dir:[s*.06,-Math.sin(p),Math.cos(p)]};};
+const andando=(k,chao,rampa,ap)=>({quadril:[0,chao+.92-.012*Math.cos(TAU*2*k),0],inclina:(3+(rampa||0)*.5)*G,cabeca:.9,
+  mao:s=>{const a=-24*Math.cos(volta(k,s));return punhoFechado(a-2,a+26,s*.16);},pe:pisa(k,.27,.05,chao,rampa),aparelho:ap||(()=>[])});
+const correndo=(k,chao,ap)=>({quadril:[0,chao+.896+.012*Math.cos(TAU*2*k+.9),0],inclina:8*G,cabeca:.9,
+  mao:s=>{const a=-34*Math.cos(volta(k,s));return punhoFechado(a-10,a+82,s*.2);},pe:pisa(k,.31,.2,chao),aparelho:ap||(()=>[])});
+const esteira=r=>()=>[caixa([0,.1,0],[.29,.05,.78],-(r||0)*G),caixa([0,1.27,.7],[.3,.13,.025],.5),
+  ...[-1,1].flatMap(s=>[barra([s*.38,.06,.74],[s*.38,1.22,.66],.03),barra([s*.38,1.12,.67],[s*.38,1.06,.2],.03)]),barra([-.38,1.2,.67],[.38,1.2,.67],.024)];
+// Pedais em volta de `c`. `deita`: o pé empurra para a frente em vez de para baixo
+const pedais=(k,c,deita)=>{const no=s=>{const t=volta(k,s);return[s*.13,c[1]+.17*Math.cos(t),c[2]+.17*Math.sin(t)];};
+  return{pe:s=>{const p=no(s),t=volta(k,s),a=(deita?-58:12)+10*Math.cos(t-Math.PI*1.3),d=[0,-Math.sin(a*G),Math.cos(a*G)],so=[0,-d[2],d[1]];
+      return{p:V.s(p,V.s(V.m(d,-.09),V.m(so,-.093))),polo:[s*.08,deita?1:.35,deita?.4:1],dir:d,sola:so};},
+    pecas:[-1,1].flatMap(s=>{const p=no(s);return[barra([s*.06,c[1],c[2]],[s*.06,p[1],p[2]],.014),barra([s*.055,p[1],p[2]],[s*.185,p[1],p[2]],.016)];})};};
+const selim=(q,c)=>[caixa([0,q[1]-.135,q[2]-.02],[.1,.03,.13]),barra([0,q[1]-.16,q[2]-.02],[0,c[1],V.mix(q,c,.55)[2]],.024)];
+const guidao=(k,q,i,g,x)=>({quadril:q,inclina:i*G,cabeca:.75,mao:s=>({g:[s*(x||.2),g[1],g[2]],pol:pronada(s),raio:.015,polo:[s*.35,-1,-.2]})});
+const pedalando=(q,i,g,c,ap)=>k=>{const P=pedais(k,c);return Object.assign(guidao(k,q,i,g),{pe:P.pe,aparelho:()=>[...P.pecas,...selim(q,c),barra([-.27,g[1],g[2]],[.27,g[1],g[2]],.015),...ap(k)]});};
+const roda=(y,z,r,x)=>barra([-(x||.02),y,z],[x||.02,y,z],r);
+Object.assign(MOV,{
+122:{musculos:["gluteo","panturrilha"],capa:.02,ciclo:1.15,camera:[1.15,.12],pose:k=>andando(k,.15,6,esteira(6))},
+123:{musculos:["quadriceps","gluteo","posterior","panturrilha"],capa:.02,ciclo:.74,camera:[1.15,.12],pose:k=>correndo(k,.15,esteira(0))},
+124:{musculos:["quadriceps","gluteo"],capa:.12,ciclo:.95,camera:[1.2,.14],pose:pedalando([0,1.04,-.1],16,[0,1.18,.4],[0,.32,.24],()=>[
+  caixa([0,.34,.36],[.045,.2,.3]),barra([0,.4,.5],[0,1.24,.46],.03),caixa([0,1.31,.48],[.13,.08,.02],.5),barra([0,.12,-.3],[0,.12,.62],.03),...pes(-.3,.24),...pes(.62,.24)])},
+125:{musculos:["quadriceps","gluteo"],capa:.12,ciclo:1,camera:[1.25,.16],pose:k=>{const q=[0,.6,-.2],c=[0,.44,.56],P=pedais(k,c,true);return{quadril:q,inclina:-22*G,cabeca:.9,
+  mao:s=>({g:[s*.27,.62,-.04],pol:V.n([0,.62,.78]),raio:.016,polo:[s*.5,-.4,-1]}),pe:P.pe,
+  aparelho:()=>[...P.pecas,caixa([0,.45,-.15],[.17,.045,.18]),caixa([0,.86,-.5],[.16,.04,.3],Math.atan2(Math.cos(22*G),Math.sin(22*G))),caixa([0,.42,.66],[.045,.2,.24]),barra([0,.14,-.5],[0,.14,.85],.035),barra([0,.42,-.2],[0,.14,-.2],.03),
+    barra([0,.6,.78],[0,1.1,.7],.026),caixa([0,1.17,.69],[.14,.09,.02],.4),...[-1,1].map(s=>barra([s*.27,.55,-.128],[s*.27,.69,.048],.016)),barra([-.27,.55,-.128],[.27,.55,-.128],.014),...pes(-.5,.24),...pes(.85,.24)]};}},
+126:{musculos:["quadriceps","gluteo","posterior"],capa:.12,ciclo:.68,camera:[1.2,.14],pose:pedalando([0,1.04,-.2],38,[0,1.12,.46],[0,.32,.12],()=>[
+  roda(.36,.58,.25,.025),barra([0,.32,.12],[0,.36,.58],.03),barra([0,.36,.58],[0,1.1,.44],.026),barra([0,.32,.12],[0,.1,-.4],.03),barra([0,.36,.58],[0,.06,.72],.026),...pes(-.42,.25),...pes(.72,.25)])},
+127:{musculos:["quadriceps","dorsal","peito","triceps"],capa:.12,ciclo:.9,camera:[1.1,.14],pose:k=>{const q=[0,1.04,-.16],c=[0,.32,.16],P=pedais(k,c),m=s=>[s*.24,1.2,.36+.1*Math.cos(volta(k,s))];return{quadril:q,inclina:10*G,cabeca:.9,
+  mao:s=>({g:m(s),pol:[0,1,0],raio:.017,polo:[s*.4,-1,-.4]}),pe:P.pe,
+  aparelho:()=>[...P.pecas,...selim(q,c),roda(.5,.62,.31,.05),barra([0,.32,.16],[0,.14,.6],.03),barra([0,.32,.16],[0,.1,-.35],.03),...pes(-.36,.25),...pes(.7,.25),
+    ...[-1,1].flatMap(s=>{const g=m(s);return[barra(V.s(g,[0,-.07,0]),V.s(g,[0,.07,0]),.017),barra(V.s(g,[0,-.07,0]),[s*.24,.4,.34],.014)];})]};}},
+128:{musculos:["quadriceps","gluteo","dorsal"],capa:.02,ciclo:1.25,camera:[1.1,.14],pose:k=>{const pe=s=>{const t=volta(k,s);return[s*.12,.3-.075*Math.sin(t),.02+.2*Math.cos(t)];},m=s=>[s*.27,1.36,.42-.1*Math.cos(volta(k,s))];
+  return{quadril:[0,1.13+.012*Math.cos(TAU*2*k),0],inclina:6*G,cabeca:.9,mao:s=>({g:m(s),pol:[0,1,0],raio:.017,polo:[s*.4,-1,-.4]}),
+  pe:s=>{const a=(10-12*Math.cos(volta(k,s)))*G,d=[0,-Math.sin(a),Math.cos(a)],p=pe(s);return{p:V.s(p,[0,.09,0]),polo:[s*.05,.2,1],dir:d};},
+  aparelho:()=>[caixa([0,.4,.78],[.07,.3,.2]),caixa([0,1.42,.66],[.15,.1,.02],.4),barra([0,.6,.76],[0,1.36,.68],.03),barra([0,.05,-.5],[0,.05,.95],.035),...pes(-.5,.27),...pes(.95,.27),
+    ...[-1,1].flatMap(s=>{const p=pe(s),g=m(s),a=(10-12*Math.cos(volta(k,s)))*G;return[caixa(V.s(p,[0,-.01,.05]),[.065,.02,.18],a),barra(V.s(p,[0,-.03,.2]),[s*.2,.42,.74],.018),barra(V.s(g,[0,-.07,0]),V.s(g,[0,.07,0]),.017),barra(V.s(g,[0,-.07,0]),[s*.24,.55,.72],.016)];})]};}},
+129:{musculos:["gluteo","quadriceps","panturrilha"],capa:.06,ciclo:1.7,camera:[1.25,.14],pose:k=>{
+  const D=.19,Z=.23,f=.56,base=s=>{const c=k+(s>0?0:.5),t=c-Math.floor(c);if(t<f)return[1-2*t,0];const u=(t-f)/(1-f);return[1-2*f+2*f*liso(u),Math.sin(u*Math.PI)**2];},n=2*k-Math.floor(2*k);
+  const onde=(i,l)=>[0,.34+i*D,.02+i*Z];
+  return{quadril:[0,1.27+.015*Math.cos(TAU*2*k),.02],inclina:9*G,cabeca:.85,mao:s=>({g:[s*.22,1.386,.5],pol:pronada(s),raio:.015,polo:[s*.5,-1,-.3]}),
+  pe:s=>{const[i,ar]=base(s),p=onde(i),a=22*ar*G;return{p:[s*.1,p[1]+.08+.08*ar,p[2]-.06*ar],polo:[s*.08,.3,1],dir:[0,-Math.sin(a),Math.cos(a)]};},
+  aparelho:()=>[...[-1,0,1,2].map(i=>{const p=onde(i+1-n),e=i<0?1-n:i>1?n:1;return caixa([0,p[1]-.03,p[2]+.05],[.26,.03,Math.max(.004,.115*e)]);}),caixa([0,1.62,.92],[.2,.13,.03],.4),caixa([0,.1,.3],[.3,.1,.62]),barra([-.33,1.386,.5],[.33,1.386,.5],.015),
+    ...[-1,1].flatMap(s=>[barra([s*.33,1.2,.0],[s*.33,1.52,.86],.03),barra([s*.33,1.5,.84],[s*.33,.1,.86],.03),barra([s*.33,1.21,.02],[s*.33,.1,-.2],.03)])]};}},
+130:{musculos:["dorsal","quadriceps","gluteo","biceps"],capa:.42,ciclo:2.3,camera:[1.25,.16],pose:k=>{const x=vaiVem(k,.42),L=liso(x/.72),T=liso((x-.2)/.6),A=liso((x-.42)/.58),q=[0,.5,mix(.06,-.3,L)],i=mix(24,-16,T)*G,u=[0,Math.cos(i),Math.sin(i)],o=V.s(q,V.m(u,.47));
+  const g=V.mix(V.s(o,[0,mix(-.12,-.16,T),.485]),V.s(q,[0,.3,.17]),A);return{quadril:q,inclina:i,cabeca:.7,mao:s=>({g:[s*.17,g[1],g[2]],pol:pronada(s),raio:.015,polo:[s*.5,-.6,-1]}),
+  pe:s=>({p:[s*.13,.3,.5],polo:[s*.12,1,.3],dir:[0,.6,.8],sola:[0,-.8,.6]}),
+  aparelho:()=>[caixa([0,.31,-.02],[.035,.03,.72]),caixa([0,.385,q[2]],[.15,.022,.12]),caixa([0,.3,.6],[.2,.13,.016],-.93),roda(.44,.95,.29,.06),barra([0,.31,.68],[0,.42,.95],.035),barra([0,.3,-.68],[0,.03,-.68],.024),...pes(-.68,.2),...pes(1.0,.26),
+    barra([-.25,g[1],g[2]],[.25,g[1],g[2]],.015),barra(g,[0,.56,.9],.007)]};}},
+131:{musculos:["dorsal","triceps","abdomen"],capa:.3,ciclo:1.9,camera:[1.2,.14],pose:k=>{const x=vaiVem(k,.46),a=mix(142,-4,x),i=mix(3,40,liso((x-.15)/.85)),d=liso((x-.3)/.7);return{quadril:[0,mix(.95,.865,d),mix(0,-.17,d)],inclina:i*G,ombro:mix(.03,-.01,x),cabeca:.55,
+  mao:s=>({cima:sag(a-i*.25,s*.07),ante:sag(a+20-i*.25,s*-.04),pol:pronada(s),raio:.015}),pe:s=>emPe(s,.02,.13),
+  aparelho:m=>[caixa([0,1.08,.78],[.09,1.06,.05]),roda(2.02,.7,.17,.07),caixa([0,.02,.45],[.3,.02,.42]),caixa([0,1.5,.71],[.11,.08,.015]),...[-1,1].flatMap(s=>[barra(V.s(m[s].mao,V.m(m[s].pol,-.07)),V.s(m[s].mao,V.m(m[s].pol,.07)),.015),barra(m[s].mao,[s*.1,1.98,.62],.007)])]};}},
+132:{musculos:["dorsal","ombroFrente","biceps","triceps"],capa:.2,ciclo:1.1,camera:[1.0,.16],pose:k=>{const c=[0,1.02,.46],g=s=>{const t=volta(k,s);return[s*.17,c[1]+.1*Math.cos(t),c[2]+.1*Math.sin(t)];};return{quadril:SENTADO,inclina:3*G,cabeca:.85,
+  mao:s=>({g:g(s),pol:pronada(s),raio:.017,polo:[s*.5,-1,-.3]}),pe:sentado,
+  aparelho:()=>[...encosto(SENTADO,-8),caixa([0,1.02,.62],[.05,.16,.12]),barra([0,.9,.66],[0,.04,.72],.035),...pes(.72,.25),...[-1,1].flatMap(s=>{const p=g(s);return[barra([s*.24,p[1],p[2]],[s*.09,p[1],p[2]],.017),barra([s*.075,c[1],c[2]],[s*.075,p[1],p[2]],.014)];})]};}},
+133:{musculos:["panturrilha","quadriceps"],capa:.5,ciclo:.62,camera:[.55,.1],pose:k=>{const ar=Math.max(0,-Math.cos(TAU*k))**1.5*.075,ap=Math.max(0,Math.cos(TAU*k)),t=(8+16*(1-ap))*G;return{quadril:[0,.935+ar-.022*ap,-.02],inclina:4*G,cabeca:.9,
+  mao:s=>({cima:sag(-6,s*.16),ante:[s*.52,-.42,.74],pol:V.n([s*.86,.1,-.5]),raio:.015}),pe:s=>({p:[s*.075,.08+ar+.15*Math.sin(t),.02],polo:[s*.1,.1,1],dir:[s*.08,-Math.sin(t),Math.cos(t)]}),
+  aparelho:m=>{const h=[-1,1].map(s=>V.s(m[s].mao,V.m(m[s].pol,.1))),y=h[1][1],z=h[1][2],X=h[1][0],R=y-ar*.2-.012,f=TAU*k,N=9,p=i=>{const a=-Math.cos(i/N*Math.PI),r=R*Math.sqrt(Math.max(0,1-a**4));return[a*X,y+r*Math.cos(f),z+r*Math.sin(f)];};
+    return[...[-1,1].map((s,j)=>barra(V.s(m[s].mao,V.m(m[s].pol,-.06)),h[j],.014)),...Array.from({length:N},(_,i)=>barra(p(i),p(i+1),.007,true))];}};}},
+134:{musculos:["gluteo","panturrilha"],capa:.02,ciclo:1.1,camera:[.95,.12],pose:k=>andando(k,0,0)},
+135:{musculos:["quadriceps","gluteo","posterior","panturrilha"],capa:.02,ciclo:.72,camera:[.95,.12],pose:k=>correndo(k,0)},
+136:{musculos:["quadriceps","gluteo"],capa:.12,ciclo:.85,camera:[1.25,.12],pose:pedalando([0,1.0,-.2],30,[0,1.06,.42],[0,.29,.06],()=>[
+  roda(.33,-.42,.33,.012),roda(.33,.66,.33,.012),barra([0,.29,.06],[0,.84,.42],.022),barra([0,.78,-.12],[0,.86,.4],.02),barra([0,.29,.06],[0,.33,-.42],.014),barra([0,1.06,.42],[0,.33,.66],.018)])},
+137:{musculos:["ombroLateral","panturrilha","gluteo"],capa:.42,ciclo:1.05,camera:[.3,.1],pose:k=>{const x=(1-Math.cos(TAU*k))/2,ar=Math.sin(TAU*k)**2*.045,a=mix(10,158,x),t=(4+22*Math.sin(TAU*k)**2)*G;return{quadril:[0,mix(.94,.885,x)+ar,0],inclina:3*G,ombro:mix(0,.04,x),cabeca:.95,
+  mao:s=>({cima:lat(a,s,.1),ante:lat(a+10,s,.16),pol:[0,.1,1],raio:.034}),pe:s=>({p:[s*mix(.07,.33,x),.08+ar+.15*Math.sin(t),0],polo:[s*.3,0,1],dir:[s*.25,-Math.sin(t),Math.cos(t)]})};}},
+// A bola fica sempre um pouco à frente do pé e rola um palmo a cada passo
+138:{musculos:["quadriceps","gluteo","posterior","panturrilha"],capa:.02,ciclo:.78,camera:[.95,.12],pose:k=>correndo(k,0,()=>{const z=.62+.07*Math.cos(TAU*2*k);return[barra([.05,.112,z],[.051,.112,z],.11)];})}
+});
 // Empurrar o peso: ele fica na base da palma, em cima do antebraço (ver maoEm, em boneco.js)
 [1,2,4,5,13,14,82,83,88,104,106,109,115,116,118].forEach(id=>{MOV[id].empurra=true;});
 // Alças, cordas e elásticos que se ajeitam na mão. Barra fixa e barra reta não giram
-[3,121,15,16,17,18,42,52,76,77,79,80,81,90,102,103,104,106,107,108,109,110,111].forEach(id=>{MOV[id].gira=true;});
+[3,121,15,16,17,18,42,52,76,77,79,80,81,90,102,103,104,106,107,108,109,110,111,127,128,131].forEach(id=>{MOV[id].gira=true;});
 return MOV;
 })();

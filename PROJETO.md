@@ -30,6 +30,7 @@ sem nuvem configurada, para dar para trabalhar nela.
 | `js/sync.js` | Concilia o aparelho com a conta |
 | `js/entrada.js` | Tela de entrada |
 | `js/onboarding.js` | As perguntas do começo, uma por tela |
+| `js/cardio.js` | O cardio: cronômetro com meta em minutos, registro (tempo, distância, esforço), a folha de pôr ou trocar e a sugestão da folga |
 | `js/bichinho.js` | O Coach em desenho: kettlebell com olhos, humores e o balão de fala |
 | `js/voz.js` | Fala com o Coach: transcrição do próprio navegador, com aviso quando o microfone não abre |
 | `js/execucao.js` | O que a câmera entende de cada exercício: contagem, correções e enquadramento. Só contas, sem tela |
@@ -146,7 +147,9 @@ puxada unilateral como superior: ela entrou por variar o estímulo e trabalhar u
   Séries, repetições e descanso continuam vindo de `DOSES`. Limite: `MAX_FICHAS` por pessoa e por dia, no `app_metadata`.
 - As regras antigas (`montaPlano`, `MODELOS`) servem só para conferir a prioridade e para ler fichas anteriores à v183.
 - O plano é guardado pronto (ids por lugar e por treino). Mudar o gerador não muda a ficha de ninguém:
-  só refazer as perguntas, no Perfil.
+  só refazer as perguntas, no Perfil. "Trocar lugar ou aparelhos" (`refazPerfil("lugar")`) volta só a essas telas, mantém as
+  outras respostas e o bloco do plano, e pede a ficha nova ao Claude do mesmo jeito.
+- `LOCAIS.predio` aparece como "Condomínio", mas a `chave` "Prédio" faz parte do nome das fichas no histórico e não muda.
 - `aplicaPerfil` troca o conteúdo de `PROGRAMS`, `SESSIONS` e `FICHAS`. Cada lugar é um programa, e
   `iguais` liga o mesmo treino entre lugares para o ciclo andar junto.
 - Objetivo e corpo mudam a dose (repetições, PSE, descanso): `DOSES`, `CORPOS` e `aplicaDose`, em `perfil.js`. A pergunta do
@@ -170,8 +173,14 @@ puxada unilateral como superior: ela entrou por variar o estímulo e trabalhar u
 - `js/carga.js` baixa fotos, corpo 3D e vídeos do começo antes de abrir (só na primeira vez, ou quando entra foto nova) e guarda em
   `guia-treino-imagens`. Foto numerada nova precisa caber em `fotosDaCarga`; o teste confere. Os vídeos dos exercícios vêm depois, em silêncio.
   Com 30% aparece "Entrar sem esperar" (`entraSemEsperar`): abre o treino de quem já tem ficha, ou a primeira tela das perguntas.
-- `semana` são os dias de treino (0 é segunda), na ordem das fichas. A pessoa arrasta os dias na tela da ficha (`SemanaTipo`) e
+- `semana` são os dias de treino (0 é segunda), na ordem das fichas. Nas perguntas a pessoa toca nos dias (`ObDias`, de 2 a 6, nada vem marcado);
+  depois pode arrastar os treinos na tela da ficha (`SemanaTipo`), e
   a Home diz treino ou descanso por eles (`prog.dias`). Perfil sem `semana` segue o ciclo, como antes.
+- **Cardio** é exercício do catálogo (ids 122 a 138, `eq:"cardio"`), mas conta em minutos: a série salva leva `minutos` e, se a pessoa disser,
+  `km`, com `reps` e `carga` em 0. `cardio` no perfil são as preferências, na ordem do toque (`CARDIOS`); lista vazia é "não quero".
+  `poeCardio` põe um no fim de cada ficha dentro do tempo da pessoa e nunca deixa a ficha com menos de 3 exercícios de força. Quem só quer
+  força não recebe cardio, e a ficha original não muda: lá ele só entra quando a pessoa toca em "Adicionar cardio".
+  As fotos de reserva (`videos/cardio`) são o próprio boneco desenhado uma vez: mudou o movimento, gere de novo com outro número.
 - Homem e mulher cruzam os braços ao serem escolhidos (`CruzaBracos`, `videos/pessoas`): o arquivo tem a ida e a volta, em
   partes iguais, com a pose de braços cruzados exatamente no meio.
 

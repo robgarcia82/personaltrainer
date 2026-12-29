@@ -34,7 +34,7 @@ function DiaDeTreino({chave,log,agora,bloco,descanso,v}){
     h("section",{className:"bloco"},h("h2",null,"O que você irá treinar"),
       h("div",{className:"pecas"},ids.map(x=>h("button",{key:x.id,className:"peca",onClick:()=>vai(x)},
         h("div",{className:"peca__foto"},h(Cena,{ex:x})),
-        h("div",{className:"cresce"},h("h3",null,nomeCurto(x.n)),h("p",{className:"peq sec",style:{marginTop:4}},plural(seriesPlanejadas(x,bloco),"série","séries")),
+        h("div",{className:"cresce"},h("h3",null,nomeCurto(x.n)),h("p",{className:"peq sec",style:{marginTop:4}},quantoFazer(x,bloco)),
           x.trocaDe&&h("p",{className:"peq ter",style:{marginTop:2}},"No lugar de "+nomeDe(x.trocaDe))),
         h("span",{className:"ter"},h(Icone,{nome:"avancar",t:18})))))));
 }
@@ -70,7 +70,7 @@ function Sono(){
 }
 const LUA="M22 58A96 96 0 1 0 202 40A5 5 0 0 0 193 40A100 100 0 0 1 31 56A5 5 0 0 0 22 58Z";
 // Dia de folga: o Coach dorme no colo da lua. Um toque acorda, e ele volta a dormir
-function DiaDeDescanso({chave,agora,abre,v}){
+function DiaDeDescanso({chave,log,agora,bloco,abre,v}){
   const[acordou,setAcordou]=useState(0),p=v.proximo&&nomeSessao(v.proximo);
   useEffect(()=>{if(!acordou)return;const t=setTimeout(()=>setAcordou(0),1900);return()=>clearTimeout(t);},[acordou]);
   return h("div",{className:"previsto"},
@@ -90,6 +90,7 @@ function DiaDeDescanso({chave,agora,abre,v}){
             [[62,140,9],[92,160,5],[152,146,11],[182,112,6],[34,104,5]].map(([cx,cy,r])=>h("g",{key:cx},h("circle",{cx,cy,r,fill:"#8B927B",opacity:.42}),h("circle",{cx:cx+r*.16,cy:cy+r*.2,r:r*.84,fill:"#DDE2CB",opacity:.75}))))))),
     h("div",{className:"chamada"},h("p",null,_quandoE(chave,agora)),h("h1",null,"Dia de descanso")),
     h("p",{className:"sec soneca__texto"},v.adiantado?"Você adiantou este treino para "+(v.adiantado===diaKey(agora)?"hoje":_nomeDoDia(v.adiantado).toLowerCase())+", então o dia ficou livre. Durma de 7 a 8 horas.":"O músculo cresce enquanto você descansa. Durma de 7 a 8 horas."),
+    chave===diaKey(agora)&&h(SugestaoCardio,{log,agora,bloco}),
     p&&h("button",{className:"card entre",style:{width:"100%"},onClick:()=>abre(v.quando)},
       h("div",null,h("p",{className:"peq sec"},"Próximo treino, "+_quandoE(v.quando,agora).split(",")[0].toLowerCase()),h("h3",{style:{marginTop:2}},p.titulo)),h("span",{className:"ter"},h(Icone,{nome:"avancar",t:18}))),
     h(Sono,null));
@@ -130,7 +131,7 @@ function Placar({a}){
 function MarcasNovas({recordes}){
   return h("section",{className:"bloco"},h("div",{className:"entre titulo-lado"},h("h2",null,recordes.length===1?"Marca nova":"Marcas novas"),h("span",{className:"peq sec"},plural(recordes.length,"recorde","recordes"))),
     h("div",{className:"anilhas anilhas--novas"},recordes.map(r=>h("button",{key:r.id,onClick:()=>ir(["coach","movimento",String(r.id)]),"aria-label":r.nome+", "+fmtMarca(r.para,r.comCarga)+", antes "+fmtMarca(r.de,r.comCarga)+". Ver evolução"},
-      h("span",{className:"anilha anilha--nova"},h("b",null,fmtNum(r.para),h("small",null,r.comCarga?"kg":"reps"))),
+      h("span",{className:"anilha anilha--nova"},h("b",null,fmtNum(r.para),h("small",null,unidade(r.comCarga)))),
       h("span",{className:"peq graf__ganho"},"+"+fmtNum(r.para-r.de)),h("span",{className:"peq anilhas__nome"},nomeCurto(r.nome))))));
 }
 // O treino do começo ao fim: cada traço é uma série, e o tom muda quando muda o exercício
@@ -147,7 +148,7 @@ function SeriesEsforco({t,a}){
   const teto=Math.max(...t.movimentos.map(m=>m.series.length));
   return h("div",{className:"dupla",style:{marginTop:12}},
     h("div",{className:"card graf"},h("p",{className:"peq sec"},"Séries"),
-      h("div",{className:"num"},t.series.length,a.planejadas>0&&h("small",null," de "+a.planejadas)),h("p",{className:"peq ter"},plural(t.reps,"repetição","repetições")),
+      h("div",{className:"num"},t.series.length,a.planejadas>0&&h("small",null," de "+a.planejadas)),h("p",{className:"peq ter"},_volumeDo(t)),
       h("div",{className:"semanas","aria-hidden":true},t.movimentos.map(m=>h("span",{key:m.id},Array.from({length:teto},(_,k)=>h("i",{key:k,className:k<m.series.length?"on":""})))))),
     h("div",{className:"card graf"},h("p",{className:"peq sec"},"Esforço"),
       h("div",{className:"num"},t.pse?fmtNum(t.pse):"–",h("small",null," PSE")),h("p",{className:"peq ter"},a.alvo&&a.alvo.pMax?"alvo de "+faixa(a.alvo.pMin,a.alvo.pMax):"média, de 10"),
@@ -155,15 +156,15 @@ function SeriesEsforco({t,a}){
 }
 // Um exercício do treino: o que saiu, contra a última vez, e o que fazer na próxima
 function MovimentoDoDia({m,agora,editar}){
-  const p=m.proxima,ex=EX.find(x=>x.id===m.id),comCarga=m.carga>0,antes=m.antes&&m.antes.series;
-  const teto=Math.max(12,...m.series.map(e=>Number(e.reps)||0)),marca=l=>{const c=Math.max(...l.map(e=>Number(e.carga)||0));return c>0?fmtKg(c):plural(Math.max(...l.map(e=>Number(e.reps)||0)),"rep","reps");};
+  const p=m.proxima,ex=EX.find(x=>x.id===m.id),comCarga=medidaDe(m),antes=m.antes&&m.antes.series;
+  const teto=Math.max(12,...m.series.map(e=>Number(e.reps)||0)),marca=l=>{if(l.some(ehCardio))return fmtNum(Math.max(...l.map(e=>Number(e.minutos)||0)))+" min";const c=Math.max(...l.map(e=>Number(e.carga)||0));return c>0?fmtKg(c):plural(Math.max(...l.map(e=>Number(e.reps)||0)),"rep","reps");};
   return h("div",{className:"card sessao toca"+(m.status==="subiu"?" sessao--nova":"")},
     h("button",{className:"toca__alvo sessao__topo",onClick:()=>ir(["coach","movimento",String(m.id)]),"aria-label":m.nome+", "+m.texto+". Ver evolução"},
       h("div",{className:"peca__foto"},ex&&h(Cena,{ex})),
       h("div",{className:"cresce sessao__nome"},h("h3",null,nomeCurto(m.nome)),h("span",{className:"mov__marca "+m.status},m.texto)),
       h("span",{className:"ter"},h(Icone,{nome:"avancar",t:18}))),
     h("div",{className:"sessao__corpo"},
-      h("div",{className:"sessao__marca"},h("div",{className:"num"},fmtNum(comCarga?m.carga:m.reps),h("small",null,comCarga?" kg":" reps")),
+      h("div",{className:"sessao__marca"},h("div",{className:"num"},fmtNum(valorDe(m)),h("small",null," "+unidade(comCarga))),
         antes&&h("p",{className:"peq ter"},marca(antes)+" em "+cola(fmtDiaAno(m.antes.ts,agora)))),
       h(ColunasSeries,{series:m.series,teto,editar})),
     p&&h("div",{className:"sessao__prox"},
@@ -174,7 +175,7 @@ function EvolucaoDaFicha({ev,titulo,agora}){
   const[sel,setSel]=useState(null),p=ev.pontos,fim=p.length-1,i=sel===null||sel>fim?fim:sel,v=num1(p[i].valor);
   return h("section",{className:"bloco"},h("h2",null,"Evolução da ficha"),
     h("div",{className:"feitio","aria-live":"polite",style:{marginTop:14}},
-      h("div",null,h("div",{className:"num",style:{fontSize:44}},(v>0?"+":v<0?"−":"")+fmtNum(Math.abs(v)),h("small",null,ev.comCarga?"kg":"reps")),
+      h("div",null,h("div",{className:"num",style:{fontSize:44}},(v>0?"+":v<0?"−":"")+fmtNum(Math.abs(v)),h("small",null,unidade(ev.comCarga))),
         h("p",{className:"sec"},"em média, por exercício")),
       h("div",{className:"feitio__dia"},h("strong",null,fmtDiaAno(p[i].ts,agora)),h("p",{className:"sec"},"desde "+fmtDia(p[0].ts)))),
     h(Curva,{pontos:p,i,mudar:setSel,rotulo:"Evolução de "+titulo}));
@@ -199,7 +200,9 @@ function TreinoDoDia({data,t,treinos,log,bloco,agora,ativo,seguinte}){
     ed&&h(EditorSerie,{serie:ed,fechar:()=>setEd(null)}));
 }
 // O número do alto: quanto a carga subiu; senão, quantas séries
+const _volumeDo=t=>t.reps?plural(t.reps,"repetição","repetições")+(t.cardio?" e "+fmtNum(t.cardio)+" min de cardio":""):fmtNum(t.cardio)+" min de cardio";
 function resumoDoDia(t,a){
+  if(t.cardio&&!t.reps)return[fmtNum(t.cardio),"min",t.km?fmtNum(t.km)+" km":"de cardio"];
   return a.dCarga>0?["+"+fmtNum(a.dCarga),"kg","por exercício, em média"]
-    :[t.series.length,t.series.length===1?"série":"séries",plural(t.reps,"repetição","repetições")];
+    :[t.series.length,t.series.length===1?"série":"séries",_volumeDo(t)];
 }

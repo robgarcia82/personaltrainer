@@ -472,7 +472,112 @@ b1:"3x10-12 | PSE 7-8",b2:"3x8-10 | PSE 8-9",b3:"3x6-8 | PSE 8-9",dl:"2x10-12 | 
 st:["Um halter em uma mão, braço esticado acima da cabeça.","Dobre só o cotovelo e desça o halter atrás da cabeça em 3 segundos.","Estique o braço sem mexer o cotovelo.","Troque de lado ao terminar."],
 t:"Com a outra mão, segure o cotovelo que trabalha para ele não abrir.",
 e:"Não arquear a lombar. Não deixar o cotovelo cair para o lado.",
-b1:"3x12-15/braço | PSE 7-8",b2:"3x10-12/braço | PSE 8-9",b3:"3x8-10/braço | PSE 8-9",dl:"2x12-15/braço | PSE 5-6"}
+b1:"3x12-15/braço | PSE 7-8",b2:"3x10-12/braço | PSE 8-9",b3:"3x8-10/braço | PSE 8-9",dl:"2x12-15/braço | PSE 5-6"},
+
+// ── CARDIO ────────────────────────────────────────────────────────
+// Uma vez só, pelo tempo: "1x20-25 min". A série guarda `minutos` e, quando faz sentido, `km`; `reps` e `carga` ficam em 0.
+// O tempo de cada pessoa sai de `minutosDeCardio`, em perfil.js. `km:false`: não há distância para anotar.
+{id:122,n:"Caminhada na Esteira",m:"Cardio leve, glúteos e panturrilhas",f:"Cardio",eq:"cardio",
+st:["Prenda a chave de segurança na roupa e comece devagar.","Suba a inclinação para 5 a 10% e ajuste a velocidade até o esforço da ficha.","Tronco alto, ombros soltos e olhar à frente. Solte o corrimão.","Passos curtos, pisando com o pé embaixo do corpo.","Nos últimos 3 minutos, zere a inclinação e diminua o ritmo."],
+t:"Inclinação vale mais que velocidade: o coração acelera e o joelho quase não sente.",
+e:"Não se pendurar no corrimão: ele tira o esforço das pernas. Não descer com a esteira andando.",
+b1:"1x20-25 min | PSE 5-6",b2:"1x20-25 min | PSE 6-7",b3:"1x20-25 min | PSE 5-6",dl:"1x15-20 min | PSE 3-4"},
+
+{id:123,n:"Corrida na Esteira",m:"Cardio forte, pernas inteiras",f:"Cardio",eq:"cardio",
+st:["Caminhe por 3 a 5 minutos antes de correr.","Deixe a inclinação em 1% e suba a velocidade aos poucos.","Tronco alto, levemente à frente, com os cotovelos dobrados a 90°.","Passos curtos e rápidos, com o pé caindo embaixo do quadril.","Termine com 3 minutos de caminhada."],
+t:"Se não consegue falar uma frase curta, diminua: o treino rende mais no ritmo que dura.",
+e:"Não aterrissar com o pé muito à frente do corpo. Pare se sentir dor no peito, tontura ou falta de ar fora do normal.",
+b1:"1x20-25 min | PSE 5-6",b2:"1x20-25 min | PSE 6-7",b3:"1x20-25 min | PSE 5-6",dl:"1x15-20 min | PSE 3-4"},
+
+{id:124,n:"Bicicleta Ergométrica",m:"Cardio sem impacto, coxas",f:"Cardio",eq:"cardio",
+st:["Ajuste o banco na altura do quadril, em pé ao lado da bicicleta.","Com o pedal embaixo, o joelho fica quase esticado.","Coluna reta, ombros soltos e mãos leves no guidão.","Pedale redondo e ajuste a carga até o esforço da ficha.","Termine com 2 minutos sem carga."],
+t:"Suba a carga até sentir as pernas empurrando, sem o quadril balançar no banco.",
+e:"Não pedalar com o banco baixo: ele aperta o joelho. Não curvar as costas sobre o guidão.",
+b1:"1x20-25 min | PSE 5-6",b2:"1x20-25 min | PSE 6-7",b3:"1x20-25 min | PSE 5-6",dl:"1x15-20 min | PSE 3-4"},
+
+{id:125,n:"Bicicleta Horizontal",m:"Cardio sem impacto, com apoio nas costas",f:"Cardio",eq:"cardio",
+st:["Ajuste o banco até o joelho ficar quase esticado no ponto mais longe.","Encoste as costas inteiras no encosto.","Segure as alças ao lado do banco, sem apertar.","Empurre o pedal com o meio do pé, em ritmo constante.","Ajuste a carga até o esforço da ficha."],
+t:"É a bicicleta mais confortável para a lombar: as costas ficam apoiadas o tempo todo.",
+e:"Não travar o joelho quando a perna estica. Não escorregar o quadril para a frente.",
+b1:"1x20-25 min | PSE 5-6",b2:"1x20-25 min | PSE 6-7",b3:"1x20-25 min | PSE 5-6",dl:"1x15-20 min | PSE 3-4"},
+
+{id:126,n:"Bicicleta de Spinning",m:"Cardio forte, coxas e glúteos",f:"Cardio",eq:"cardio",
+st:["Banco na altura do quadril e guidão na mesma altura ou um pouco acima.","Prenda bem os pés e comece com pouca carga.","Incline o tronco a partir do quadril, com a coluna reta.","Gire a carga até o esforço da ficha, sem perder o ritmo.","Para parar, diminua o ritmo antes: a roda não para sozinha."],
+t:"Com pouca carga o pedal corre sozinho. Ponha carga suficiente para sentir a perna empurrar.",
+e:"Não tirar o pé com a roda girando. Não arredondar as costas nem apoiar o peso nas mãos.",
+b1:"1x20-25 min | PSE 5-6",b2:"1x20-25 min | PSE 6-7",b3:"1x20-25 min | PSE 5-6",dl:"1x15-20 min | PSE 3-4"},
+
+{id:127,n:"Bicicleta de Ar",m:"Cardio forte, corpo inteiro",f:"Cardio",eq:"cardio",km:false,
+st:["Ajuste o banco na altura do quadril.","Pés no meio dos pedais e mãos nas alavancas, com a palma para dentro.","Empurre com um braço enquanto puxa com o outro, junto com as pernas.","Tronco alto e barriga firme, sem balançar.","Quanto mais rápido, mais pesada ela fica: ache o seu ritmo."],
+t:"Comece mais devagar do que parece certo. O ar pesa cada vez mais.",
+e:"Não jogar o tronco de um lado para o outro. Não prender a respiração.",
+b1:"1x20-25 min | PSE 5-6",b2:"1x20-25 min | PSE 6-7",b3:"1x20-25 min | PSE 5-6",dl:"1x15-20 min | PSE 3-4"},
+
+{id:128,n:"Elíptico",m:"Cardio sem impacto, corpo inteiro",f:"Cardio",eq:"cardio",km:false,
+st:["Suba segurando nas alças fixas e comece a pedalar para a frente.","Pés inteiros apoiados nos pedais.","Segure as alavancas e empurre e puxe junto com as pernas.","Tronco alto, sem se apoiar no painel.","Ajuste a carga até o esforço da ficha."],
+t:"Empurre pelo calcanhar para usar mais o glúteo e poupar o joelho.",
+e:"Não ficar na ponta dos pés. Não se debruçar sobre o painel.",
+b1:"1x20-25 min | PSE 5-6",b2:"1x20-25 min | PSE 6-7",b3:"1x20-25 min | PSE 5-6",dl:"1x15-20 min | PSE 3-4"},
+
+{id:129,n:"Simulador de Escada",m:"Cardio forte, glúteos e coxas",f:"Cardio",eq:"cardio",km:false,
+st:["Comece na velocidade mais baixa, com as mãos leves no corrimão.","Pise com o pé inteiro no degrau.","Suba empurrando o degrau para baixo, com o tronco alto.","Mantenha passos completos, sem pular degraus.","Aumente a velocidade até o esforço da ficha."],
+t:"Solte o corrimão quando se sentir firme: o esforço volta para as pernas.",
+e:"Não se pendurar no corrimão nem subir só na ponta dos pés.",
+b1:"1x20-25 min | PSE 5-6",b2:"1x20-25 min | PSE 6-7",b3:"1x20-25 min | PSE 5-6",dl:"1x15-20 min | PSE 3-4"},
+
+{id:130,n:"Remo Ergômetro",m:"Cardio forte, costas e pernas",f:"Cardio",eq:"cardio",
+st:["Prenda os pés com a fita no peito do pé e segure a barra com os braços esticados.","Comece empurrando com as pernas, com as costas retas.","Com as pernas quase esticadas, incline o tronco um pouco para trás.","Só então puxe a barra até embaixo do peito.","Volte na ordem contrária: braços, tronco e pernas."],
+t:"A força vem das pernas. A volta dura o dobro da puxada.",
+e:"Não arredondar a lombar na frente. Não puxar com os braços antes de esticar as pernas.",
+b1:"1x20-25 min | PSE 5-6",b2:"1x20-25 min | PSE 6-7",b3:"1x20-25 min | PSE 5-6",dl:"1x15-20 min | PSE 3-4"},
+
+{id:131,n:"Ski Ergômetro",m:"Cardio forte, dorsais e abdômen",f:"Cardio",eq:"cardio",km:false,
+st:["De pé, pés na largura do quadril, segure as alças acima da cabeça.","Puxe as alças para baixo com os braços quase esticados.","Dobre um pouco os joelhos e leve o quadril para trás, com a coluna reta.","Termine com as mãos ao lado das coxas.","Suba de volta com calma até esticar o corpo."],
+t:"Comece a puxada pela barriga e pelas costas; os braços só acompanham.",
+e:"Não arredondar as costas na descida. Não transformar a puxada em agachamento.",
+b1:"1x20-25 min | PSE 5-6",b2:"1x20-25 min | PSE 6-7",b3:"1x20-25 min | PSE 5-6",dl:"1x15-20 min | PSE 3-4"},
+
+{id:132,n:"Bicicleta de Braço",m:"Cardio sem usar as pernas, costas e ombros",f:"Cardio",eq:"cardio",km:false,
+st:["Sente com o eixo dos pedais na altura do ombro.","Ajuste a distância até o cotovelo ficar quase esticado no ponto mais longe.","Segure as manoplas sem apertar, com os pés no chão.","Gire em ritmo constante, empurrando e puxando.","Na metade do tempo, gire para o outro lado."],
+t:"É a melhor saída quando o joelho ou o pé não podem trabalhar.",
+e:"Não encolher os ombros nem balançar o tronco.",
+b1:"1x20-25 min | PSE 5-6",b2:"1x20-25 min | PSE 6-7",b3:"1x20-25 min | PSE 5-6",dl:"1x15-20 min | PSE 3-4"},
+
+{id:133,n:"Pular Corda",m:"Cardio forte, panturrilhas",f:"Cardio",eq:"cardio",km:false,
+st:["Pise no meio da corda: os cabos devem chegar perto das axilas.","Cotovelos junto do corpo; quem gira a corda são os punhos.","Salte baixo, 2 a 3 cm, com os joelhos soltos.","Caia na frente do pé, sem barulho.","Alterne 1 minuto pulando e 30 segundos parado, até fechar o tempo."],
+t:"Conte o tempo todo, com as pausas. Elas fazem parte do treino.",
+e:"Não saltar alto nem cair com o joelho travado. Prefira piso de madeira ou borracha.",
+b1:"1x20-25 min | PSE 5-6",b2:"1x20-25 min | PSE 6-7",b3:"1x20-25 min | PSE 5-6",dl:"1x15-20 min | PSE 3-4"},
+
+{id:134,n:"Caminhada ao Ar Livre",m:"Cardio leve, pernas inteiras",f:"Cardio",eq:"cardio",
+st:["Use tênis firme e comece devagar por 3 minutos.","Aperte o passo até a respiração acelerar.","Tronco alto, olhar à frente e braços balançando.","Se houver subida no caminho, use: ela troca velocidade por força.","Diminua o ritmo nos últimos 3 minutos."],
+t:"O ritmo certo é aquele em que dá para conversar, mas não para cantar.",
+e:"Não caminhar arrastando os pés nem olhando para o celular.",
+b1:"1x20-25 min | PSE 5-6",b2:"1x20-25 min | PSE 6-7",b3:"1x20-25 min | PSE 5-6",dl:"1x15-20 min | PSE 3-4"},
+
+{id:135,n:"Corrida ao Ar Livre",m:"Cardio forte, pernas inteiras",f:"Cardio",eq:"cardio",
+st:["Caminhe por 5 minutos antes de correr.","Comece num ritmo em que dá para falar frases curtas.","Tronco alto, levemente à frente, com os ombros soltos.","Passos curtos, com o pé caindo embaixo do quadril.","Termine com 5 minutos de caminhada."],
+t:"Se cansar cedo, alterne: 2 minutos correndo e 1 caminhando. Conta do mesmo jeito.",
+e:"Não aumentar o tempo e o ritmo na mesma semana. Pare se sentir dor no peito, tontura ou falta de ar fora do normal.",
+b1:"1x20-25 min | PSE 5-6",b2:"1x20-25 min | PSE 6-7",b3:"1x20-25 min | PSE 5-6",dl:"1x15-20 min | PSE 3-4"},
+
+{id:136,n:"Pedalada ao Ar Livre",m:"Cardio sem impacto, coxas",f:"Cardio",eq:"cardio",
+st:["Banco na altura do quadril e capacete preso.","Comece leve por 5 minutos.","Coluna reta, cotovelos soltos e mãos firmes no guidão.","Troque a marcha para manter o pedal girando no mesmo ritmo.","Volte à marcha leve nos últimos minutos."],
+t:"Marcha leve e pedal rápido cansam menos o joelho que marcha pesada.",
+e:"Não pedalar com o banco baixo. Não travar os cotovelos.",
+b1:"1x20-25 min | PSE 5-6",b2:"1x20-25 min | PSE 6-7",b3:"1x20-25 min | PSE 5-6",dl:"1x15-20 min | PSE 3-4"},
+
+{id:137,n:"Polichinelo",m:"Cardio sem aparelho, corpo inteiro",f:"Cardio",eq:"cardio",km:false,
+st:["De pé, pés juntos e braços ao lado do corpo.","Salte abrindo as pernas e subindo os braços pelos lados.","Volte à posição inicial em outro salto baixo.","Joelhos sempre um pouco dobrados.","Alterne 40 segundos de salto e 20 de marcha no lugar, até fechar o tempo."],
+t:"Sem poder saltar, abra uma perna de cada vez, dando um passo para o lado.",
+e:"Não cair com o joelho para dentro nem com o calcanhar batendo no chão.",
+b1:"1x20-25 min | PSE 5-6",b2:"1x20-25 min | PSE 6-7",b3:"1x20-25 min | PSE 5-6",dl:"1x15-20 min | PSE 3-4"},
+
+{id:138,n:"Esporte",m:"Futebol, natação, luta ou dança",f:"Cardio",eq:"cardio",km:false,
+st:["Escolha o que você gosta: futebol, natação, tênis, luta, dança.","Aqueça 5 minutos no ritmo de uma caminhada rápida.","Comece leve e suba o ritmo aos poucos.","Descanse um pouco quando não conseguir mais falar.","Anote só o tempo em que você se mexeu, sem as pausas longas."],
+t:"O melhor cardio é o que você não falta. Marque com alguém e o dia fica garantido.",
+e:"Não entrar frio nem dar o máximo no começo. Evite na véspera do treino de pernas.",
+b1:"1x20-25 min | PSE 5-6",b2:"1x20-25 min | PSE 6-7",b3:"1x20-25 min | PSE 5-6",dl:"1x15-20 min | PSE 3-4"}
 ];
 
 const BASE="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
@@ -519,6 +624,8 @@ const EX_IMGS={
 
 Object.assign(EX_IMGS,{
   120:BASE+"Barbell_Hip_Thrust/0.jpg",121:BASE+"Cable_Crossover/0.jpg",
+  // Cardio: a figura parada, só para quem não consegue ver o 3D. É o próprio boneco, desenhado uma vez
+  122:"videos/cardio/122-1.webp",123:"videos/cardio/123-1.webp",124:"videos/cardio/124-1.webp",125:"videos/cardio/125-1.webp",126:"videos/cardio/126-1.webp",127:"videos/cardio/127-1.webp",128:"videos/cardio/128-1.webp",129:"videos/cardio/129-1.webp",130:"videos/cardio/130-1.webp",131:"videos/cardio/131-1.webp",132:"videos/cardio/132-1.webp",133:"videos/cardio/133-1.webp",134:"videos/cardio/134-1.webp",135:"videos/cardio/135-1.webp",136:"videos/cardio/136-1.webp",137:"videos/cardio/137-1.webp",138:"videos/cardio/138-1.webp",
   27:BASE+"Goblet_Squat/0.jpg",36:BASE+"Barbell_Hip_Thrust/0.jpg",42:BASE+"Cable_Crunch/0.jpg",44:BASE+"Dumbbell_Rear_Lunge/0.jpg",
   51:BASE+"Bent-Arm_Dumbbell_Pullover/0.jpg",52:BASE+"Cable_Rope_Overhead_Triceps_Extension/0.jpg",53:BASE+"Hammer_Curls/0.jpg",54:BASE+"Side_Lateral_Raise/0.jpg",
   76:BASE+"One_Arm_Lat_Pulldown/0.jpg",77:BASE+"Seated_One-arm_Cable_Pulley_Rows/0.jpg",78:BASE+"Platform_Hamstring_Slides/1.jpg"

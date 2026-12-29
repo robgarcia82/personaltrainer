@@ -51,9 +51,9 @@ function medalhasDe(log,musculosDe,emCurso,agora){
   const base={},topo={};let recordes=0,costas=0,melhor=0;
   todos.forEach(t=>{
     t.movimentos.forEach(m=>{
-      const p=topo[m.id],campo=m.carga>0?"carga":"reps",serieDe=v=>m.series.find(e=>(Number(e[campo])||0)>=v).ts;
+      const p=topo[m.id],campo=_campo(medidaDe(m)),serieDe=v=>m.series.find(e=>(Number(e[campo])||0)>=v).ts;
       if(p&&p[campo]>0&&m[campo]>p[campo])sobe("recordes",++recordes,serieDe(m[campo]),v=>"Você já superou as suas marcas "+v+" vezes.");
-      topo[m.id]={carga:Math.max(m.carga,p?p.carga:0),reps:Math.max(m.reps,p?p.reps:0)};
+      topo[m.id]={carga:Math.max(m.carga,p?p.carga:0),reps:Math.max(m.reps,p?p.reps:0),minutos:Math.max(m.minutos||0,p?p.minutos:0)};
       if(m.carga>0&&t.bloco!=="dl"){
         const de=base[m.id]=base[m.id]||m.carga,ganho=num1(m.carga-de);
         if(ganho>melhor){melhor=ganho;sobe("forca",ganho,serieDe(m.carga),()=>nomeCurto(m.nome)+" foi de "+fmtNum(de)+" para "+fmtKg(m.carga)+".");}

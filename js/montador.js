@@ -21,16 +21,21 @@ function pedidoDaFicha(p){
   diz("Experiência: "+NIVEIS[p.nivel].nome+" ("+NIVEIS[p.nivel].texto.toLowerCase()+")");
   diz("Dias de treino: "+p.dias+" por semana ("+_junta(dias.map(d=>DIAS_LONGOS[d].toLowerCase()))+")");
   diz("Tempo por treino: "+p.minutos+" minutos");
+  if(p.cardio)diz("Cardio que prefere: "+(_junta(preferidosDe(p).map(c=>CARDIOS[c].nome.toLowerCase()))||"não quer cardio")+(p.cardio.includes("esporte")?". O esporte ela faz nos dias sem treino":""));
   diz("Dores: "+(_junta((p.dores||[]).map(d=>DORES[d].toLowerCase()))||"nenhuma"));
   diz("Peso: "+(p.peso?fmtNum(p.peso)+" kg":"não informado")+". Altura: "+(p.altura?p.altura+" cm":"não informada")+(imc?". IMC: "+fmtNum(imc.valor):"")+". Gordura: "+(p.gordura?p.gordura+"%":"não informada")+(m?". Meta: "+fmtNum(p.meta)+" kg":""));
   p.locais.forEach(k=>diz("Lugar \""+k+"\": "+LOCAIS[k].nome+(k==="academia"?", com os aparelhos comuns":", com "+(_junta(itensDe(p,k).map(i=>ITENS[i].toLowerCase()))||"só o peso do corpo")+((p.halterMax||{})[k]?"; halteres até "+p.halterMax[k]+" kg":""))+(maquinasDe(p,k).length?". Aparelhos que cadastrou por foto: "+_junta(maquinasDe(p,k).map(m=>m.nome)):"")));
   diz("\nLimites");
   diz("Treinos: exatamente "+p.dias+". Cada um com uma ficha para cada lugar: "+p.locais.join(", ")+".");
   diz("Exercícios por ficha: de 3 a "+maxExercicios(p)+". Segundos por ficha: no máximo "+limiteDeTempo(p)+".");
+  const vezes=vezesDeCardio(p),min=minutosDeCardio(p);
+  if(vezes)diz("Cardio: ponha um exercício de cardio, e só um, em "+(vezes===p.dias?"todos os treinos":vezes+" dos "+p.dias+" treinos")+", sempre como o último da ficha. São "+min+" a "+(min+5)+" minutos corridos, sem séries, já dentro do limite de segundos; ele não conta no número de exercícios nem nas séries semanais. Varie entre os que a pessoa prefere. Evite pôr corrida, escada ou corda no treino de pernas e na véspera dele.");
+  else diz("Cardio: nenhum nas fichas.");
   p.locais.forEach(k=>{
-    const pode=podeFazer(p,k);
+    const pode=podeFazer(p,k),cardios=cardiosDaFicha(p,k);
     diz("\nExercícios que dá para fazer em \""+k+"\" (id, nome, músculo, detalhe, equipamento, segundos com 3 séries e descanso):");
     EX.filter(x=>pode.has(x.id)).forEach(x=>diz(x.id+" | "+x.n+" | "+(_musculoDe(x.id)==="Core"?"Abdômen":_musculoDe(x.id))+" | "+x.m.replace(/ — /g,", ")+" | "+(EQUIPAMENTO[x.eq]||"").replace(" MC-1000","")+" | "+segundosDe(x,descanso)));
+    if(cardios.length){diz("Cardio que a pessoa prefere em \""+k+"\" (id, nome, detalhe, segundos):");cardios.map(id=>EX.find(x=>x.id===id)).forEach(x=>diz(x.id+" | "+x.n+" | "+x.m+" | "+segundosDe(x,descanso)));}
   });
   return l.join("\n");
 }
@@ -43,23 +48,26 @@ function confereFicha(p,r){
   meus.forEach((t,i)=>{if(!t.musculos.length)grave.push("O treino "+(i+1)+" veio sem músculos no nome.");});
   nomes.forEach((n,i)=>{if(nomes.indexOf(n)!==i)grave.push("Dois treinos se chamam \""+n+"\".");});
   p.locais.forEach(k=>{
-    const pode=podeFazer(p,k);
+    const cardios=cardiosDaFicha(p,k),pode=new Set([...podeFazer(p,k),...cardios]),eh=id=>cardios.includes(id);
     plano[k]=treinos.map((t,i)=>{
-      const ids=((t.fichas||[]).find(f=>f.lugar===k)||{}).exercicios||[],onde="Treino "+(i+1)+" em "+k+": ";
+      const ids=((t.fichas||[]).find(f=>f.lugar===k)||{}).exercicios||[],forca=ids.filter(id=>!eh(id)),onde="Treino "+(i+1)+" em "+k+": ";
       ids.filter(id=>!pode.has(id)).forEach(id=>grave.push(onde+nome(id)+" não está na lista do lugar."));
       if(new Set(ids).size<ids.length)grave.push(onde+"exercício repetido.");
-      if(ids.length<3||ids.length>maxExercicios(p))grave.push(onde+ids.length+" exercícios; vale de 3 a "+maxExercicios(p)+".");
+      if(forca.length<3||forca.length>maxExercicios(p))grave.push(onde+forca.length+" exercícios; vale de 3 a "+maxExercicios(p)+".");
       if(ids.every(id=>pode.has(id))){
         const s=ids.reduce((a,id)=>a+segundosDe(EX.find(x=>x.id===id),descanso),0);
-        if(s>limiteDeTempo(p)&&ids.length>3)(s>limiteDeTempo(p)*1.15?grave:leve).push(onde+s+" segundos, e o limite é "+limiteDeTempo(p)+".");
+        if(s>limiteDeTempo(p)&&forca.length>3)(s>limiteDeTempo(p)*1.15?grave:leve).push(onde+s+" segundos, e o limite é "+limiteDeTempo(p)+".");
         meus[i].musculos.filter(m=>!ids.some(id=>_doMusculo(m,id))).forEach(m=>leve.push(onde+"o nome fala em "+m.toLowerCase()+", mas não há exercício disso."));
       }
+      if(ids.length-forca.length>1||ids.slice(0,-1).some(eh))leve.push(onde+"o cardio é um só, e o último da ficha.");
       return ids;
     });
+    const tem=plano[k].filter(ids=>ids.some(eh)).length;
+    if(cardios.length&&tem<vezesDeCardio(p))leve.push("Em "+k+", o cardio aparece em "+plural(tem,"treino","treinos")+", e são "+vezesDeCardio(p)+".");
   });
   // A prioridade aparece em dois dias e soma pelo menos 9 séries (6 no abdômen), se as regras mostram que o equipamento deixa
   if(!grave.length&&p.prioridade.length){
-    const da=montaPlano(p);
+    const da=montaPlano(vezesDeCardio(p)?Object.assign({},p,{minutos:p.minutos-minutosDeCardio(p)}):p);
     p.locais.forEach(k=>p.prioridade.forEach(g=>{
       const tem=contaGrupo(plano[k],g),minimo=Math.min(g==="Abdômen"?6:9,contaGrupo(da[k],g)),dias=plano[k].filter(ids=>contaGrupo([ids],g)).length;
       if(tem<minimo||p.dias>2&&dias<2&&minimo>3)leve.push("Em "+k+", "+g.toLowerCase()+" é prioridade e tem só "+tem+" séries, em "+plural(dias,"treino","treinos")+". Precisa de pelo menos "+minimo+" séries, em 2 treinos.");
@@ -79,5 +87,7 @@ async function montaComClaude(p){
     extra="\n\nVocê já respondeu isto:\n"+JSON.stringify(r)+"\nO app conferiu e achou estes problemas. Corrija todos e devolva a ficha inteira:\n"+c.grave.concat(c.leve).slice(0,20).join("\n");
   }
   if(!boa)throw new Error("falhou");
+  const nomes=boa.treinos.map(t=>t.musculos);
+  p.locais.forEach(k=>{boa.plano[k]=poeCardio(p,k,boa.plano[k],nomes);});
   return Object.assign({},p,{plano:boa.plano,treinos:boa.treinos,porque:boa.porque});
 }

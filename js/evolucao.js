@@ -13,9 +13,10 @@ const VISTAS={
   Ombro:[{giro:.7,y:1.23,D:2.3},{giro:2.45,y:1.23,D:2.3}],
   "Braços":[{giro:.85,y:1.18,D:2.35},{giro:2.25,y:1.18,D:2.35}],
   Pernas:[{giro:.6,y:.88,D:3.3},{giro:2.55,y:.88,D:3.3}],
-  Core:[{giro:.35,y:1.16,D:2.3}]
+  Core:[{giro:.35,y:1.16,D:2.3}],
+  Cardio:[{giro:.6,y:.88,D:3.3},{giro:2.55,y:.88,D:3.3}]
 };
-const LUZ_DO_GRUPO={Costas:["dorsal"],Peito:["peito","peitoSuperior"],Ombro:["ombroFrente","ombroLateral","ombroTras"],"Braços":["biceps","triceps"],Pernas:["quadriceps","posterior","gluteo","panturrilha"],Core:["abdomen"]};
+const LUZ_DO_GRUPO={Costas:["dorsal"],Peito:["peito","peitoSuperior"],Ombro:["ombroFrente","ombroLateral","ombroTras"],"Braços":["biceps","triceps"],Pernas:["quadriceps","posterior","gluteo","panturrilha"],Core:["abdomen"],Cardio:["quadriceps","gluteo","panturrilha"]};
 const _PASSOS=24;// quadros de uma virada: calculados na primeira vez, repetidos depois
 // Só calcula enquanto se mexe: parado, é uma imagem, e a tela rola leve.
 // `toca` recebe o ponto tocado e `pintou` cada quadro novo; os dois ganham `proj`, que diz onde um ponto do corpo está na tela (0 a 1)
@@ -109,7 +110,7 @@ function Podio({movs,porGrupo}){
     h("div",{className:"podio"},ordem.map(k=>{const m=t[k],ex=EX.find(x=>x.id===m.id),g=ganhoDo(m);
       return h("button",{key:m.id,onClick:()=>ir(["coach","movimento",String(m.id)]),"aria-label":(k+1)+"º, "+m.nome+", "+fmtGanho(g,m.h.comCarga)+". Ver evolução"},
         h("div",{className:"podio__foto"},ex&&h(Cena,{ex})),
-        h("div",{className:"podio__col"+(g<mx?"":" podio__col--1"),style:{height:Math.max(44,g/mx*132)}},h("strong",null,"+"+fmtNum(g),h("small",null,m.h.comCarga?" kg":" reps"))),
+        h("div",{className:"podio__col"+(g<mx?"":" podio__col--1"),style:{height:Math.max(44,g/mx*132)}},h("strong",null,"+"+fmtNum(g),h("small",null," "+unidade(m.h.comCarga)))),
         h("p",{className:"peq"},porGrupo&&h("span",{className:"ter"},m.grupo),nomeCurto(m.nome)));})));
 }
 function LinhaMovimento({m}){
@@ -119,7 +120,7 @@ function LinhaMovimento({m}){
     h("div",{className:"cresce"},h("h3",null,nomeCurto(m.nome)),
       h("div",{className:"subida__pe"},
         h("div",{className:"barrinhas","aria-hidden":true},l.map((q,i)=>h("i",{key:i,className:i===l.length-1?"atual":"",style:{height:Math.max(12,q.valor/mx*100)+"%"}}))),
-        h("div",{className:"subida__num"},h("div",{className:"num"},u?fmtNum(u.valor):"–",h("small",null,m.h.comCarga?" kg":" reps")),
+        h("div",{className:"subida__num"},h("div",{className:"num"},u?fmtNum(u.valor):"–",h("small",null," "+unidade(m.h.comCarga))),
           h("p",{className:"peq "+(g>0?"graf__ganho":"ter")},g===null?"1 treino":g?fmtGanho(g,m.h.comCarga):"igual")))));
 }
 const cola=t=>t.replace(/ /g,"\u00a0");// número e unidade não se separam na quebra de linha
@@ -132,7 +133,7 @@ function AbaMovimentos({log}){
     const l={};(LUZ_DO_GRUPO[g.nome]||[]).forEach(m=>{l[m]=1;});return l;
   },[g.nome,movs]);
   if(!movs.length)return h(Vazio,null);
-  const p=g.pontos,fim=p.length-1,i=sel===null||sel>fim?fim:sel,v=p.length?num1(p[i].valor):null,un=g.comCarga?"kg":"reps";
+  const p=g.pontos,fim=p.length-1,i=sel===null||sel>fim?fim:sel,v=p.length?num1(p[i].valor):null,un=unidade(g.comCarga);
   const muda=n=>{setNome(n);setSel(null);setMax(8);},subiram=g.movs.filter(m=>ganhoDo(m)>0).length;
   return h(Fragment,null,
     h("section",{className:"corpo"},

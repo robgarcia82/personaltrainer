@@ -35,7 +35,7 @@ function CenaDeHoje({s,exs,ativo,bloco,descanso,semana}){
     h("div",{className:"palco__cena"},h(Rodizio,{key:s+exs.map(x=>x.id),exs})),semana,
     h("div",{className:"heroi__pe"},
       h("div",{className:"cresce"},h("h1",null,nomeSessao(s).titulo),
-        h("p",{className:"sec"},ativo?ativo.feitas+" de "+ativo.total+" séries, faltam "+Math.max(5,Math.round((ativo.total-ativo.feitas)*(descanso+40)/300)*5)+" min"
+        h("p",{className:"sec"},ativo?ativo.feitas+" de "+ativo.total+" séries, faltam "+minutosQueFaltam(ativo,bloco,descanso)+" min"
           :plural(n,"exercício","exercícios")+", cerca de "+duracaoEstimada(s,bloco,descanso)+" min")),
       h("button",{className:"redondo toca__alvo","aria-label":(ativo?"Continuar ":"Começar ")+nomeSessao(s).titulo,onClick:()=>ir(["treino",s])},h(Icone,{nome:"tocar",t:28}))),
     ativo&&h("div",{className:"tubo"},h("i",{style:{width:ativo.feitas/ativo.total*100+"%"}})));

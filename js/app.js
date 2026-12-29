@@ -11,7 +11,7 @@ function App(){
     Object.keys(encerrados).filter(k=>k.indexOf(hoje)===0).forEach(k=>{novo[k]=encerrados[k];});// só o dia de hoje importa
     novo[hoje+"|"+s]=Date.now();setEncerrados(novo);gravaJSON("workout_finished",novo);
   };
-  const[aba,b,c]=rota,sessao=aba==="treino"&&SESSIONS.some(s=>s.s===b)?b:null,ex=sessao&&fichaDoDia(sessao,log,agora).find(x=>String(x.id)===c);
+  const[aba,b,c]=rota,sessao=aba==="treino"&&(SESSIONS.some(s=>s.s===b)||b===SO_CARDIO&&fichaDoDia(b,log,agora).length)?b:null,ex=sessao&&fichaDoDia(sessao,log,agora).find(x=>String(x.id)===c);
   const chave=rota.join("/");
   const vista=useRef(null);
   useLayoutEffect(()=>{
@@ -67,7 +67,7 @@ function Raiz(){
     h("p",{className:"sec",style:{marginBottom:20}},"Você entrou, mas não deu para buscar os treinos da sua conta. Confira a internet."),
     h("button",{className:"btn btn--acao",onClick:async()=>{setFase("buscando");const r=await sincroniza();setFase(!r.ok&&!reconheceQuemJaUsa()?"semRede":"pronto");}},"Tentar de novo"))),h(Anfitriao,null));
   const p=lePerfil();
-  if(!p||querRefazer())return h(Fragment,null,h(Onboarding,{refaz:!!p,pronto:()=>{location.hash="";muda(x=>x+1);},fechar:()=>{_refazendo=false;_guarda.tira(RASCUNHO_KEY);muda(x=>x+1);}}),h(Anfitriao,null));
+  if(!p||querRefazer())return h(Fragment,null,h(Onboarding,{refaz:!!p&&(querRefazer()||true),pronto:()=>{location.hash="";muda(x=>x+1);},fechar:()=>{_refazendo=false;_guarda.tira(RASCUNHO_KEY);muda(x=>x+1);}}),h(Anfitriao,null));
   return h(App,{key:p.original?"original":"p"+(p.desde||p.ts)});// mudar a ficha ou os aparelhos não recomeça o app; ficha nova, sim
 }
 // Um erro de tela não pode parecer perda de treino: diz que está salvo e dá saída.
