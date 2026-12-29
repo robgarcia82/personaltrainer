@@ -12,8 +12,8 @@ function abre(nuvem,conta){
     setTimeout,clearTimeout,AbortController,URLSearchParams,TextEncoder,crypto:globalThis.crypto,btoa,APP_VERSION:"t",toast(){},
     fetch:async(u,o)=>nuvem(u,Object.assign({method:"GET"},o))};
   vm.createContext(ctx);
-  const nomes="CARDIOS,temCardio,cardiosNoLugar,cardiosDaFicha,minutosDeCardio,vezesDeCardio,cardioDaFolga,todoCardio,foraDoCardio,poeCardio,preferidosDe,segundosDaLinha,mudaCardioDeHoje,cardioPendente,textoSerie,unidade,quantoFazer,minutosQueFaltam,mesmoLugar,guardaOutros,nomeNoLugar,semMovimento,distancia,partesQueFaltam,errosDaSerie,_curvaSuave,resumeExecucao,EX,abreRitmo,CAMERA_EX,_melhorVoz,abreFrontal,MODOS_SERIE,cameraDe,enquadra,abreLeitor,comentaExecucao,CAMERA_EX,TIPOS_CAMERA,_corpo,mudaFicha,recusaMudanca,voltaFicha,fichaMudou,mudancasValidas,cadastraMaquina,tiraMaquina,fotoDaMaquina,ondeCabe,confereFoto,listaParaFoto,quemTreina,lugaresDe,grupoDe,FOTOS_KEY,MUSCULOS_DO_PADRAO,PADROES,pedidoDaFicha,confereFicha,montaComClaude,treinoDoPlano,programaDoDia,destaqueDaFicha,mostraVoltar,diasComTreino,previsaoDoDia,fotosDaCarga,VIDEOS,tituloDoTreino,faixaDeTempo,MODELOS,sessaoInfo,descansoDe,diasMarcados,diasColados,SEMANA_PADRAO,montaPlano,montaFicha,podeFazer,motivosDoPlano,valeComprar,seriesDaSemana,metaDePeso,limitesDaMeta,imcDe,pesoParaCarga,TECNICOS,DOSES,CORPOS,aplicaPerfil,perfilPessoal,lePerfil,salvaPerfil,enviaPerfil,reconheceQuemJaUsa,alternativas,limiteDe,cargaDePartida,PADROES,PRECISA,EVITA,ITENS,ITENS_DO_LUGAR,LOCAIS,OBJETIVOS,NIVEIS,GRUPOS_FOCO,treinosDe,marcaBatida,medalhasDe,medalhasNovas,proximaMedalha,FAMILIAS,ESPECIAIS,linhaDoTempo,marcosDe,semanasDoMovimento,luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,fioDe,apagaFio,limpaConversa,FIOS_KEY,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,tresSemanas,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
-  const js=["data","config","log","conta","sync","regras","perfil","conquistas","video","carga","execucao","camera","conversa","montador","aparelhos"].map(f=>ler("js/"+f+".js")).join("\n")
+  const nomes="APARELHOS,_BASE,_daBase,figuraDaBase,procuraNaBase,cardioPeloNome,cadastraDaBase,jaTem,fotoDaMaquina,maquinasDe,PRECISA,CARDIOS,temCardio,cardiosNoLugar,cardiosDaFicha,minutosDeCardio,vezesDeCardio,cardioDaFolga,todoCardio,foraDoCardio,poeCardio,preferidosDe,segundosDaLinha,mudaCardioDeHoje,cardioPendente,textoSerie,unidade,quantoFazer,minutosQueFaltam,mesmoLugar,guardaOutros,nomeNoLugar,semMovimento,distancia,partesQueFaltam,errosDaSerie,_curvaSuave,resumeExecucao,EX,abreRitmo,CAMERA_EX,_melhorVoz,abreFrontal,MODOS_SERIE,cameraDe,enquadra,abreLeitor,comentaExecucao,CAMERA_EX,TIPOS_CAMERA,_corpo,mudaFicha,recusaMudanca,voltaFicha,fichaMudou,mudancasValidas,cadastraMaquina,tiraMaquina,fotoDaMaquina,ondeCabe,confereFoto,listaParaFoto,quemTreina,lugaresDe,grupoDe,FOTOS_KEY,MUSCULOS_DO_PADRAO,PADROES,pedidoDaFicha,confereFicha,montaComClaude,treinoDoPlano,programaDoDia,destaqueDaFicha,mostraVoltar,diasComTreino,previsaoDoDia,fotosDaCarga,VIDEOS,tituloDoTreino,faixaDeTempo,MODELOS,sessaoInfo,descansoDe,diasMarcados,diasColados,SEMANA_PADRAO,montaPlano,montaFicha,podeFazer,motivosDoPlano,valeComprar,seriesDaSemana,metaDePeso,limitesDaMeta,imcDe,pesoParaCarga,TECNICOS,DOSES,CORPOS,aplicaPerfil,perfilPessoal,lePerfil,salvaPerfil,enviaPerfil,reconheceQuemJaUsa,alternativas,limiteDe,cargaDePartida,PADROES,PRECISA,EVITA,ITENS,ITENS_DO_LUGAR,LOCAIS,OBJETIVOS,NIVEIS,GRUPOS_FOCO,treinosDe,marcaBatida,medalhasDe,medalhasNovas,proximaMedalha,FAMILIAS,ESPECIAIS,linhaDoTempo,marcosDe,semanasDoMovimento,luzDoTreino,placarDosTreinos,calendarioDoMes,mesDe,amostra,ganhoDo,evolucaoPorGrupo,calorDosMusculos,nivelPse,progressaoDaFicha,passoMola,sentidoDaTela,fichaDoDia,trocaExercicio,recusaTroca,trocasValidas,valoresIniciais,guardaDigitado,contextoDoCoach,falasParaEnviar,perguntaAoCoach,mandaAoCoach,_papo,_papoMsgs,fioDe,apagaFio,limpaConversa,FIOS_KEY,EX,EX_IMGS,SESSIONS,PROGRAMS,trackId,getWorkoutLog,setWorkoutLog,addSet,updateSet,deleteSet,getDeletedIds,juntaImportadas,clearWorkoutHistory,resetAppData,getSyncedIds,sincroniza,conciliar,temPendencias,situacaoNuvem,entrarComGoogle,concluiLogin,tokenDeAcesso,getConta,getDono,sairDaConta,mostraEntrada,ficaSemConta,markWorkoutLogDeleted,parseBloco,fmtPrescricao,seriesPlanejadas,getSugestao,progressoSessao,treinoAtivo,recomendacao,semanasNoBloco,avisoDeBloco,metricasHome,agrupaTreinos,historicoMovimento,listaMovimentos,recordesDo,comentariosDo,seriesAnteriores,referencia,textoSeries,diaKey,duracaoEstimada,BLOCOS,exerciciosDa,analisaTreino,tresSemanas,fmtGanho,FICHAS,CLONE_TO_BASE,COACH";
+  const js=["data","config","log","conta","sync","regras","perfil","maquinas","conquistas","video","carga","execucao","camera","conversa","montador","aparelhos"].map(f=>ler("js/"+f+".js")).join("\n")
     .replace(/NUVEM_URL="[^"]*"/,'NUVEM_URL="'+(nuvem?"https://n":"")+'"').replace(/NUVEM_CHAVE="[^"]*"/,'NUVEM_CHAVE="'+(nuvem?"pub":"")+'"');
   vm.runInContext(js+"\nthis.A={"+nomes+"}",ctx);
   return Object.assign(ctx.A,{ls,ctx});
@@ -88,7 +88,7 @@ test("corpo 3D: o arquivo abre, veste todo exercício e a coluna fica neutra",as
   const ctx={console,DecompressionStream,Response,TextDecoder,setTimeout,document:{},fetch:async u=>new Response(fs.readFileSync(path.join(raiz,u)))};vm.createContext(ctx);
   vm.runInContext(["data","regras","boneco","corpo","movimentos"].map(f=>ler("js/"+f+".js")).join("\n")+"\nthis.A={EX,Motor3D,MOVIMENTOS}",ctx);
   const{EX,Motor3D,MOVIMENTOS}=ctx.A,V=Motor3D.V,graus=(a,b)=>Math.acos(Math.min(1,V.p(a,b)))*180/Math.PI;await Motor3D.abre();
-  const curva=[42,98,101];// nestes, dobrar a coluna é o movimento
+  const curva=[42,98,101,154];// nestes, dobrar a coluna é o movimento
   EX.forEach(x=>[0,.25,.5,.75,1].forEach(k=>{
     const R=Motor3D.ossos(MOVIMENTOS[x.id],k),onde=x.n+" em "+k;
     Object.keys(R).forEach(n=>assert.ok([...R[n].o,...R[n].x,...R[n].y,...R[n].z].every(Number.isFinite),n+": "+onde));
@@ -125,7 +125,7 @@ test("boneco 3D: a execução respeita a técnica",()=>{
   const passos=[0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1],nome=id=>EX.find(x=>x.id===id).n;
   const faixa=(ids,ks,junta,min,max)=>ids.forEach(id=>ks.forEach(k=>{const v=mede(id,k)[junta];assert.ok(v>=min&&v<=max,nome(id)+" em "+k+": "+junta+" a "+Math.round(v)+"°, esperado de "+min+" a "+max);}));
   const fixo=(ids,junta)=>ids.forEach(id=>{const v=passos.map(k=>mede(id,k)[junta]);assert.ok(Math.max(...v)-Math.min(...v)<4,nome(id)+": "+junta+" deveria ficar parado");});
-  faixa([7,8,9,16,24,25,26,76,77,84,85],[0],"cotovelo",150,178);           // puxar começa de braço esticado
+  faixa([7,8,9,16,24,25,26,76,77,84,85,140,141,142],[0],"cotovelo",150,178);// puxar começa de braço esticado
   faixa([19,20,21,23,44],passos,"cotovelo",145,178);                       // braço só segura o peso
   faixa([1,2,4,13,14,82,83,88],[1],"cotovelo",145,170);                    // empurrar termina quase esticado, sem travar
   faixa([1,2,13,82],passos,"vertical",0,25);                               // peso em cima do cotovelo
@@ -583,6 +583,40 @@ test("aparelho por foto: o app confere o que o Claude viu, cadastra e libera os 
   a.voltaFicha("Inferiores");const r2=a.cadastraMaquina({nome:"Y",local:"predio",itens:[],exercicios:[],novos:c.novos,foto:null},T(11));a.tiraMaquina(r2.id,[]);assert.ok(!a.EX.some(e=>e.id===r2.novos[0]));
   a.aplicaPerfil(null);assert.equal(a.EX.length,total);
 });
+test("base de aparelhos: chaves, exercícios e fotos existem, e a busca acha pelo nome que a pessoa usa",()=>{
+  const a=abre(),ks=Object.keys(a._BASE);assert.equal(ks.length,a.APARELHOS.reduce((n,g)=>n+Object.keys(g[1]).length,0),"chave repetida");assert.ok(ks.length>=45);
+  ks.forEach(k=>{const b=a._BASE[k],d=a._daBase(k);assert.ok(b.n&&b.s&&b.q,k);assert.ok(d.itens.length+d.exercicios.length,k);d.itens.forEach(i=>assert.ok(a.ITENS[i],i));d.exercicios.forEach(id=>assert.ok(a.EX.some(x=>x.id===id),k+id));
+    const f=a.figuraDaBase(k);assert.match(f,/^videos\//,k);assert.ok(fs.existsSync(path.join(raiz,f)),k+" sem figura "+f);});
+  Object.keys(a.ITENS).forEach(i=>assert.ok(ks.some(k=>a._daBase(k).itens.includes(i)),i+" fora da base"));
+  for(let id=139;id<=156;id++)assert.ok(ks.some(k=>a._daBase(k).exercicios.includes(id)),id+" sem aparelho");
+  [["abdutora","abdutora"],["Hack","hack"],["leg press horizontal","legpress"],["lat pulldown","puxadaPolia"],["hip thrust","pelvica"],["VOADOR","voador"],["triceps","triceps"],["Tríceps máquina","triceps"],["esteira","esteira"],["gravi","graviton"],["bicicleta de","bicicleta"],["cadeira","extensora"],["flexora","mesaFlexora"]].forEach(([t,k])=>assert.equal(a.procuraNaBase(t)[0],k,t));
+  assert.deepEqual(J(a.procuraNaBase("  ")),[]);assert.deepEqual(J(a.procuraNaBase("xyz")),[]);assert.ok(a.procuraNaBase("cadeira").includes("cadeiraFlexora"));
+  [["Esteira elétrica","esteira"],["Bicicleta ergométrica horizontal","horizontal"],["Bike de spinning","spinning"],["Elíptico","eliptico"],["Remo ergômetro","remo"],["Air bike","airbike"],["Bicicleta ergométrica","bicicleta"],["Escada","escada"],["Coisa",null]].forEach(([n,k])=>assert.equal(a.cardioPeloNome(n),k,n));
+});
+test("base de aparelhos: cadastra vários de uma vez, marca o que a tela já oferece e libera os exercícios",()=>{
+  const a=abre(null,CONTA),agora=T(10),r=a.cadastraDaBase(["abdutora","legpress","esteira","hack"],"predio",agora),p=a.lePerfil();
+  assert.deepEqual(J(r.itens),["legpress"]);assert.deepEqual(J(p.maquinas.map(m=>m.k)),["abdutora","esteira","hack"]);assert.equal(new Set(p.maquinas.map(m=>m.id)).size,3);assert.ok(p.original,"a ficha original continua");
+  assert.deepEqual(J(r.ids),[146,79,122,123,144]);const pode=a.podeFazer(a.quemTreina(),"predio");[146,79,144].forEach(id=>assert.ok(pode.has(id),id));assert.ok(!pode.has(122),"cardio tem a lista dele");
+  assert.deepEqual(J(a.todoCardio(a.quemTreina(),"predio").slice(0,2).map(x=>x.id)),[122,123]);assert.ok(!a.podeFazer(a.quemTreina(),"casa").has(146));assert.ok(a.podeFazer(a.quemTreina(),"academia").has(146));
+  assert.ok(["abdutora","legpress"].every(k=>a.jaTem(k,a.quemTreina(),"predio")));assert.ok(!a.jaTem("abdutora",a.quemTreina(),"casa"));
+  assert.deepEqual(J(a.cadastraDaBase(["abdutora"],"predio",agora)),{itens:[],ids:[]});assert.equal(a.lePerfil().maquinas.length,3,"não repete");
+  // o que aquele lugar não oferece para marcar vira máquina, e mesmo assim libera
+  const o=a.cadastraDaBase(["ombro","estacao"],"predio",agora);assert.deepEqual(J(o.itens),[]);assert.ok(o.ids.includes(88)&&o.ids.includes(83));assert.equal(new Set(a.lePerfil().maquinas.map(m=>m.id)).size,5);
+  a.lePerfil().maquinas.forEach(m=>assert.match(a.fotoDaMaquina(m),/^videos\//));
+  const c=a.contextoDoCoach({programa:"split",bloco:"b1",log:[],encerrados:{},agora});assert.match(c,/cadastrou no condomínio: Cadeira abdutora, para Cadeira Abdutora/);assert.doesNotMatch(c,/undefined|NaN/);assert.ok(c.length<45000);
+  const m=a.lePerfil().maquinas[0].id;assert.ok(a.tiraMaquina(m,[]));assert.ok(!a.podeFazer(a.quemTreina(),"predio").has(146));
+  // a ficha sugerida é a da mesma região do corpo
+  assert.deepEqual(J(a.ondeCabe(146,a.PROGRAMS.split.sessions).map(o=>a.sessaoInfo(o.sessao).sub)).slice(0,1),J([a.sessaoInfo(a.PROGRAMS.split.sessions.find(s=>a.FICHAS[s].some(id=>a.EX.find(x=>x.id===id).f==="Pernas"))).sub]));
+  assert.deepEqual(J(a.cadastraDaBase(["remo","bracos"],"casa",agora).ids),[130,132]);
+  const cheio=abre();let n=0,e;while(!(e=cheio.cadastraDaBase(["hack"],"casa",T(10)+n*1e4)).erro&&n<200){n++;const q=cheio.lePerfil();q.maquinas[q.maquinas.length-1].k="x"+n;q.maquinas[q.maquinas.length-1].nome="n".repeat(40);cheio.ls.setItem("perfil",JSON.stringify(q));cheio.aplicaPerfil(q);}
+  assert.equal(e.erro,"cheio");assert.ok(n>20,"cabem muitos: "+n);
+});
+test("foto de cardio vira aparelho cadastrado",()=>{
+  const a=abre(null,CONTA),c=J(a.confereFoto({tipo:"cardio",nome:"Bicicleta de spinning",itens:["polia"],exercicios:[1],novos:[],resposta:"não registro cardio"},[]));
+  assert.deepEqual([c.tipo,c.exercicios,c.itens],["cardio",[126],[]]);assert.doesNotMatch(c.resposta,/não registro/);
+  const r=a.cadastraMaquina({nome:c.nome,local:"predio",itens:[],exercicios:c.exercicios,novos:[],foto:null},T(10));assert.ok(r.id);assert.equal(a.todoCardio(a.quemTreina(),"predio")[0].id,126);
+  assert.deepEqual(J(a.confereFoto({tipo:"cardio",nome:"Patins"},[]).exercicios),[]);
+});
 test("aparelho por foto: o perfil não cresce além do que cabe no login, e a lista cabe no servidor",()=>{
   const a=abre(),novo=J(a.confereFoto(FOTO_R(),["Inferiores"])).novos,N=Array(4).fill(Object.assign({},novo[0],{st:["x".repeat(110),"y".repeat(110),"z".repeat(110)]}));let r,n=0;
   while(!(r=a.cadastraMaquina({nome:"M",local:"predio",itens:[],exercicios:[],novos:N,foto:null},T(10)+n*1e4)).erro&&n<50)n++;
@@ -718,7 +752,10 @@ test("ficha do Claude: o pedido leva todas as respostas e só o que a pessoa pod
   assert.doesNotMatch(t,/undefined|NaN|null|@/);assert.doesNotMatch(t,/^(82|14|79) \|/m,"sem barra, com dor no ombro e sem leg press");assert.match(t,/^7 \| /m);
   // a maior lista possível cabe no limite do servidor
   const tudo={};Object.keys(A.ITENS_DO_LUGAR).forEach(l=>{tudo[l]=A.ITENS_DO_LUGAR[l];});
-  assert.ok(A.pedidoDaFicha(FICHA_P({nivel:"treina",locais:["casa","predio","academia","parque"],itens:tudo})).length<23500);
+  const todos=FICHA_P({nivel:"treina",locais:["casa","predio","academia","parque"],itens:tudo}),grande=A.pedidoDaFicha(todos);assert.ok(grande.length<23500);
+  // cada exercício é descrito uma vez; nos outros lugares vai o id, e nenhum some
+  todos.locais.forEach(k=>{const parte=grande.split('\nExercícios que dá para fazer em "'+k+'"')[1].split("\nExercícios que dá")[0],ids=new Set([...parte.matchAll(/^(\d+) \|/gm)].map(m=>+m[1]).concat(((parte.match(/\(ids\): (.*)/)||[])[1]||"").split(", ").filter(Boolean).map(Number)));A.podeFazer(todos,k).forEach(id=>assert.ok(ids.has(id),k+" "+id));});
+  assert.equal((grande.match(/^1 \| /gm)||[]).length,1);
 });
 test("ficha do Claude: o app confere e recusa o que a pessoa não pode fazer",()=>{
   const A=abre(),p=FICHA_P(),c=f=>{const r=FICHA_R();f&&f(r);return A.confereFicha(p,r);},ids=(r,i)=>r.treinos[i].fichas[0].exercicios;
@@ -894,7 +931,7 @@ test("meta de peso: prazo, percentual de chegada e limites",()=>{
 test("ficha montada: só o que a pessoa tem, sem o que dói, sem repetir, até 3 séries",()=>{
   const A=abre(),{EX,PRECISA,EVITA,ITENS_DO_LUGAR,montaPlano,seriesPlanejadas,BLOCOS}=A,porId={};EX.forEach(x=>{porId[x.id]=x;});
   Object.values(A.PADROES).forEach(p=>p.ids.forEach(id=>assert.ok(porId[id],"padrão pede "+id)));
-  Object.keys(PRECISA).forEach(id=>{assert.ok(porId[id],id);PRECISA[id].forEach(i=>assert.ok(A.ITENS[i]||i==="cabo",i));});
+  Object.keys(PRECISA).forEach(id=>{assert.ok(porId[id],id);PRECISA[id].forEach(i=>assert.ok(A.ITENS[i]||i==="cabo"||i==="academia",i));});
   EX.forEach(x=>{if(!["corporal","cardio"].includes(x.eq))assert.ok((PRECISA[x.id]||[]).length||x.id===3||x.trackAs,x.n+" não diz do que precisa");});
   for(const local of["casa","predio","parque"])for(let b=0;b<1<<ITENS_DO_LUGAR[local].length;b+=local==="predio"?37:local==="casa"?5:1)
     for(const[dias,nivel,dores,foco,minutos]of[[2,"comecando",["ombro","lombar","joelho"],[],20],[3,"voltando",[],["Glúteos","Costas"],45],[4,"treina",["joelho"],["Braços"],60],[5,"voltando",["ombro"],["Abdômen","Peito"],30],[6,"comecando",["lombar"],["Pernas"],90]]){

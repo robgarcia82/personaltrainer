@@ -49,23 +49,24 @@ const PRECISA={
   51:["halter","banco"],52:["cabo"],53:["halter"],54:["halter"],76:["cabo"],77:["cabo"],
   79:["legpress"],80:["extensora"],81:["flexora"],82:["barra","banco"],83:["maqPeito"],84:["maqRemada"],85:["barra"],121:["cross"],86:["peckdeck"],87:["peckdeck"],88:["maqOmbro"],89:["smith"],90:["smith"],120:["barra","banco"],
   102:["elastico"],103:["elastico"],104:["elastico"],105:["elastico"],106:["elastico"],107:["elastico"],108:["elastico"],109:["elastico"],110:["elastico"],111:["elastico"],
-  112:["kettlebell"],113:["kettlebell"],114:["kettlebell"],115:["kettlebell"],116:["halter"],117:["halter"],118:["halter"],119:["halter"]
-};// os que faltam aqui só pedem o corpo
+  112:["kettlebell"],113:["kettlebell"],114:["kettlebell"],115:["kettlebell"],116:["halter"],117:["halter"],118:["halter"],119:["halter"],
+  139:["academia"],140:["academia"],141:["academia"],142:["academia"],143:["academia"],144:["academia"],145:["academia"],146:["academia"],147:["academia"],148:["academia"],149:["academia"],150:["academia"],151:["academia"],152:["academia"],153:["academia"],154:["academia"],155:["academia"],156:["academia"]
+};// os que faltam aqui só pedem o corpo. "academia": máquina que só há em academia completa, ou onde a pessoa cadastrou uma (maquinas.js)
 // O que cada região dolorida manda tirar
 const EVITA={
-  ombro:[4,6,13,14,17,24,51,82,88,99,106,115,118,119],
-  lombar:[120,20,21,24,82,85,89,97,111,112,114,117],
-  joelho:[19,44,80,89,94]
+  ombro:[4,6,13,14,17,24,51,82,88,99,106,115,118,119,143,156],
+  lombar:[120,20,21,24,82,85,89,97,111,112,114,117,141,148,155],
+  joelho:[19,44,80,89,94,144]
 };
-const TECNICOS=[4,14,19,24,25,26,82,85,89,99,112];// pedem prática: não entram na ficha de quem começa
+const TECNICOS=[4,14,19,24,25,26,82,85,89,99,112,141];// pedem prática: não entram na ficha de quem começa
 // Cada passo da ficha pede um movimento, e a lista vai do melhor para o que dá para fazer com menos
 const PADROES={
-  peito:{g:"Peito",ids:[82,1,83,116,104,91,92]},peitoAlto:{g:"Peito",ids:[2,83,3,116,104,91,92]},peitoIso:{g:"Peito",ids:[86,121,3,51,104,100]},
-  puxada:{g:"Costas",ids:[7,102,26,25,101]},remada:{g:"Costas",ids:[8,84,9,117,85,114,103,101]},dorsal:{g:"Costas",ids:[76,10,77,51,102,103,114]},
-  agacha:{g:"Pernas",ids:[79,89,27,113,105,93]},umaPerna:{g:"Pernas",ids:[19,44,80,94,113,105,93]},coxaTras:{g:"Pernas",ids:[21,81,111,112,78,95]},flexora:{g:"Pernas",ids:[81,78,21,111,95]},
-  gluteo:{g:"Glúteos",ids:[120,36,22,20,112,95]},panturrilha:{g:"Pernas",ids:[90,23,96]},
-  ombro:{g:"Ombro",ids:[13,88,118,115,106,99]},lateral:{g:"Ombro",ids:[54,15,107]},ombroTras:{g:"Ombro",ids:[18,16,87,110,101]},
-  biceps:{g:"Braços",ids:[11,53,108,12]},triceps:{g:"Braços",ids:[5,52,6,119,109,100]},abdome:{g:"Abdômen",ids:[42,24,98,97]}
+  peito:{g:"Peito",ids:[82,1,83,143,116,104,91,92]},peitoAlto:{g:"Peito",ids:[2,83,139,3,116,104,91,92]},peitoIso:{g:"Peito",ids:[86,121,3,51,104,100]},
+  puxada:{g:"Costas",ids:[7,140,142,102,26,25,101]},remada:{g:"Costas",ids:[8,84,9,141,117,85,114,103,101]},dorsal:{g:"Costas",ids:[76,10,156,77,51,102,103,114]},
+  agacha:{g:"Pernas",ids:[79,89,144,27,113,105,93]},umaPerna:{g:"Pernas",ids:[19,44,80,94,113,105,93]},coxaTras:{g:"Pernas",ids:[21,81,155,111,112,78,95]},flexora:{g:"Pernas",ids:[81,145,78,21,111,95]},
+  gluteo:{g:"Glúteos",ids:[120,36,148,22,149,146,20,112,95]},panturrilha:{g:"Pernas",ids:[90,150,23,96]},
+  ombro:{g:"Ombro",ids:[13,88,118,115,106,99]},lateral:{g:"Ombro",ids:[54,15,153,107]},ombroTras:{g:"Ombro",ids:[18,16,87,110,101]},
+  biceps:{g:"Braços",ids:[11,53,151,108,12]},triceps:{g:"Braços",ids:[5,52,152,6,119,109,100]},abdome:{g:"Abdômen",ids:[42,154,24,98,97]}
 };
 const REFORCO={Peito:"peitoIso",Costas:"dorsal",Ombro:"lateral","Braços":"biceps",Pernas:"umaPerna","Glúteos":"gluteo","Abdômen":"abdome"};
 const DE_BAIXO=["Pernas","Glúteos","Abdômen"];
@@ -97,22 +98,23 @@ const treinosDe=dias=>SEMANAS[dias].filter(Boolean);
 const divisaoDe=n=>n<=3?"Corpo inteiro em cada treino, com folga no meio.":n===4?"Superiores e inferiores, duas vezes cada.":"Um grupo por dia, para dar tempo de recuperar.";
 
 // ── A escolha dos exercícios ──────────────────────────────────────
-// `maquinas` são os aparelhos cadastrados por foto. `itens`: vale por tudo o que aquele aparelho do app faz (uma polia,
+// `maquinas` são os aparelhos cadastrados, por foto ou da lista. Os da lista guardam só a chave `k`, e o resto vem de maquinas.js. `itens`: vale por tudo o que aquele aparelho do app faz (uma polia,
 // por exemplo). `exercicios`: só estes, porque a máquina não faz mais que isso
-const maquinasDe=(p,local)=>((p||{}).maquinas||[]).filter(m=>!local||m.local===local);
+const maquinasDe=(p,local)=>((p||{}).maquinas||[]).filter(m=>!local||m.local===local).map(m=>m.k?Object.assign({itens:[],exercicios:[]},_daBase(m.k),m):m);
 const itensDe=(p,local)=>local==="academia"?Object.keys(ITENS).filter(i=>i!=="elastico"&&i!=="sandbag"):[...new Set(((p.itens||{})[local]||[]).concat(maquinasDe(p,local).flatMap(m=>m.itens||[])))];
 // Os lugares da ficha e os que a pessoa cadastrou depois
 const lugaresDe=p=>Object.keys(LOCAIS).filter(l=>p.locais.includes(l)||l!=="academia"&&(itensDe(p,l).length>0||maquinasDe(p,l).length>0));
 const foraPelaDor=p=>new Set((p.dores||[]).flatMap(d=>EVITA[d]||[]));
 function podeFazer(p,local){
   const meus=itensDe(p,local),tem=new Set(temCabo(meus)?meus.concat("cabo"):meus),fora=foraPelaDor(p),novato=p.nivel==="comecando",simples=novato||p.objetivo==="voltar",firme=p.nivel==="treina"&&!simples,daMaquina=new Set(maquinasDe(p,local).flatMap(m=>m.exercicios||[]));
+  if(local==="academia")tem.add("academia");
   const cabe=id=>{
     if(simples&&TECNICOS.includes(id)&&!(id===25&&!tem.has("cabo")&&!tem.has("elastico")))return false;// só com barra fixa, a descida lenta é o caminho
     if(id===91)return !novato;// flexão
     if([100,99,4,26].includes(id))return firme;// flexões difíceis, paralelas e barra fixa pedem mais de um ano de treino
     return true;
   };
-  return new Set(EX.filter(x=>daMaquina.has(x.id)||!x.meu&&x.eq!=="cardio"&&(PRECISA[x.id]||[]).every(t=>tem.has(t))).map(x=>x.id).filter(id=>!fora.has(id)&&cabe(id)));
+  return new Set(EX.filter(x=>x.eq!=="cardio"&&(daMaquina.has(x.id)||!x.meu&&(PRECISA[x.id]||[]).every(t=>tem.has(t)))).map(x=>x.id).filter(id=>!fora.has(id)&&cabe(id)));
 }
 const segundosDe=(x,descanso)=>segundosDaLinha(x,"b1",descanso);
 
@@ -153,11 +155,11 @@ function cardioDaFolga(p){
   const id=p.cardio.includes("esporte")?138:cardiosNoLugar(p,(p.locais||["casa"])[0])[0];
   return EX.find(x=>x.id===id)||null;
 }
-// Todos os que dá para pôr na ficha ou no lugar de outro, com os preferidos primeiro
+// Todos os que dá para pôr na ficha ou no lugar de outro: primeiro os preferidos, depois os das máquinas que a pessoa cadastrou lá
 function todoCardio(p,local){
-  const fora=foraDoCardio(p),meus=cardiosNoLugar(p,local).concat(preferidosDe(p).includes("esporte")?[138]:[]),livres=local==="academia"?[]:_AO_AR_LIVRE,ordem=meus.concat(livres);
+  const fora=foraDoCardio(p),meus=cardiosNoLugar(p,local).concat(preferidosDe(p).includes("esporte")?[138]:[]),dela=maquinasDe(p,local).flatMap(m=>m.exercicios||[]),livres=local==="academia"?[]:_AO_AR_LIVRE,ordem=meus.concat(dela,livres);
   const peso=id=>{const i=ordem.indexOf(id);return i<0?99:i;};
-  return EX.filter(x=>x.eq==="cardio"&&!fora.has(x.id)&&(local!=="parque"||_AO_AR_LIVRE.includes(x.id))).sort((a,b)=>peso(a.id)-peso(b.id)||a.id-b.id);
+  return EX.filter(x=>x.eq==="cardio"&&!fora.has(x.id)&&(local!=="parque"||_AO_AR_LIVRE.includes(x.id)||dela.includes(x.id))).sort((a,b)=>peso(a.id)-peso(b.id)||a.id-b.id);
 }
 // A garantia de que o cardio entra: um por ficha, sempre no fim, em quantos treinos a semana pede e onde couber.
 // `titulares` são os músculos do nome de cada treino: eles não podem ficar sem exercício
@@ -334,7 +336,7 @@ function valeComprar(p){
   return{item:"elastico",quantos:[...podeFazer(mais,"casa")].filter(id=>!antes.has(id)).length};
 }
 // Primeira carga, pelo peso da pessoa. É baixa de propósito: o app sobe a partir do esforço anotado.
-const PARTIDA={halter:{Peito:.1,Costas:.14,Ombro:.07,"Braços":.06,Pernas:.14},mc1000:{Peito:.08,Costas:.35,Ombro:.05,"Braços":.15,Core:.2},maquina:{Peito:.3,Costas:.35,Ombro:.2,Pernas:.5},kettlebell:{Costas:.14,Ombro:.09,Pernas:.16}};
+const PARTIDA={halter:{Peito:.1,Costas:.14,Ombro:.07,"Braços":.06,Pernas:.14},mc1000:{Peito:.08,Costas:.35,Ombro:.05,"Braços":.15,Core:.2},maquina:{Peito:.3,Costas:.35,Ombro:.2,Pernas:.5,"Braços":.15,Core:.25},kettlebell:{Costas:.14,Ombro:.09,Pernas:.16}};
 // Quem tem mais gordura não levanta mais por pesar mais: a conta usa o peso que a pessoa teria com a gordura média
 const GORDURA_MEDIA={homem:18,mulher:26,neutro:22};
 // Números que mudam com o sexo. Quem prefere não dizer fica com o meio dos dois
@@ -363,16 +365,17 @@ function limitesDaMeta(p){
   const chao=p.gordura?p.peso*(100-p.gordura)/(100-porSexo(p.sexo,10,18)):0,imc=p.altura?18.5*(p.altura/100)**2:0;
   return[Math.min(p.peso,Math.ceil(Math.max(p.peso*.7,chao,imc))),Math.floor(p.peso*1.2)];
 }
+const _PARTIDA_DE={54:.04,107:.04,121:.08,139:.25,141:.25,145:.3,146:.35,147:.35,149:.2,150:.3,152:.3,153:.08,156:.3};
 function cargaDePartida(ex){
   const p=lePerfil();if(!p||p.original||!p.peso||!PARTIDA[ex.eq])return 0;
-  let f=PARTIDA[ex.eq][ex.f]||0;if([54,107].includes(ex.id))f=.04;if(ex.id===121)f=.08;
+  const f=_PARTIDA_DE[ex.id]||PARTIDA[ex.eq][ex.f]||0;
   const passo=Math.max(1,getLoadStep(ex)),bruto=pesoParaCarga(p)*f*({comecando:.8,voltando:1,treina:1.3})[p.nivel],lim=limiteDe(ex.eq);
   return Math.min(lim||1e9,Math.max(passo,Math.round(bruto/passo)*passo));
 }
 
 // ── A dose de cada objetivo ───────────────────────────────────────
 // Repetições e esforço por bloco. Sem dose (recompor e os antigos), vale o que está escrito em cada exercício.
-const PESADOS=[1,2,7,8,9,13,20,79,82,83,84,85,88,89,114,115,116,117,118,120];// aguentam poucas repetições com carga alta
+const PESADOS=[1,2,7,8,9,13,20,79,82,83,84,85,88,89,114,115,116,117,118,120,139,140,141,142,143,144,148];// aguentam poucas repetições com carga alta
 const NO_LIMITE=[4,24,25,26,99,100];// o peso do corpo já define as repetições
 const _BLOCOS4=["b1","b2","b3","dl"];
 const comCuidado=p=>p.nivel==="comecando"||(p.dores||[]).length>0;
@@ -549,7 +552,7 @@ const FOTOS_KEY="aparelhos_fotos",MAX_PERFIL=4500;
 const _padraoMeu={};
 const MUSCULOS_DO_PADRAO={peito:["peito","triceps"],peitoAlto:["peitoSuperior","ombroFrente"],peitoIso:["peito"],puxada:["dorsal","biceps"],remada:["dorsal","biceps"],dorsal:["dorsal"],agacha:["quadriceps","gluteo"],
   umaPerna:["quadriceps","gluteo"],coxaTras:["posterior","gluteo"],flexora:["posterior"],gluteo:["gluteo"],panturrilha:["panturrilha"],ombro:["ombroFrente","triceps"],lateral:["ombroLateral"],ombroTras:["ombroTras"],biceps:["biceps"],triceps:["triceps"],abdome:["abdomen"]};
-const fotoDaMaquina=m=>(leJSON(FOTOS_KEY,null)||{})[m.id]||"videos/"+((m.itens||[])[0]?"aparelhos/"+m.itens[0]:"lugares/"+(m.local||"predio"))+"-1.jpg";
+const fotoDaMaquina=m=>(leJSON(FOTOS_KEY,null)||{})[m.id]||(m.k?figuraDaBase(m.k):"")||"videos/"+((m.itens||[])[0]?"aparelhos/"+m.itens[0]:"lugares/"+(m.local||"predio"))+"-1.jpg";
 function poeMeus(p){
   while(EX.length&&EX[EX.length-1].meu)delete _padraoMeu[EX.pop().id];
   const maquinas=(p||{}).maquinas||[];
@@ -561,12 +564,13 @@ function poeMeus(p){
       b1:_DOSE_MINHA[0],b2:_DOSE_MINHA[1],b3:_DOSE_MINHA[2],dl:_DOSE_MINHA[3]});
   });
 }
+const _cabeNoPerfil=(p,o)=>new TextEncoder().encode(JSON.stringify(Object.assign({},p,o))).length<=MAX_PERFIL;
 // `a`: {nome,local,itens,exercicios,novos,foto}. Devolve {id,novos:[ids]}, ou {erro}
 function cadastraMaquina(a,agora){
   const p=lePerfil()||{original:true},id=Math.floor(agora/1000),novos=a.novos.map((n,i)=>({id:id+1+i,n:n.n,m:n.m,p:n.p,st:n.st,t:n.t,e:n.e,q:id}));
   const m={id,nome:a.nome,local:a.local,itens:a.itens,exercicios:a.exercicios.concat(novos.map(n=>n.id))};
   const o={maquinas:(p.maquinas||[]).concat(m),exercicios:(p.exercicios||[]).concat(novos)};
-  if(new TextEncoder().encode(JSON.stringify(Object.assign({},p,o))).length>MAX_PERFIL)return{erro:"cheio"};
+  if(!_cabeNoPerfil(p,o))return{erro:"cheio"};
   const fotos=leJSON(FOTOS_KEY,null)||{},semFoto=!a.foto||!gravaJSON(FOTOS_KEY,Object.assign({},fotos,{[id]:a.foto}));
   if(!guardaNoPerfil(o)){gravaJSON(FOTOS_KEY,fotos);return{erro:"espaco"};}
   return{id,novos:novos.map(n=>n.id),semFoto};
@@ -581,9 +585,10 @@ function tiraMaquina(id,log){
 }
 // Onde um exercício entra melhor: em cada ficha, o que trabalha o mesmo movimento, o último deles (o principal vem antes)
 function ondeCabe(id,sessoes){
-  const k=padroesDe(id),g=grupoDe(id),l=sessoes.filter(s=>FICHAS[s]&&!FICHAS[s].includes(id)).map(s=>{
-    const f=FICHAS[s],iguais=f.filter(x=>padroesDe(x).some(y=>k.includes(y)));
-    return{sessao:s,de:iguais[iguais.length-1]||0,grupo:f.filter(x=>grupoDe(x)===g).length};
+  const k=padroesDe(id),g=grupoDe(id),area=x=>EX.find(e=>e.id===x).f,cardio=x=>area(x)==="Cardio",l=sessoes.filter(s=>FICHAS[s]&&!FICHAS[s].includes(id)).map(s=>{
+    const f=FICHAS[s],iguais=f.filter(x=>cardio(id)?cardio(x):padroesDe(x).some(y=>k.includes(y)));// um cardio por ficha
+    // o mesmo grupo vale mais; sem ele, a mesma região (glúteo entra no treino de pernas)
+    return{sessao:s,de:iguais[iguais.length-1]||0,grupo:f.filter(x=>grupoDe(x)===g).length*10+f.filter(x=>area(x)===area(id)).length};
   }),bons=l.filter(x=>x.de||x.grupo);
   return(bons.length?bons:l).sort((a,b)=>!!b.de-!!a.de||b.grupo-a.grupo);
 }
