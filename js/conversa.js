@@ -2,7 +2,7 @@
 // servidor (supabase/functions/coach) e aplica as trocas que a pessoa aceitar.
 const CONVERSA_KEY="coach_conversa",FIOS_KEY="coach_treinos",RASCUNHO_COACH="coach_rascunho";
 const CASA="Polia MC-1000 regulável com barra fixa, paralelas, apoio de joelhos e de pés; halteres de 2,5 a 24 kg; banco regulável; sandbags de 10 e 20 kg. Sem extensora, flexora nem barra com anilhas.";
-const EQUIPAMENTO={mc1000:"Polia MC-1000",halter:"Halteres",sandbag:"Sandbag",corporal:"Peso do corpo",elastico:"Elástico",kettlebell:"Kettlebell",maquina:"Máquina de academia",barra:"Barra"};
+const EQUIPAMENTO={mc1000:"Polia MC-1000",halter:"Halteres",sandbag:"Sandbag",corporal:"Peso do corpo",elastico:"Elástico",kettlebell:"Kettlebell",maquina:"Máquina de academia",barra:"Barra",cardio:"Cardio"};
 // Fora da MC-1000, polia, barra fixa e paralelas são iguais às de qualquer academia
 const soNaAcademia=ex=>ex.eq==="maquina"||ex.eq==="barra";
 const equipamentoGeral=ex=>ex.eq==="mc1000"?"polia, barra fixa ou paralelas":(EQUIPAMENTO[ex.eq]||"").toLowerCase();
@@ -26,7 +26,10 @@ function contextoDoCoach({programa,bloco,log,encerrados,agora,foco}){
   }
   (eu?lugaresDe(eu).filter(k=>!eu.locais.includes(k)):["casa","predio","parque"]).forEach(k=>{const l=((quem.itens||{})[k]||[]).filter(i=>eu||k!=="casa"||!_ORIGINAL.itens.casa.includes(i));if(l.length)diz("Também tem "+LOCAIS[k].em+": "+_junta(l.map(i=>ITENS[i].toLowerCase()))+".");});
   maquinas.forEach(m=>diz("Aparelho que a pessoa cadastrou "+LOCAIS[m.local].em+": "+m.nome+", para "+(_junta((m.exercicios||[]).map(nome).filter(Boolean))||"vários exercícios")+"."));
+  const gosta=preferidosDe(quem);
+  if(quem.cardio)diz("Cardio que prefere: "+(_junta(gosta.map(k=>CARDIOS[k].nome.toLowerCase()))||"não quer cardio")+(gosta.includes("esporte")?" (o esporte é para os dias sem treino)":"")+".");
   diz("Limite: no máximo 3 séries por exercício. Não sugira mais que isso.");
+  diz("Cardio: o app registra minutos, distância e esforço. É medido em minutos, não em séries, e entra por último na ficha, um por ficha. Para sugerir, prefira o que a pessoa gosta e use incluir; no dia de folga, sugira em palavras.");
   diz((eu?"Lugar escolhido agora: ":"Programa: ")+PROGRAMS[programa].label+". Bloco: "+BLOCO_NOME[bloco]+" ("+BLOCO_CURTO[bloco]+"), semana "+Math.max(1,semanasNoBloco(log,bloco,agora))+" de "+BLOCO_SEMANAS[bloco]+".");
   diz(ativo?"Treino em andamento: "+ativo.sessao+", "+ativo.feitas+" de "+ativo.total+" séries feitas.":"Próximo treino: "+r.sessao+(r.status==="descanso"?" (hoje é descanso no ciclo)":r.status==="feito"?" (o de hoje, "+r.feito+", já foi feito)":"")+".");
   if(eu)diz("O app mostra à pessoa o nome entre parênteses de cada ficha. Use esse nome na resposta e o nome entre aspas só em \"sessao\".");
@@ -42,7 +45,7 @@ function contextoDoCoach({programa,bloco,log,encerrados,agora,foco}){
     fichaDoDia(foco,log,agora).forEach(x=>diz("  "+x.id+" "+x.n+": "+x.st.join(" ")+(x.e?" Evitar: "+x.e:"")));
   }
   diz("\nCatálogo para trocas (id, exercício, músculo, equipamento, onde dá para fazer):");
-  EX.forEach(x=>diz("  "+x.id+" "+x.n+", "+x.m.replace(/ — /g,", ")+", "+equipamentoGeral(x)+(da?", "+(da.filter(d=>d[1].has(x.id)).map(d=>d[0]).join(" ou ")||"em nenhum dos lugares da pessoa"):soNaAcademia(x)?", "+onde(x):", em casa ou academia")));
+  EX.forEach(x=>diz("  "+x.id+" "+x.n+", "+x.m.replace(/ — /g,", ")+", "+equipamentoGeral(x)+(x.eq==="cardio"?_AO_AR_LIVRE.includes(x.id)?", em qualquer lugar":", se a pessoa tiver o aparelho":da?", "+(da.filter(d=>d[1].has(x.id)).map(d=>d[0]).join(" ou ")||"em nenhum dos lugares da pessoa"):soNaAcademia(x)?", "+onde(x):", em casa ou academia")));
   const mov=listaMovimentos(log);
   diz(mov.length?"\nÚltima vez de cada exercício:":"\nAinda não há nenhum treino registrado.");
   mov.slice(0,40).forEach(m=>{const d=m.h.dias[0],pse=media(d.series.map(e=>Number(e.pse)||0).filter(Boolean));

@@ -182,7 +182,7 @@ let _celularFraco=(navigator.deviceMemory||8)<=2||(navigator.hardwareConcurrency
 let _abreFesta=null,_noMeio=false;
 const _marcasNovas=[];
 function festejaMarca(ex,m){
-  _marcasNovas.push({id:"marca-"+ex.id+"-"+m.para,fam:"marca",nivel:5,num:fmtNum(m.para),un:m.comCarga?"kg":"reps",ts:Date.now(),aviso:"Marca nova",
+  _marcasNovas.push({id:"marca-"+ex.id+"-"+m.para,fam:"marca",nivel:5,num:fmtNum(m.para),un:unidade(m.comCarga),ts:Date.now(),aviso:"Marca nova",
     nome:fmtMarca(m.para,m.comCarga),frase:nomeCurto(ex.n)+". Antes era "+fmtMarca(m.de,m.comCarga)+"."});
 }
 function festeja(itens){if(_abreFesta)_abreFesta(itens);}

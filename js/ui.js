@@ -282,12 +282,12 @@ function Boneco({ex,vivo,controles,parado,clima}){
   useEffect(()=>{
     const c=ref.current;if(!c||!mov||semGl)return;
     const anima=vivo&&!pausa&&!parado,capa=mov.capa==null?1:mov.capa;
-    let quadro=0,visivel=true,antes=0,lentos=0,livre=0,escala=Math.min(2,window.devicePixelRatio||1);
+    let quadro=0,visivel=true,antes=0,lentos=0,livre=0,falhas=0,escala=Math.min(2,window.devicePixelRatio||1);
     // Tela cheia não precisa de nitidez de foto: limita os pontos desenhados
     escala=Math.min(escala,Math.sqrt((vivo?700000:400000)/Math.max(1,c.clientWidth*c.clientHeight)));
     // No palco, o respiro no alto da cena (CSS) é a faixa do relógio e do menu: o personagem começa abaixo
     const mede=()=>{if(clima)livre=Math.min(.4,parseFloat(getComputedStyle(c.parentNode).paddingTop)/Math.max(1,c.clientHeight)||0);};mede();
-    const desenha=()=>{if(!_pinta(c,mov,vivo?Motor3D.fase(tempo.current):capa,mov.camera[0]+giro.current,escala,vivo?null:1,clima,livre))setSemGl(true);};
+    const desenha=()=>{if(!_pinta(c,mov,vivo?Motor3D.fase(tempo.current,mov.ciclo):capa,mov.camera[0]+giro.current,escala,vivo&&!mov.ciclo?null:1,clima,livre))falhas++?setSemGl(true):setTimeout(()=>{if(ref.current===c)desenha();},600);else falhas=0;};// uma segunda chance antes de desistir do 3D
     const passo=t=>{
       quadro=requestAnimationFrame(passo);
       if(!visivel||document.hidden){antes=0;return;}
@@ -415,14 +415,14 @@ function CampoNumero({rotulo,unidade,valor,mudar,passo,min,max,ate}){
       h("span",{className:"ter"},h(Icone,{nome:"lapis",t:18}))),
     h(Regua,{pega:regua,rotulo,unidade,valor,mudar,passo,min,max:ate}));
 }
-function CampoPse({valor,mudar,alvo}){
-  const nivel=nivelPse(valor,alvo);
+function CampoPse({valor,mudar,alvo,cardio}){
+  const nivel=nivelPse(valor,alvo),TEXTO=cardio?PSE_CARDIO:PSE_TEXTO;
   return h("div",{className:"campo"},
     h("div",{className:"entre"},h("span",{className:"campo__titulo",id:"rot-pse"},"Esforço (PSE)"),alvo&&alvo[1]>0&&h("span",{className:"chip"},"Alvo "+faixa(alvo[0],alvo[1]))),
     h("div",{className:"pse",role:"radiogroup","aria-labelledby":"rot-pse"},[1,2,3,4,5,6,7,8,9,10].map(n=>
-      h("button",{key:n,type:"button",role:"radio","aria-checked":valor===n,"aria-label":n+": "+PSE_TEXTO[n],
+      h("button",{key:n,type:"button",role:"radio","aria-checked":valor===n,"aria-label":n+": "+TEXTO[n],
         className:(nivelPse(n,alvo)==="dentro"?"alvo-pse ":"")+(valor===n&&nivel?"pse--"+nivel:""),onClick:()=>mudar(n)},n))),
-    h("p",{className:"peq sec",style:{marginTop:10,minHeight:19},"aria-live":"polite"},valor?PSE_TEXTO[valor]+(nivel==="baixo"?". Abaixo do alvo":nivel==="alto"?". Acima do alvo":""):"Quantas repetições ainda sairiam?"));
+    h("p",{className:"peq sec",style:{marginTop:10,minHeight:19},"aria-live":"polite"},valor?TEXTO[valor]+(nivel==="baixo"?". Abaixo do alvo":nivel==="alto"?". Acima do alvo":""):cardio?"Dava para conversar?":"Quantas repetições ainda sairiam?"));
 }
 // Fim da régua. Digitando passa disso, porque há fichas de 12 a 15 repetições
 const REGUA_CARGA=120,CARGA_MAX=300,REPS_MAX=100;
@@ -434,22 +434,22 @@ function CamposSerie({v,mudar,alvo}){
 }
 // Corrigir ou apagar uma série já salva
 function EditorSerie({serie,fechar,alvo}){
-  const[v,setV]=useState({carga:Number(serie.carga)||0,reps:Number(serie.reps)||1,pse:Number(serie.pse)||null});
+  const cardio=ehCardio(serie),[v,setV]=useState(cardio?{minutos:Number(serie.minutos),km:Number(serie.km)||0,pse:Number(serie.pse)||null}:{carga:Number(serie.carga)||0,reps:Number(serie.reps)||1,pse:Number(serie.pse)||null});
   const salva=()=>{
-    if(updateSet(serie.id,v)){toast("Série atualizada.");fechar();}
+    if(updateSet(serie.id,v)){toast(cardio?"Cardio atualizado.":"Série atualizada.");fechar();}
     else toast("Não deu para salvar: o aparelho está sem espaço.","erro");
   };
   const apaga=async()=>{
     fechar();
-    if(await confirmar({titulo:"Apagar esta série?",texto:serie.exerciseName+", "+textoSerie(serie)+". Ela sai do histórico e dos gráficos.",acao:"Apagar série",perigo:true})){
-      if(deleteSet(serie.id))toast("Série apagada.");
+    if(await confirmar({titulo:cardio?"Apagar este cardio?":"Apagar esta série?",texto:serie.exerciseName+", "+textoSerie(serie)+". "+(cardio?"Ele":"Ela")+" sai do histórico e dos gráficos.",acao:cardio?"Apagar cardio":"Apagar série",perigo:true})){
+      if(deleteSet(serie.id))toast(cardio?"Cardio apagado.":"Série apagada.");
     }
   };
-  return h(Folha,{titulo:"Corrigir série",fechar},
+  return h(Folha,{titulo:cardio?"Corrigir cardio":"Corrigir série",fechar},
     h("p",{className:"sec",style:{marginBottom:14}},serie.exerciseName+", "+fmtDiaAno(serie.ts)),
-    h(CamposSerie,{v,mudar:p=>setV(a=>Object.assign({},a,p)),alvo}),
+    h(cardio?CamposCardio:CamposSerie,{ex:EX.find(x=>x.id===serie.exerciseId),v,mudar:p=>setV(a=>Object.assign({},a,p)),alvo}),
     h("button",{className:"btn btn--acao",style:{marginTop:16},disabled:!v.pse,onClick:salva},"Salvar correção"),
-    h("button",{className:"btn btn--texto btn--perigo",onClick:apaga},"Apagar série"));
+    h("button",{className:"btn btn--texto btn--perigo",onClick:apaga},cardio?"Apagar cardio":"Apagar série"));
 }
 
 // ── Som e tela acesa ──────────────────────────────────────────────

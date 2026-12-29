@@ -7,7 +7,8 @@ function quadro(mov,k,giro,rot,alto){const d=document.createElement("div"),c=doc
   const w=c.width=Math.round(c.clientWidth*2),h=c.height=Math.round(c.clientHeight*2),r=Motor3D.desenha(mov,k,giro,alto==null?mov.camera[1]:alto,w,h);c.getContext("2d").drawImage(r.tela,r.x,r.y,w,h,0,0,w,h);}
 function mostra(){g.innerHTML="";const ids=location.hash.slice(1).split(",").filter(Boolean).map(Number);
   EX.filter(x=>!ids.length||ids.includes(x.id)).forEach(x=>{const m=MOVIMENTOS[x.id],n=x.id+". "+x.n;
-    if(ids.length===1)[0,.5,1].forEach(k=>[0,1.57,3.14,m.camera[0]].forEach(a=>quadro(m,k,a,n+", "+k)));
+    if(ids.length===1&&m.ciclo)[0,.25,.5,.75].forEach(k=>[m.camera[0],1.57,0].forEach(a=>quadro(m,k,a,n+", "+k)));
+    else if(ids.length===1)[0,.5,1].forEach(k=>[0,1.57,3.14,m.camera[0]].forEach(a=>quadro(m,k,a,n+", "+k)));
     else[0,1].forEach(k=>quadro(m,k,m.camera[0],n+(k?", fim":", início")));});}
 onhashchange=mostra;Motor3D.abre("../").then(mostra);
 </script></body></html>

@@ -112,9 +112,73 @@ function podeFazer(p,local){
     if([100,99,4,26].includes(id))return firme;// flexões difíceis, paralelas e barra fixa pedem mais de um ano de treino
     return true;
   };
-  return new Set(EX.filter(x=>daMaquina.has(x.id)||!x.meu&&(PRECISA[x.id]||[]).every(t=>tem.has(t))).map(x=>x.id).filter(id=>!fora.has(id)&&cabe(id)));
+  return new Set(EX.filter(x=>daMaquina.has(x.id)||!x.meu&&x.eq!=="cardio"&&(PRECISA[x.id]||[]).every(t=>tem.has(t))).map(x=>x.id).filter(id=>!fora.has(id)&&cabe(id)));
 }
-const segundosDe=(x,descanso)=>seriesPlanejadas(x,"b1")*((/\/(perna|braço)/.test(x.b1)?80:40)+descanso)+60;
+const segundosDe=(x,descanso)=>segundosDaLinha(x,"b1",descanso);
+
+// ── Cardio ────────────────────────────────────────────────────────
+// O que a pessoa pode preferir. Quem marca diz também que tem como fazer, por isso não há lista de aparelhos. `ex` é a figura do cartão
+const CARDIOS={
+  caminhada:{nome:"Caminhada",ex:134},corrida:{nome:"Corrida",ex:135},esteira:{nome:"Esteira",ex:123},bicicleta:{nome:"Bicicleta",ex:124},spinning:{nome:"Spinning",ex:126},
+  eliptico:{nome:"Elíptico",ex:128},escada:{nome:"Escada",ex:129},remo:{nome:"Remo",ex:130},corda:{nome:"Pular corda",ex:133},esporte:{nome:"Esporte",ex:138,texto:"Futebol, natação, luta"}
+};
+const temCardio=o=>!!OBJETIVOS[o]&&o!=="forca";// quem busca força usa a energia nas cargas
+const EVITA_CARDIO={joelho:[123,129,133,135,137],lombar:[126,130],ombro:[131,132,133,137]};
+const foraDoCardio=p=>new Set((p.dores||[]).flatMap(d=>EVITA_CARDIO[d]||[]));
+const _AO_AR_LIVRE=[134,135,136,133,137,138];// não pedem aparelho de academia
+function _idsDoCardio(k,p,local){
+  if(k==="caminhada"&&local==="academia")return[122];
+  if(k==="corrida"&&local==="academia")return[123];
+  if(k==="esteira")return p.nivel==="comecando"||p.objetivo==="voltar"?[122]:[122,123];
+  if(k==="bicicleta")return local==="parque"?[136]:local==="academia"?[124,125]:[124];
+  return[CARDIOS[k].ex];
+}
+const preferidosDe=p=>((p||{}).cardio||[]).filter(k=>CARDIOS[k]);
+// Os preferidos que dá para fazer neste lugar. Se a dor ou o lugar tirou todos, sobra a caminhada
+function cardiosNoLugar(p,local){
+  const l=preferidosDe(p).filter(k=>k!=="esporte"),fora=foraDoCardio(p);if(!l.length)return[];
+  const ids=[...new Set(l.flatMap(k=>_idsDoCardio(k,p,local)))].filter(id=>!fora.has(id)&&(local!=="parque"||_AO_AR_LIVRE.includes(id)));
+  return ids.length?ids:[local==="academia"?122:134];
+}
+// Entram na ficha só com 30 minutos ou mais: com menos, o cardio tomaria o lugar da musculação e fica para a folga
+const cardiosDaFicha=(p,local)=>temCardio(p.objetivo)&&p.minutos>=30?cardiosNoLugar(p,local):[];
+// Quanto do treino é cardio e em quantos treinos por semana. Quem quer perder mais gordura faz mais
+const _PARTE_CARDIO={magro:[.35,4],definido:[.3,3],atletico:[.25,2],musculoso:[.2,2],resistencia:[.4,3],voltar:[.3,2],definir:[.35,3],massa:[.2,2],forca:[.2,1]};
+const _parteDe=p=>_PARTE_CARDIO[corpoDe(p)||p.objetivo]||_PARTE_CARDIO.atletico;
+const minutosDeCardio=p=>Math.max(10,Math.min(30,Math.round(p.minutos*_parteDe(p)[0]/5)*5));
+const vezesDeCardio=p=>p.locais.some(l=>cardiosDaFicha(p,l).length)?Math.min(p.dias,_parteDe(p)[1]):0;
+// O cardio que o Coach sugere no dia de folga: o esporte, se a pessoa gosta de um; senão, o primeiro da lista dela
+function cardioDaFolga(p){
+  if(!preferidosDe(p).length)return null;
+  const id=p.cardio.includes("esporte")?138:cardiosNoLugar(p,(p.locais||["casa"])[0])[0];
+  return EX.find(x=>x.id===id)||null;
+}
+// Todos os que dá para pôr na ficha ou no lugar de outro, com os preferidos primeiro
+function todoCardio(p,local){
+  const fora=foraDoCardio(p),meus=cardiosNoLugar(p,local).concat(preferidosDe(p).includes("esporte")?[138]:[]),livres=local==="academia"?[]:_AO_AR_LIVRE,ordem=meus.concat(livres);
+  const peso=id=>{const i=ordem.indexOf(id);return i<0?99:i;};
+  return EX.filter(x=>x.eq==="cardio"&&!fora.has(x.id)&&(local!=="parque"||_AO_AR_LIVRE.includes(x.id))).sort((a,b)=>peso(a.id)-peso(b.id)||a.id-b.id);
+}
+// A garantia de que o cardio entra: um por ficha, sempre no fim, em quantos treinos a semana pede e onde couber.
+// `titulares` são os músculos do nome de cada treino: eles não podem ficar sem exercício
+function poeCardio(p,local,fichas,titulares){
+  const lista=cardiosDaFicha(p,local),eh=id=>EX.find(x=>x.id===id).eq==="cardio",usos={};
+  const f=fichas.map(ids=>{const c=ids.find(eh);if(c)usos[c]=(usos[c]||0)+1;return ids.filter(id=>!eh(id)).concat(c?[c]:[]);});
+  if(!lista.length)return f;
+  const descanso=descansoDe(p),limite=p.minutos*60+120,tempo=ids=>ids.reduce((a,id)=>a+segundosDe(EX.find(x=>x.id===id),descanso),0),perna=ids=>ids.filter(id=>["Pernas","Glúteos"].includes(grupoDe(id))).length/ids.length;
+  const ordem=f.map((_,i)=>i).filter(i=>!f[i].some(eh)).sort((a,b)=>perna(f[a])-perna(f[b])||a-b);let falta=vezesDeCardio(p)-f.filter(ids=>ids.some(eh)).length;
+  ordem.forEach(i=>{
+    if(falta<=0)return;
+    const c=lista.slice().sort((a,b)=>(usos[a]||0)-(usos[b]||0))[0],ids=f[i].slice();
+    // Não coube: sai o último exercício que não deixa nenhum músculo do nome sem treino
+    while(ids.length>3&&tempo(ids.concat(c))>limite*1.05){
+      const k=ids.map((_,j)=>j).reverse().find(j=>{const r=ids.filter((_,x)=>x!==j);return((titulares||[])[i]||[]).every(m=>r.some(id=>_doMusculo(m,id)))&&!(p.prioridade||[]).includes(grupoDe(ids[j]));});
+      if(k===undefined)break;ids.splice(k,1);
+    }
+    f[i]=ids.concat(c);usos[c]=(usos[c]||0)+1;falta--;
+  });
+  return f;
+}
 function ordemDe(padrao,p,local){
   const ids=PADROES[padrao].ids.slice(),max=(p.halterMax||{})[local];
   const antes=id=>{const i=ids.indexOf(id);if(i>=0){ids.splice(i,1);ids.unshift(id);}};
@@ -185,7 +249,7 @@ const areaDoTreino=t=>t.corpoInteiro?"":t.musculos.every(m=>DE_BAIXO.includes(m)
 function treinoDoPlano(p,i,ids){
   const t=p.treinos&&p.treinos[i];
   if(!t){const m=treinosDe(p.dias)[i];return{nome:MODELOS[m].nome,titulo:tituloDoTreino(m,ids),area:MODELOS[m].area,titulares:doTitulo(m,ids)};}
-  const nome=nomeDoTreino(t),l=t.corpoInteiro?ids:ids.filter(id=>t.musculos.some(m=>_doMusculo(m,id)));
+  const nome=nomeDoTreino(t),l=t.corpoInteiro?ids.filter(id=>grupoDe(id)!=="Cardio"):ids.filter(id=>t.musculos.some(m=>_doMusculo(m,id)));
   return{nome,titulo:nome,area:areaDoTreino(t),titulares:l.length?l:ids};
 }
 // Quanto dura, em minutos, com folga de 10: ninguém troca de aparelho sempre no mesmo tempo
@@ -218,7 +282,7 @@ function garantePrioridade(p,local,fichas,sem){
 // Séries por semana de cada grupo, no primeiro lugar da lista
 function seriesDaSemana(p){
   const n={};GRUPOS_FOCO.forEach(g=>{n[g]=0;});
-  p.plano[p.locais[0]].forEach(ids=>ids.forEach(id=>{const g=grupoDe(id);n[g]=(n[g]||0)+seriesPlanejadas(EX.find(x=>x.id===id),"b1");}));
+  p.plano[p.locais[0]].forEach(ids=>ids.forEach(id=>{const g=grupoDe(id);if(g==="Cardio")return;n[g]=(n[g]||0)+seriesPlanejadas(EX.find(x=>x.id===id),"b1");}));
   return n;
 }
 const _junta=l=>l.length<2?l.join(""):l.slice(0,-1).join(", ")+" e "+l[l.length-1];
@@ -242,7 +306,7 @@ function _comidaDe(p){
   return corpoDe(p)==="musculoso"||(i&&i.valor<18.5)?"Coma um pouco mais, com bastante proteína.":"Coma bastante proteína e corte pouco das calorias.";
 }
 function motivosDoPlano(p){
-  const n=treinosDe(p.dias).length,todos=new Set(Object.values(p.plano).flat(2)),series=seriesDaSemana(p),foco=p.prioridade||[],dores=p.dores||[],q=_porqueDe(p);
+  const n=treinosDe(p.dias).length,todos=new Set(Object.values(p.plano).flat(2).filter(id=>grupoDe(id)!=="Cardio")),cardio=p.plano[p.locais[0]].flat().filter(id=>grupoDe(id)==="Cardio"),series=seriesDaSemana(p),foco=p.prioridade||[],dores=p.dores||[],q=_porqueDe(p);
   const meus=p.locais.filter(x=>x!=="academia"),itens=meus.flatMap(x=>itensDe(p,x)),cabe="Cabem nos seus "+p.minutos+" minutos";
   // Quanto a prioridade mudou de verdade: a mesma ficha, montada sem ela
   const sem=foco.length?seriesDaSemana(Object.assign({},p,{plano:montaPlano(Object.assign({},p,{prioridade:[]}))})):{};
@@ -255,7 +319,8 @@ function motivosDoPlano(p){
       {rotulo:"Dias por semana",valor:p.dias,texto:p.treinos?"Cada dia com o seu foco, na ordem que dá tempo de recuperar.":divisaoDe(n)},
       {rotulo:"Exercícios",valor:todos.size,texto:cabe+(p.locais.length>1?", com uma versão para cada lugar.":!meus.length?", com o que há na academia.":itens.length?" e no que você tem.":", só com o peso do corpo.")},
       {rotulo:"Descanso",valor:fmtRelogio(descansoDe(p)),texto:q.descanso},
-      {rotulo:"Repetições",valor:p.objetivo==="forca"&&comCuidado(p)?"8 a 10":(doseDe(p)||{resumo:"10 a 15"}).resumo,texto:p.objetivo==="forca"&&comCuidado(p)?"Nos exercícios principais. Ficam mais pesadas com as semanas.":q.reps}],
+      {rotulo:"Repetições",valor:p.objetivo==="forca"&&comCuidado(p)?"8 a 10":(doseDe(p)||{resumo:"10 a 15"}).resumo,texto:p.objetivo==="forca"&&comCuidado(p)?"Nos exercícios principais. Ficam mais pesadas com as semanas.":q.reps}].concat(cardio.length?[{rotulo:"Cardio",valor:faixa(minutosDeCardio(p),minutosDeCardio(p)+5),un:"min",largo:true,texto:"No fim de "+plural(cardio.length,"treino","treinos")+": "+_junta([...new Set(cardio)].map(id=>EX.find(x=>x.id===id).n.toLowerCase()))+"."+(p.cardio.includes("esporte")?" Na folga, o seu esporte.":"")}]
+      :preferidosDe(p).length?[{rotulo:"Cardio",valor:"Na folga",largo:true,texto:"O Coach sugere "+cardioDaFolga(p).n.toLowerCase()+" nos dias sem treino."}]:[]),
     nivel:{nome:{comecando:"Para quem está começando",voltando:"Para quem está voltando",treina:"Para quem já treina"}[p.nivel]||"O seu ritmo",
       texto:"Pare cada série quando "+sobra+"."+(p.nivel==="comecando"?" Os exercícios que pedem prática ficaram de fora.":"")},
     certo:[q.certo,_comidaDe(p)].filter(Boolean).join(" "),
@@ -349,6 +414,9 @@ const _DOSE_MINHA=["3x12-15 | PSE 7-8","3x10-12 | PSE 8-9","3x8-10 | PSE 8-9","2
 function aplicaDose(p){
   const d=p&&doseDe(p),de=_DOSE_DE_FABRICA,pse=d&&(typeof d.pse==="function"?d.pse(p):d.pse);
   EX.forEach((x,i)=>{
+    if(x.eq==="cardio"){// o tempo sai do treino da pessoa; o esforço é o mesmo para todos
+      const m=p?minutosDeCardio(p):0;_BLOCOS4.forEach((b,k)=>{x[b]=m?de.ex[i][k].replace(/^1x[\d-]+/,"1x"+(b==="dl"?Math.max(5,m-5)+"-"+m:m+"-"+(m+5))):de.ex[i][k];});return;
+    }
     const r=d&&d.reps(x,p);
     _BLOCOS4.forEach((b,k)=>{
       const s=(de.ex[i]||_DOSE_MINHA)[k];if(s===undefined)return;
@@ -369,7 +437,7 @@ const nomeNoLugar=(nome,local,p)=>nome+(p.locais.length>1?" ("+(LOCAIS[local].ch
 function aplicaPerfil(p){
   const troca=(o,n)=>{Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,n);};
   _perfilAtivo=p&&p.plano?p:null;
-  _original=Object.assign({},_ORIGINAL,p&&!p.plano?{itens:Object.assign({},_ORIGINAL.itens,p.itens),maquinas:p.maquinas||[]}:{});
+  _original=Object.assign({},_ORIGINAL,p&&!p.plano?{itens:Object.assign({},_ORIGINAL.itens,p.itens),maquinas:p.maquinas||[],cardio:p.cardio}:{});
   poeMeus(p);
   aplicaDose(_perfilAtivo);
   if(!_perfilAtivo){
@@ -418,6 +486,7 @@ const padroesDe=id=>_PARENTES[id]||Object.keys(PADROES).filter(k=>_doPadrao(k,id
 // Outros exercícios para o mesmo músculo que dá para fazer em `local`, do mais indicado ao mais simples
 function alternativas(ex,sessao,local,ficha){
   const p=quemTreina();local=local||lugarDa(sessao);
+  if(ex.eq==="cardio")return todoCardio(p,local).filter(x=>x.id!==ex.id&&!(ficha||FICHAS[sessao]||[]).includes(x.id));
   const pode=podeFazer(p,local),tem=itensDe(p,local),naFicha=ficha||FICHAS[sessao]||[];
   const padroes=padroesDe(ex.id),ids=[...new Set(padroes.flatMap(k=>EX.filter(x=>_padraoMeu[x.id]===k).map(x=>x.id).concat(PADROES[k].ids)))];
   // Com peso à mão, o que só usa o corpo ou o elástico vai para o fim
@@ -431,7 +500,8 @@ function alternativas(ex,sessao,local,ficha){
 const MAX_NA_FICHA=9;
 function comMudancas(ids,m){
   const l=ids.filter(id=>!(m.menos||[]).includes(id)).map(id=>(m.troca||{})[id]||id).concat(m.mais||[]);
-  const r=[...new Set(l)].filter(id=>EX.some(x=>x.id===id));return r.length?r:ids;
+  const r=[...new Set(l)].filter(id=>EX.some(x=>x.id===id)),c=r.filter(id=>grupoDe(id)==="Cardio");// o cardio fica no fim, mesmo quando algo entra depois dele
+  return r.length?r.filter(id=>!c.includes(id)).concat(c):ids;
 }
 const mudancaDa=sessao=>_mudancas[sessao]||null;
 // Desde quando a ficha é esta: um treino mais velho não é cobrado por ela

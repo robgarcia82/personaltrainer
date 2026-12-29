@@ -98,7 +98,7 @@ function rebuildSessionsFromLog(log){
     g.tsList.push(Number(e.ts)||0);
     let ex=g.byEx[e.exerciseId];
     if(!ex){ex=g.byEx[e.exerciseId]={id:e.exerciseId,name:e.exerciseName,sets:[]};}
-    ex.sets.push({carga:e.carga,reps:e.reps||0,pse:e.pse,duration:e.duration,block:e.block||""});
+    ex.sets.push({carga:e.carga,reps:e.reps||0,...(e.minutos?{minutos:e.minutos}:{}),pse:e.pse,duration:e.duration,block:e.block||""});
   });
   return Object.keys(byKey).map(k=>{
     const g=byKey[k];

@@ -4,7 +4,7 @@ function Marcas({marcos,comCarga}){
   const ref=useRef(null),mx=marcos[marcos.length-1].valor;
   useLayoutEffect(()=>{const e=ref.current;if(e)e.scrollLeft=e.scrollWidth;},[marcos.length]);// começa na mais recente
   return h("section",{className:"bloco"},
-    h("div",{className:"entre titulo-lado"},h("h2",null,"Suas marcas"),h("span",{className:"peq sec"},comCarga?"cargas que você já levantou":"repetições numa série")),
+    h("div",{className:"entre titulo-lado"},h("h2",null,"Suas marcas"),h("span",{className:"peq sec"},comCarga==="min"?"minutos num treino":comCarga?"cargas que você já levantou":"repetições numa série")),
     h("div",{className:"anilhas",ref},marcos.map((m,i)=>{const t=Math.max(60,Math.round(104*m.valor/mx)),atual=i===marcos.length-1;
       return h("button",{key:m.ts,className:atual?"atual":"",onClick:()=>ir(["dia",m.dia]),"aria-label":fmtMarca(m.valor,comCarga)+" em "+fmtDia(m.ts)+". Ver o treino"},
         h("span",{className:"anilha",style:{width:t,height:t,fontSize:Math.max(17,t*.25)}},h("b",null,fmtNum(m.valor))),
@@ -28,6 +28,9 @@ function Ritmo({d,agora}){
 }
 // Uma coluna por série, da altura das repetições (`teto` enche a coluna). Tocar corrige
 function ColunasSeries({series,teto,editar}){
+  if(series.some(ehCardio))return h("div",{className:"sessao__series"},series.map(e=>h("button",{key:e.id,onClick:()=>editar(e),"aria-label":"Corrigir "+textoSerie(e)+", PSE "+e.pse},
+    h("b",null,fmtNum(e.minutos)),h("span",{"aria-hidden":true},h("i",{style:{height:Math.max(10,Math.min(1,Number(e.minutos)/45)*100)+"%"}})),
+    Number(e.km)>0&&h("small",null,fmtNum(e.km)+" km"),h("small",null,"PSE "+(e.pse||"–")))));
   const mesma=series.every(e=>Number(e.carga)===Number(series[0].carga));
   return h("div",{className:"sessao__series"},series.map(e=>h("button",{key:e.id,onClick:()=>editar(e),"aria-label":"Corrigir "+textoSerie(e)+", PSE "+e.pse},
     h("b",null,Number(e.reps)||"?"),h("span",{"aria-hidden":true},h("i",{style:{height:Math.max(10,Math.min(1,(Number(e.reps)||0)/teto)*100)+"%"}})),
@@ -37,10 +40,10 @@ function ColunasSeries({series,teto,editar}){
 function TreinoDoMovimento({t,comCarga,teto,recorde,agora,editar}){
   const m=t.movimentos[0];
   return h("div",{className:"card sessao toca"+(recorde?" sessao--nova":"")},
-    h("button",{className:"toca__alvo sessao__topo",onClick:()=>ir(["dia",diaKey(t.ini)]),"aria-label":fmtDiaAno(t.ini,agora)+", "+nomeSessao(t.sessao).titulo+", "+fmtMarca(comCarga?m.carga:m.reps,comCarga)+(recorde?", nova marca":"")+". Ver o treino"},
+    h("button",{className:"toca__alvo sessao__topo",onClick:()=>ir(["dia",diaKey(t.ini)]),"aria-label":fmtDiaAno(t.ini,agora)+", "+nomeSessao(t.sessao).titulo+", "+fmtMarca(m[_campo(comCarga)],comCarga)+(recorde?", nova marca":"")+". Ver o treino"},
       h("strong",null,fmtDiaAno(t.ini,agora)),h("span",{className:"peq sec cresce"},nomeSessao(t.sessao).titulo),h("span",{className:"ter"},h(Icone,{nome:"avancar",t:18}))),
     h("div",{className:"sessao__corpo"},
-      h("div",{className:"sessao__marca"},h("div",{className:"num"},fmtNum(comCarga?m.carga:m.reps),h("small",null,comCarga?" kg":" reps")),
+      h("div",{className:"sessao__marca"},h("div",{className:"num"},fmtNum(m[_campo(comCarga)]),h("small",null," "+unidade(comCarga))),
         recorde&&h("span",{className:"chip"},"Nova marca")),
       h(ColunasSeries,{series:t.series,teto,editar})));
 }
@@ -56,10 +59,10 @@ function Movimento({id,log,agora}){
     h("h1",null,nome),ex&&h("p",{className:"sec",style:{marginTop:6}},ex.m.replace(/ — /g,", ")),
     !d.dias.length&&h("p",{className:"sec",style:{marginTop:20}},"Você ainda não registrou este exercício. Salve uma série e a evolução aparece aqui."),
     q&&h("div",{className:"feitio","aria-live":"polite"},
-      h("div",null,h("div",{className:"num"},fmtNum(q.valor),h("small",null,d.comCarga?"kg":"reps")),
+      h("div",null,h("div",{className:"num"},fmtNum(q.valor),h("small",null,unidade(d.comCarga))),
         h("p",{className:i===fim&&ganho>0?"graf__ganho":"sec"},i<fim?"agora, "+cola(fmtMarca(p[fim].valor,d.comCarga)):p.length<2?"primeiro treino":ganho?cola(fmtGanho(ganho,d.comCarga))+" desde "+cola(fmtDia(p[0].ts)):"igual desde "+cola(fmtDia(p[0].ts)))),
-      h("div",{className:"feitio__dia"},h("strong",null,fmtDiaAno(q.ts,agora)),h("p",{className:"sec"},q.series.map(e=>Number(e.reps)||"?").join(", ")+" reps"))),
-    p.length>1&&h(Curva,{pontos:p,i,mudar:setSel,rotulo:(d.comCarga?"Maior carga":"Mais repetições")+" por treino",piso:Math.max(0,mn-Math.max((mx-mn)*.3,mx*.08))}),
+      h("div",{className:"feitio__dia"},h("strong",null,fmtDiaAno(q.ts,agora)),h("p",{className:"sec"},d.comCarga==="min"?textoSeries(q.series):q.series.map(e=>Number(e.reps)||"?").join(", ")+" reps"))),
+    p.length>1&&h(Curva,{pontos:p,i,mudar:setSel,rotulo:({min:"Mais minutos",kg:"Maior carga",reps:"Mais repetições"})[unidade(d.comCarga)]+" por treino",piso:Math.max(0,mn-Math.max((mx-mn)*.3,mx*.08))}),
     marcos.length>1&&h(Marcas,{marcos:marcos.slice(-12),comCarga:d.comCarga}),
     d.dias.length>0&&h(Ritmo,{d,agora}),
     d.dias.length>0&&h("section",{className:"bloco"},h("div",{className:"entre titulo-lado"},h("h2",null,"Treinos"),h("span",{className:"peq sec"},plural(d.totalSeries,"série","séries")+" no total")),

@@ -16,7 +16,7 @@ function CartaoCarga({exs,log}){
   return h("button",{className:"card carga",onClick:()=>ir(["coach","movimento",String(d.ex.id)])},
     h("p",{className:"peq sec"},d.ganho>0?"Maior evolução":"Última vez"),
     h("h3",null,nomeCurto(d.ex.n)),
-    h("div",{className:"num"},fmtNum(u.valor),h("small",null,comCarga?" kg":" reps")),
+    h("div",{className:"num"},fmtNum(u.valor),h("small",null," "+unidade(comCarga))),
     h("p",{className:"peq "+(d.ganho>0?"carga__ganho":"ter")},nota),
     h("svg",{viewBox:"0 0 "+L+" "+A,"aria-hidden":true},h("path",{className:"carga__area",d:linha+"L"+(L-f)+" "+A+"L"+f+" "+A+"Z"}),h("path",{className:"carga__linha",d:linha}),h("circle",{cx:X(u),cy:Y(u.valor),r:4.5})));
 }
@@ -30,6 +30,7 @@ function Ficha({sessao,log,agora,bloco,setBloco,descanso,encerrar,programa,encer
     if(!p.completo&&!await confirmar({titulo:"Encerrar o treino?",texto:"Faltam "+plural(p.total-p.feitas,"série","séries")+". O que você já fez continua salvo.",acao:"Encerrar treino"}))return;
     encerrar(sessao);ir(["treino",sessao,"resumo"],true);
   };
+  const[pondo,setPondo]=useState(false),temCardioAqui=p.linhas.some(l=>l.ex.eq==="cardio");
   const vai=p.completo?"":(p.comecou?"Continuar: ":"Começar: ")+nomeCurto(p.proximo.n);
   return h(Fragment,null,h(FundoDoTreino),h("main",{className:"tela tela--sem-nav"},
     h(Topo,{pai:["treino"]}),
@@ -51,13 +52,15 @@ function Ficha({sessao,log,agora,bloco,setBloco,descanso,encerrar,programa,encer
           h("div",{className:"peca__pe"},pr.pse&&h("span",{className:"chip"},pr.pse),h(Riscos,{n:total,on:l.feitas.length}))),
         h("span",{className:"vidro"+(l.completo?" feito":"")},h(Icone,{nome:l.completo?"certo":"tocar",t:18})));
     })),
+    !temCardioAqui&&!p.completo&&h("button",{className:"btn",style:{marginTop:12},onClick:()=>{vibra(10);setPondo(true);}},"Adicionar cardio"),
     fichaMudou(sessao)&&h("button",{className:"btn btn--texto",style:{marginTop:12},onClick:async()=>{if(await confirmar({titulo:"Voltar à ficha original?",texto:"As mudanças que você fez em "+n.titulo.toLowerCase()+" saem. Seus treinos e recordes continuam.",acao:"Voltar à original"}))toast(voltaFicha(sessao)?"A ficha voltou à original.":"Não deu para salvar. Tente de novo.");}},"Voltar à ficha original"),
     h("div",{className:"rodape"},h("div",null,
       h("div",{className:"rodape__linha"},p.completo
         ?h("button",{className:"btn btn--acao",onClick:finaliza},"Ver resumo do treino")
         :h("button",{className:"btn btn--acao"+(vai.length>23?" btn--longo":""),onClick:()=>ir(["treino",sessao,String(p.proximo.id)])},vai),
         h(CoachDoTreino,{sessao,log,agora,bloco,programa,encerrados,ex:p.completo?p.linhas[0].ex:p.proximo})),
-      p.comecou&&!p.completo&&h("button",{className:"btn btn--texto",onClick:finaliza},"Encerrar treino")))));
+      p.comecou&&!p.completo&&h("button",{className:"btn btn--texto",onClick:finaliza},"Encerrar treino")))),
+    pondo&&h(FolhaCardio,{sessao,log,agora,bloco,encerrados,fechar:()=>setPondo(false),vai:id=>ir(["treino",sessao,String(id)])}));
 }
 
 // Dois cartões abaixo das séries: a maior carga por treino, em barras do primeiro ao mais
@@ -73,9 +76,9 @@ function CartaoBarras({hist,abre}){
   const vai=n=>setSel(Math.max(0,Math.min(fim,n)));
   const acha=e=>{const k=[...e.currentTarget.children].findIndex(b=>e.clientX<b.getBoundingClientRect().right+2.5);vai(k<0?fim:k);};
   return h("div",{className:"card graf toca"},
-    h("button",{className:"toca__alvo",onClick:abre,"aria-label":(hist.comCarga?"Carga: ":"Repetições: ")+marca(q.valor)+", "+linha+". Ver evolução"},
-      h("p",{className:"peq sec"},hist.comCarga?"Carga":"Melhor série"),
-      h("div",{className:"num"},fmtNum(q.valor),h("small",null,hist.comCarga?" kg":" reps")),
+    h("button",{className:"toca__alvo",onClick:abre,"aria-label":({min:"Tempo: ",kg:"Carga: ",reps:"Repetições: "})[unidade(hist.comCarga)]+marca(q.valor)+", "+linha+". Ver evolução"},
+      h("p",{className:"peq sec"},hist.comCarga==="min"?"Tempo":hist.comCarga?"Carga":"Melhor série"),
+      h("div",{className:"num"},fmtNum(q.valor),h("small",null," "+unidade(hist.comCarga))),
       h("p",{className:"peq"+(i===fim&&subiu?" graf__ganho":" ter")},linha)),
     h("div",{className:"barras",role:"slider",tabIndex:0,"aria-label":"Treino","aria-valuemin":1,"aria-valuemax":l.length,"aria-valuenow":i+1,"aria-valuetext":fmtDia(q.ts)+", "+marca(q.valor),
       onPointerDown:acha,onPointerMove:e=>{if(e.buttons)acha(e);},
@@ -87,7 +90,10 @@ function UltimaVez({antes,hist,alvo,agora}){
   const reps=antes.map(e=>Number(e.reps)||0),teto=Math.max(alvo||0,1,...reps),mesma=antes.every(e=>Number(e.carga)===Number(antes[0].carga));
   return h("div",{className:"dupla",style:{marginTop:12}},
     hist.pontos.length>0&&h(CartaoBarras,{hist,abre}),
-    h("button",{className:"card graf",onClick:abre,"aria-label":"Última vez, "+haQuanto(antes[0].ts,agora)+": "+textoSeries(antes)+". Ver evolução"},
+    hist.comCarga==="min"?h("button",{className:"card graf",onClick:abre,"aria-label":"Última vez, "+haQuanto(antes[0].ts,agora)+": "+textoSeries(antes)+". Ver evolução"},
+      h("p",{className:"peq sec"},"Última vez"),h("div",{className:"num"},fmtNum(antes[0].minutos),h("small",null," min")),h("p",{className:"peq ter"},haQuanto(antes[0].ts,agora)),
+      h("p",{className:"peq sec",style:{marginTop:"auto"}},(Number(antes[0].km)>0?fmtNum(antes[0].km)+" km, ":"")+"PSE "+antes[0].pse))
+    :h("button",{className:"card graf",onClick:abre,"aria-label":"Última vez, "+haQuanto(antes[0].ts,agora)+": "+textoSeries(antes)+". Ver evolução"},
       h("p",{className:"peq sec"},"Última vez"),
       h("p",{className:"peq ter"},haQuanto(antes[0].ts,agora)+(mesma&&Number(antes[0].carga)>0?", "+fmtKg(antes[0].carga):"")),
       h("div",{className:"colunas","aria-hidden":true},antes.map((e,i)=>h("div",{key:e.id},
@@ -130,9 +136,9 @@ function TrocaAqui({ex,sessao,log,agora,bloco,encerrados,fechar,vai}){
     l.length>0&&h("p",{className:"peq ter",style:{marginTop:16}},sempre?"A ficha muda de vez. Dá para voltar à original no fim dela.":"A troca vale para um treino. Depois a ficha volta ao normal."));
 }
 function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar,encerrados}){
-  const[etapa,setEtapa]=useState(null),[dur,setDur]=useState(0),[editando,setEditando]=useState(null),[trocando,setTrocando]=useState(false),[novaId,setNovaId]=useState(null);
+  const cardio=ex.eq==="cardio",[etapa,setEtapa]=useState(()=>cardio&&cardioEmCurso(sessao,ex.id)?"cardio":null),[dur,setDur]=useState(0),[editando,setEditando]=useState(null),[trocando,setTrocando]=useState(false),[novaId,setNovaId]=useState(null);
   // A pessoa escolhe entre o cronômetro e o Coach ao vivo, que usa a câmera
-  const cam=_temCamera()?cameraDe(ex):null,[modo,setModo]=useModoSerie(),[exec,setExec]=useState(null);
+  const cam=!cardio&&_temCamera()?cameraDe(ex):null,[modo,setModo]=useModoSerie(),[exec,setExec]=useState(null);
   const relogio=Math.max(agora,Date.now());
   const p=progressoSessao(sessao,bloco,log,relogio),i=p.linhas.findIndex(l=>l.ex.id===ex.id),linha=p.linhas[i];
   const ultima=ultimaSerie(ex,log),antes=seriesAnteriores(ex,log,relogio),sug=getSugestao(ex,referencia(ex,log,relogio),bloco,relogio);
@@ -148,13 +154,13 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar,ence
   // Depois deste: o próximo aberto da ficha, dando a volta (cobre exercício pulado)
   const depois=p.linhas.slice(i+1).concat(p.linhas.slice(0,i)).find(l=>!l.completo);
   const resumo=()=>{encerrar(sessao);ir(["treino",sessao,"resumo"],true);};
-  const comeca=()=>{preparaAudio();setExec(null);if(cam&&modo==="coach"){chamaCamera(cam);setEtapa("camera");}else setEtapa("contagem");};
+  const comeca=()=>{preparaAudio();setExec(null);if(cardio){esqueceCardio();setEtapa("cardio");}else if(cam&&modo==="coach"){chamaCamera(cam);setEtapa("camera");}else setEtapa("contagem");};
   const salva=v=>{
     const id=Date.now()+"-"+(++_entrySeq);
     const nova={id,ts:Date.now(),date:new Date().toLocaleDateString("pt-BR"),session:sessao,exerciseId:trackId(ex),exerciseName:ex.n,
-      duration:dur,reps:v.reps,pse:v.pse,carga:v.carga,block:bloco,setNumber:n,restSeconds:descanso,...(ex.trocaDe?{trocaDe:ex.trocaDe}:{}),...(exec?{exec}:{})};
-    if(!addSet(nova)){toast("A série não foi salva: o aparelho está sem espaço. Libere espaço e toque em Salvar de novo.","erro");return;}
-    setNovaId(id);
+      duration:dur,reps:v.reps||0,pse:v.pse,carga:v.carga||0,...(cardio?{minutos:v.minutos}:{}),...(cardio&&v.km>0?{km:v.km}:{}),block:bloco,setNumber:n,restSeconds:descanso,...(ex.trocaDe?{trocaDe:ex.trocaDe}:{}),...(exec?{exec}:{})};
+    if(!addSet(nova)){toast((cardio?"O cardio não foi salvo":"A série não foi salva")+": o aparelho está sem espaço. Libere espaço e toque em Salvar de novo.","erro");return;}
+    setNovaId(id);if(cardio)esqueceCardio();
     // Última série do exercício: se saiu marca nova, é a hora da festa. Série extra só festeja se passou das outras
     if(n>=linha.planejadas){
       const m=marcaBatida(trackId(ex),linha.feitas.concat(nova),log),ja=n>linha.planejadas&&marcaBatida(trackId(ex),linha.feitas,log);
@@ -162,7 +168,7 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar,ence
     }
     const fechouFicha=p.feitas+1>=p.total&&(!depois)&&n>=linha.planejadas;
     if(fechouFicha){setEtapa(null);_travaRota=null;resumo();}
-    else setEtapa("descanso");
+    else setEtapa(cardio?null:"descanso");
   };
   // Fim do descanso: abre a tela do exercício da vez. Quem começa a série é sempre a pessoa
   const seguir=()=>{
@@ -186,35 +192,37 @@ function Exercicio({sessao,ex,log,agora,bloco,descanso,setDescanso,encerrar,ence
             h("button",{className:"vidro","aria-label":"Exercício anterior",disabled:i===0,onClick:()=>vai(p.linhas[i-1].ex.id)},h(Icone,{nome:"voltar",t:18})),
             h("button",{className:"vidro","aria-label":"Próximo exercício",disabled:i===p.linhas.length-1,onClick:()=>vai(p.linhas[i+1].ex.id)},h(Icone,{nome:"avancar",t:18}))))}),
         h("h1",null,ex.n),
-        h("p",{className:"sec",style:{margin:"6px 0 22px"}},linha.feitas.length+" de "+linha.planejadas+" séries feitas")),
-      h("div",null,h(TabelaSeries,{linha,antes,sug,comPeso,novaId:etapa?null:novaId,editar:setEditando,anota}),
+        h("p",{className:"sec",style:{margin:"6px 0 22px"}},cardio?linha.completo?"Feito hoje":fmtPrescricao(ex,bloco).texto+", "+fmtPrescricao(ex,bloco).pse:linha.feitas.length+" de "+linha.planejadas+" séries feitas")),
+      h("div",null,cardio?h(TabelaCardio,{ex,linha,sug,novaId:etapa?null:novaId,editar:setEditando,anota}):h(TabelaSeries,{linha,antes,sug,comPeso,novaId:etapa?null:novaId,editar:setEditando,anota}),
       cam&&modo==="coach"&&h(SuaExecucao,{c:cam,feitas:linha.feitas,antes}),
       antes.length>0&&h(UltimaVez,{antes,hist,alvo:sug.rMax,agora:relogio}),
       marcos.length>1&&h(Marcas,{marcos,comCarga:hist.comCarga}),
-      h("section",{style:{marginTop:20}},h("h2",{style:{marginBottom:10}},"Descanso entre séries"),
+      !cardio&&h("section",{style:{marginTop:20}},h("h2",{style:{marginBottom:10}},"Descanso entre séries"),
         h("div",{className:"fichas-op",role:"group","aria-label":"Descanso entre séries"},DESCANSOS.map(s=>h("button",{key:s,"aria-pressed":descanso===s,onClick:()=>setDescanso(s)},s<60?s+" s":fmtRelogio(s))))),
       h("section",{className:"pilha",style:{marginTop:24,gap:8}},
-        h("div",{className:"nota"},h("h3",{style:{marginBottom:6}},"Dica"),h("p",{className:"sec"},ex.t)),
+        h("div",{className:"nota"},h("h3",{style:{marginBottom:6}},cardio?"Hoje":"Dica"),h("p",{className:"sec"},cardio?sug.motivo:ex.t)),
         h(Dobra,{titulo:"Como executar",aberta:!ultima},h("p",{style:{marginBottom:12}},ex.m.replace(/ — /g,", ")+". "+(ex.aparelho||_semMarca(EQUIPAMENTO[ex.eq]||""))),h("ol",{className:"passos"},ex.st.map((s,k)=>h("li",{key:k},h("span",null,_semMarca(s)))))),
         ex.e&&h(Dobra,{titulo:"Erros comuns"},h("p",{className:"sec"},ex.e)),
         !linha.feitas.length&&(ex.trocaDe
           ?h("button",{className:"btn",onClick:()=>{if(trocaExercicio(sessao,ex.id,ex.trocaDe,log,relogio))vai(ex.trocaDe);}},"Voltar para "+nomeDe(ex.trocaDe))
-          :h("button",{className:"btn btn--texto btn--link",onClick:()=>setTrocando(true)},"Trocar este exercício"))))),
+          :h("button",{className:"btn btn--texto btn--link",onClick:()=>setTrocando(true)},cardio?"Trocar o cardio":"Trocar este exercício"))))),
       !etapa&&h("div",{className:"rodape"},h("div",null,
         linha.completo
           ?h(Fragment,null,
               h("button",{className:"btn btn--acao",onClick:depois?()=>vai(depois.ex.id):resumo},depois?"Próximo: "+nomeCurto(depois.ex.n):"Ver resumo do treino"),
-              h("button",{className:"btn btn--texto",onClick:comeca},"Fazer série extra"))
+              h("button",{className:"btn btn--texto",onClick:comeca},cardio?"Fazer mais um pouco":"Fazer série extra"))
           :h(Fragment,null,
               cam&&h(Segmentado,{rotulo:"Como fazer a série",opcoes:MODOS_SERIE,valor:modo,mudar:m=>{vibra(10);setModo(m);}}),
-              h("button",{className:"btn btn--acao",onClick:comeca},"Começar série "+n))))),
+              h("button",{className:"btn btn--acao",onClick:comeca},cardio?"Começar o cardio":"Começar série "+n))))),
     etapa&&h(Camada,{rotulo:ex.n},
+      etapa==="cardio"&&h(EmCardio,{ex,sessao,sug,terminou:s=>{setDur(s);setEtapa("registro");}}),
       etapa==="contagem"&&h(Contagem,{ex,sug,alvoReps,pronto:()=>setEtapa("serie"),cancela:()=>setEtapa(null)}),
       etapa==="serie"&&h(EmSerie,{ex,n,planejadas:linha.planejadas,sug,terminou:s=>{setDur(s);setEtapa("registro");}}),
       etapa==="camera"&&h(EmSerieCamera,{ex,c:cam,n,planejadas:linha.planejadas,sug,terminou:(s,e)=>{setDur(s);setExec(e);setEtapa("registro");},semCamera:sempre=>{calaAlto();if(sempre)setModo("cronometro");setEtapa("contagem");},cancela:()=>setEtapa(null)}),
-      etapa==="registro"&&h(Registro,{ex,n,dur,sug,log,exec,cam,salva,descarta:()=>setEtapa(null)}),
+      etapa==="registro"&&cardio&&h(RegistroCardio,{ex,dur,sug,ultima,salva,descarta:()=>{esqueceCardio();setEtapa(null);}}),
+      etapa==="registro"&&!cardio&&h(Registro,{ex,n,dur,sug,log,exec,cam,salva,descarta:()=>setEtapa(null)}),
       etapa==="descanso"&&h(Descanso,{segundos:descanso,destino:linha.completo&&depois?"Ir para "+nomeCurto(depois.ex.n):"Voltar ao exercício",posicao:(i+1)+" de "+p.linhas.length,seguir,acabou:fimDoDescanso,fechar:()=>setEtapa(null)})),
-    trocando&&h(TrocaAqui,{ex,sessao,log,agora:relogio,bloco,encerrados,fechar:()=>setTrocando(false),vai}),
+    trocando&&h(cardio?FolhaCardio:TrocaAqui,{ex,sessao,log,agora:relogio,bloco,encerrados,fechar:()=>setTrocando(false),vai}),
     editando&&h(EditorSerie,{serie:editando,alvo:[sug.pMin,sug.pMax],fechar:()=>setEditando(null)}));
 }
 
