@@ -13,6 +13,7 @@ const TRACOS={
   coach:["M4 19V5M4 19h16","M7.5 14.5l4-4.5 3 3L20 7"],
   sair:["M14 4.5H7a2 2 0 00-2 2v11a2 2 0 002 2h7","M10.5 12H20M16.500 8.500L20 12l-3.500 3.500"],
   microfone:["M12 3.500a3 3 0 00-3 3v5a3 3 0 006 0v-5a3 3 0 00-3-3z","M5.500 11.500a6.500 6.500 0 0013 0M12 18v3"],
+  busca:["M11 4a7 7 0 100 14 7 7 0 000-14z","M16 16l4.500 4.500"],
   camera:["M4.500 8h3l1.500-2.500h6L16.500 8h3a1.500 1.500 0 011.500 1.500v8a1.500 1.500 0 01-1.500 1.500h-15A1.500 1.500 0 013 17.500v-8A1.500 1.500 0 014.500 8z","M12 10a3.250 3.250 0 100 6.500 3.250 3.250 0 000-6.500z"],
   enviar:["M12 19V5M5.5 11.5L12 5l6.500 6.500"],
   som:["M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z","M15.500 9.200a4 4 0 010 5.600M18 6.800a7.400 7.400 0 010 10.400"],mudo:["M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z","M16 9.500l5 5M21 9.500l-5 5"],
@@ -209,6 +210,7 @@ function Folha({titulo,classe,fechar,children}){
     const antes=document.activeElement;
     ref.current.focus();
     const tecla=e=>{
+      if(ref.current!==[...document.querySelectorAll(".veu:not(.sai--folha)>.folha")].pop())return;// uma folha em cima da outra: só a de cima responde
       if(e.key==="Escape"){e.stopPropagation();fecharRef.current();}
       if(e.key!=="Tab")return;
       const f=ref.current.querySelectorAll("button:not(:disabled),input,textarea,a[href]");if(!f.length)return;

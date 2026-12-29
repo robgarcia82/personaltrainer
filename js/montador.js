@@ -24,17 +24,19 @@ function pedidoDaFicha(p){
   if(p.cardio)diz("Cardio que prefere: "+(_junta(preferidosDe(p).map(c=>CARDIOS[c].nome.toLowerCase()))||"não quer cardio")+(p.cardio.includes("esporte")?". O esporte ela faz nos dias sem treino":""));
   diz("Dores: "+(_junta((p.dores||[]).map(d=>DORES[d].toLowerCase()))||"nenhuma"));
   diz("Peso: "+(p.peso?fmtNum(p.peso)+" kg":"não informado")+". Altura: "+(p.altura?p.altura+" cm":"não informada")+(imc?". IMC: "+fmtNum(imc.valor):"")+". Gordura: "+(p.gordura?p.gordura+"%":"não informada")+(m?". Meta: "+fmtNum(p.meta)+" kg":""));
-  p.locais.forEach(k=>diz("Lugar \""+k+"\": "+LOCAIS[k].nome+(k==="academia"?", com os aparelhos comuns":", com "+(_junta(itensDe(p,k).map(i=>ITENS[i].toLowerCase()))||"só o peso do corpo")+((p.halterMax||{})[k]?"; halteres até "+p.halterMax[k]+" kg":""))+(maquinasDe(p,k).length?". Aparelhos que cadastrou por foto: "+_junta(maquinasDe(p,k).map(m=>m.nome)):"")));
+  p.locais.forEach(k=>diz("Lugar \""+k+"\": "+LOCAIS[k].nome+(k==="academia"?", com os aparelhos comuns":", com "+(_junta(itensDe(p,k).map(i=>ITENS[i].toLowerCase()))||"só o peso do corpo")+((p.halterMax||{})[k]?"; halteres até "+p.halterMax[k]+" kg":""))+(maquinasDe(p,k).length?". Aparelhos que cadastrou: "+_junta(maquinasDe(p,k).map(m=>m.nome)):"")));
   diz("\nLimites");
   diz("Treinos: exatamente "+p.dias+". Cada um com uma ficha para cada lugar: "+p.locais.join(", ")+".");
   diz("Exercícios por ficha: de 3 a "+maxExercicios(p)+". Segundos por ficha: no máximo "+limiteDeTempo(p)+".");
   const vezes=vezesDeCardio(p),min=minutosDeCardio(p);
   if(vezes)diz("Cardio: ponha um exercício de cardio, e só um, em "+(vezes===p.dias?"todos os treinos":vezes+" dos "+p.dias+" treinos")+", sempre como o último da ficha. São "+min+" a "+(min+5)+" minutos corridos, sem séries, já dentro do limite de segundos; ele não conta no número de exercícios nem nas séries semanais. Varie entre os que a pessoa prefere. Evite pôr corrida, escada ou corda no treino de pernas e na véspera dele.");
   else diz("Cardio: nenhum nas fichas.");
+  const ditos=new Set();// quem treina em mais de um lugar: cada exercício é descrito uma vez, e nos outros lugares vai só o id
   p.locais.forEach(k=>{
-    const pode=podeFazer(p,k),cardios=cardiosDaFicha(p,k);
+    const pode=podeFazer(p,k),cardios=cardiosDaFicha(p,k),repete=[...pode].filter(id=>ditos.has(id));
     diz("\nExercícios que dá para fazer em \""+k+"\" (id, nome, músculo, detalhe, equipamento, segundos com 3 séries e descanso):");
-    EX.filter(x=>pode.has(x.id)).forEach(x=>diz(x.id+" | "+x.n+" | "+(_musculoDe(x.id)==="Core"?"Abdômen":_musculoDe(x.id))+" | "+x.m.replace(/ — /g,", ")+" | "+(EQUIPAMENTO[x.eq]||"").replace(" MC-1000","")+" | "+segundosDe(x,descanso)));
+    EX.filter(x=>pode.has(x.id)&&!ditos.has(x.id)).forEach(x=>{ditos.add(x.id);diz(x.id+" | "+x.n+" | "+(_musculoDe(x.id)==="Core"?"Abdômen":_musculoDe(x.id))+" | "+x.m.replace(/ — /g,", ")+" | "+(EQUIPAMENTO[x.eq]||"").replace(" MC-1000","")+" | "+segundosDe(x,descanso));});
+    if(repete.length)diz("Em \""+k+"\" também dá para fazer estes, já descritos acima (ids): "+repete.join(", "));
     if(cardios.length){diz("Cardio que a pessoa prefere em \""+k+"\" (id, nome, detalhe, segundos):");cardios.map(id=>EX.find(x=>x.id===id)).forEach(x=>diz(x.id+" | "+x.n+" | "+x.m+" | "+segundosDe(x,descanso)));}
   });
   return l.join("\n");

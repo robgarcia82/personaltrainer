@@ -40,7 +40,8 @@ sem nuvem configurada, para dar para trabalhar nela.
 | `supabase/functions/coach/index.ts` | Função do servidor que fala com o Claude |
 | `supabase/esquema.sql` | Tabela e regras de acesso (RLS) |
 | `js/regras.js` | Regras sem tela: sugestão de carga, progresso, ciclo, recordes, métricas |
-| `js/aparelhos.js` | Cadastro de aparelho por foto e a lista "Meus aparelhos" do Perfil |
+| `js/aparelhos.js` | Cadastro de aparelho, por foto ou pela lista, e "Meus aparelhos" do Perfil |
+| `js/maquinas.js` | A base de aparelhos: nomes, apelidos e o que cada um permite treinar (`APARELHOS`) |
 | `js/perfil.js` | Ficha de cada pessoa: respostas, escolha dos exercícios e envio para a conta |
 | `js/video.js` | Demonstração em vídeo com uma pessoa (homem ou mulher, conforme o perfil) e a troca para o 3D. A lista `VIDEOS` diz quais exercícios já têm vídeo. `Cena` é a mesma pessoa em miniatura (foto nas listas, vídeo no que está em destaque) |
 | `js/boneco.js` | Boneco 3D: articulações, mãos, câmera e ritmo |
@@ -176,6 +177,8 @@ puxada unilateral como superior: ela entrou por variar o estímulo e trabalhar u
 - `semana` são os dias de treino (0 é segunda), na ordem das fichas. Nas perguntas a pessoa toca nos dias (`ObDias`, de 2 a 6, nada vem marcado);
   depois pode arrastar os treinos na tela da ficha (`SemanaTipo`), e
   a Home diz treino ou descanso por eles (`prog.dias`). Perfil sem `semana` segue o ciclo, como antes.
+- **Máquinas** (ids 139 a 156) pedem `academia` em `PRECISA`: entram para quem treina em academia completa ou cadastrou o aparelho. Só têm
+  o boneco 3D; as fotos de reserva (`videos/maquinas`) são o boneco desenhado uma vez.
 - **Cardio** é exercício do catálogo (ids 122 a 138, `eq:"cardio"`), mas conta em minutos: a série salva leva `minutos` e, se a pessoa disser,
   `km`, com `reps` e `carga` em 0. `cardio` no perfil são as preferências, na ordem do toque (`CARDIOS`); lista vazia é "não quero".
   `poeCardio` põe um no fim de cada ficha dentro do tempo da pessoa e nunca deixa a ficha com menos de 3 exercícios de força. Quem só quer
@@ -267,12 +270,17 @@ e tirar (`mudancas`). Nada muda sem o toque da pessoa. `data.js` continua intact
 aplicada por `aplicaPerfil`, com Desfazer no cartão e "Voltar à ficha original" no fim da ficha. `mudaFicha` guarda a ficha
 anterior (`antes`) quando o treino de hoje já terminou, para ele continuar completo. Teto: `MAX_NA_FICHA` exercícios.
 
-### Aparelho por foto
+### Cadastro de aparelho
 
 A câmera fica no Perfil ("Meus aparelhos") e ao lado da pergunta do Coach. O app reduz a foto no aparelho (isso também apaga o local
 gravado nela), a função `coach` devolve o que é e o que dá para treinar, `confereFoto` só deixa passar o que o app sabe usar, e a
 pessoa confirma antes de cadastrar. Exercício do catálogo mantém o vídeo e o 3D. O que não existe no catálogo nasce com a foto da
 pessoa como imagem e o passo a passo do Claude: é a única exceção à regra do boneco 3D.
+
+Sem foto, a pessoa procura na base (`js/maquinas.js`) e marca vários de uma vez. As duas entradas ficam em "Meus aparelhos" e dentro
+da folha de cada lugar. Cada aparelho da base aponta para um item da grade (`item`) ou para exercícios do catálogo (`ex`). O perfil guarda só
+a chave (`k`), e `maquinasDe` completa o resto na leitura: mudou a base, muda para todos, então **não troque uma chave já publicada**.
+Foto de cardio vira o aparelho certo por `cardioPeloNome`, sem depender da função `coach`.
 
 - A foto fica só no aparelho (`aparelhos_fotos`) e sai quando a pessoa sai da conta. Nos outros aparelhos dela aparece uma foto genérica.
 - O cadastro vai em `user_metadata.perfil`, que entra no login: `MAX_PERFIL` limita o tamanho (cerca de 4 a 7 exercícios novos).
